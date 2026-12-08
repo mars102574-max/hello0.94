@@ -14,7 +14,7 @@ There are 74 Lean sources in the final theorem’s project dependency graph, inc
 
 ## Reproduce the checks
 
-To verify all 102 source files, run `sha256sum -c SHA256SUMS` from this directory. To build the final theorem from source with Elan and Lean 4.36.0, run the following commands from the **repository root**.
+To build the final theorem from source with Elan and Lean 4.36.0, run the following commands from the **repository root**.
 
 ```sh
 lake build +Buthe.StageOne.LowBound:olean
@@ -23,12 +23,3 @@ lake env lean StageOne/Buthe/StageOne/BoundaryTests.lean
 ```
 
 A clean source build recomputes all 25 integer batches. The final theorem uses the project’s real-number representation by nested rational intervals. Its reported axioms are `propext`, `Classical.choice`, and `Quot.sound`. The integer root `Hello094.StageOneResult.integerEndpoints` uses no axioms.
-
-## Source provenance
-
-| Original archive | SHA-256 |
-| --- | --- |
-| Integer slices, joins, and audits | `b77f83b843c8638ffe3bcdcb01e5c4cc5f10b7419ebd540c806ad9f643feab83` |
-| Real-interval proof and support modules | `bac47debd5b45b9c60f3cdc543c326b117eee310338660993b383c85c2ec6bf9` |
-
-The published sources preserve the archived declarations. One comment in [Psi_Slice_Test_01.lean](Psi_Slice_Test_01.lean) was translated into English. The archived file’s SHA-256 is `068e49e9735e92a2344c3d11131e04ea6659d558e8abd6e89617b22cbeea3b9b`. The [checksum list](SHA256SUMS) records the published bytes.

@@ -1,0 +1,2 @@
+'DirectCertificate.Pilot.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectCertificate.Pilot.exact_count' depends on axioms: [propext, Classical.choice, Quot.sound]

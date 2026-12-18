@@ -1,0 +1,235 @@
+import Std
+
+/- Direct300 blind search. No ordinate table or seed.
+   Lean chooses every candidate by a sign scan and dyadic bisection.
+   FLINT evaluates only analytic functions and independent endpoint counts.
+   This file is executable. A candidate is never a theorem. -/
+namespace Direct300
+def label : String := "@LABEL@"
+def bits : Nat := 300
+def unitD : Nat := 2^102
+def lower : Nat := @LO@
+def upper : Nat := @HI@
+def prefixLo : Nat := @NL@
+def prefixHi : Nat := @NH@
+def expected : Nat := @COUNT@
+def spanH : Nat := 16
+def pages : Nat := (upper-lower+spanH-1)/spanH
+
+theorem bounds : lower < upper ∧ prefixLo + expected = prefixHi ∧
+    expected > 0 ∧ pages = @PAGES@ := by decide +kernel
+
+-- The helper never searches for a location. A cumulative integer count only
+-- diagnoses missed sign changes. The proof checks both Turing bounds again.
+def adapter : String := "
+import sys
+from multiprocessing import get_context
+from flint import arb, acb, ctx
+ctx.prec = int(sys.argv[1])
+assert ctx.prec == 300
+lp = arb.pi().log()
+def evaluate(p):
+    t = arb(p)/(1<<102)
+    s = acb(arb(1)/2, t)
+    v = s.zeta() * acb(0, (s/2).lgamma().imag - t*lp/2).exp()
+    if not v.imag.contains(0):
+        return '?'
+    return '-' if v.real < 0 else '+' if v.real > 0 else '?'
+if __name__ == '__main__':
+    with get_context('fork').Pool(int(sys.argv[2])) as pool:
+        for line in sys.stdin:
+            if line.strip() == 'stop':
+                break
+            if line.startswith('N '):
+                n=arb(int(line[2:])).zeta_nzeros().unique_fmpz()
+                print(n if n is not None else '?',flush=True)
+                continue
+            if line.startswith('B '):
+                v=acb(arb(1)/2,int(line[2:])).zeta()
+                print('1' if abs(v)>arb(1)/32 else '0',flush=True)
+                continue
+            points = [int(p) for p in line.split()]
+            print(''.join(pool.map(evaluate,points)),flush=True)
+"
+
+structure Cell where
+  a : Nat
+  b : Nat
+  minus : Bool
+  deriving Repr, Inhabited
+
+abbrev Ask := Array Nat → IO (Array Bool)
+
+def request (send recv : IO.FS.Handle) (ps : Array Nat) : IO (Array Bool) := do
+  if ps.isEmpty then return #[]
+  send.putStrLn (String.intercalate " " (ps.toList.map toString))
+  send.flush
+  let ans := (← recv.getLine).trimAscii.toString.toList.toArray
+  unless ans.size == ps.size do
+    throw <| IO.userError s!"short sign response: {ans.size}/{ps.size}"
+  let mut out := #[]
+  for i in [:ps.size] do
+    match ans[i]! with
+    | '-' => out := out.push true
+    | '+' => out := out.push false
+    | _ => throw <| IO.userError s!"unresolved 300-bit sign at {ps[i]!}/2^102"
+  return out
+
+def scan (ask : Ask) (lo hi samplesPerUnit : Nat) : IO (Array Cell) := do
+  let n := (hi-lo)*samplesPerUnit
+  let x := lo*unitD+1
+  let pitch := unitD/samplesPerUnit
+  let pts := (Array.range (n+1)).map fun j => min (hi*unitD-1) (x+j*pitch)
+  let signs ← ask pts
+  let mut cells := #[]
+  for j in [:n] do
+    if signs[j]! != signs[j+1]! then
+      cells := cells.push ⟨pts[j]!,pts[j+1]!,signs[j]!⟩
+  return cells
+
+def refineAll (ask : Ask) (initial : Array Cell) : IO (Array Cell) := do
+  let mut ns := initial
+  for _ in [:102] do
+    let mut mids := #[]
+    for c in ns do
+      if c.a+2 < c.b then
+        mids := mids.push (c.a + 2*((c.b-c.a)/4))
+    if mids.isEmpty then break
+    let ans ← ask mids
+    let mut j := 0
+    for i in [:ns.size] do
+      let c := ns[i]!
+      if c.a+2 < c.b then
+        let p := mids[j]!
+        unless c.a < p && p < c.b do throw <| IO.userError "invalid bisection"
+        ns := ns.set! i (if c.minus == ans[j]! then { c with a := p } else { c with b := p })
+        j := j+1
+  -- Reevaluate the final two endpoints independently, after all choices.
+  let ls ← ask (ns.map Cell.a)
+  let rs ← ask (ns.map Cell.b)
+  let mut last := 0
+  for i in [:ns.size] do
+    let c := ns[i]!
+    unless last < c.a && c.a+2 == c.b && c.a%2 == 1 &&
+           ls[i]! == c.minus && ls[i]! != rs[i]! do
+      throw <| IO.userError s!"failed final enclosure {i}"
+    last := c.b
+  return ns
+
+
+abbrev Query := String → IO Nat
+def query (send recv : IO.FS.Handle) (line : String) : IO Nat := do
+  send.putStrLn line
+  send.flush
+  let some k := (← recv.getLine).trimAscii.toString.toNat?
+    | throw <| IO.userError "undecided numerical query"
+  return k
+
+def cut (q : Query) (i : Nat) : IO Nat := do
+  if i == 0 then return lower
+  if i == pages then return upper
+  let x := lower + i*(upper-lower)/pages
+  for v in [x,x-1,x+1,x-2,x+2,x-3,x+3] do
+    if (← q s!"B {v}") == 1 then return v
+  throw <| IO.userError s!"uncertain boundary {x}"
+
+structure Data where
+  lo : Nat
+  hi : Nat
+  l : Nat
+  r : Nat
+  rate : Nat
+  cells : Array Cell
+
+def search (ask : Ask) (q : Query) (a b : Nat) : IO Data := do
+  unless lower-32 ≤ a && a < b && b ≤ upper+32 && b-a ≤ 32 do
+    throw <| IO.userError "window out of bounds"
+  let l ← q s!"N {a}"
+  let r ← q s!"N {b}"
+  unless l ≤ r && (a != lower || l == prefixLo) && (b != upper || r == prefixHi) do
+    throw <| IO.userError "assignment count mismatch"
+  for rate in [64,128,256,512,1024,2048,4096,8192] do
+    let raw ← scan ask a b rate
+    if raw.size > r-l then throw <| IO.userError "excess changes"
+    if raw.size == r-l then
+      let cells ← refineAll ask raw
+      return ⟨a,b,l,r,rate,cells⟩
+  throw <| IO.userError s!"unresolved window {a} {b}"
+
+def page (ask : Ask) (q : Query) (i : Nat) : IO Data := do
+  unless i < pages do throw <| IO.userError "page index"
+  search ask q (← cut q i) (← cut q (i+1))
+
+def output (d : Data) : IO Unit := do
+  let arr := d.cells.toList.map fun c => s!"{(c.a+1)/2},{if c.minus then 1 else 0}"
+  IO.println s!"OK {d.lo} {d.hi} {d.l} {d.r} {d.rate} {String.intercalate " " arr}"
+  (← IO.getStdout).flush
+
+def writePage (d : Data) : IO Unit := do
+  let dest : System.FilePath := System.FilePath.mk "generated" / label
+  IO.FS.createDirAll dest
+  let name := "Window" ++ toString d.lo
+  let path := dest / (name ++ ".lean")
+  let tmp := dest / (name ++ ".tmp")
+  let xs := d.cells.toList.map fun c => s!"({(c.a+1)/2}, {c.minus})"
+  let data := String.intercalate ",\n  " xs
+  let body := "import Init\nnamespace Direct300." ++ label ++ "." ++ name ++
+    "\n-- (m, negative on the left), center m/2^101, numerical radius 2^-102\n" ++
+    s!"def hints : List (Nat × Bool) := [\n  {data}]\n" ++
+    s!"theorem size : hints.length = {d.r-d.l} := by decide +kernel\n" ++
+    "end Direct300." ++ label ++ "." ++ name ++ "\n"
+  IO.FS.writeFile tmp body
+  IO.FS.rename tmp path
+  IO.println s!"CANDIDATES_ONLY {label} ({d.lo},{d.hi}] n={d.cells.size} rate={d.rate}"
+
+def parse (s : String) : IO Nat := do
+  let some n := s.toNat? | throw <| IO.userError "expected natural number"
+  return n
+
+def launch (args : List String) : IO Unit := do
+  if args == ["--info"] then
+    IO.println s!"{label} {lower} {upper} {prefixLo} {prefixHi} {expected} {pages} {bits}"
+    return
+  let workers ← parse ((← IO.getEnv "DIRECT300_JOBS").getD "8")
+  unless 0 < workers && workers ≤ 8 do throw <| IO.userError "DIRECT300_JOBS must be 1 to 8"
+  let (send,child) ← (← IO.Process.spawn {
+    cmd := "python3", args := #["-B","-u","-c",adapter,toString bits,toString workers],
+    stdin := .piped, stdout := .piped, stderr := .inherit }).takeStdin
+  let ask := request send child.stdout
+  let q := query send child.stdout
+  try
+    match args with
+    | ["--pipe"] =>
+      let inp ← IO.getStdin
+      repeat
+        let s ← inp.getLine
+        if s.isEmpty || s.trimAscii.toString == "stop" then break
+        match s.trimAscii.toString.splitOn " " with
+        | ["P",i] => output (← page ask q (← parse i))
+        | ["W",a,b] => output (← search ask q (← parse a) (← parse b))
+        | _ => throw <| IO.userError "bad page request"
+    | [] => writePage (← page ask q 0)
+    | ["--page",i] => writePage (← page ask q (← parse i))
+    | ["--full"] =>
+      let mut total := 0
+      let mut h := lower
+      let mut prev := prefixLo
+      for i in [:pages] do
+        let d ← page ask q i
+        unless h == d.lo && prev == d.l do throw <| IO.userError "broken page sequence"
+        writePage d
+        h := d.hi
+        prev := d.r
+        total := total+d.cells.size
+      unless total == expected && h == upper && prev == prefixHi do
+        throw <| IO.userError "wrong slice count"
+      IO.println s!"ALL_CANDIDATES_ONLY {label} {total}"
+    | _ => throw <| IO.userError "options: --info, --full, --page N"
+  finally
+    send.putStrLn "stop"
+    send.flush
+    let rc ← child.wait
+    unless rc == 0 do throw <| IO.userError "numerical evaluator stopped"
+
+end Direct300
+def main (args : List String) : IO Unit := Direct300.launch args

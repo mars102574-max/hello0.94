@@ -1,0 +1,48 @@
+{
+  "start": "2026-12-19T02:47:13.478177+08:00",
+  "end": "2026-12-19T03:00:04.865699+08:00",
+  "wall_s": 771.388,
+  "avg_cpu_pct": 361.8,
+  "peak_cgroup_gib": 5.3803,
+  "peak_rss_gib": 9.3334,
+  "max_lean": 9,
+  "memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "limits": {
+    "memory.max": "12884901888",
+    "memory.swap.max": "0",
+    "cpu.max": "max 100000"
+  },
+  "oom_killed": "false",
+  "exit": 0,
+  "inputs": {
+    "00-Direct300.zip": "a6eeae4b25eac2a0704dcc88c128a563a3ce927e0e47263e45091f1cc3f8df39",
+    "S9400.zip": "feab3ec13bbaa77a6b242db7796083b11c5acdbd1a04c7c0514be784f7d7f134"
+  },
+  "run_args": [
+    "python3",
+    "-Bu",
+    "00-Direct300.zip",
+    "S9400",
+    "--start-page",
+    "204522",
+    "--pages",
+    "1",
+    "--close-range",
+    "--deps",
+    "/deps",
+    "--offline"
+  ],
+  "test_range_closed": true,
+  "whole_slice": false,
+  "files_bytes": 56262101,
+  "modules": 78,
+  "proof_source_bytes": 14276459,
+  "proof_object_bytes": 41937384
+}

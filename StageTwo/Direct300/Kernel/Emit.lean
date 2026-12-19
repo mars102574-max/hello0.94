@@ -21,6 +21,11 @@ def collect (a b : ℕ) (rs : List Row) (ok : sorted a b rs = true) : Pack a b :
   obtain ⟨p,_,rfl⟩ := List.mem_map.mp ht
   exact p.root
 
+def adjacent (ps : Psi094.Shard.Data) : Bool :=
+  ps.all (fun p => p.2 == p.1+1)
+
+def reuse (a b : ℕ) (p : Pack a b) (_h : adjacent p.rows = true) : Pack a b := p
+
 open Lean Elab Command
 
 def natLit (n : Nat) : TSyntax `num := Syntax.mkNumLit (toString n)
@@ -40,6 +45,11 @@ def rowTerm (p : Bracket) : CommandElabM (TSyntax `term) := do
 private def pageId (name : Name) : Ident :=
   mkIdent (Name.mkSimple (name.toString ++ "_pages"))
 
+private def emitLeaf (name : Name) : CommandElabM Unit := do
+  let id := mkIdent name
+  let tree := pageId name
+  elabCommand (← `(def $tree := Direct300.Pages.leaf (Direct300.Kernel.Pack.rows $id)))
+
 def emitPack (name : Name) (a b : Nat) (ps : List Bracket) : CommandElabM Unit := do
   let id := mkIdent name
   let lo := natLit a
@@ -47,8 +57,15 @@ def emitPack (name : Name) (a b : Nat) (ps : List Bracket) : CommandElabM Unit :
   let vs ← ps.toArray.mapM rowTerm
   elabCommand (← `(def $id : Direct300.Kernel.Pack $lo $hi :=
     Direct300.Kernel.collect $lo $hi [$vs,*] (by decide +kernel)))
-  let tree := pageId name
-  elabCommand (← `(def $tree := Direct300.Pages.leaf (Direct300.Kernel.Pack.rows $id)))
+  emitLeaf name
+
+def emitReplacement (name : Name) (a b : Nat) (src : Ident) : CommandElabM Unit := do
+  let id := mkIdent name
+  let lo := natLit a
+  let hi := natLit b
+  elabCommand (← `(def $id : Direct300.Kernel.Pack $lo $hi :=
+    Direct300.Kernel.reuse $lo $hi $src (by decide +kernel)))
+  emitLeaf name
 
 def emitJoin (name l r : Name) : CommandElabM Unit := do
   let id := mkIdent name
@@ -66,6 +83,16 @@ elab "direct300_window " id:ident a:num b:num : command => do
   let y := b.getNat
   unless x < y do throwError "invalid window"
   let some ps := scan x y | throwError "undecided Q80 sign or bracket"
+  emitPack id.getId x y ps
+
+elab "direct300_rescan " id:ident a:num b:num extra:num : command => do
+  let x := a.getNat
+  let y := b.getNat
+  let bits := extra.getNat
+  unless x < y && bits ≤ 60 do throwError "invalid interval or extra bits outside 0..60"
+  let some ps := rescan x y bits | throwError "undecided Q80 sign or bracket in replacement"
+  unless Psi094.Shard.inside (x*unit) (y*unit) (data ps) do
+    throwError "replacement brackets overlap or exceed their bounds"
   emitPack id.getId x y ps
 
 end Direct300.Kernel

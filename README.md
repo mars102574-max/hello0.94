@@ -22,22 +22,22 @@ $$
 | 项目 | 整体估算 |
 |---|---|
 | 参考配置 | **128 个高性能 CPU 核心**、**256 GiB 内存**、2.5 PB 可用存储 |
-| 预计用时 | 完整编译与重放约 $1.9\times10^{16}$ 年 |
+| 预计用时 | 完整编译与重放约为 $10^{15}$ 年量级 |
 | 预计产物 | Lean 源码约 333 MB，全部 `.olean` 约 **1.23 PB** |
 
 ### 编译与重放进度
 
-- **已编译并重放**　[阶段一](StageOne/Buthe/StageOne/LowBound.lean)的部分基础模块及首段样例、[完整证明的低段](StageThree/Psi094/Range34/Closed42.lean) $(11,10^{10}]$、[高度 16,384 以内的零点前缀](StageThree/Psi094/EM/Complete16384.lean)、[Q80 误差上界](StageThree/Psi094/Final/Q80Bound.lean)和单零点样例。
+- **已编译并重放**　[阶段一](StageOne/Buthe/StageOne/LowBound.lean)的部分基础模块及首段样例、[完整证明的低段](StageThree/Psi094/Range34/Closed42.lean) $(11,10^{10}]$、[高度 16,384 以内的零点前缀](StageThree/Psi094/EM/Complete16384.lean)、[Q80 误差上界](StageThree/Psi094/Final/Q80Bound.lean)、单零点样例及 12 段的缩小网格样例。
 - **尚未完成全量编译和重放**　统一版本下的[阶段一全部任务](StageOne/StageOneIntegerRoot.lean)、[阶段二的 9,400 片](StageTwo/windows/)及[总装](StageTwo/Direct300/Verified.lean)、[阶段三的全部网格](StageThree/Grids/All.lean)和[最终定理](StageThree/Main.lean)。
 
 ### 证明思路
 
-阶段一用整数端点检查独立覆盖 $(11,10^7]$。完整证明先用分段筛法检查到 $10^{10}$。在更高区间，Lean 用 512 位定点运算搜索 Hardy $Z$ 的变号区间，以图灵计数核对零点完整性。随后把 $(10^{10},10^{19}]$ [分成 12 段](StageThree/Psi094/Final/Assemble.lean)，复用 8 个零点前缀，在 $\log x$ 网格上用 32 点插值控制显式公式的上下界。
+阶段一用整数端点检查独立覆盖 $(11,10^7]$。完整证明先用分段筛法检查到 $10^{10}$。在更高区间，Lean 用 512 位定点运算搜索 Hardy $Z$ 的变号区间，以图灵计数核对零点完整性。随后把 $(10^{10},10^{19}]$ [分成 12 段](StageThree/Psi094/Final/Assemble.lean)，复用 8 个零点前缀，在 $\log x$ 网格上用 32 点插值控制显式公式的上下界。每个节点同时计算上下界，构造和核对区间时共用结果。同一检查块内，相邻两格复用 31 个节点。[Lean 已证明复用前后的检查结果相同](StageThree/Psi094/Final/SweepGrid.lean)。
 
 ### 使用的成果
 
 - [Büthe 的论文](https://doi.org/10.1090/mcom/3264)给出目标界。[Chirre 与 Helfgott 的方法](https://arxiv.org/abs/2512.15709)及 Graham–Vaaler 带限逼近用于构造[显式公式的上下界](Shared/Opt/Stage3BandlimitedMain.lean)。
-- [OAI 的 `riemannHypothesis` 定理](Shared/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean)经 [OAIRHBridge](Shared/Opt/OAIRHBridge.lean) 接入高段论证，完整重放包含这项依赖。
+- [OAI 的 `riemannHypothesis` 定理](Shared/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean)经 [OAIRHBridge](Shared/Opt/OAIRHBridge.lean) 接入高段论证，完整重放包含这项依赖。上游为 [openai/math](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI)，采用 [Apache 2.0 许可](Shared/LICENSE.OAI)。
 - [zeta](https://github.com/smmercuri/zeta)提供 Hardy $Z$、余项和区间算法。[PrimeNumberTheoremAnd](https://github.com/smmercuri/PrimeNumberTheoremAnd) 与 [LeanArchitect](https://github.com/hanwenzhu/LeanArchitect) 提供解析引理和宏。版本与授权见 [Shared/NOTICE](Shared/NOTICE) 和[依赖清单](Verify/lake-manifest.json)。
 
 ### Lean 依赖与最小信任基
@@ -53,6 +53,15 @@ $$
 cd Verify
 lake build Certified && lake env leanchecker --fresh Certified
 ```
+
+阶段二默认按固定步长 $2^{-20}$ 扫描。如需单独补证，可在原切片中替换 `direct300_slice` 这一行。例如，[S0001](StageTwo/windows/S0001-S0100/S0001.lean) 的第 0 页可用以下两行将扫描步长减半。其余页保持原步长。
+
+```lean
+direct300_rescan fix0 16384 16399 1
+direct300_repair 16384 5766770 17905 11683488 [page 0 => fix0]
+```
+
+也可在方括号内用 `left 起点 => 证书名` 或 `right 终点 => 证书名` 替换图灵计数的保护区。[补证入口](StageTwo/Direct300/Kernel/Compile.lean)保留 Q80 宽度、整片零点数和两侧图灵界检查。
 
 [项目网站](https://hello094.site/)
 
@@ -78,22 +87,22 @@ On localization precision alone, we expect Q80 certificates to pass Lean compila
 | Item | Overall estimate |
 |---|---|
 | Reference system | **128 high-performance CPU cores**, **256 GiB of RAM** and 2.5 PB of usable storage |
-| Estimated time | About $1.9\times10^{16}$ years for the full build and replay |
+| Estimated time | On the order of $10^{15}$ years for the full build and replay |
 | Estimated artifacts | About 333 MB of Lean source and **1.23 PB** of `.olean` files |
 
 ### Compilation and replay status
 
-- **Compiled and replayed** — Selected [Stage One](StageOne/Buthe/StageOne/LowBound.lean) modules and an early batch sample, [the low range of the full proof](StageThree/Psi094/Range34/Closed42.lean) $(11,10^{10}]$, the [zero prefix through height 16,384](StageThree/Psi094/EM/Complete16384.lean), the [Q80 error bound](StageThree/Psi094/Final/Q80Bound.lean) and a one-zero example.
+- **Compiled and replayed** — Selected [Stage One](StageOne/Buthe/StageOne/LowBound.lean) modules and an early batch sample, [the low range of the full proof](StageThree/Psi094/Range34/Closed42.lean) $(11,10^{10}]$, the [zero prefix through height 16,384](StageThree/Psi094/EM/Complete16384.lean), the [Q80 error bound](StageThree/Psi094/Final/Q80Bound.lean), a one-zero example and reduced grid examples for all 12 bands.
 - **Full compilation and replay pending** — [All Stage One tasks](StageOne/StageOneIntegerRoot.lean) under the unified toolchain, [all 9,400 Stage Two slices](StageTwo/windows/) and their [assembly](StageTwo/Direct300/Verified.lean), the [full Stage Three grid](StageThree/Grids/All.lean) and the [final theorem](StageThree/Main.lean).
 
 ### Proof strategy
 
-Stage One independently covers $(11,10^7]$ with integer endpoint checks. The full proof uses a segmented sieve up to $10^{10}$. For the higher range, Lean finds sign changes of Hardy’s $Z$ using 512 fractional bits and checks completeness with Turing bounds. It splits $(10^{10},10^{19}]$ into [12 bands](StageThree/Psi094/Final/Assemble.lean), reuses 8 zero prefixes and applies 32-point interpolation on a $\log x$ grid to control the upper and lower explicit formulas.
+Stage One independently covers $(11,10^7]$ with integer endpoint checks. The full proof uses a segmented sieve up to $10^{10}$. For the higher range, Lean finds sign changes of Hardy’s $Z$ using 512 fractional bits and checks completeness with Turing bounds. It splits $(10^{10},10^{19}]$ into [12 bands](StageThree/Psi094/Final/Assemble.lean), reuses 8 zero prefixes and applies 32-point interpolation on a $\log x$ grid to control the upper and lower explicit formulas. Each node supplies both bounds for constructing and checking the enclosure. Adjacent cells within a block reuse 31 nodes. [Lean proves that reuse preserves the result of the check](StageThree/Psi094/Final/SweepGrid.lean).
 
 ### Results and software used
 
 - [Büthe’s paper](https://doi.org/10.1090/mcom/3264) gives the target bound. The [explicit formula bounds](Shared/Opt/Stage3BandlimitedMain.lean) use the approach of [Chirre and Helfgott](https://arxiv.org/abs/2512.15709) and the bandlimited approximants of Graham and Vaaler.
-- The high-range argument uses the [OAI declaration `riemannHypothesis`](Shared/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean) through [OAIRHBridge](Shared/Opt/OAIRHBridge.lean). Full replay includes this dependency.
+- The high-range argument uses the [OAI declaration `riemannHypothesis`](Shared/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean) through [OAIRHBridge](Shared/Opt/OAIRHBridge.lean). Full replay includes this dependency from [openai/math](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI), licensed under [Apache 2.0](Shared/LICENSE.OAI).
 - [zeta](https://github.com/smmercuri/zeta) supplies Hardy’s $Z$, remainder bounds and interval arithmetic. [PrimeNumberTheoremAnd](https://github.com/smmercuri/PrimeNumberTheoremAnd) and [LeanArchitect](https://github.com/hanwenzhu/LeanArchitect) supply analytic lemmas and macros. See [Shared/NOTICE](Shared/NOTICE) and the [dependency lockfile](Verify/lake-manifest.json) for versions and attribution.
 
 ### Lean dependencies and minimal trust base
@@ -109,5 +118,14 @@ Every stage uses **Lean 4.34.1**. With Git and Elan installed, run `lake build` 
 cd Verify
 lake build Certified && lake env leanchecker --fresh Certified
 ```
+
+Stage Two uses a fixed scan step of $2^{-20}$ by default. To rescan page 0 of [S0001](StageTwo/windows/S0001-S0100/S0001.lean) at half the step, replace its `direct300_slice` line with the two lines below. All other pages keep the original step.
+
+```lean
+direct300_rescan fix0 16384 16399 1
+direct300_repair 16384 5766770 17905 11683488 [page 0 => fix0]
+```
+
+The bracketed list can also use `left start => proofName` or `right end => proofName` to replace a Turing buffer. [The replacement command](StageTwo/Direct300/Kernel/Compile.lean) still checks Q80 widths, the slice count and both Turing bounds.
 
 [Project website](https://hello094.site/)

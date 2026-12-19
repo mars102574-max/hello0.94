@@ -1,11 +1,14 @@
-# Stage Two analytic dependencies
+# Shared Lean dependencies
 
-This directory contains the Lean sources imported by the Stage Two endpoint and counting certificates. The numeric tables and upstream certificate batches are generated separately.
+Stages Two and Three import these Lean sources. The slice and grid proofs are generated during compilation.
 
 | Modules | Upstream repository | Revision |
 | --- | --- | --- |
 | Zeta, Enclosure, Bernoulli, Fast | [smmercuri/zeta](https://github.com/smmercuri/zeta) | `4704234df2d97563936adcaf0b89e2f8955389f9` |
 | PrimeNumberTheoremAnd | [smmercuri/PrimeNumberTheoremAnd](https://github.com/smmercuri/PrimeNumberTheoremAnd) | `16a8986210e61636b13d58cec400e8c467441b70` |
+| OAI | [openai/math, lean/OAI](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI) | `d8a83e95f2784780115951f4e26343f0de305676` |
 | Architect | [hanwenzhu/LeanArchitect](https://github.com/hanwenzhu/LeanArchitect) | `9f3bb53916b9d6fa05b7777389e1844f82b1c9a6` |
 
-The vendored sources include compatibility changes. The project pins Lean 4.34.1 and a matching Mathlib revision. The three upstream licenses accompany the source. Project-specific statements and generated evidence live under `Buthe/StageTwo`.
+The vendored sources include compatibility changes. The project pins Lean 4.34.1 and a matching Mathlib revision. Upstream licenses are included in the LICENSE.* files. Project-specific statements and generated evidence live under `Buthe/StageTwo`.
+
+The 1,080 files under OAI were originally imported at hello0.94 commit `59bebd5e510bedbcaa28408ff1cf6e820b356079`. Their original contents match the corresponding files at the openai/math revision above. Local commit `32a9f4dfbbdbc2c5d61cee52531b645dfbd9f1de` removed comments and documentation. See [LICENSE.OAI](LICENSE.OAI) for the Apache License 2.0 and the [upstream Lean license](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/LICENSE).

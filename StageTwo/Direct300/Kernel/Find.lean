@@ -20,19 +20,34 @@ def bisect : ℕ → Hit → Hit → Option Bracket
     let m ← readHit ((l.x+r.x)/2)
     if m.neg == l.neg then bisect k m r else bisect k l m
 
-def scanCells (lo start n : ℕ) : Option (List Bracket) := do
+private def scanAt (lo start n spacing : ℕ) : Option (List Bracket) := do
   let mut hits : Array Bracket := #[]
-  let mut prev ← readHit (lo*unit + if start == 0 then 1 else start*pitch)
+  let mut prev ← readHit (lo*unit + if start == 0 then 1 else start*spacing)
   for j in [:n] do
-    let r ← readHit (lo*unit + (start+j+1)*pitch)
+    let r ← readHit (lo*unit + (start+j+1)*spacing)
     if prev.neg != r.neg then
       let p ← bisect coordinateBits prev r
       hits := hits.push p
     prev := r
   return hits.toList
 
+def scanCells (lo start n : ℕ) : Option (List Bracket) :=
+  scanAt lo start n pitch
+
+def rescanCells (lo start n extra : ℕ) : Option (List Bracket) :=
+  if extra ≤ 60 then
+    let factor := 2^extra
+    scanAt lo (start*factor) (n*factor) (pitch/factor)
+  else none
+
+def rescan (a b extra : ℕ) : Option (List Bracket) :=
+  if a < b then rescanCells a 0 ((b-a)*samplesPerUnit) extra else none
+
 def scan (a b : ℕ) : Option (List Bracket) :=
   if a < b then scanCells a 0 ((b-a) * samplesPerUnit) else none
+
+theorem rescan_zero (a b : ℕ) : rescan a b 0 = scan a b := by
+  simp [rescan,rescanCells,scan,scanCells]
 
 def cut (s : Slice) (i : ℕ) : ℕ :=
   if i == 0 then s.lower else if s.pages ≤ i then s.upper

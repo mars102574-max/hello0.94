@@ -36,6 +36,8 @@ $$
 
 阶段二保留 $2^{-20}$ 的扫描网格，每个局部区间复用[狄利克雷和的泰勒系数](StageTwo/Direct300/Kernel/Moments.lean)。[扫描程序](StageTwo/Direct300/Kernel/Find.lean)只在能证明整段网格同号时跳过逐点判定。若截断项数变化或误差界不足，就继续细分到原网格上相邻的两点。发现变号后，Lean 二分到 Q80。内核联合检查相邻端点，必要时逐点复核。
 
+扫描器按页面建立一次覆盖该页面的系数包，并在递归细分时复用它。系数阶数由覆盖半径自动选择，覆盖范围变大时增加阶数。这个复用只改变候选搜索的执行方式，不改变 `Moments.Valid`、区间同号证明或端点判定的内核定理。
+
 当黎曼–西格尔主和项数达到 8,192 且高度不超过 40,000,000,000 时，[高阶判号](StageTwo/Direct300/Kernel/HighSiegel.lean)用鞍点展开逼近围道修正。Lean 在 $[-6,6]$ 上分 1,536 段，每段用 [64 点求积](StageTwo/Direct300/Kernel/Rule.lean)。围道项的解析截断和求积误差合计至多 $10^{-38}$。定点运算和相位误差另行计入。若符号仍不确定，就回退到欧拉–麦克劳林公式。
 
 12 段共用[同一套批量求值程序](StageThree/Psi094/Final/FourierBatch.lean)。每个检查块的 $n$ 格共用 $n+31$ 个节点。Lean 按节点数选择变换长度，用 [32 点频率插值](StageThree/Psi094/Final/Frequency.lean)分配不等距零点的贡献。两个方向分别使用原公式的权重，先合并各页带符号的复数系数，再用[基 2 FFT](StageThree/Psi094/Final/Radix.lean)求值。[蝶形运算](StageThree/Psi094/Final/FixedDisk.lean)使用 Q192 整数定点数。相邻 4 块可[共用初始频谱](StageThree/Psi094/Final/OrbitBatch.lean)，每组最多递推 3 次，并计入旋转与舍入误差。只有未通过批量检查的格子才会改用[直接求和](StageThree/Psi094/Final/SweepGrid.lean)。
@@ -106,6 +108,8 @@ On localization precision alone, we expect Q80 certificates to pass Lean compila
 Stage One independently covers $(11,10^7]$ with integer endpoint checks. The full proof uses a segmented sieve up to $10^{10}$. For the higher range, Lean finds sign changes of Hardy’s $Z$ using 512 fractional bits and checks completeness with Turing bounds. It splits $(10^{10},10^{19}]$ into [12 bands](StageThree/Psi094/Final/Assemble.lean), reuses 8 zero prefixes and applies 32-point interpolation on a $\log x$ grid to control the upper and lower explicit formulas.
 
 Stage Two retains the $2^{-20}$ scan grid and reuses [Taylor coefficients of the Dirichlet sum](StageTwo/Direct300/Kernel/Moments.lean) within each local interval. The [scanner](StageTwo/Direct300/Kernel/Find.lean) skips individual evaluations only when it can certify a common sign throughout a grid segment. A change in cutoff or an inconclusive bound triggers subdivision down to adjacent grid points as needed. Lean bisects sign changes to Q80. The kernel checks the endpoints jointly and falls back to separate checks when needed.
+
+The scanner now builds one coefficient packet for each page and reuses it throughout recursive subdivision. The packet degree is selected from the page reach and increases for wider pages. This changes only candidate-search execution. The kernel theorems for `Moments.Valid`, interval signs and endpoint checks are unchanged.
 
 For a Riemann–Siegel main sum with at least 8,192 terms at heights up to 40,000,000,000, the [higher-order sign check](StageTwo/Direct300/Kernel/HighSiegel.lean) uses a saddle-point expansion for the contour correction. Lean divides $[-6,6]$ into 1,536 panels and applies a [64-point quadrature rule](StageTwo/Direct300/Kernel/Rule.lean) on each. Analytic truncation and quadrature contribute at most $10^{-38}$ to the contour error. The checker also accounts for fixed-point rounding and phase errors. Inconclusive signs fall back to Euler–Maclaurin summation.
 

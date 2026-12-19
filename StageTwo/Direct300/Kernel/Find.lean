@@ -31,25 +31,34 @@ def model (c r n k : ℕ) : Option Model :=
   | none => none
   | some p => some ⟨p,(Moments.build_ok h).1⟩
 
+/-- Pick the smallest packet degree whose Taylor budget covers a tile.  A
+single page is handled by one wider tile, so the degree grows with the reach
+instead of rebuilding a degree-64 packet for every half-unit subdivision. -/
+def degreeFor (r n : ℕ) : ℕ :=
+  let u := Moments.limit r n
+  if u < 65 then 64 else if u < 129 then 128 else if u < 257 then 256 else 512
+
 structure Tile where
   lowerN : Option ℕ
-  low : Thunk (Option Model)
-  high : Thunk (Option Model)
+  /-- The three moment packets are built once when the tile is created and
+  reused by all subdivision nodes in that tile. -/
+  low : Option Model
+  high : Option Model
   precise : Thunk (Option Model)
 
 def tile (a b : ℕ) : Tile :=
   let c := (a+b)/2
   let r := b-c
   let lo := Native.cutoff a unit
-  let rsModel := fun n => model c r n (if 8192 ≤ n then 64 else 40)
-  ⟨lo,Thunk.mk (fun _ => lo.bind rsModel),
-    Thunk.mk (fun _ => (Native.cutoff b unit).bind rsModel),
-    Thunk.mk (fun _ => model c r (cap b) 80)⟩
+  let rsModel := fun n => model c r n (degreeFor r n)
+  ⟨lo,lo.bind rsModel,
+    (Native.cutoff b unit).bind rsModel,
+    Thunk.mk (fun _ => model c r (cap b) (degreeFor r (cap b)))⟩
 
 namespace Tile
 
 def modelAt (t : Tile) (x : ℕ) :=
-  if Native.cutoff x unit == t.lowerN then t.low.get else t.high.get
+  if Native.cutoff x unit == t.lowerN then t.low else t.high
 
 def uniform (t : Tile) (a b : ℕ) : Option Bool :=
   if a < 128*unit then none else
@@ -109,22 +118,26 @@ def sweep (t : Tile) (atX : ℕ → ℕ) : ℕ → ℕ → ℕ → Option (List 
 
 end Tile
 
-private def scanTiles (atX : ℕ → ℕ) : ℕ → ℕ → ℕ → Option (List Bracket)
+private def scanTiles (t : Tile) (atX : ℕ → ℕ) :
+    ℕ → ℕ → ℕ → Option (List Bracket)
   | 0, _, _ => none
   | k+1, i, j => do
     let a := atX i
     let b := atX j
     if b ≤ a + unit/2 || i+1 == j then
-      return ← (tile a b).sweep atX (k+1) i j
+      return ← t.sweep atX (k+1) i j
     let m := (i+j)/2
-    let l ← scanTiles atX k i m
-    let r ← scanTiles atX k m j
+    let l ← scanTiles t atX k i m
+    let r ← scanTiles t atX k m j
     return l ++ r
 
 private def scanAt (lo start n spacing : ℕ) : Option (List Bracket) :=
   let atX := fun j => lo*unit + if start+j == 0 then 1 else (start+j)*spacing
   if n = 0 then (readHit (atX 0)).map (fun _ => [])
-  else scanTiles atX (n.log2+2) 0 n
+  else
+    let base := lo*unit
+    let span := n*spacing
+    scanTiles (tile base (base+span)) atX (n.log2+2) 0 n
 
 def scanCells (lo start n : ℕ) : Option (List Bracket) :=
   scanAt lo start n pitch

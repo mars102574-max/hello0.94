@@ -1,0 +1,18 @@
+import Psi094.Billion.Data
+import Psi094.Billion.Fast
+
+namespace Psi094.Billion.Chunks.C0229
+
+open Buthe.Opt.Stage3MidRangeKernel Buthe.Opt.MidRange1e8.SieveKernel
+set_option maxHeartbeats 0
+set_option maxRecDepth 262144
+
+open Psi094.Billion.Data
+
+/-- Exact kernel check on (580911104, 583008256]. -/
+theorem ok :
+    checkFast (trim 583008256 ps) 2216 8
+      638715093001114794638 638715744033821195587 22188262933280 22188267347570 p0229
+      641023133815705267982 641023785805706008074 22192225139905 22192229558291 = true := by decide +kernel
+
+end Psi094.Billion.Chunks.C0229

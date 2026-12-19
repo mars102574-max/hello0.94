@@ -31,17 +31,19 @@ def model (c r n k : ℕ) : Option Model :=
   | none => none
   | some p => some ⟨p,(Moments.build_ok h).1⟩
 
-/-- Pick the smallest packet degree whose Taylor budget covers a tile.  A
-single page is handled by one wider tile, so the degree grows with the reach
-instead of rebuilding a degree-64 packet for every half-unit subdivision. -/
+/-- Choose a power-of-two packet degree from the Taylor budget of the tile.
+The degree grows with the reach instead of rebuilding a fixed degree-64 packet
+for every subdivision interval. -/
 def degreeFor (r n : ℕ) : ℕ :=
   let u := Moments.limit r n
-  if u < 65 then 64 else if u < 129 then 128 else if u < 257 then 256 else 512
+  if u < 1 then 1 else if u < 2 then 2 else if u < 4 then 4 else
+  if u < 8 then 8 else if u < 16 then 16 else if u < 32 then 32 else
+  if u < 64 then 64 else if u < 128 then 128 else if u < 256 then 256 else 512
 
 structure Tile where
   lowerN : Option ℕ
-  /-- The three moment packets are built once when the tile is created and
-  reused by all subdivision nodes in that tile. -/
+  /-- The cutoff-specific main packets are built once when the tile is
+  created and reused by its subdivision nodes. -/
   low : Option Model
   high : Option Model
   precise : Thunk (Option Model)

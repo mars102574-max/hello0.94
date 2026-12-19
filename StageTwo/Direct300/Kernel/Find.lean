@@ -1,4 +1,5 @@
 import Direct300.Kernel.Witness
+import Direct300.Kernel.LocalSiegel
 
 namespace Direct300.Kernel
 set_option autoImplicit false
@@ -12,24 +13,102 @@ def readHit (x : ℕ) : Option Hit :=
   | some neg => some ⟨x,neg,false⟩
   | none => (em x).map (fun b => ⟨x,b,true⟩)
 
-def bisect : ℕ → Hit → Hit → Option Bracket
+def bisectWith (read : ℕ → Option Hit) : ℕ → Hit → Hit → Option Bracket
   | 0, l, r => if r.x == l.x + 1 && l.neg != r.neg then some ⟨l,r⟩ else none
   | k+1, l, r => do
     if r.x ≤ l.x || l.neg == r.neg then failure
     if r.x == l.x+1 then return ⟨l,r⟩
-    let m ← readHit ((l.x+r.x)/2)
-    if m.neg == l.neg then bisect k m r else bisect k l m
+    let m ← read ((l.x+r.x)/2)
+    if m.neg == l.neg then bisectWith read k m r else bisectWith read k l m
 
-private def scanAt (lo start n spacing : ℕ) : Option (List Bracket) := do
-  let mut hits : Array Bracket := #[]
-  let mut prev ← readHit (lo*unit + if start == 0 then 1 else start*spacing)
-  for j in [:n] do
-    let r ← readHit (lo*unit + (start+j+1)*spacing)
-    if prev.neg != r.neg then
-      let p ← bisect coordinateBits prev r
-      hits := hits.push p
-    prev := r
-  return hits.toList
+def bisect := bisectWith readHit
+
+structure Model where
+  series : Moments
+  good : series.Valid
+
+def model (c r n k : ℕ) : Option Model :=
+  match h : Moments.build c r n k with
+  | none => none
+  | some p => some ⟨p,(Moments.build_ok h).1⟩
+
+structure Tile where
+  lowerN : Option ℕ
+  low : Thunk (Option Model)
+  high : Thunk (Option Model)
+  precise : Thunk (Option Model)
+
+def tile (a b : ℕ) : Tile :=
+  let c := (a+b)/2
+  let r := b-c
+  let lo := Native.cutoff a unit
+  let rsModel := fun n => model c r n 40
+  ⟨lo,Thunk.mk (fun _ => lo.bind rsModel),
+    Thunk.mk (fun _ => (Native.cutoff b unit).bind rsModel),
+    Thunk.mk (fun _ => model c r (cap b) 80)⟩
+
+namespace Tile
+
+def uniform (t : Tile) (a b : ℕ) : Option Bool :=
+  if a < 128*unit then none else
+    let p := if Native.cutoff a unit == t.lowerN then t.low.get else t.high.get
+    p.bind fun m => m.series.siegelSpan a b
+
+theorem uniform_ok {t : Tile} {a b : ℕ} {neg : Bool}
+    (ok : t.uniform a b = some neg) {x : ℕ} (lo : a ≤ x) (hi : x ≤ b) :
+    Fine.signed (x,neg) := by
+  unfold uniform at ok
+  split at ok
+  · cases ok
+  · obtain ⟨m,h,sign⟩ := Option.bind_eq_some_iff.mp ok
+    exact Moments.siegelSpan_ok m.good sign lo hi
+
+def refineAt (t : Tile) (x : ℕ) : Option Hit :=
+  match t.precise.get.bind (fun m => m.series.euler x) with
+  | some neg => some ⟨x,neg,true⟩
+  | none => readHit x
+
+def sample (t : Tile) (x : ℕ) : Option Hit :=
+  match t.uniform x x with
+  | some neg => some ⟨x,neg,false⟩
+  | none => t.refineAt x
+
+def cell (t : Tile) (a b : ℕ) : Option (List Bracket) := do
+  if a = b then return []
+  let l ← t.sample a
+  let r ← t.sample b
+  if l.neg == r.neg then return []
+  let p ← bisectWith t.refineAt coordinateBits l r
+  return [p]
+
+def sweep (t : Tile) (atX : ℕ → ℕ) : ℕ → ℕ → ℕ → Option (List Bracket)
+  | 0, _, _ => none
+  | k+1, i, j => do
+    if i+1 == j then return ← t.cell (atX i) (atX j)
+    if (t.uniform (atX i) (atX j)).isSome then return []
+    let m := (i+j)/2
+    let l ← t.sweep atX k i m
+    let r ← t.sweep atX k m j
+    return l ++ r
+
+end Tile
+
+private def scanTiles (atX : ℕ → ℕ) : ℕ → ℕ → ℕ → Option (List Bracket)
+  | 0, _, _ => none
+  | k+1, i, j => do
+    let a := atX i
+    let b := atX j
+    if b ≤ a + unit/2 || i+1 == j then
+      return ← (tile a b).sweep atX (k+1) i j
+    let m := (i+j)/2
+    let l ← scanTiles atX k i m
+    let r ← scanTiles atX k m j
+    return l ++ r
+
+private def scanAt (lo start n spacing : ℕ) : Option (List Bracket) :=
+  let atX := fun j => lo*unit + if start+j == 0 then 1 else (start+j)*spacing
+  if n = 0 then (readHit (atX 0)).map (fun _ => [])
+  else scanTiles atX (n.log2+2) 0 n
 
 def scanCells (lo start n : ℕ) : Option (List Bracket) :=
   scanAt lo start n pitch

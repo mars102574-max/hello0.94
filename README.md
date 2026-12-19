@@ -22,17 +22,19 @@ $$
 | 项目 | 整体估算 |
 |---|---|
 | 参考配置 | **128 个高性能 CPU 核心**、**256 GiB 内存**、2.5 PB 可用存储 |
-| 预计用时 | 逐点求和的全量编译与重放约为 $10^{15}$ 年量级。新版 FFT 尚无可靠的全量用时估计 |
+| 预计用时 | 逐点求和的全量编译与重放约为 $10^{15}$ 年量级。新版分段扫描与 FFT 尚无可靠的全量用时估计 |
 | 预计产物 | Lean 源码约 333 MB，全部 `.olean` 约 **1.23 PB** |
 
 ### 编译与重放进度
 
-- **已编译并重放**　[阶段一](StageOne/Buthe/StageOne/LowBound.lean)的部分基础模块及首段样例、[完整证明的低段](StageThree/Psi094/Range34/Closed42.lean) $(11,10^{10}]$、[高度 16,384 以内的零点前缀](StageThree/Psi094/EM/Complete16384.lean)、[Q80 误差上界](StageThree/Psi094/Final/Q80Bound.lean)、单零点样例、12 段的逐点求和缩小样例、[批量求值证明](StageThree/Psi094/Final/FourierCheck.lean)及 FFT 小样例。
+- **已编译并重放**　[阶段一](StageOne/Buthe/StageOne/LowBound.lean)的部分基础模块及首段样例、[完整证明的低段](StageThree/Psi094/Range34/Closed42.lean) $(11,10^{10}]$、[高度 16,384 以内的零点前缀](StageThree/Psi094/EM/Complete16384.lean)、[Q80 误差上界](StageThree/Psi094/Final/Q80Bound.lean)、[区间判号](StageTwo/Direct300/Kernel/LocalSiegel.lean)和[相邻端点联合验证](StageTwo/Direct300/Kernel/LocalEuler.lean)的样例、12 段的逐点求和缩小样例、[批量求值证明](StageThree/Psi094/Final/FourierCheck.lean)及 FFT 小样例。
 - **尚未完成全量编译和重放**　统一版本下的[阶段一全部任务](StageOne/StageOneIntegerRoot.lean)、[阶段二的 9,400 片](StageTwo/windows/)及[总装](StageTwo/Direct300/Verified.lean)、[阶段三的全部网格](StageThree/Grids/All.lean)和[最终定理](StageThree/Main.lean)。
 
 ### 证明思路
 
 阶段一用整数端点检查独立覆盖 $(11,10^7]$。完整证明先用分段筛法检查到 $10^{10}$。在更高区间，Lean 用 512 位定点运算搜索 Hardy $Z$ 的变号区间，以图灵计数核对零点完整性。随后把 $(10^{10},10^{19}]$ [分成 12 段](StageThree/Psi094/Final/Assemble.lean)，复用 8 个零点前缀，在 $\log x$ 网格上用 32 点插值控制显式公式的上下界。
+
+阶段二保留 $2^{-20}$ 的扫描网格，每个局部区间复用[狄利克雷和的泰勒系数](StageTwo/Direct300/Kernel/Moments.lean)。[扫描程序](StageTwo/Direct300/Kernel/Find.lean)只在能证明整段网格同号时跳过逐点判定。若截断项数变化或误差界不足，就继续细分到原网格上相邻的两点。发现变号后，Lean 二分到 Q80。内核联合检查相邻端点，必要时逐点复核。
 
 12 段共用[同一套批量求值程序](StageThree/Psi094/Final/FourierBatch.lean)。每个检查块的 $n$ 格共用 $n+31$ 个节点。Lean 按节点数选择变换长度，用 [32 点频率插值](StageThree/Psi094/Final/Frequency.lean)分配不等距零点的贡献。两个方向分别使用原公式的权重，先合并各页带符号的复数系数，再用[基 2 FFT](StageThree/Psi094/Final/Radix.lean)求值。Lean 跟踪插值、相位及舍入误差。若批量结果未能通过区间检查，该块会改用[直接求和](StageThree/Psi094/Final/SweepGrid.lean)。
 
@@ -89,17 +91,19 @@ On localization precision alone, we expect Q80 certificates to pass Lean compila
 | Item | Overall estimate |
 |---|---|
 | Reference system | **128 high-performance CPU cores**, **256 GiB of RAM** and 2.5 PB of usable storage |
-| Estimated time | The direct sum baseline is on the order of $10^{15}$ years for a full build and replay. A reliable full FFT estimate is pending |
+| Estimated time | The direct sum baseline is on the order of $10^{15}$ years for a full build and replay. A reliable estimate for the full interval scan and FFT is pending |
 | Estimated artifacts | About 333 MB of Lean source and **1.23 PB** of `.olean` files |
 
 ### Compilation and replay status
 
-- **Compiled and replayed** — Selected [Stage One](StageOne/Buthe/StageOne/LowBound.lean) modules and an early batch sample, [the low range of the full proof](StageThree/Psi094/Range34/Closed42.lean) $(11,10^{10}]$, the [zero prefix through height 16,384](StageThree/Psi094/EM/Complete16384.lean), the [Q80 error bound](StageThree/Psi094/Final/Q80Bound.lean), a one-zero example, reduced direct sums in all 12 bands, the [batch evaluation proof](StageThree/Psi094/Final/FourierCheck.lean) and small FFT examples.
+- **Compiled and replayed** — Selected [Stage One](StageOne/Buthe/StageOne/LowBound.lean) modules and an early batch sample, [the low range of the full proof](StageThree/Psi094/Range34/Closed42.lean) $(11,10^{10}]$, the [zero prefix through height 16,384](StageThree/Psi094/EM/Complete16384.lean), the [Q80 error bound](StageThree/Psi094/Final/Q80Bound.lean), examples of [interval sign checks](StageTwo/Direct300/Kernel/LocalSiegel.lean) and [joint endpoint verification](StageTwo/Direct300/Kernel/LocalEuler.lean), reduced direct sums in all 12 bands, the [batch evaluation proof](StageThree/Psi094/Final/FourierCheck.lean) and small FFT examples.
 - **Full compilation and replay pending** — [All Stage One tasks](StageOne/StageOneIntegerRoot.lean) under the unified toolchain, [all 9,400 Stage Two slices](StageTwo/windows/) and their [assembly](StageTwo/Direct300/Verified.lean), the [full Stage Three grid](StageThree/Grids/All.lean) and the [final theorem](StageThree/Main.lean).
 
 ### Proof strategy
 
 Stage One independently covers $(11,10^7]$ with integer endpoint checks. The full proof uses a segmented sieve up to $10^{10}$. For the higher range, Lean finds sign changes of Hardy’s $Z$ using 512 fractional bits and checks completeness with Turing bounds. It splits $(10^{10},10^{19}]$ into [12 bands](StageThree/Psi094/Final/Assemble.lean), reuses 8 zero prefixes and applies 32-point interpolation on a $\log x$ grid to control the upper and lower explicit formulas.
+
+Stage Two retains the $2^{-20}$ scan grid and reuses [Taylor coefficients of the Dirichlet sum](StageTwo/Direct300/Kernel/Moments.lean) within each local interval. The [scanner](StageTwo/Direct300/Kernel/Find.lean) skips individual evaluations only when it can certify a common sign throughout a grid segment. A change in cutoff or an inconclusive bound triggers subdivision down to adjacent grid points as needed. Lean bisects sign changes to Q80. The kernel checks the endpoints jointly and falls back to separate checks when needed.
 
 All 12 bands use [one batch evaluator](StageThree/Psi094/Final/FourierBatch.lean). A block of $n$ cells shares $n+31$ nodes. Lean selects the transform length from the node count and uses [32-point frequency interpolation](StageThree/Psi094/Final/Frequency.lean) for irregularly spaced zeros. For each direction it applies the original weights, adds the signed complex coefficients across pages and evaluates the sum with a [radix-2 FFT](StageThree/Psi094/Final/Radix.lean). Lean tracks interpolation, phase and rounding errors. If the batch result fails the interval check, the block falls back to [direct summation](StageThree/Psi094/Final/SweepGrid.lean).
 

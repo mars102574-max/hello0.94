@@ -1,4 +1,4 @@
-import Direct300.Kernel.Euler
+import Direct300.Kernel.LocalEuler
 
 namespace Direct300.Kernel
 open Psi094.Shard
@@ -30,7 +30,20 @@ def Bracket.row (p : Bracket) : ℕ × ℕ := (p.left.x,p.right.x)
 def Bracket.valid (p : Bracket) : Bool :=
   0 < p.left.x && p.left.x < p.right.x && p.left.neg != p.right.neg
 
-def Bracket.check (p : Bracket) : Bool := (p.right.x == p.left.x + 1) && p.valid && p.left.check && p.right.check
+def Bracket.signs (p : Bracket) : Bool :=
+  (p.left.euler && p.right.euler &&
+    Moments.paired p.left.x p.right.x p.left.neg p.right.neg) ||
+    (p.left.check && p.right.check)
+
+theorem Bracket.signs_ok {p : Bracket} (ok : p.signs = true) :
+    Fine.signed (p.left.x,p.left.neg) ∧ Fine.signed (p.right.x,p.right.neg) := by
+  rcases Bool.or_eq_true_iff.mp ok with shared|direct
+  · exact Moments.paired_ok (Bool.and_eq_true_iff.mp shared).2
+  · have h := Bool.and_eq_true_iff.mp direct
+    exact ⟨Hit.sound h.1,Hit.sound h.2⟩
+
+def Bracket.check (p : Bracket) : Bool :=
+  (p.right.x == p.left.x + 1) && p.valid && p.signs
 
 theorem Bracket.root {p : Bracket} (v : p.valid = true)
     (l : Fine.signed (p.left.x,p.left.neg))
@@ -62,7 +75,8 @@ theorem Bracket.root {p : Bracket} (v : p.valid = true)
 
 theorem Bracket.sound {p : Bracket} (ok : p.check = true) : Fine.HasRoot p.row := by
   simp only [check,Bool.and_eq_true] at ok
-  exact root ok.1.1.2 (Hit.sound ok.1.2) (Hit.sound ok.2)
+  have h := signs_ok ok.2
+  exact root ok.1.2 h.1 h.2
 
 def data (ps : List Bracket) := ps.map Bracket.row
 def validRows (a b : ℕ) (ps : List Bracket) : Bool :=

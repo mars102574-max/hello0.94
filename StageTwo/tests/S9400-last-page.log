@@ -1,2 +1,0 @@
-'DirectCertificate.S9400Range204522To204523.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
-'DirectCertificate.S9400Range204522To204523.exact_count' depends on axioms: [propext, Classical.choice, Quot.sound]

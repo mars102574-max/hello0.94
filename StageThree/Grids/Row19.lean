@@ -7,12 +7,12 @@ set_option maxHeartbeats 0
 set_option maxRecDepth 524288
 set_option Elab.async false
 
-def row19Job := Eval.job Final.row19 Nodes.row19 list16384 p19
+def row19Job := Eval.Fourier.program Final.row19 Nodes.row19 list16384 p19
 
-grid_proof row19Pass row19Job 632929771960 1048576
+fourier_grid row19Pass row19Job 632929771960 1048576
 
 theorem row19Checked :
     Final.row19.Cells Nodes.row19 (table list16384 Direct300.Verified.rows.p19) :=
-  Eval.cells_of_job Final.row19 Nodes.row19 list16384 p19 row19Pass
+  Eval.Fourier.cells Final.row19 Nodes.row19 list16384 p19 row19Pass
 
 end StageThree.Grids

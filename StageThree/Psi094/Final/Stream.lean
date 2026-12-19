@@ -100,11 +100,14 @@ theorem enclosure_map (f : Reading → Ball) (g : ℕ → Reading) :
 def Reading.fits (v : Reading) (b : Block) : Bool :=
   v.ok && v.plus.fits b.plus b.plusRadius && v.minus.fits b.minus b.minusRadius
 
-def checkWindow (H : ℕ) (B a : ℚ) (xs : List Reading) : Bool :=
+def windowBox (H : ℕ) (a : ℚ) (xs : List Reading) : Block :=
   let c := enclosure Reading.plus xs
   let d := enclosure Reading.minus xs
   let cost := (exponential ((a+step)/2)).2 * (piQ/H)
-  let b : Block := ⟨cost,c.center,c.radius,d.center,d.radius⟩
+  ⟨cost,c.center,c.radius,d.center,d.radius⟩
+
+def checkWindow (H : ℕ) (B a : ℚ) (xs : List Reading) : Bool :=
+  let b := windowBox H a xs
   (xs.length == 32) && decide (b.accepts H step B) &&
     burnOK H (a + (↑(1:ℕ):ℚ)*step) b.cost &&
     xs.all (fun v => v.fits b)
@@ -115,7 +118,7 @@ def Source.cell (z : Source) (w : Band) (q : Lattice) (i : ℕ) : Bool :=
 
 theorem cell_eq (w : Band) (q : Lattice) (xs : List ZeroBox) (i : ℕ) :
     (Source.flat w.H xs).cell w q i = cell q w.H xs (w.room xs) i := by
-  unfold Source.cell checkWindow
+  unfold Source.cell checkWindow windowBox
   simp only [Source.flat, readings_eq, enclosure_map, List.all_map]
   rfl
 

@@ -7,12 +7,12 @@ set_option maxHeartbeats 0
 set_option maxRecDepth 524288
 set_option Elab.async false
 
-def left12Job := Eval.job Final.left12 Nodes.left12 list16384 p12
+def left12Job := Eval.Fourier.program Final.left12 Nodes.left12 list16384 p12
 
-grid_proof left12Pass left12Job 352100415408 1048576
+fourier_grid left12Pass left12Job 352100415408 1048576
 
 theorem left12Checked :
     Final.left12.Cells Nodes.left12 (table list16384 Direct300.Verified.rows.p12) :=
-  Eval.cells_of_job Final.left12 Nodes.left12 list16384 p12 left12Pass
+  Eval.Fourier.cells Final.left12 Nodes.left12 list16384 p12 left12Pass
 
 end StageThree.Grids

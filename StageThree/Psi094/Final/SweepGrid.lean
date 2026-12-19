@@ -129,13 +129,26 @@ theorem Job.checked (ok : j.check a b = true) : j.Span a b := Job.scan_sound ok
 
 theorem Job.passed (h : j.Span 0 j.lattice.cells) : j.Passed := h
 
+theorem guard_of_test (w : Band) (q : Lattice) (pre : List ZeroBox)
+    {rs : Psi094.Shard.Data} (tree : Direct300.Pages rs) (hH : 0 < w.H) {i : ℕ}
+    (ht : (job w q pre tree).test i = true) :
+    Guarded w.H (table pre rs) (w.room (table pre rs))
+      ((q.origin:ℝ)+i*(step:ℝ)) step := by
+  change (source w.H pre tree).cell w q i = true at ht
+  rw [source_eq,cell_eq] at ht
+  let a := q.origin + i * step
+  have h : (propose w.H (table pre rs) a).check w.H (table pre rs)
+      (w.room (table pre rs)) a step = true := ht
+  have g := Piece.sound hH (by norm_num [step]) h 0 (by change 0 < 1;decide)
+  rw [Nat.cast_zero,zero_mul,add_zero] at g
+  dsimp only [a] at g
+  rw [Rat.cast_add,Rat.cast_mul,Rat.cast_natCast] at g
+  exact g
+
 theorem cells_of_job (w : Band) (q : Lattice) (pre : List ZeroBox)
     {rs : Psi094.Shard.Data} (tree : Direct300.Pages rs)
     (h : (job w q pre tree).Passed) : w.Cells q (table pre rs) := by
-  intro i hi
-  have ht := h i (Nat.zero_le _) hi
-  change (source w.H pre tree).cell w q i = true at ht
-  rw [source_eq,cell_eq] at ht
-  exact ht
+  intro hH i hi
+  exact guard_of_test w q pre tree hH (h i (Nat.zero_le _) hi)
 
 end Psi094.Final.Eval

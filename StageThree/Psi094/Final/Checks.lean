@@ -9,12 +9,13 @@ set_option maxHeartbeats 2400000
 set_option maxRecDepth 32768
 
 def Band.Cells (w : Band) (q : Eval.Lattice) (xs : List ZeroBox) : Prop :=
-  Eval.Cells q w.H xs (w.room xs)
+  0 < w.H → MeshGrid w.H xs (w.room xs) q.origin Eval.step q.cells
 
 theorem Band.cells_sound {w : Band} {q : Eval.Lattice} {xs : List ZeroBox}
     (cover : q.check w.l w.u = true) (hp : 0 < w.H) (g : w.Cells q xs) :
-    w.Tests xs :=
-  Eval.Cells.sound cover hp g
+    w.Tests xs := by
+  obtain ⟨hn,h₁,h₂⟩ := Eval.Lattice.sound cover
+  exact ⟨q.origin,Eval.step,q.cells,hn,by norm_num [Eval.step],le_rfl,h₁,h₂,g hp⟩
 
 structure Checks (pre : List ZeroBox) (v : Direct300.Rows) : Prop where
   left11 : Final.left11.Cells Nodes.left11 (table pre v.p11)

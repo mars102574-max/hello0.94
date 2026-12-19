@@ -233,4 +233,133 @@ def block18 : Solved Direct300.G23.b18 :=
               (Solved.join S2297.solved S2298.solved)
               (Solved.join S2299.solved S2300.solved)))))))
 
+def block18_pages : Pages block18.rows :=
+  (Pages.join
+    (Pages.join
+      (Pages.join
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S2201.body_pages
+              (Pages.join S2202.body_pages S2203.body_pages))
+            (Pages.join
+              S2204.body_pages
+              (Pages.join S2205.body_pages S2206.body_pages)))
+          (Pages.join
+            (Pages.join
+              S2207.body_pages
+              (Pages.join S2208.body_pages S2209.body_pages))
+            (Pages.join
+              S2210.body_pages
+              (Pages.join S2211.body_pages S2212.body_pages))))
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S2213.body_pages
+              (Pages.join S2214.body_pages S2215.body_pages))
+            (Pages.join
+              S2216.body_pages
+              (Pages.join S2217.body_pages S2218.body_pages)))
+          (Pages.join
+            (Pages.join
+              S2219.body_pages
+              (Pages.join S2220.body_pages S2221.body_pages))
+            (Pages.join
+              (Pages.join S2222.body_pages S2223.body_pages)
+              (Pages.join S2224.body_pages S2225.body_pages)))))
+      (Pages.join
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S2226.body_pages
+              (Pages.join S2227.body_pages S2228.body_pages))
+            (Pages.join
+              S2229.body_pages
+              (Pages.join S2230.body_pages S2231.body_pages)))
+          (Pages.join
+            (Pages.join
+              S2232.body_pages
+              (Pages.join S2233.body_pages S2234.body_pages))
+            (Pages.join
+              S2235.body_pages
+              (Pages.join S2236.body_pages S2237.body_pages))))
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S2238.body_pages
+              (Pages.join S2239.body_pages S2240.body_pages))
+            (Pages.join
+              S2241.body_pages
+              (Pages.join S2242.body_pages S2243.body_pages)))
+          (Pages.join
+            (Pages.join
+              S2244.body_pages
+              (Pages.join S2245.body_pages S2246.body_pages))
+            (Pages.join
+              (Pages.join S2247.body_pages S2248.body_pages)
+              (Pages.join S2249.body_pages S2250.body_pages))))))
+    (Pages.join
+      (Pages.join
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S2251.body_pages
+              (Pages.join S2252.body_pages S2253.body_pages))
+            (Pages.join
+              S2254.body_pages
+              (Pages.join S2255.body_pages S2256.body_pages)))
+          (Pages.join
+            (Pages.join
+              S2257.body_pages
+              (Pages.join S2258.body_pages S2259.body_pages))
+            (Pages.join
+              S2260.body_pages
+              (Pages.join S2261.body_pages S2262.body_pages))))
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S2263.body_pages
+              (Pages.join S2264.body_pages S2265.body_pages))
+            (Pages.join
+              S2266.body_pages
+              (Pages.join S2267.body_pages S2268.body_pages)))
+          (Pages.join
+            (Pages.join
+              S2269.body_pages
+              (Pages.join S2270.body_pages S2271.body_pages))
+            (Pages.join
+              (Pages.join S2272.body_pages S2273.body_pages)
+              (Pages.join S2274.body_pages S2275.body_pages)))))
+      (Pages.join
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S2276.body_pages
+              (Pages.join S2277.body_pages S2278.body_pages))
+            (Pages.join
+              S2279.body_pages
+              (Pages.join S2280.body_pages S2281.body_pages)))
+          (Pages.join
+            (Pages.join
+              S2282.body_pages
+              (Pages.join S2283.body_pages S2284.body_pages))
+            (Pages.join
+              S2285.body_pages
+              (Pages.join S2286.body_pages S2287.body_pages))))
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S2288.body_pages
+              (Pages.join S2289.body_pages S2290.body_pages))
+            (Pages.join
+              S2291.body_pages
+              (Pages.join S2292.body_pages S2293.body_pages)))
+          (Pages.join
+            (Pages.join
+              S2294.body_pages
+              (Pages.join S2295.body_pages S2296.body_pages))
+            (Pages.join
+              (Pages.join S2297.body_pages S2298.body_pages)
+              (Pages.join S2299.body_pages S2300.body_pages)))))))
+
 end Direct300.Proof.G23

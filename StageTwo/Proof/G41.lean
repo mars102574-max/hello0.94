@@ -233,4 +233,133 @@ def block18 : Solved Direct300.G41.b18 :=
               (Solved.join S4097.solved S4098.solved)
               (Solved.join S4099.solved S4100.solved)))))))
 
+def block18_pages : Pages block18.rows :=
+  (Pages.join
+    (Pages.join
+      (Pages.join
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S4001.body_pages
+              (Pages.join S4002.body_pages S4003.body_pages))
+            (Pages.join
+              S4004.body_pages
+              (Pages.join S4005.body_pages S4006.body_pages)))
+          (Pages.join
+            (Pages.join
+              S4007.body_pages
+              (Pages.join S4008.body_pages S4009.body_pages))
+            (Pages.join
+              S4010.body_pages
+              (Pages.join S4011.body_pages S4012.body_pages))))
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S4013.body_pages
+              (Pages.join S4014.body_pages S4015.body_pages))
+            (Pages.join
+              S4016.body_pages
+              (Pages.join S4017.body_pages S4018.body_pages)))
+          (Pages.join
+            (Pages.join
+              S4019.body_pages
+              (Pages.join S4020.body_pages S4021.body_pages))
+            (Pages.join
+              (Pages.join S4022.body_pages S4023.body_pages)
+              (Pages.join S4024.body_pages S4025.body_pages)))))
+      (Pages.join
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S4026.body_pages
+              (Pages.join S4027.body_pages S4028.body_pages))
+            (Pages.join
+              S4029.body_pages
+              (Pages.join S4030.body_pages S4031.body_pages)))
+          (Pages.join
+            (Pages.join
+              S4032.body_pages
+              (Pages.join S4033.body_pages S4034.body_pages))
+            (Pages.join
+              S4035.body_pages
+              (Pages.join S4036.body_pages S4037.body_pages))))
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S4038.body_pages
+              (Pages.join S4039.body_pages S4040.body_pages))
+            (Pages.join
+              S4041.body_pages
+              (Pages.join S4042.body_pages S4043.body_pages)))
+          (Pages.join
+            (Pages.join
+              S4044.body_pages
+              (Pages.join S4045.body_pages S4046.body_pages))
+            (Pages.join
+              (Pages.join S4047.body_pages S4048.body_pages)
+              (Pages.join S4049.body_pages S4050.body_pages))))))
+    (Pages.join
+      (Pages.join
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S4051.body_pages
+              (Pages.join S4052.body_pages S4053.body_pages))
+            (Pages.join
+              S4054.body_pages
+              (Pages.join S4055.body_pages S4056.body_pages)))
+          (Pages.join
+            (Pages.join
+              S4057.body_pages
+              (Pages.join S4058.body_pages S4059.body_pages))
+            (Pages.join
+              S4060.body_pages
+              (Pages.join S4061.body_pages S4062.body_pages))))
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S4063.body_pages
+              (Pages.join S4064.body_pages S4065.body_pages))
+            (Pages.join
+              S4066.body_pages
+              (Pages.join S4067.body_pages S4068.body_pages)))
+          (Pages.join
+            (Pages.join
+              S4069.body_pages
+              (Pages.join S4070.body_pages S4071.body_pages))
+            (Pages.join
+              (Pages.join S4072.body_pages S4073.body_pages)
+              (Pages.join S4074.body_pages S4075.body_pages)))))
+      (Pages.join
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S4076.body_pages
+              (Pages.join S4077.body_pages S4078.body_pages))
+            (Pages.join
+              S4079.body_pages
+              (Pages.join S4080.body_pages S4081.body_pages)))
+          (Pages.join
+            (Pages.join
+              S4082.body_pages
+              (Pages.join S4083.body_pages S4084.body_pages))
+            (Pages.join
+              S4085.body_pages
+              (Pages.join S4086.body_pages S4087.body_pages))))
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S4088.body_pages
+              (Pages.join S4089.body_pages S4090.body_pages))
+            (Pages.join
+              S4091.body_pages
+              (Pages.join S4092.body_pages S4093.body_pages)))
+          (Pages.join
+            (Pages.join
+              S4094.body_pages
+              (Pages.join S4095.body_pages S4096.body_pages))
+            (Pages.join
+              (Pages.join S4097.body_pages S4098.body_pages)
+              (Pages.join S4099.body_pages S4100.body_pages)))))))
+
 end Direct300.Proof.G41

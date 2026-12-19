@@ -1,5 +1,6 @@
 import Direct300.Kernel.Limits
 import Lean.Elab.Command
+import Direct300.Pages
 
 /-! Elaboration proposes integer endpoints. Each pair and its orientation is
 checked from the defining functions by kernel reduction. -/
@@ -38,6 +39,9 @@ def rowTerm (p : Bracket) : CommandElabM (TSyntax `term) := do
   `(Direct300.Kernel.checkedRow (Direct300.Kernel.Bracket.mk $l $r)
       (by decide +kernel))
 
+private def pageId (name : Name) : Ident :=
+  mkIdent (Name.mkSimple (name.toString ++ "_pages"))
+
 def emitPack (name : Name) (a b : Nat) (ps : List Bracket) : CommandElabM Unit := do
   let id := mkIdent name
   let lo := natLit a
@@ -45,12 +49,19 @@ def emitPack (name : Name) (a b : Nat) (ps : List Bracket) : CommandElabM Unit :
   let vs ← ps.toArray.mapM rowTerm
   elabCommand (← `(def $id : Direct300.Kernel.Pack $lo $hi :=
     Direct300.Kernel.collect $lo $hi [$vs,*] (by decide +kernel)))
+  let tree := pageId name
+  elabCommand (← `(def $tree := Direct300.Pages.leaf (Direct300.Kernel.Pack.rows $id)))
 
 def emitJoin (name l r : Name) : CommandElabM Unit := do
   let id := mkIdent name
   let lId := mkIdent l
   let rId := mkIdent r
   elabCommand (← `(def $id := Direct300.Kernel.Pack.join $lId $rId))
+  let tree := pageId name
+  let ls := pageId l
+  let rs := pageId r
+  elabCommand (← `(def $tree : Direct300.Pages (Direct300.Kernel.Pack.rows $id) :=
+    Direct300.Pages.join $ls $rs))
 
 /-- Compile a standalone interval at a specified sampling density.
 The declaration contains the rows and a proof of every sign change. -/

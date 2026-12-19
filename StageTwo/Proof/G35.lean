@@ -233,4 +233,133 @@ def block18 : Solved Direct300.G35.b18 :=
               (Solved.join S3497.solved S3498.solved)
               (Solved.join S3499.solved S3500.solved)))))))
 
+def block18_pages : Pages block18.rows :=
+  (Pages.join
+    (Pages.join
+      (Pages.join
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S3401.body_pages
+              (Pages.join S3402.body_pages S3403.body_pages))
+            (Pages.join
+              S3404.body_pages
+              (Pages.join S3405.body_pages S3406.body_pages)))
+          (Pages.join
+            (Pages.join
+              S3407.body_pages
+              (Pages.join S3408.body_pages S3409.body_pages))
+            (Pages.join
+              S3410.body_pages
+              (Pages.join S3411.body_pages S3412.body_pages))))
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S3413.body_pages
+              (Pages.join S3414.body_pages S3415.body_pages))
+            (Pages.join
+              S3416.body_pages
+              (Pages.join S3417.body_pages S3418.body_pages)))
+          (Pages.join
+            (Pages.join
+              S3419.body_pages
+              (Pages.join S3420.body_pages S3421.body_pages))
+            (Pages.join
+              (Pages.join S3422.body_pages S3423.body_pages)
+              (Pages.join S3424.body_pages S3425.body_pages)))))
+      (Pages.join
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S3426.body_pages
+              (Pages.join S3427.body_pages S3428.body_pages))
+            (Pages.join
+              S3429.body_pages
+              (Pages.join S3430.body_pages S3431.body_pages)))
+          (Pages.join
+            (Pages.join
+              S3432.body_pages
+              (Pages.join S3433.body_pages S3434.body_pages))
+            (Pages.join
+              S3435.body_pages
+              (Pages.join S3436.body_pages S3437.body_pages))))
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S3438.body_pages
+              (Pages.join S3439.body_pages S3440.body_pages))
+            (Pages.join
+              S3441.body_pages
+              (Pages.join S3442.body_pages S3443.body_pages)))
+          (Pages.join
+            (Pages.join
+              S3444.body_pages
+              (Pages.join S3445.body_pages S3446.body_pages))
+            (Pages.join
+              (Pages.join S3447.body_pages S3448.body_pages)
+              (Pages.join S3449.body_pages S3450.body_pages))))))
+    (Pages.join
+      (Pages.join
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S3451.body_pages
+              (Pages.join S3452.body_pages S3453.body_pages))
+            (Pages.join
+              S3454.body_pages
+              (Pages.join S3455.body_pages S3456.body_pages)))
+          (Pages.join
+            (Pages.join
+              S3457.body_pages
+              (Pages.join S3458.body_pages S3459.body_pages))
+            (Pages.join
+              S3460.body_pages
+              (Pages.join S3461.body_pages S3462.body_pages))))
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S3463.body_pages
+              (Pages.join S3464.body_pages S3465.body_pages))
+            (Pages.join
+              S3466.body_pages
+              (Pages.join S3467.body_pages S3468.body_pages)))
+          (Pages.join
+            (Pages.join
+              S3469.body_pages
+              (Pages.join S3470.body_pages S3471.body_pages))
+            (Pages.join
+              (Pages.join S3472.body_pages S3473.body_pages)
+              (Pages.join S3474.body_pages S3475.body_pages)))))
+      (Pages.join
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S3476.body_pages
+              (Pages.join S3477.body_pages S3478.body_pages))
+            (Pages.join
+              S3479.body_pages
+              (Pages.join S3480.body_pages S3481.body_pages)))
+          (Pages.join
+            (Pages.join
+              S3482.body_pages
+              (Pages.join S3483.body_pages S3484.body_pages))
+            (Pages.join
+              S3485.body_pages
+              (Pages.join S3486.body_pages S3487.body_pages))))
+        (Pages.join
+          (Pages.join
+            (Pages.join
+              S3488.body_pages
+              (Pages.join S3489.body_pages S3490.body_pages))
+            (Pages.join
+              S3491.body_pages
+              (Pages.join S3492.body_pages S3493.body_pages)))
+          (Pages.join
+            (Pages.join
+              S3494.body_pages
+              (Pages.join S3495.body_pages S3496.body_pages))
+            (Pages.join
+              (Pages.join S3497.body_pages S3498.body_pages)
+              (Pages.join S3499.body_pages S3500.body_pages)))))))
+
 end Direct300.Proof.G35

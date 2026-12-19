@@ -8,14 +8,6 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.NumberTheory.ModularForms.Bounds
 public import Mathlib.NumberTheory.ModularForms.ProperlyDiscontinuous
 
-/-! # Integration, fundamental domains, and the Petersson product
-
-We use honest (measurable) orbit representatives at a torsion-free
-level; the extra condition in `SiegelDomain` is for growth control.
-For level independence we prove a reusable abstract unfolding lemma,
-`unfold_tile`. This file proves the interfaces of `Petersson`.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -128,8 +120,6 @@ scoped instance : Countable SL(2, ℤ) := by
   unfold Matrix.SpecialLinearGroup Matrix
   infer_instance
 
-/-- A measurable fundamental domain inside any measurable set meeting
-all orbits. -/
 lemma exact_tile (G X : Type*) [Group G] [Countable G] [TopologicalSpace X]
     [MeasurableSpace X] [BorelSpace X] [LindelofSpace X] [T2Space X]
     [LocallyCompactSpace X] [Nonempty X] [MulAction G X] [ContinuousConstSMul G X]
@@ -258,10 +248,6 @@ theorem domainSpec : DomainSpec where
 
 section Unfolding
 
-/-- Unfold the integral of a series, written term-by-term. One checks
-convergence on the small domain; the invariant function is integrable
-on the possibly larger domain. The geometric hypothesis says an exact
-union of translates tiles for the smaller symmetry group. -/
 theorem unfold_tile
     (H : Subgroup SL(2, ℤ)) {s t : Set ℍ} (hs : MeasurableSet s)
     (ht : IsFundamentalDomain H t volume)
@@ -328,7 +314,6 @@ namespace SiegelDomain
 
 variable {Γ H : Subgroup SL(2, ℤ)}
 
-/-- Integral on passing to a subgroup. -/
 theorem integral_subgroup [H.FiniteIndex] (h : H ≤ Γ) (F : SiegelDomain Γ) (T : SiegelDomain H)
     (f : ℍ → ℂ) (inv : ∀ g ∈ Γ, ∀ z, f (g • z) = f z) (hint : IntegrableOn f F.carrier) :
     IntegrableOn f T.carrier ∧

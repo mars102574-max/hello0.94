@@ -3,7 +3,6 @@ import Psi094.Profile.Static
 import Psi094.Profile.Moment
 import Psi094.Continuous.Grid
 
-/-! Continuous bounds from one retained central cell of a checked tile. -/
 namespace Psi094.Profile
 open Finset Psi094.Orbit Psi094.Continuous
 open Psi094.Bezier (poly control poly_bound)

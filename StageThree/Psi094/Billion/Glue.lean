@@ -9,7 +9,6 @@ open Buthe.Opt.FullRHAnalytic Buthe.Opt.Stage3MidRangeKernel
 open Buthe.Opt.MidRange1e8 Buthe.Opt.MidRange1e8.SieveSound
 open Buthe.Opt.MidRange1e8.SieveKernel Psi094.Billion.Data
 
-/-- A certified enclosure at the right endpoint and the entire bound up to it. -/
 def Prefix (b pl ph ll lh : ℕ) : Prop :=
   ChunkStateGood b pl ph ll lh ∧ Buthe.PsiBoundOn 11 b
 

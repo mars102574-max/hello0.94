@@ -2,8 +2,6 @@ import Psi094.Arc.Sweep
 import Psi094.Arc.Residual
 import Psi094.Corridor.Error
 
-/-! Uniform continuous control with an interval-specific ceiling.
-The static penalty is kept separate so each range can use its own H. -/
 namespace Psi094.Arc
 open Finset Psi094.Orbit Psi094.Continuous
 open Psi094.Profile (atCell estimate exactSum quota pitch0)

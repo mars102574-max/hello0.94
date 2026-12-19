@@ -6,7 +6,6 @@ namespace Buthe.StageTwo.ThetaConstants
 open Finset Filter
 open scoped Topology
 
-/-- Rational constants used by the theta-integral certificates. -/
 def piApprox : ℚ := 31415926535897932384626433832795028841971 / 10^40
 def logTwoApprox : ℚ := 6931471805599453094172321214581765680755 / 10^40
 def fourthRootTwoApprox : ℚ := 11892071150027210667174999705604759152929 / 10^40

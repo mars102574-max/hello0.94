@@ -1,46 +1,23 @@
 import Opt.OSFFTV4Kernel
 
-/-!
-# Pure-`Init` v5 Cross-Window Lane-Packed OS-FFT Kernel (`B = 8` & `B = 16` Consecutive Windows)
-
-Exploits two structural invariants at high height (`T = 3.15 × 10^{10}`, `ν = 70,805`, `K = 16,384`,
-`M = 32,768`, `R = 7`, where `ν` is constant across `445` consecutive windows of width `W = 1,536`):
-1. **Window-independent front-end sharing**: `log n` (`log1pInv96Fast`), `√n` (`fastSqrtNext`),
-   `n^{-1/2}`, bin index, local offset `(xNeg, xMag)`, empty-bin `zeroChunk`, `preChirp[k]`, and
-   `BluesteinCore` (`pConv`, `wConv`) are computed **ONCE** for all `B` windows.
-2. **GMP Lane-Packed SIMD (`128`-bit lanes, `Q48` biased by `VB = 2^58`)**:
-   - Computes all `B` window phases `n^{-1/2 - i t_c(w)}` via **`log₂ B` binary-doubling packed
-     complex multiplies** from just **2** `cosSinNeg48` calls (`t_c(0)·log n` and `W·log n`).
-   - Runs the entire `R = 7` Taylor accumulation `BinAccV5.addTerm` across ALL `2B` real+imag lanes
-     simultaneously in **6** `vecScaleS` (`1` GMP `Nat.mul` each) + **7** `vecAdd` calls!
-   - Multiplies all `B` windows by `preChirp[k]`, checks all `B` `Q30` range bounds carry/borrow-free
-     simultaneously, and forms `slotVec = arVec + (aiVec <<< 88)` (fitting in `125 < 128` bits!)
-     in one pass, then extracts standard `PackBundle`s compatible with `checkOSWindowWithCore`!
-
-ZERO Mathlib imports, ZERO `sorry`, ZERO `native_decide`.
--/
-
 namespace Buthe.StageTwo.Opt.OSV5
 
 open Buthe.StageTwo.Opt.OSKernel
 open Buthe.StageTwo.Opt.OSChunked
 open Buthe.StageTwo.Opt.OSV4
 
-/-! ### 1. `128`-Bit Lane-Packed `Q48` Arithmetic (`VB = 2^58`, Zero-Carry / Zero-Borrow) -/
-
 abbrev LANE_W : Nat := 128
-abbrev MASK128 : Nat := 340282366920938463463374607431768211455       -- `2^128 - 1`
-abbrev MASK80 : Nat := 1208925819614629174706175                      -- `2^80 - 1`
-abbrev MASK64 : Nat := 18446744073709551615                           -- `2^64 - 1`
-abbrev MASK37_HI : Nat := Nat.sub MASK128 137438953471                -- `(2^128 - 1) - (2^37 - 1)`
-abbrev VB : Nat := 288230376151711744                                 -- `2^58 = 1024 * Q48`
-abbrev B48_SUB_VB : Nat := 864691128455135232                         -- `B48 - VB = 3 * 2^58`
-abbrev Q30_DIFF : Nat := 1030792151040                                -- `(VB >>> 18) - KRON_BA = 2^40 - 2^36`
+abbrev MASK128 : Nat := 340282366920938463463374607431768211455
+abbrev MASK80 : Nat := 1208925819614629174706175
+abbrev MASK64 : Nat := 18446744073709551615
+abbrev MASK37_HI : Nat := Nat.sub MASK128 137438953471
+abbrev VB : Nat := 288230376151711744
+abbrev B48_SUB_VB : Nat := 864691128455135232
+abbrev Q30_DIFF : Nat := 1030792151040
 
 def onesLanes (L : Nat) : Nat :=
   Nat.div (Nat.sub (Nat.shiftLeft 1 (Nat.mul LANE_W L)) 1) MASK128
 
--- Precomputed constants for `L ∈ {2, 4, 8, 16, 32}` (evaluated once, NEVER in hot loop!)
 def ONES2  : Nat := onesLanes 2
 def ONES4  : Nat := onesLanes 4
 def ONES8  : Nat := onesLanes 8
@@ -85,8 +62,6 @@ def ROT1_VEC16 : Nat :=
 @[inline] def vecSub (biasL a b : Nat) : Nat :=
   Nat.sub (Nat.add a biasL) b
 
-/-- Scale all `L` lanes simultaneously by signed scalar `(sNeg, sMag)` (`0 ≤ sMag ≤ 2 * Q48`).
-    Uses exact identity `(VB * sMag) >>> 48 = sMag <<< 10` (ZERO bias rounding error!). -/
 @[inline] def vecScaleS (mask80 onesL a : Nat) (sNeg : Bool) (sMag : Nat) : Nat :=
   let q := Nat.land (Nat.shiftRight (Nat.mul a sMag) 48) mask80
   let biasAdj := Nat.shiftLeft sMag 10
@@ -97,7 +72,6 @@ def ROT1_VEC16 : Nat :=
   else
     Nat.sub q (Nat.mul onesL (Nat.sub biasAdj VB))
 
-/-- Karatsuba complex multiply of `L`-lane vector `(vRe, vIm)` by scalar `c : CN48` (`3` vector muls). -/
 @[inline] def vecCMul (mask80 onesL biasL vRe vIm : Nat) (c : CN48) : Nat × Nat :=
   let reNeg := Nat.blt c.re B48
   let reMag := if reNeg then Nat.sub B48 c.re else Nat.sub c.re B48
@@ -111,12 +85,8 @@ def ROT1_VEC16 : Nat :=
   let p3 := vecScaleS mask80 onesL (vecAdd biasL vRe vIm) sumNeg sumMag
   (vecSub biasL p1 p2, vecSub biasL (vecSub biasL p3 p1) p2)
 
-/-! ### 2. Pure-`Init` Lane-Isolation Soundness Lemmas (Zero Cross-Lane Carry/Borrow) -/
-
-/-- Extract lane `j` (`128`-bit base) from a packed `Nat`. -/
 def getLane (j v : Nat) : Nat := (v / 2 ^ (128 * j)) % 2 ^ 128
 
-/-- Adding two lane-packed numbers preserves each lane independently whenever every lane sum `< 2^128`. -/
 theorem getLane_add_of_lt {a b : Nat}
     (h : ∀ j, getLane j a + getLane j b < 2 ^ 128) :
     ∀ j, getLane j (a + b) = getLane j a + getLane j b := by
@@ -140,7 +110,6 @@ theorem getLane_add_of_lt {a b : Nat}
   rw [hdiv j, Nat.add_mod]
   exact Nat.mod_eq_of_lt (h j)
 
-/-- Multiplying a lane-packed number by scalar `c` preserves each lane whenever `getLane j a * c < 2^128`. -/
 theorem getLane_mul_of_lt {a c : Nat}
     (h : ∀ j, getLane j a * c < 2 ^ 128) :
     ∀ j, getLane j (a * c) = getLane j a * c := by
@@ -171,9 +140,6 @@ theorem getLane_mul_of_lt {a c : Nat}
   rw [hdiv j, hmulSplit (a / 2 ^ (128 * j)), Nat.mul_add_mod_self_right]
   exact Nat.mod_eq_of_lt (h j)
 
-/-- Carry-free subtraction certificate: if `ar + biasDiff = raw` and every lane `j` satisfies
-    `getLane j ar + getLane j biasDiff < 2^128`, then every lane satisfies
-    `getLane j raw = getLane j ar + getLane j biasDiff` (zero cross-lane borrow!). -/
 theorem getLane_sub_cert {ar biasDiff raw : Nat}
     (heq : ar + biasDiff = raw)
     (hlt : ∀ j, getLane j ar + getLane j biasDiff < 2 ^ 128) :
@@ -182,9 +148,6 @@ theorem getLane_sub_cert {ar biasDiff raw : Nat}
   rw [← heq]
   exact getLane_add_of_lt hlt j
 
-/-! ### 3. Shared `BinAccV5` & Binary-Doubling Phase Generators (`B = 8` and `B = 16`) -/
-
-/-- `7`-order packed Taylor accumulator storing all `2B` (`re` + `im`) window lanes in `7` `Nat`s! -/
 structure BinAccV5 where
   v0 : Nat
   v1 : Nat
@@ -197,8 +160,6 @@ structure BinAccV5 where
 def BinAccV5.zero8 : BinAccV5 := ⟨BIAS16, BIAS16, BIAS16, BIAS16, BIAS16, BIAS16, BIAS16⟩
 def BinAccV5.zero16 : BinAccV5 := ⟨BIAS32, BIAS32, BIAS32, BIAS32, BIAS32, BIAS32, BIAS32⟩
 
-/-- Scale all `L` lanes simultaneously using a pre-hoisted `adjVec` (eliminates `5/6` repeated
-    `Nat.mul onesL adj` calls inside `BinAccV5.addTerm`!). -/
 @[inline] def vecScaleHoisted (mask80 a sMag adjVec : Nat) (sNeg leBias : Bool) : Nat :=
   let q := Nat.land (Nat.shiftRight (Nat.mul a sMag) 48) mask80
   if sNeg then Nat.sub adjVec q
@@ -235,8 +196,6 @@ def BinAccV5.zero16 : BinAccV5 := ⟨BIAS32, BIAS32, BIAS32, BIAS32, BIAS32, BIA
    vecAdd BIAS32 b.v3 a3, vecAdd BIAS32 b.v4 a4, vecAdd BIAS32 b.v5 a5,
    vecAdd BIAS32 b.v6 a6⟩
 
-/-- Generate `16`-lane (`8` real + `8` imag) rotation vector for `B = 8` consecutive windows
-    using just `2` `cosSinNeg48` calls + `3` binary-doubling steps! -/
 @[inline] def directFreqEntryV5_8 (tc0Num wStepNum tShift n prevLg prevSqrt : Nat) :
     Option (Nat × Nat × Nat) :=
   if Nat.beq n 1 then some (0, ROT1_VEC8, Nat.shiftLeft 1 48)
@@ -263,8 +222,6 @@ def BinAccV5.zero16 : BinAccV5 := ⟨BIAS32, BIAS32, BIAS32, BIAS32, BIAS32, BIA
           let i8 := Nat.add i4 (Nat.shiftLeft i4' 512)
           some (lg, Nat.add r8 (Nat.shiftLeft i8 1024), s)
 
-/-- Generate `32`-lane (`16` real + `16` imag) rotation vector for `B = 16` consecutive windows
-    using just `2` `cosSinNeg48` calls + `4` binary-doubling steps! -/
 @[inline] def directFreqEntryV5_16 (tc0Num wStepNum tShift n prevLg prevSqrt : Nat) :
     Option (Nat × Nat × Nat) :=
   if Nat.beq n 1 then some (0, ROT1_VEC16, Nat.shiftLeft 1 48)
@@ -295,8 +252,6 @@ def BinAccV5.zero16 : BinAccV5 := ⟨BIAS32, BIAS32, BIAS32, BIAS32, BIAS32, BIA
             let r16 := Nat.add r8 (Nat.shiftLeft r8' 1024)
             let i16 := Nat.add i8 (Nat.shiftLeft i8' 1024)
             some (lg, Nat.add r16 (Nat.shiftLeft i16 2048), s)
-
-/-! ### 4. `B = 8` Multi-Window Streaming Packer, Chunked Sieve & `PackBundle` Extractor -/
 
 structure OrderPack8 where
   c0 : Nat
@@ -339,8 +294,6 @@ def OrderPack8.empty : OrderPack8 :=
     rev4 := Nat.add st.c4 zCh :: st.rev4, rev5 := Nat.add st.c5 zCh :: st.rev5,
     rev6 := Nat.add st.c6 zCh :: st.rev6, rev7 := Nat.add st.c7 zCh :: st.rev7 }
 
-/-- Multiply all `8` windows' bin value `v` by `pre`, verify all `8` `Q30` range bounds in parallel,
-    pack `slotVec = ar + (ai <<< 88)` (`125 < 128` bits/lane!), and update `OrderPack8`. -/
 @[inline] def OrderPack8.pushBin (st : OrderPack8) (sh zCh : Nat) (flush : Bool)
     (v : Nat) (pre : CN48) : Option OrderPack8 :=
   let vIm := Nat.shiftRight v 1024
@@ -454,7 +407,6 @@ def PackBundleV5_8.commitBin (pb : PackBundleV5_8) (beta96 : Nat) (step2Neg : CN
              st0 := s0, st1 := s1, st2 := s2, st3 := s3, st4 := s4, st5 := s5, st6 := s6 }
   | _, _, _, _, _, _, _ => none
 
-/-- Deferred empty bin: ZERO touches to `st0..st6` for 63 of 64 bins! -/
 def PackBundleV5_8.commitZero (pb : PackBundleV5_8) (beta96 : Nat) (step2Neg : CN48) : PackBundleV5_8 :=
   let flush := Nat.beq pb.slotInChunk 63
   let zCh' := Nat.add pb.zeroChunk (Nat.shiftLeft ZERO_A_SLOT pb.shInChunk)
@@ -550,8 +502,6 @@ def extractOrder8 (w zCh zBins l1Bound : Nat) (st : OrderPack8) : OrderPackState
   let zBias := Nat.mul zBins KRON_BA
   ⟨Nat.add cw zCh, rw, Nat.add (laneAt w st.sumReVec) zBias, Nat.add (laneAt w st.sumImVec) zBias, l1Bound⟩
 
-/-- Extract standard `PackBundle` for window `w ∈ {0..7}` directly compatible with `checkOSWindowWithCore`!
-    Uses conservative universal `L¹` bound `3 * (√ν + 1) * 2^30` (`≥ true l1A` by triangle inequality). -/
 def extractPackBundle8 (ν w : Nat) (pb : PackBundleV5_8) : PackBundle :=
   let l1Bound := Nat.shiftLeft (Nat.mul 3 (Nat.add (Nat.sqrt ν) 1)) 30
   { kIdx := pb.kIdx, slotInChunk := pb.slotInChunk, shInChunk := pb.shInChunk,
@@ -564,8 +514,6 @@ def extractPackBundle8 (ν w : Nat) (pb : PackBundleV5_8) : PackBundle :=
     st5 := extractOrder8 w pb.zeroChunk pb.zeroBins l1Bound pb.st5,
     st6 := extractOrder8 w pb.zeroChunk pb.zeroBins l1Bound pb.st6,
     st7 := .empty }
-
-/-! ### 5. Fast Pure-`Nat` Boolean Checkers for `B = 8` -/
 
 def binAccV5Beq (a b : BinAccV5) : Bool :=
   Nat.beq a.v0 b.v0 && Nat.beq a.v1 b.v1 && Nat.beq a.v2 b.v2 && Nat.beq a.v3 b.v3 &&
@@ -600,8 +548,6 @@ def checkSieveFinishV5_8 (beta96 : Nat) (step2Neg : CN48) (stIn : SieveStateV5_8
   match sieveFinishV5_8 beta96 step2Neg stIn with
   | none => false
   | some pb => packBundleV5_8Beq pb pbOut
-
-/-! ### 6. `B = 16` Multi-Window Streaming Packer, Chunked Sieve & `PackBundle` Extractor -/
 
 structure OrderPack16 where
   lo : OrderPack8

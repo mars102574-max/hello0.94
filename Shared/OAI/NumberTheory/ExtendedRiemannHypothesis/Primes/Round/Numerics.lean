@@ -2,45 +2,23 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale
 
-/-!
-Parameters for finite sampling at prime scale `X = m² b^100` and period `B`.
-
-* Sample: relevant primes in `[X/b², X b²]`. Size at most `U = X b²`; log separation
-  at least `1/U`; individual weight at most `M = b³/X`.
-* Mesh: `n = X b^4` cells, log-trim `δ = 1/m^32`. Width smaller than sample separation,
-  so the score in a lifted cell (sum of weights on that cell) is still bounded by `M`.
-* Hoeffding step: exponential tilt `m`, error `(b/m)/2`. We have `n (m M)^2 = b^(-90)`,
-  so the error contributes `b/2` to the exponent against a negligible second moment cost
-  and `O(log m)` log-cardinality of the net.
-
-We collect numerical requirements and check monomial comparisons by logging both sides.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round
 
 open Real Filter
 
-/-- Requirements of the finite sampling argument. -/
 public structure Fits (B b m U M n δ : ℝ) : Prop where
   one_lt : 1 < b
   m_pos : 0 < m
   n_pos : 0 < n
   trim_pos : 0 < δ
-  -- to ensure the weight bound
   log_bound : log U ≤ b
-  -- periods and lifts
   window : 4 * B ≤ log b
-  -- width narrower than sample spacing
   width : 2 * (B / n) < 1 / U
-  -- deterministic dispersion of boundary losses
   spaced : 6 * δ < 1 / U
   room : n * (U * U) * (18 * δ) ≤ (B / n / 2) / n
-  -- Hoeffding and net
   tilt : m * M ≤ 1
   union_bd : 2 * log b / δ + 1 ≤ exp (m * (b / m / 2) - n * (m * M) ^ 2)
-  -- combined boundary and Lipschitz error
   errors : 2 * log b / B * M + U * (M * (2 * (B / n))) ≤ b / m / 2
-  -- bands
   count : n ≤ m ^ 100
   small : 2 * δ < B / n / 2
   buffer : 1 / m ^ 100 < δ * (1 / b)

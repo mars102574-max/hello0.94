@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Schanuel.ThermalPrice.Move
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 
-/-!
-## Bridge theorem and its height input
--/
-
 @[expose] public section
 noncomputable section
 
@@ -18,13 +14,10 @@ open scoped Classical Matrix
 
 open scoped BigOperators
 
-/-- Dyadic smallness, using integral levels. -/
 def DyadicNormBound {F X : Type} [Field F] (E : X → F) (b : ℝ) : Prop :=
   ∃ (k : ℤ) (d : ℕ), Odd d ∧ (2 : ℝ) ^ (-k) ≤ b ∧
     ∀ i, IsIntegral ℤ (E i * 2 ^ (-k) * d : F)
 
-/-- Height input: simultaneous archimedean and dyadic obstruction,
-with natural log rates. -/
 def Height (K : Subfield ℂ) [NumberField K] (v : Profile) : Prop :=
   ∀ {X : Type} [Fintype X] [Nonempty X] (L : Layout Plane X) (T : X → K), T ≠ 0 →
     (∀ i, IsIntegral ℤ (T i)) →
@@ -51,7 +44,6 @@ def Bridge (K : Subfield ℂ) [NumberField K] (v : Profile) : Prop :=
       2 * ice v L' (K.subtype ∘ T) - ice v L (K.subtype ∘ T) + r ≤
         (∑ σ : K →+* ℂ, (P σ).log L (σ ∘ T)) / Fintype.card (K →+* ℂ)
 
-/-- Assembly: the Archimedean bridge inequality on each integral test. -/
 def BridgeBound : Prop :=
   ∀ (K : Subfield ℂ) [NumberField K], Complex.I ∈ K →
     ∀ (v : Profile), v.Tight → Stable v → Height K v → Bridge K v

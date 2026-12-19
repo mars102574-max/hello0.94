@@ -3,12 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Adele.Ideal
 public import OAI.NumberTheory.Transcendence.Arith.Place.LocalGlobal
 
-/-!
-# Global norms and Galois groups
-
-Diagonal compatibility for idele norms; norm by product over the group.
--/
-
 @[expose] public section
 noncomputable section
 

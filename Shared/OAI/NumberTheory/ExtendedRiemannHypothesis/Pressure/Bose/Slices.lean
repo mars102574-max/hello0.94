@@ -3,26 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Shared.MvPolynomial.Hasse
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Split
 
-/-!
-# Translating a block of variables
-
-We derive the coefficient identity for Bose row translation.
-Slice a series in variables `X ⊕ Y` by `Y`-degree. Each slice is a
-monomial over `K⟦X⟧`. We translate the `Y` variables of each slice and add
-back up (requiring coefficientwise convergence). Coefficients use
-the polynomial Hasse calculus.
-
-* `HasShift` says that the translated slices of a series sum to another
-  series.
-* `HasShift.coeff_formula` is the identity with binomial multipliers.
-* `HasShift.of_poly` is the case of a `Y`-polynomial with arbitrary shifts.
-* `HasShift.of_continuous` works on any series, given a continuous ring
-  hom realizing the shift (e.g., formal-series substitution).
-
-In applications `K` will have the discrete topology here, regardless
-of any analytic prices; the resulting coefficient sums are finite.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -34,12 +14,10 @@ open OAI.NumberTheory.ExtendedRiemannHypothesis.SeriesBlocks
 
 variable {K X Y : Type} [CommSemiring K]
 
-/-- Include `Y`-polynomials into series. -/
 def embed :
     MvPolynomial Y (MvPowerSeries X K) →+* MvPowerSeries (X ⊕ Y) K :=
   sumEquivRight.symm.toAlgHom.toRingHom.comp MvPolynomial.coeToMvPowerSeries.ringHom
 
-/-- Coefficient series at given `Y` degree. -/
 def slice (F : MvPowerSeries (X ⊕ Y) K) (e : Y →₀ ℕ) : MvPowerSeries X K :=
   coeff e (sumEquivRight F)
 
@@ -85,7 +63,6 @@ lemma hasSum_slice (F : MvPowerSeries (X ⊕ Y) K) :
   rw [show coeff d (slice F e) = f e by simp [f]]
   exact hasSum_single (f := f) e fun n hn => by simp [f, hn]
 
-/-- Translate slice-by-slice. -/
 def HasShift (a : Y → MvPowerSeries X K) (F G : MvPowerSeries (X ⊕ Y) K) : Prop :=
   HasSum (fun e =>
     embed (MvPolynomial.translate a (MvPolynomial.monomial e (slice F e)))) G
@@ -117,8 +94,6 @@ lemma of_continuous (f : MvPowerSeries (X ⊕ Y) K →+* MvPowerSeries (X ⊕ Y)
       simp only [map_mul, i, MvPolynomial.translate_X, map_add, embed_X, embed_C, hx, add_comm]
   exact ((hasSum_slice F).map f hf).congr_fun fun _ => h _
 
-/-- A branch with index `j` requests an extra multiplier and extra row
-degrees directly on the *untranslated* series. -/
 lemma coeff_formula {F G : MvPowerSeries (X ⊕ Y) K} (h : HasShift a F G)
     (d : X →₀ ℕ) (e : Y →₀ ℕ) :
     HasSum (fun j =>
@@ -127,7 +102,6 @@ lemma coeff_formula {F G : MvPowerSeries (X ⊕ Y) K} (h : HasShift a F G)
   have hs := hasSum_iff_hasSum_coeff.mp h (d.sumElim e)
   simp only [coeff_flat, slice_embed, MvPolynomial.coeff_translate_monomial] at hs
   simp only [coeff_flat, slice_mul_rename]
-  -- discard terms indexed by degrees not dominating e
   refine (((add_right_injective e).hasSum_iff ?_).mpr hs).congr_fun (fun j => ?_)
   · intro i hi
     have hle : ¬ e ≤ i := fun h => hi ⟨i - e, add_tsub_cancel_of_le h⟩

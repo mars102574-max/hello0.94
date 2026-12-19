@@ -1,8 +1,6 @@
 import Psi094.RS.Numeric
 import Psi094.RS.Radii
 
-/-! Evaluate the entire correction at a dyadic approximation to the
-fractional part. This step introduces no powers with real exponent. -/
 namespace Psi094.RS.Horner
 open Real Zeta.RiemannSiegel
 set_option autoImplicit false
@@ -67,4 +65,3 @@ theorem as_full {T : ℝ} (ht : 0 < T) (hp : p = Real.sqrt T - ν) :
 #print axioms as_full
 end
 end Psi094.RS.Horner
-

@@ -4,8 +4,6 @@ import OAI.LinearAlgebra.SpectralBooks.PatchPullback
 import OAI.LinearAlgebra.SpectralBooks.CenteredFlatLaw
 import Mathlib.Data.Finset.Preimage
 
-/-! # The flat diagonal law on an arbitrary convex Euclidean patch -/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -18,8 +16,6 @@ universe u
 variable {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-/-- On every convex Euclidean patch satisfying the diagonal price laws, the
-price of a nonempty finite configuration equals its normalized Gaussian mean width. -/
 theorem flatDiagonalLaw {C : Set E} {δ : Finset E → ℝ} (H : DiagonalPriceLawsOn C δ)
     (hC : Convex ℝ C) (S : Finset E) (hS : S.Nonempty) (hSC : (S : Set E) ⊆ C) :
     δ S = meanWidth S hS := by

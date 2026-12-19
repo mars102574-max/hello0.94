@@ -2,12 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Placement
 
-/-!
-# Explicit wiring
-
-Spell out the restrictions via equating labels, not just existence.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -20,16 +14,12 @@ open scoped Classical
 
 variable {K S I J X : Type} [Field K]
 
-/-- Restriction with specified tensor of matrix entries. -/
 def Wiring.Couples (x y : Raw K S) (k : x.X × y.X → K) : Prop :=
   (x.lay.prod y.lay).Pure k ∧ ∀ o, y.val o = ∑ᶠ i, x.val i * k (i,o)
 
-/-- In a component meeting f. -/
 def Wiring.Linked (f : I → S) (a b : J → S) (s : S) : Prop :=
   ∀ c : Set S, (∀ i, f i ∈ c) → (∀ j, a j ∈ c ↔ b j ∈ c) → s ∈ c
 
-/-- Equate incident labels. For disconnected graphs set unused
-components to a fixed symbol. -/
 def Wiring.Vertex (f : I → S) (a b : J → S) (d : X)
     (p : (J → X × X) × (I → X)) (s : S) : Prop :=
   ∃ x : X, (¬ Wiring.Linked f a b s → x = d) ∧

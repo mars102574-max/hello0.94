@@ -18,33 +18,13 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.MeasureTheory.Integral.CurveIntegral.Poincare
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
-/-!
-# A holomorphic branch of `log Γ` on the right half-plane
-
-A holomorphic branch of `log Γ` on `{z : ℂ | 0 < z.re}`, which mathlib does not provide.
-
-## Main definitions
-
-* `Complex.logGamma`: the holomorphic branch of `log Γ` on `{z : ℂ | 0 < z.re}`, normalised so
-  that `logGamma 1 = 0`.
-
-## Main results
-
-* `Complex.hasDerivAt_logGamma`: `(log Γ)' = digamma` on the right half-plane;
-* `Complex.cexp_logGamma`: `exp (log Γ w) = Γ w`;
-* `Complex.logGamma_ofReal`: on the positive real axis it agrees with `Real.log (Real.Gamma x)`;
-* `Complex.logGamma_add_one`: the functional equation `log Γ (z+1) = Log z + log Γ z`;
-* `Complex.logGamma_eq_sub_sum_log_add`: the exact integer shift.
--/
 @[expose] public section
-
 
 open Filter Topology Set
 open scoped ComplexConjugate Real Nat
 
 namespace Complex
 
-/-- An (arbitrary) holomorphic primitive of `Complex.digamma` on the right half-plane. -/
 noncomputable def logGammaAux : ℂ → ℂ :=
   Classical.choose (Convex.exists_forall_hasDerivWithinAt (convex_halfSpace_re_gt 0)
     differentiableOn_digamma_re_pos)
@@ -54,21 +34,16 @@ private lemma logGammaAux_hasDerivWithinAt {w : ℂ} (hw : 0 < w.re) :
   Classical.choose_spec (Convex.exists_forall_hasDerivWithinAt (convex_halfSpace_re_gt 0)
     differentiableOn_digamma_re_pos) w hw
 
-/-- The holomorphic branch of `log Γ` on the right half-plane `{z : ℂ | 0 < z.re}`, normalised so
-that `logGamma 1 = 0`. -/
 noncomputable def logGamma (w : ℂ) : ℂ := logGammaAux w - logGammaAux 1
 
-/-- The branch is normalised: `log Γ 1 = 0`. -/
 @[simp]
 theorem logGamma_one : logGamma 1 = 0 := sub_self _
 
-/-- The defining property of the branch: its derivative is the digamma function. -/
 theorem hasDerivAt_logGamma {w : ℂ} (hw : 0 < w.re) :
     HasDerivAt logGamma (Complex.digamma w) w :=
   ((logGammaAux_hasDerivWithinAt hw).hasDerivAt ((isOpen_re_gt 0).mem_nhds hw)).sub_const
     (logGammaAux 1)
 
-/-- `exp (log Γ w) = Γ w` on the right half-plane. -/
 theorem cexp_logGamma {w : ℂ} (hw : 0 < w.re) :
     Complex.exp (logGamma w) = Complex.Gamma w := by
   have hf : DifferentiableOn ℂ (fun z ↦ Complex.exp (logGamma z)) {z : ℂ | 0 < z.re} :=
@@ -90,7 +65,6 @@ theorem cexp_logGamma {w : ℂ} (hw : 0 < w.re) :
       using (hce (by simp : (1 : ℂ) ∈ {z : ℂ | 0 < z.re})).symm
   simpa [Pi.smul_apply, smul_eq_mul, hc1] using hce (show w ∈ {z : ℂ | 0 < z.re} from hw)
 
-/-- The digamma function commutes with complex conjugation, on all of `ℂ`. -/
 theorem digamma_conj (s : ℂ) :
     Complex.digamma (conj s) = conj (Complex.digamma s) := by
   have hΓeq : (conj ∘ Complex.Gamma ∘ conj) = Complex.Gamma := by
@@ -100,7 +74,6 @@ theorem digamma_conj (s : ℂ) :
       conj ∘ deriv Complex.Gamma ∘ conj = deriv Complex.Gamma) s)
   rw [Complex.digamma_def, logDeriv_apply, logDeriv_apply, hderiv, Complex.Gamma_conj, map_div₀]
 
-/-- On the positive real axis the branch is real-valued. -/
 theorem logGamma_im_ofReal {x : ℝ} (hx : 0 < x) :
     (logGamma (x : ℂ)).im = 0 := by
   have hψderiv : ∀ t ∈ Ioi (0 : ℝ),
@@ -120,7 +93,6 @@ theorem logGamma_im_ofReal {x : ℝ} (hx : 0 < x) :
     (fun u hu ↦ (hψderiv u hu).differentiableAt.differentiableWithinAt)
     (fun u hu ↦ (hψderiv u hu).deriv) hx (mem_Ioi.mpr one_pos)
 
-/-- The branch agrees with the real `log Γ` on the positive real axis. -/
 theorem logGamma_ofReal {x : ℝ} (hx : 0 < x) :
     logGamma (x : ℂ) = (Real.log (Real.Gamma x) : ℂ) := by
   have hre : Complex.exp (logGamma (x : ℂ)) = (Real.Gamma x : ℂ) := by
@@ -132,15 +104,12 @@ theorem logGamma_ofReal {x : ℝ} (hx : 0 < x) :
     rw [← Complex.ofReal_injective hre, Real.log_exp]
   rw [hreal, hlog]
 
-/-- Functional equation of the branch: `log Γ (z + 1) = Log z + log Γ z` for `Re z > 0`, where
-`Log` is the principal complex logarithm. -/
 theorem logGamma_add_one {z : ℂ} (hz : 0 < z.re) :
     logGamma (z + 1) = Complex.log z + logGamma z := by
   set S : Set ℂ := {w : ℂ | 0 < w.re} with hS
   set k : ℂ → ℂ := fun v ↦ logGamma (v + 1) - Complex.log v - logGamma v with hk
   have hopen : IsOpen S := isOpen_re_gt 0
   have hpre : IsPreconnected S := isPreconnected_re_pos
-  -- the difference `k` has vanishing derivative on the right half-plane
   have hderiv : ∀ w ∈ S, HasDerivAt k 0 w := by
     intro w hw
     have hw' : (0 : ℝ) < w.re := hw
@@ -170,8 +139,6 @@ theorem logGamma_add_one {z : ℂ} (hz : 0 < z.re) :
   simp only [hk] at hconst
   linear_combination hconst
 
-/-- Exact integer shift of the branch. For `Re w > 0` and `N : ℕ`,
-`log Γ w = log Γ (w + N) - ∑_{j=0}^{N-1} Log (w + j)`. -/
 theorem logGamma_eq_sub_sum_log_add {w : ℂ} (hw : 0 < w.re) (N : ℕ) :
     logGamma w
       = logGamma (w + N) - ∑ j ∈ Finset.range N, Complex.log (w + j) := by

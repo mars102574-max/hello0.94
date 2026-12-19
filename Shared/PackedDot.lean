@@ -9,8 +9,6 @@ namespace Buthe.StageTwo.FastStage2
 set_option maxRecDepth 8192
 open Complex Finset Native Enclosure DirichletInterpolation SharedBand HighEndpoint ZetaWindow
 
-/-! ### Kronecker Signed Fixed-Point Dot Product -/
-
 def listSumInt : List Int → Int
   | [] => 0
   | x :: xs => x + listSumInt xs
@@ -23,7 +21,6 @@ theorem listSumInt_eq_sum (xs : List Int) :
     simp only [listSumInt, List.length_cons, sum_range_succ', List.getD_cons_zero,
       List.getD_cons_succ, ih, add_comm]
 
-/-- Evaluate `∑ i < K, c_i * w_i` on dyadic grid using 3 Kronecker `Nat.mul`s. -/
 @[inline] def kronDotEval (bits S K Bc Bw : Nat)
     (cShiftPacked cAbsPacked cRadPacked : Nat) (cSum : Int)
     (wShiftRev wAbsPlusRadRev wRadRev : Nat) (wSum : Int) : Fx :=
@@ -175,8 +172,6 @@ theorem kronDotEval_encloses {bits S K Bc Bw : Nat}
   · change (D >>> bits).natAbs ≤ (((D >>> bits).natAbs >>> bits) + 1) * (2^bits : Nat)
     simpa only [Nat.shiftRight_eq_div_pow] using
       (Fx.le_div_add_one_mul (D >>> bits).natAbs (b := 2^bits) (Nat.two_pow_pos bits))
-
-
 
 structure CoeffVector where
   shifted : Nat

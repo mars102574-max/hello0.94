@@ -127,7 +127,6 @@ def sample {k : ℕ} (hk : 0 < k) : Traj S m →* Traj S m where
 @[simp] lemma sample_atN {k : ℕ} (hk : 0 < k) (x : Traj S m) (n) :
     (sample hk x).atN n = x.atN (n / k) := rfl
 
-/-- Change mode of trajectory from modular to strict (more objects allowed). -/
 def lift : Traj S .mod →* Traj S .strict where
   toFun x := {
     atN := x.atN
@@ -140,8 +139,6 @@ def lift : Traj S .mod →* Traj S .strict where
 
 end Traj
 
-/-- Transaction (simulation) preorder: arbitrarily high precision rate
-and low entropy rate. -/
 def Tx (x y : Traj S m) : Prop :=
   ∀ p d, 0 < d → Run m p d x.atN y.atN
 
@@ -196,10 +193,7 @@ lemma Tx.drop [Fintype S] [Nonempty S]
   refine (htx (p + 1) _ hd').compose (z * y).bound (fun q => ?_)
   simpa only [one_mul] using! (Run.expand (p := q) hb).mul _ y.allowed
 
-/-! ### Individual objects and units -/
-
 open Classical in
-/-- Powers trajectory. Defaults to one for disallowed objects. -/
 def ray (m : Mode) (a : Obj S) : Traj S m :=
   if ha : a.Allowed m then
     ⟨(fun n => {a ^ n}), (fun _ => Set.singleton_nonempty _),
@@ -265,10 +259,6 @@ lemma star_unit [Fintype S] (s : S) :
 section Finite
 variable [Fintype S] [Nonempty S]
 
-/-! ### Root-stable comparison -/
-
-/-- The two directions of stability under sampling at n/k and taking kth power.
-We need one direction for each side of the desired comparison. -/
 structure Stable (x : Traj S m) : Prop where
   entry {k : ℕ} (hk : 0 < k) : Tx x (Traj.sample hk (x ^ k))
   exit {k : ℕ} (hk : 0 < k) : Tx (Traj.sample hk (x ^ k)) x
@@ -296,8 +286,6 @@ theorem Stable.compare (hx : Stable x) (hy : Stable y)
   exact (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.le_succ _))).trans
     (Nat.mul_div_le n (M * j))
 
-/-! ### Price extensions -/
-
 lemma IsPrice.extend_strict {v : Traj S .mod → ℝ} (hv : IsPrice Tx v) :
     ∃ w, IsPrice Tx w ∧ ∀ x, w (Traj.lift x) = v x := by
   let s := Classical.arbitrary S
@@ -308,7 +296,6 @@ lemma IsPrice.extend_strict {v : Traj S .mod → ℝ} (hv : IsPrice Tx v) :
 
 end Finite
 
-/-- Relocate sites; choice of where they go can depend on the object in the menu. -/
 def Moves (f : S → S') (u : Traj S' m) (x : Traj S m) : Prop :=
   ∀ n a, a ∈ u.atN n → ∃ g, g ∘ f = id ∧ Obj.map g a ∈ x.atN n
 
@@ -354,8 +341,6 @@ lemma IsPrice.comap {v : Traj S' m → ℝ} (hv : IsPrice Tx v) (f : S → S') :
   mono h := hv.mono (h.map f)
   mul x y := by rw [map_mul, hv.mul]
   sup x y := by rw [Traj.map_sup, hv.sup]
-
-/-! ### Baskets -/
 
 structure Basket (S : Type) (m : Mode) (I : Type) where
   letter : I → Obj S
@@ -406,7 +391,6 @@ lemma pack_dvd {p q} (h : p ≤ q) : b.pack p ∣ b.pack q :=
 def menu (c : ℝ) : Set (Obj S) :=
   {x | ∃ p, b.cost p ≤ c ∧ b.pack p = x}
 
-/-- One kind of letter. -/
 lemma pow_mem (i) (k : ℕ) {c : ℝ} (h : k * b.weight i ≤ c) :
     b.letter i ^ k ∈ b.menu c := by
   classical
@@ -451,7 +435,6 @@ lemma word_mem {J : Type} (s : Finset J) (f : J → I) :
     rw [← pow_one (b.letter (f j))]
     exact b.pow_mem _ _ (by simp)
 
-/-- Each multiplicity is linear in the budget. -/
 lemma counts_bounded : ∃ C : I → ℕ, ∀ (n : ℕ) (p : I → ℕ), b.cost p ≤ n →
     ∀ i, p i ≤ C i * n := by
   choose C hC using fun i => exists_nat_gt (b.weight i)⁻¹
@@ -492,10 +475,6 @@ def asStrict (b : Basket S .mod I) : Basket S .strict I where
 
 lemma traj_asStrict (b : Basket S .mod I) : b.asStrict.traj = Traj.lift b.traj := rfl
 
-/-! #### Stability -/
-
-/-- Pack a larger budget from k copies of a smaller budget, plus fixed overhead.
-We first cut to the k-fold budget and then divide each multiplicity by k. -/
 lemma split_budget (k : ℕ) (hk : 0 < k) (r : ℝ) :
     ∃ z : Obj S, z.Allowed m ∧ ∀ c : ℝ, 0 ≤ c →
       ∀ x ∈ b.menu (k * c + r), ∃ y ∈ b.menu c ^ k, x ∣ y * z := by
@@ -565,12 +544,8 @@ theorem stable : Stable b.traj where
     refine (b.menu_pow _ k).trans (b.menu_mono ?_)
     exact_mod_cast Nat.mul_div_le n k
 
-/-! #### Basket prices -/
-
 variable {v : Traj S m → ℝ}
 
-/-- Individual letter prices are controlled by basket price.
-Taking powered rays and splitting from a powered basket avoids rounding losses. -/
 lemma price_letter_le (hv : IsPrice Tx v) (i) :
     v (ray m (b.letter i)) ≤ b.weight i * v b.traj := by
   refine le_of_amortized (v b.traj) (fun l hl => ?_)
@@ -621,12 +596,6 @@ lemma rounded_pack (n : ℕ) (hn : 0 < n) (c : ℝ)
     exact (Nat.lt_div_mul_add hn).le
 
 omit [Fintype S] [Nonempty S] in
-/-- Basket price is at most a nonnegative bound on the price-to-weight ratio of
-each letter.
-
-We compare basket powers with a *finite* join of rays: at length n we round up to
-multiplicities that are multiples of n; with k copies of the basket to start with,
-the relative cost overhead can be made arbitrarily small. -/
 lemma price_le (hv : IsPrice Tx v) {L : ℝ} (hL : 0 ≤ L)
     (h : ∀ i, v (ray m (b.letter i)) ≤ b.weight i * L) :
     v b.traj ≤ L := by

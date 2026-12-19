@@ -3,13 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Width
 public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 
-/-!
-# Counting by width; injectivity of reduction on width boxes
-
-If a norm is large enough that a difference cannot fit in the ideal,
-the box injects into the quotient.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -32,7 +25,6 @@ lemma WidthLE.absNorm_span_le (hx : WidthLE x h) :
   exact Finset.prod_le_prod₀ (fun v _ => pow_nonneg (apply_nonneg v _) _)
     (fun v _ => pow_le_pow_left₀ (apply_nonneg v _) (hx.place v) _)
 
-/-- Reduction modulo an ideal with sufficiently large norm is injective on a width box. -/
 lemma WidthLE.eq_of_sub_mem (hx : WidthLE x h) (hy : WidthLE y h) {I : Ideal (𝓞 K)}
     (hi : Real.exp (finrank ℚ K * (h + Real.log 2)) < Ideal.absNorm I) (he : x - y ∈ I) :
     x = y := by
@@ -44,7 +36,6 @@ lemma WidthLE.eq_of_sub_mem (hx : WidthLE x h) (hy : WidthLE y h) {I : Ideal (�
     ((Ideal.span_singleton_le_iff_mem I).mpr he))
   exact not_le_of_gt hi ((Nat.cast_le.mpr hle).trans (hx.sub_same hy).absNorm_span_le)
 
-/-- A ring map to `ZMod m` separates integers in a small enough width box. -/
 lemma WidthLE.eq_of_map_eq (hx : WidthLE x h) (hy : WidthLE y h)
     {m : ℕ} (hm : 0 < m) (hl : finrank ℚ K * (h + Real.log 2) < Real.log m)
     (f : 𝓞 K →+* ZMod m) (he : f x = f y) : x = y := by
@@ -88,7 +79,6 @@ instance : Finite (WidthBox K h) := (box_bound K h).1
 
 instance : Nonempty (WidthBox K h) := ⟨0, WidthLE.zero⟩
 
-/-- A field-independent bound per degree. -/
 lemma log_card_widthBox_le (K : Type*) [Field K] [NumberField K] {h : ℝ} (hh : 0 ≤ h) :
     Real.log (Nat.card (WidthBox K h)) ≤ finrank ℚ K * (h + Real.log 3) := by
   rw [Real.log_le_iff_le_exp (Nat.cast_pos.mpr Nat.card_pos), Real.exp_nat_mul, Real.exp_add,

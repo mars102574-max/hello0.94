@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
 
-/-!
-# Operations on bands
-
-Single-interval bands and positive rescaling by division. These are used in
-choosing the frequency bands for low signals.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -19,7 +12,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
 section Single
 variable {a b : ℝ} (ha : 0 < a) (hab : a < b)
 
-/-- Band consisting of a single interval `[a, b]`. -/
 def single (ha : 0 < a) (hab : a < b) : Band where
   intervals := {(a, b)}
   pos := by simpa using ha
@@ -53,7 +45,6 @@ section Div
 
 variable (B : Band) {k : ℝ} (hk : 0 < k)
 
-/-- Band rescaled by division by `k`; set `{x | k * x ∈ B.carrier}`. -/
 def div (hk : 0 < k) : Band where
   intervals := B.intervals.image fun i => (i.1 / k, i.2 / k)
   pos i hi' := by

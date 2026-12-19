@@ -8,9 +8,6 @@ module
 public import Zeta.RiemannSiegel.InnerSharp
 import all Zeta.RiemannSiegel.Saddle
 
-/-! Adapted from the saddle expansion in Zeta.RiemannSiegel.Saddle.
-Keep the factor 1/(1−|u|) for the central part of a large saddle. -/
-
 public section
 open Complex MeasureTheory
 open scoped Real
@@ -46,7 +43,6 @@ theorem small_saddle_linear {t : ℝ} (ht : 0 < t) {x : ℂ}
   have hS0 : S ≠ 0 := hS.ne'
   have hTS : t / (2 * π) = S ^ 2 := (Real.sq_sqrt hT0.le).symm
   have hTS' : ((t / (2 * π) : ℝ) : ℂ) = (S : ℂ) ^ 2 := by rw [hTS]; push_cast; ring
-  -- reparametrise by `u = y/√T`
   set u : ℂ := (x - (S : ℂ)) / (S : ℂ) with hu_def
   have hunorm : ‖u‖ = n / S := by
     rw [hu_def, norm_div, hn, Complex.norm_real, Real.norm_of_nonneg hS.le]
@@ -56,7 +52,6 @@ theorem small_saddle_linear {t : ℝ} (ht : 0 < t) {x : ℂ}
     rw [hu_def]
     field_simp
   have hxu : x = (S : ℂ) * (1 + u) := by linear_combination hxS
-  -- subtracting `P₁(y)/√T` promotes the second-order Taylor polynomial to the third-order one
   have hkey : saddleDiscrepancy t x - saddleLinear (x - (S : ℂ)) / (S : ℂ)
       = -(1 / 2) * (Complex.log (1 + u) - Complex.logTaylor 2 u)
         - 2 * π * I * ((t / (2 * π) : ℝ) : ℂ)
@@ -87,4 +82,3 @@ theorem small_saddle_linear {t : ℝ} (ht : 0 < t) {x : ℂ}
 
 end
 end Zeta.RiemannSiegel
-

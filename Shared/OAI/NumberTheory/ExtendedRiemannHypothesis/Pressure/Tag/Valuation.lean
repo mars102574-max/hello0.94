@@ -5,15 +5,6 @@ public import Mathlib.Algebra.Order.Ring.IsNonarchimedean
 public import Mathlib.Algebra.Order.AbsoluteValue.Basic
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
-/-!
-# Legendre estimates for local comparison
-
-We state the bounds on **logarithmic charges** used in mask exchange. Uniformity
-about which place lies over the prime is important here: the hot price (including
-the absolute value) may vary with `t`, with our control coming entirely from its value
-on the rational integer `p`.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData
@@ -22,8 +13,6 @@ variable {p : ℕ}
 
 section
 variable {K : Type*} [Field K]
-
-/-! ## Restriction of a hot absolute value -/
 
 lemma av_natCast_of_not_dvd (hp : p.Prime) {v : AbsoluteValue K ℝ}
     (hv : IsNonarchimedean v) (hv' : v p < 1) {n : ℕ} (hn : ¬p ∣ n) : v n = 1 := by
@@ -56,9 +45,6 @@ end
 
 variable [hp : Fact p.Prime]
 
-/-! ## Legendre defect -/
-
-/-- The digit sum divided by `p-1`, in charge units. -/
 def defect (p j : ℕ) : ℝ := (j : ℝ) / ((p : ℝ) - 1) - padicValNat p j.factorial
 
 lemma defect_nonneg (j : ℕ) : 0 ≤ defect p j := by
@@ -81,7 +67,6 @@ lemma defect_div (j : ℕ) :
   field_simp [(sub_pos.mpr h).ne']
   linarith
 
-/-- Sub-linearity; no explicit logarithmic estimate needed. -/
 lemma defect_le (ε : ℝ) (hε : 0 < ε) (j : ℕ) :
     defect p j ≤ ε * j + 2 / ε := by
   have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hp.out.two_le
@@ -104,8 +89,6 @@ lemma defect_le (ε : ℝ) (hε : 0 < ε) (j : ℕ) :
       _ ≤ _ := by
         have hk := mul_le_mul_of_nonneg_left hdiv hε.le
         linarith only [hk, (div_lt_iff₀ hε).mp hj]
-
-/-! ## Charges of the roots and exponential -/
 
 variable {R K : Type} [CommRing R] [Field K] (D : LocalData R K p)
 

@@ -3,16 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Quotient
 public import OAI.NumberTheory.Transcendence.Shared.FilterAverage
 
-/-!
-# Character pairing of Artin representations
-
-We extend normalized summation to the infinite compact-group setting;
-the extension only needs to be meaningful on characters of these
-representations. The pairing has its finite-group formula in terms of
-the averaging functional; in particular it is bilinear in characters.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -31,7 +21,6 @@ theorem pair_eq_sum [Fintype G] :
       ∑ g : G, B.character g * A.character g⁻¹ := by
   let : Invertible (Nat.card G : k) := invertibleOfNonzero (Nat.cast_ne_zero.mpr Nat.card_pos.ne')
   exact (A.ρ.card_inv_mul_sum_char_mul_char_eq_finrank B.ρ).symm
-
 
 theorem pair_comm_finite [Finite G] : A.pair B = B.pair A := by
   let := Fintype.ofFinite G
@@ -55,19 +44,14 @@ theorem pair_comm : A.pair B = B.pair A := by
   let N := (A.kernel ⊓ B.kernel).toSubgroup
   erw [← A.pair_quotient B N inf_le_left inf_le_right, pair_comm_finite, pair_quotient]
 
-
 open Filter
 
-/-- Sample average over coset representatives. -/
 def sampleMean (U : OpenNormalSubgroup G) : (G → k) →ₗ[k] k :=
   letI := Fintype.ofFinite (G ⧸ U.toSubgroup)
   (Nat.card (G ⧸ U.toSubgroup) : k)⁻¹ •
     ∑ t : G ⧸ U.toSubgroup, LinearMap.proj (t.out : G)
 
 variable (k G) in
-/-- Average functional, to apply to functions such as characters.
-Use a linear extension of eventual-value; do not expect a canonical
-average on arbitrary functions. -/
 def average : (G → k) →ₗ[k] k :=
   have : Nonempty (OpenNormalSubgroup G) := ⟨(triv k G).kernel⟩
   (filterAverage atBot k).comp (LinearMap.pi sampleMean)
@@ -92,8 +76,6 @@ theorem pair_eq_average :
   rw [← B.character_quotient U.toSubgroup hb, ← A.character_quotient U.toSubgroup ha,
     QuotientGroup.mk_inv, show (t.out : G ⧸ U.toSubgroup) = t from t.out_eq]
 
-
-/-- `A.pairing` is the linear functional recovering multiplicities for A. -/
 def pairing : (G → k) →ₗ[k] k :=
   (average k G).comp (LinearMap.mulRight k (fun g => A.character g⁻¹))
 
@@ -113,7 +95,6 @@ theorem pair_congr_left {A B : Artin k G} (C : Artin k G)
 theorem mult_congr {A B : Artin k G} (h : A.character = B.character) :
     A.mult = B.mult :=
   funext fun _ => pair_congr_right _ h
-
 
 @[simp] theorem pair_dual : A.dual.pair B.dual = A.pair B := by
   apply Nat.cast_injective (R := k)
@@ -139,7 +120,6 @@ theorem pair_tensor :
   funext g
   rw [character_tensor, character_tensor, Pi.mul_apply, Pi.mul_apply, character_dual]
   ac_rfl
-
 
 end Artin
 

@@ -1,9 +1,6 @@
 import Psi094.RS.Horner
 import Psi094.RS.Sinc
 
-/-! Approximate the fourth root factor using the same fractional
-part as the correction. The certificate only needs a floor square
-root and a division on natural numbers. -/
 namespace Psi094.RS.Horner
 open Real
 set_option autoImplicit false
@@ -86,4 +83,3 @@ theorem scale_good {ν m : ℕ} {p : ℝ} (hν : 4 ≤ ν) (h0 : 0 ≤ p)
 #print axioms scale_good
 end
 end Psi094.RS.Horner
-

@@ -1,9 +1,6 @@
 import Psi094.Weight.Smooth
 import Mathlib.Analysis.Real.Pi.Bounds
 
-/-! Rational weights for a full logarithmic sweep. Only the oscillating
-exponential changes with x. The error includes moving to the real axis,
-the tail of the cotangent expansion, and the line-dependent shift. -/
 namespace Psi094.Weight
 open Complex Buthe.Opt.Stage3Bandlimited Buthe.Opt.Stage3BandlimitedFormula
 open scoped Real

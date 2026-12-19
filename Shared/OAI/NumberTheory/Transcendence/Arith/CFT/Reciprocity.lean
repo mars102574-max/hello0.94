@@ -4,10 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.CFT.Descent
 public import OAI.NumberTheory.Transcendence.Arith.CFT.FieldLocal
 public import OAI.NumberTheory.Transcendence.Arith.Local.PointedFrob
 
-/-!
-# Local compatibility and reciprocity
--/
-
 @[expose] public section
 noncomputable section
 

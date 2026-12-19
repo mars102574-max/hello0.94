@@ -11,19 +11,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.BandOps
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Residue
 import OAI.NumberTheory.Transcendence.Arith.Scl
 
-/-!
-# Low signals shared by the jobs
-
-This is the bit decomposition, padding tensor extension and preparation of low
-signals (including price and budget), as in the ERH manuscript. See also
-`Statement`, `Expansion`, `Chunks` in this directory.
-
-Our variant begins with the entries **already** localized; it is the seed
-provider who has split at sector walls. Thus we arrange the wall here as a
-pure overlap bound: regardless of momentum, at most two entries can have
-small support in that direction.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock
@@ -32,8 +19,6 @@ open NumberField Filter OAI.NumberTheory.Transcendence.Tensor Primes
 open scoped Classical
 
 namespace Bits.Build
-
-/-! ### Angular budget -/
 
 private lemma lowOK {X Bit K E : Type} [Fintype X] [Fintype Bit] [Field K] [NumberField K]
     {Q : DigitPrime K} {V : View Plane E} {p : Params} {C u n : ℕ}
@@ -54,9 +39,6 @@ private lemma lowOK {X Bit K E : Type} [Fintype X] [Fintype Bit] [Field K] [Numb
   holds := hholds
   budget := by
     have hz : 2 * p.V ≤ p.Z := by scl unfold [Params.V, Params.Z] only [p.lower]
-    -- Group the costs by (lane, bit, chunk). For fixed such indices, each
-    -- direction contributes for at most two entries by overlap. Summing
-    -- these bounds loses only a further ≤ n * B^4 factor.
     have bound (j) : ∑ a, (L (a, j)).budget ≤ (2 : ℕ) * ((p.m * (u : ℝ) ^ 2) * 2) := by
       refine Low.sum_budget_le _ ?_ (by positivity) (fun a => ?_)
       · intro P
@@ -77,16 +59,12 @@ private lemma lowOK {X Bit K E : Type} [Fintype X] [Fintype Bit] [Field K] [Numb
   inv_s_le k := by scl only [p.lower, hu', hs k]
   card_S_le k := by rw [hS]; scl only [p.lower]
 
-/-! ### Pad tensor -/
-
 variable {K : Type} [Field K] [NumberField K]
 
 private def pads (Q : DigitPrime K) {I : Type} [Finite I] (sites : I → Finset Plane) :
     View Plane (I → ZMod Q.q) :=
   View.pi (fun i => View.copies (sites i) id)
 
--- If the residue recovers the pad coordinate, putting in low copies
--- is simply tensoring with the enhanced pad view instead.
 private lemma pads_withLows {I E : Type} [Finite I] {Q : DigitPrime K} (V : View Plane E)
     (L : I → Low Q (E × (I → ZMod Q.q)))
     (hr : ∀ k e, (L k).res e = e.2 k) :
@@ -98,8 +76,6 @@ private lemma pads_withLows {I E : Type} [Finite I] {Q : DigitPrime K} (V : View
     or_imp, forall_and, and_assoc]
   exact and_congr_right fun _ => and_comm
 
--- Pad prices themselves are sums of widths times log q. The difference
--- due to the extra copies at each destination is exactly the low charge.
 private lemma price {I E : Type} [Fintype I]
     {Q : DigitPrime K} (H : ColdPrice K) (J : ColdPrice (ZMod Q.q)) (L : I → Low Q E) :
     J.center (pads Q (fun k => insert (L k).dest (L k).cell.vertices)) =
@@ -111,8 +87,6 @@ private lemma price {I E : Type} [Fintype I]
     ← Cell.width_hull, ← Cell.width_hull, Cell.hull_insert,
     Cell.hull_vertices, Low.charge_eq, sup_comm]
   ring
-
-/-! ### Width-cost estimates -/
 
 variable {p : Params} {Q : DigitPrime K}
 
@@ -139,10 +113,7 @@ private lemma basic_bounds (hq : Q.C ≤ p.B ∧ Q.c ≤ p.B) {u : ℕ} (hu : p.
 
 end Bits.Build
 
-/-! ### Construction -/
-
 open Bits Build in
-/-- Prepare the bits, pad extension and low signals. -/
 public theorem bits_thm : BitsThm := by
   intro K _ _ Q
   have hlarge : ∀ᶠ B : ℕ in atTop, Q.C ≤ B ∧ Q.c ≤ B := by scl only
@@ -152,7 +123,6 @@ public theorem bits_thm : BitsThm := by
   obtain ⟨hq, ⟨d⟩⟩ := hB₀ p.B hp
   obtain ⟨hv, hu₀, hr, heta, hh₀, hh⟩ := basic_bounds hq hu
   have hq₁ : (1 : ℝ) < Q.q := by exact_mod_cast Q.prime_q.one_lt
-  -- One pad per entry/lane/bit/chunk.
   let I := Idx X n d.Idx p
   let Fresh := I → ZMod Q.q
   let fresh : View Plane Fresh := pads Q (fun k : I => (U k.1).vertices)
@@ -164,7 +134,6 @@ public theorem bits_thm : BitsThm := by
     rw [← (U k.1).convexHull_vertices]
     exact View.HoldsOn.convexHull fun _ hvtx =>
       .actual fun _ _ h => congrArg Q.repOne (h.1.2 k hvtx)
-  -- Mask bit with pad.
   have F (i) := freq_pos p hu₀ i
   have F' (i) := lt_mul_of_one_lt_left (F i) hq₁
   let band (i) := Band.single (F i) (F' i)
@@ -184,7 +153,6 @@ public theorem bits_thm : BitsThm := by
   have res (k e) : (L k).res e = e.2 k := by
     simp only [Low.res, L, pad, Function.comp_apply, map_add, map_mul,
       Q.res_eq_zero.mpr (Q.α_dvd_β hr), zero_mul, zero_add, Q.res_repOne]
-  -- Assemble, applying the pricing and budget lemmas above.
   refine ⟨{
     Fresh := Fresh
     fresh := fresh

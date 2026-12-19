@@ -14,7 +14,6 @@ open scoped Classical
 
 variable {K S X I : Type} [Field K]
 
--- A price for a zero-one mask
 def PriceBound [Finite X] (p : Price K S) (L : Layout S X) (P : X → Prop) (c : ℝ) : Prop :=
   Fits p (lot L (fun x => if P x then (1 : K) else 0)) c
 
@@ -52,7 +51,6 @@ lemma PriceBound.all [Fintype I] {P : I → X → Prop} {c} (h : ∀ i, PriceBou
 
 end
 
--- local-exponential separability with a size bound
 def Tally (L : Layout S X) (f : X → ℤ) (r : ℕ) : Prop :=
   (∀ K : Type, ∀ [Field K], ∀ z : K, z ≠ 0 → L.Pure (fun x => z ^ (f x))) ∧
   ∀ x, |f x| ≤ r
@@ -129,7 +127,6 @@ lemma badge [Finite X] [Infinite K] {u : Finset S} (hf : Tally L f r)
   congr
 
 end Tally
-/-! ## The test -/
 
 variable {A B J : Type}
 abbrev Table (A B J : Type) := (A → J) × (B → J) × (A → J)
@@ -176,7 +173,7 @@ lemma check (r : J) (g : B → J) (u : A → J) :
       exact hm
     have he : ∀ d i, v (u i) d = v (u o) d := by
       apply zero_variance
-      simpa [← hl,hg] using hu -- simp target also
+      simpa [← hl,hg] using hu
     exact ⟨fun j => v.injective (funext fun d => hg d j),
       fun i l => v.injective <| funext fun d => (he d i).trans (he d l).symm⟩
   · rintro ⟨g0,u0⟩
@@ -184,7 +181,6 @@ lemma check (r : J) (g : B → J) (u : A → J) :
     rw [h]
     simp [test,g0]
 
--- Width cost for an equation
 omit [Fintype A] [Fintype B] in
 lemma priced [Infinite K] [Finite X] {L : Layout S X}
     {s : Finset S} (hL : L.supp ⊆ s) (p : Price K S) (C h : ℕ) {f : X → ℤ}

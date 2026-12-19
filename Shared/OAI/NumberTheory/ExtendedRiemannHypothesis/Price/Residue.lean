@@ -5,20 +5,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sampling
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Tangent
 import OAI.NumberTheory.Transcendence.Arith.Place.Value
 
-/-!
-# Reduction inequality from the product formula
-
-For every residue homomorphism, product formula yields a cold price dominating
-a cold price on the residue field along that homomorphism, on integral
-tensors. In fact, we don't need the archimedean estimate here -- only
-the existence of a thermal sample.
-
-See the paper at `r:residue`. For this application we state the bound on
-**globally** integral tensors, which suffices here. The general residue
-price construction in `Price.Tangent` also works with local integral
-lifts.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice
 
 open NumberField OAI.NumberTheory.Transcendence Arith Tensor

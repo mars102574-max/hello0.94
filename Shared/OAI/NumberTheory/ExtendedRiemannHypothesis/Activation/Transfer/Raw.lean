@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Momentum
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 
-/-!
-# Passing from a spectral ring to a virtual spectral algebra
-
-For the transfer argument, we'll obtain spectra initially on a ring. Their zero kernel
-(the ideal of elements with empty last spectrum) need not be trivial. This file isolates
-the quotient step. We'll apply it once, directly on a ring of suitable *sequences* of signals;
-thus we don't have to form an explicit quotient at each ultraproduct index.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Transfer
@@ -21,8 +12,6 @@ open OAI.NumberTheory.Transcendence.Tensor (Plane)
 
 variable {R k L B : Type} [CommRing R] [Field k] {π : R →+* k} {m : ℕ}
 
-/-- Common spectral structure in the compactness argument, both before and after passage to
-the limit. -/
 structure Spectra (π : R →+* k) (L : Type) (m : ℕ) (B : Type) [CommRing B] where
   label : (L → R) →+* B
   spec : ℕ → B → Set Momentum
@@ -64,7 +53,6 @@ lemma spec_sum {ι : Type} (i : ℕ) (t : Finset ι) (f : ι → B)
     · obtain ⟨j, hj, h⟩ := ih h
       exact ⟨j, Finset.mem_insert_of_mem hj, h⟩
 
-/-- Spectra in disjoint sets: summing cannot cause cancellation. -/
 lemma subset_sum_of_disjoint {x y : B}
     (h : Disjoint (s.spec m x) (s.spec m y)) (j : ℕ) :
     s.spec j x ⊆ s.spec j (x + y) := by
@@ -74,15 +62,12 @@ lemma subset_sum_of_disjoint {x y : B}
   exact (hs hx).resolve_right fun hy =>
     Set.disjoint_left.mp h (s.spec_subset_last _ hx) (s.spec_subset_last _ hy)
 
-/-- The product axiom of r:axioms (failure direction). -/
 def Product : Prop :=
   ∀ (i : ℕ) (x y : B) (P : Momentum), P ∈ s.spec i (x * y) →
     ∃ (X Y : Momentum) (a b : ℕ),
       X.SumsTo Y P ∧ X ∈ s.spec (a + 1) x ∧ Y ∈ s.spec (b + 1) y ∧
       a < i ∧ b < i ∧ (X ≠ 0 ∨ Y ≠ 0 → a + b < i)
 
-/-- Components across a cut. We require an additive, scalar-closed relation giving a splitting
-of each ring element; we will get actual linear operators after quotienting. -/
 structure Split (u : Plane) (b : ℝ) where
   rel : B → B → Prop
   add {x y x' y' : B} : rel x y → rel x' y' → rel (x + x') (y + y')
@@ -115,16 +100,6 @@ def Split.reverse (d : s.Split (-u) (-b)) : s.Split u b where
   snd i x y h := by
     rw [add_comm]
     simpa [Momentum.coord_neg] using! d.fst i h
-
-/-! ### Passing to the quotient
-
-The product rule ensures we have a null ideal. We then get a label map from
-`L → k` on the quotient, endowing it with a `k`-algebra structure. Spectra descend
-using the addition rule. Any splitting descends too: the total additive relation
-becomes single-valued on the quotient because a null input has null components
-(by the subset hypotheses); the relation thus supplies linear maps. For most of
-the argument we just assume a ring surjection with the given kernel.
--/
 
 def nullIdeal (h : s.Product) : Ideal B where
   carrier := {x | s.spec m x = ∅}
@@ -274,8 +249,6 @@ private lemma descent (hπ : Function.Surjective π)
 
 omit surj kernel
 
-/-- Descend to the quotient by the ideal of empty last spectrum. Label spectra pass through
-the construction unchanged. -/
 theorem descend (hπ : Function.Surjective π)
     (closed : ∀ i x, IsClosed (s.spec i x)) (prod : s.Product)
     (split : ∀ u b, 0 ≤ b → Nonempty (s.Split u b)) :

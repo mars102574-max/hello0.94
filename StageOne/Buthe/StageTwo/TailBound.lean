@@ -3,8 +3,6 @@ import Buthe.StageTwo.PositiveRational
 
 namespace Buthe.StageTwo.Geometric
 
-/-- Exact finite rational sum of powers of p/q, written with a nonzero
-    denominator q^n. The n=0 case is exactly zero. -/
 def sum (p q : Nat) (qpos : 0 < q) (n : Nat) : PosRat :=
   ⟨q * numerator p q n, q^n, Nat.pow_pos qpos⟩
 
@@ -16,7 +14,6 @@ private theorem mulAssoc (a b c : Nat) : a*b*c = a*(b*c) := by
 private theorem mulDist (a b c : Nat) : (a+b)*c = a*c+b*c := by
   rw [Nat.mul_comm (a+b) c, Nat.mul_add, Nat.mul_comm c a, Nat.mul_comm c b]
 
-/-- Cleared common-denominator addition used when appending one power. -/
 private theorem addStep (q a b d : Nat) :
     (q*(q*a+b))*(d*d) = ((q*a)*d+b*d)*(d*q) := by
   rw [←mulDist, mulAssoc (q*a+b) d (d*q), Nat.mul_comm d q]
@@ -32,7 +29,6 @@ theorem sum_succ (p q : Nat) (h : 0 < q) (n : Nat) :
     exact addStep q (numerator p q n) (p^n) (q^n)
   exact ⟨Nat.le_of_eq eq, Nat.le_of_eq eq.symm⟩
 
-/-- If q = p+gap, the finite sum is at most q/gap as a rational number. -/
 theorem sum_upper (p gap : Nat) (gpos : 0 < gap) (n : Nat) :
     sum p (p+gap) (Nat.lt_of_lt_of_le gpos (Nat.le_add_left _ _)) n ≤
     (⟨p+gap, gap, gpos⟩ : PosRat) := by
@@ -41,8 +37,6 @@ theorem sum_upper (p gap : Nat) (gpos : 0 < gap) (n : Nat) :
   change (q*numerator p q n)*gap ≤ q*q^n
   rw [mulAssoc, Nat.mul_comm (numerator p q n) gap]
   exact bound
-/-- Multiply the geometric bound by a verified first-term bound. This applies
-    at any cutoff and gives an upper enclosure for every finite tail length. -/
 theorem weighted_tail (p gap : Nat) (gpos : 0 < gap) (n : Nat) (a : PosRat) :
     a.mul (sum p (p+gap) (Nat.lt_of_lt_of_le gpos (Nat.le_add_left _ _)) n) ≤
       a.mul (⟨p+gap, gap, gpos⟩ : PosRat) :=
@@ -52,8 +46,6 @@ def partialSum (terms : Nat → PosRat) : Nat → PosRat
   | 0 => .zero
   | n+1 => (partialSum terms n).add (terms n)
 
-/-- Bound every finite tail directly from its first-term bound and a proved
-    step ratio. All thresholds can be checked with integer arithmetic. -/
 theorem series_tail (p gap : Nat) (gpos : 0 < gap) (a : PosRat) (terms : Nat → PosRat)
     (start : terms 0 ≤ a)
     (step : ∀ k, terms (k+1) ≤ (terms k).mul

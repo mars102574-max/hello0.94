@@ -2,8 +2,6 @@ import OAI.LinearAlgebra.SpectralBooks.TriangleDensity
 import OAI.LinearAlgebra.SpectralBooks.HemisphereMoments
 import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 
-/-! # Hemisphere projections determined by triangle supports -/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -70,8 +68,6 @@ private theorem abs_projection_hemisphere_eq {μ ν : Measure Sph}
   rw [integral_add (integrable_sphere (by fun_prop)) (integrable_sphere (by fun_prop)),
       integral_add (integrable_sphere (by fun_prop)) (integrable_sphere (by fun_prop)), hinge, hinge]
 
-/-- Finite triangle integrals determine every even moment of the projections of
-each closed hemisphere restriction. -/
 theorem hemisphere_moments_eq_of_triangle_integrals {μ ν : Measure Sph}
     [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (h : ∀ v w : E, (∫ x : Sph, max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂μ) =

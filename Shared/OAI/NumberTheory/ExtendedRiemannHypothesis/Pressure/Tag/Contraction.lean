@@ -3,24 +3,12 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Law
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Pure
 
-/-!
-# Contracting a graded degree
-
-If the view is retained on the remaining degrees, we can sum out a degree
-provided its score covers any multiplier. This is the contraction used
-to delete individual phases.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded
 
 variable {K L X I Y J B : Type} [Field K] {v : AbsoluteValue K ℝ} {p : PlanePrice v}
   [Finite L] [Finite X] [Finite I] [Finite Y] [Finite J]
   [TopologicalSpace K] [DiscreteTopology K]
 
-/-- Degree contraction with diagonal factor.
-
-The `HasSum` hypothesis just says the sum has finite support and the
-expected value: we use the **discrete** topology on K. -/
 public theorem Laws.contract [AddCommMonoid B] (law : Laws p)
     (a : Graded K L X I) (b : Graded K L Y J) (r : Deg X I ≃+ Deg Y J × B)
     (u : Deg X I → K) (hu : a.degreeView.Pure u)
@@ -32,7 +20,6 @@ public theorem Laws.contract [AddCommMonoid B] (law : Laws p)
       b.score e + Real.log (v (u (r.symm (e, i)))) ≤ a.score (r.symm (e, i))) :
     b.pressure p ≤ a.pressure p := by
   classical
-  -- First pay for and insert the scalar multiplier.
   let a' := { a with
     score := (b.score.comp (AddMonoidHom.fst ..)).comp r.toAddMonoidHom
     coeff := fun l d => a.coeff l d * u d }
@@ -43,7 +30,6 @@ public theorem Laws.contract [AddCommMonoid B] (law : Laws p)
     · rintro d
       change u d ≠ 0 → b.score (r d).1 + Real.log (v (u d)) ≤ a.score d + 0
       simpa using hscore (r d).1 (r d).2
-  -- Now apply the indicator kernel.
   apply le_trans _ h₁
   let U : L → Deg X I → Deg Y J → ℕ := fun _ d e => if (r d).1 = e then 1 else 0
   let φ := Nat.castRingHom K

@@ -3,11 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Artin.BaseChange
 import Mathlib.LinearAlgebra.TensorProduct.Basis
 
-/-!
-# Equivariant Hom and extension of scalars
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -94,7 +89,6 @@ private theorem lift_coeff (F : (A.baseChange L).Hom (B.baseChange L)) :
   refine hi (IntertwiningMap.ext (a.ext fun j => ?_))
   exact Finsupp.notMem_support_iff.mp (fun h' => h (Set.mem_iUnion.mpr ⟨j,h'⟩))
 
-
 theorem tensorHom_bijective : Function.Bijective (A.tensorHom B L) := by
   classical
   let b := Module.Free.chooseBasis k L
@@ -117,7 +111,6 @@ theorem tensorHom_bijective : Function.Bijective (A.tensorHom B L) := by
 
 end
 
-/-- Equivariant Hom commutes with extension of scalars. -/
 def baseChangeHomEquiv :
     L ⊗[k] (A.Hom B) ≃ₗ[L] (A.baseChange L).Hom (B.baseChange L) :=
   LinearEquiv.ofBijective _ (A.tensorHom_bijective B L)

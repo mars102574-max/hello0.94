@@ -4,35 +4,18 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.BoundCore
 public meta import OAI.NumberTheory.Transcendence.Tensor.Diagonal.BoundCore
 public meta import Lean.Elab.Tactic.ElabTerm
 
-/-!
-# Slack bound tactic for the tensor-network diagonal
-
-Implementation: the two passes `proveIneq`, direct and log, recursively
-construct certificates for coarse upper bounds on the LHS and lower bounds
-on the RHS. Bounds in direct mode are single monomials `c*T^t*B(b)*N^n`;
-in log mode two to the power of such a monomial. See `Cert`, `G`.
-The `derive` procedure handles operations on naturals (shallow pattern
-matching plus unfolding), whole constant subexpressions where needed, and
-`Scale` projections. Also provided are hints on compound expressions or
-variables. The output is an ordinary proof term, using in particular the
-monomial comparison rules in BoundCore.
--/
-
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.BoundCore
 
 public meta section
 
 open Lean Elab Meta Tactic
 
-/-- A leaf bound to use (supplied hypothesis or lemma). -/
 private structure Hint where
   up : Bool
   x : Expr
   y : Expr
   le : Expr
 
-/-- Proof of `R upper x z`, where `z` is `v s gr` if in direct mode,
-`2^(v s gr)` in logarithmic mode. -/
 private structure Cert where
   x : Expr
   gr : G
@@ -153,8 +136,6 @@ private inductive View where
 | step (x : Expr)
 | other
 
-/-- A single unfolding or head reduction (avoid calling whnf on a
-potentially enormous arithmetic expression). -/
 private def step? (e : Expr) : MetaM (Option Expr) := e.withApp fun f as => do
   match f with
   | .letE _ _ v b _ => return some (mkAppN (b.instantiate1 v) as)
@@ -189,8 +170,6 @@ private def view (x : Expr) : MetaM View := do
     return .other
 
 private partial def num? (x : Expr) : MetaM (Option Nat) := withIncRecDepth do
-  -- In-kernel natural-number reduction has restrictions with fvars;
-  -- stay on the safe side for big constants.
   if x.hasFVar then return none
   checkSystem "diag_bound"
   let f (op : Nat → Nat → Nat) (a b : Expr) : MetaM (Option Nat) := do
@@ -296,7 +275,6 @@ private partial def deriveCore (hs : Array Hint) (m : Mode) (x : Expr) : M Cert 
     return fromScale m x ``Scale.T
   | .add y z =>
     if !m.log then
-      -- For lower bounds use both summands, too.
       return ← addGrades m x (← derive hs m y) (← derive hs m z)
     if !m.up then
       return ← either m x
@@ -367,30 +345,6 @@ private def proveIneq (hs : Array Hint) (s : Expr) (log strict : Bool) (x y : Ex
     return app ``Nat.le_trans #[x,x',y,a.pr,app ``Nat.le_trans #[x',y',y,h,b.pr]]
   return pr
 
-/--
-`diag_bound s [h₁, h₂, ...]` attempts a slack `Nat` growth comparison.
-
-* Goal: ≤ or <, no metavariables. `s` is the scale.
-* Hints (brackets optional if none): inequalities. Used for upper bounds
-  by matching the pertinent side **syntactically** (first match). Strictness ignored.
-  Do not introduce cycles. Additional list for lower bounds:
-  `diag_bound s [upperHint₁, ...] [lowerHint₁, ...]`.
-* Plus, times, small natural powers, max. `s.B i` with `i` closed evaluable, `s.T`, `s.N`.
-  Subtraction and division: coarse upper bound unless constant.
-  Unfolds definitions (so keep the goal tidy, all extra terms covered by hints).
-  Fallback via bounding log of both sides; hence also handles some exponentials.
-* Coarse lexicographic monomial arithmetic, so allow plenty of slack.
-  If there are large common factors (especially with the fallback), consider
-  cancelling first.
-* Use only on ordinary natural arithmetic. E.g., if a notation like `x^k`
-  uses other types or nonstandard instances, may yield a kernel type error.
-  Suggest file-local `set_option exponentiation.threshold 6000` to help
-  definitional equality checks *during elaboration* of statements involving
-  large concrete numbers like `10^1000`. As throughout, keep concrete numbers
-  (after unfolding) modest in bit-size, and take care around unary recursion.
-  In particular aim to keep any huge concrete arithmetic subexpressions
-  (including B indices) syntactically closed, to mitigate defeq risks.
--/
 syntax (name := diagBound) "diag_bound " term:max (" [" term,* "]" (" [" term,* "]")?)? : tactic
 
 elab_rules : tactic

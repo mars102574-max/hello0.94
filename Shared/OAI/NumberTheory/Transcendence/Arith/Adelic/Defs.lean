@@ -6,44 +6,19 @@ public import Mathlib.Algebra.BigOperators.Expect
 import Mathlib.Algebra.Order.BigOperators.Expect
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 
-/-!
-# Adelic averaging by embeddings
-
-For algebraic K/ℚ, `Emb K` indexes places with multiplicities: all embeddings at
-infinity and at each rational prime. We use embeddings rather than places so one
-may work in a fixed normed, algebraically closed field (`closureAt`; also its completion
-`completedAt`) for each rational place. In particular finite restriction only
-needs counting embeddings.
-
-`Emb.mean K` integrates real place costs with the usual height normalization,
-without having to keep track of number field of definition. It is positive on data
-dominated by a summable function downstairs on places of ℚ (`Emb.light`).
-We only need finite additivity and agreement on number fields.
-We use no σ-additivity, to allow arbitrary bounded functions on embeddings over
-a rational place without measurability hypotheses. Nor do we assume any Galois
-invariance on such arbitrary functions.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Arith
 
 @[expose] public section
 
--- Kept local; one may re-enable in client code.
 lemma primes_fact (p : Nat.Primes) : Fact p.val.Prime := ⟨p.2⟩
 attribute [local instance] primes_fact
 
-/-- Algebraic closure of the corresponding completion of ℚ.
-Reduces to `ℂ`/`PadicAlgCl` when the place has constructor form. -/
 abbrev closureAt : Option Nat.Primes → Type
   | none => ℂ
   | some p => PadicAlgCl p.val
 
-/-- Completed algebraic closure; reduces to `ℂ`/`PadicComplex`.
-As usual with Mathlib's completion, watch out for diamonds for `SMul ℚ` and
-`Algebra ℤ`. E.g., `eval₂` with `Int.castRingHom` may work better than `aeval`
-for integer coefficients. -/
 abbrev completedAt : Option Nat.Primes → Type
   | none => ℂ
   | some p => ℂ_[p.val]
@@ -83,7 +58,6 @@ lemma closureAt.denseRange_algebraMap : DenseRange (algebraMap (closureAt p) (co
 
 end
 
-/-- Embeddings into algebraic closures of completions of ℚ. -/
 structure Emb (K : Type*) [Field K] where
   base : Option Nat.Primes
   hom : K →+* closureAt base
@@ -110,7 +84,6 @@ lemma isNonarchimedean (h : v.base ≠ none) : IsNonarchimedean v.abv := by
   rw [← norm_hom, ← norm_hom, ← norm_hom, map_add]
   exact IsUltrametricDist.norm_add_le_max ..
 
-/-- For losses at archimedean places only. -/
 def arch (c : ℝ) : ℝ := if v.base = none then c else 0
 
 @[simp] lemma arch_zero : v.arch 0 = 0 := by simp [arch]
@@ -155,8 +128,6 @@ lemma cHom_comap : (w.comap f).cHom = w.cHom.comp f := rfl
 
 end
 
-/-- The domain of monotonicity we use: place costs dominated by summable functions
-on rational places. -/
 def light (f : Emb K → ℝ) : Prop :=
   ∃ g : Option Nat.Primes → ℝ, Summable g ∧ ∀ w, |f w| ≤ g w.base
 
@@ -165,8 +136,6 @@ end Emb
 end
 
 namespace Emb
-
-/-! ## A linear summation functional -/
 
 open Filter Topology
 
@@ -208,15 +177,12 @@ lemma limLinear_mem (U : Ultrafilter ι) {f : ι → ℝ} {S : Set ℝ} (hS : Is
 
 end
 
-/-! ## Restricting embeddings -/
-
 open scoped BigOperators
 
 section
 
 variable {E F A : Type*} [Field E] [Field F] [Field A]
 
-/-- An embedding into an algebraically closed field extends across an algebraic extension. -/
 public lemma exists_comp_eq [CharZero E] [CharZero F] [Algebra.IsAlgebraic ℚ F] [IsAlgClosed A]
     (i : E →+* F) (σ : E →+* A) : ∃ τ : F →+* A, τ.comp i = σ := by
   let := i.toAlgebra
@@ -255,8 +221,6 @@ public lemma expect_comp (i : E →+* F) (f : (E →+* A) → ℝ) :
     ← mul_assoc, mul_comm (Module.finrank E F : ℝ)]
 
 end
-
-/-! ## Local mean via finite subextensions -/
 
 variable (K : Type*) [Field K] [CharZero K]
 
@@ -320,12 +284,6 @@ end Stage
 
 variable [Algebra.IsAlgebraic ℚ K]
 
-/-- Averaging over all embeddings at a fixed rational place.
-
-For each finite subextension we average over one lift of each of its embeddings.
-Pass to an ultrafilter limit over finite subextensions, giving a mean on bounded
-functions. Extend linearly without any requirements to all functions.
--/
 public def localMean (p : Option Nat.Primes) : ((K →+* closureAt p) → ℝ) →ₗ[ℝ] ℝ :=
   (limLinear (Ultrafilter.of (atTop : Filter (Stage K)) : Filter _)).comp
     (LinearMap.pi (fun s : Stage K ↦ s.approx))
@@ -336,8 +294,6 @@ public lemma localMean_mem_Icc {f : (K →+* closureAt p) → ℝ} {a b : ℝ}
     (h : ∀ σ, f σ ∈ Set.Icc a b) : localMean K p f ∈ Set.Icc a b :=
   limLinear_mem _ isCompact_Icc (fun s : Stage K ↦ s.approx_mem_Icc h)
 
-/-- The local mean agrees with the usual probability on embeddings of any number
-field in K. -/
 public lemma localMean_comp {E : Type*} [Field E] [NumberField E] (i : E →+* K)
     (f : (E →+* closureAt p) → ℝ) :
     localMean K p (fun σ ↦ f (σ.comp i)) = 𝔼 τ, f τ := by
@@ -346,9 +302,6 @@ public lemma localMean_comp {E : Type*} [Field E] [NumberField E] (i : E →+* K
   refine tendsto_const_nhds.congr' ((Ultrafilter.of_le _) ?_)
   exact (Stage.eventually_contains i).mono fun s hs ↦ (s.approx_comp i f hs).symm
 
-/-! ## Global mean -/
-
-/-- Contribution at the rational place p. -/
 @[expose] public def contribution (p : Option Nat.Primes) : (Emb K → ℝ) →ₗ[ℝ] ℝ :=
   (localMean K p).comp (LinearMap.funLeft ℝ ℝ (mk p))
 
@@ -356,7 +309,6 @@ public lemma contribution_apply (p : Option Nat.Primes) (f : Emb K → ℝ) :
     contribution p f = localMean K p (fun σ ↦ f ⟨p, σ⟩) := rfl
 
 variable (K) in
-/-- A linear functional summing local means whenever these are summable. -/
 public def mean : (Emb K → ℝ) →ₗ[ℝ] ℝ :=
   (limLinear atTop).comp (LinearMap.pi (fun s : Finset (Option Nat.Primes) ↦
     ∑ p ∈ s, contribution p))

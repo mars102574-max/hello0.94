@@ -4,30 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Tangent.Psi
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.Aperture
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Tactic
 
-/-!
-# The two costs: integrands and pointwise comparison
-
-This follows t:sat, with the extra input wall W(−T,−1) used to simplify
-accounting. Our taper lies inside the band. The conditioning probe bill,
-reflected and scaled, thus lies inside the q-adic shell. The available
-`depth` on b should cover both this bill and a secant `gain` on the aperture.
-We put the gain in only on the inner band. There the output probe, when
-scaled to c(1+σ), can get its full depth transmitted to b by transferred
-depth for o−b. Later we will compare costs in order to charge for this
-transmission.
-
-Pointwise on the shell:
-
-```
-  completion deficit + reflected bill + gain ≤ major
-```
-
-where `major` is homogeneous, with angular integral close to that of
-the mirror integrand (r−s on 0 < s < r). Thus, combined with a mirror
-lower bound on the copy cost, this should require payment for (almost)
-the integral of the gain.
--/
-
 @[expose] public noncomputable section
 
 open OAI.NumberTheory.Transcendence.Tensor
@@ -35,14 +11,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Secant
 
 variable {q : ℕ} (p : Params q)
-
-/-!
-## The horizontal probing profile
-
-We taper ψ to zero *inside* the trim budget, both on the conditioning probe
-and on the output probe. In particular the conditioning probe is supported
-on the exact horizontal band [1,q].
--/
 
 section
 
@@ -54,7 +22,6 @@ lemma qtwo : (2 : ℝ) ≤ q := by exact_mod_cast p.q_ge
 include p in
 lemma qone : (1 : ℝ) ≤ q := le_trans (by norm_num) (qtwo p)
 
-/-- ψ with a cutoff at distance `a` from each endpoint. -/
 def taper (a s : ℝ) : ℝ :=
   max (min (p.psi s) (p.B ^ 4 * min (s - (1 + a)) (q - a - s))) 0
 
@@ -107,27 +74,19 @@ lemma taper_lipschitz (a : ℝ) :
 
 end
 
-/-! ## The conditioning bill -/
-
-/-- Conditioning probe on Y. -/
 def seed (P : Plane) := p.c * taper p 0 (P 0)
 
-/-- Available via the input walls (after weakening). -/
 def yWall (P : Plane) := max (max (P 0 + P 1) (-p.T * P 0 - P 1)) 0
 
 def bill (P : Plane) := max (seed p P - yWall p P) 0
-
-/-! ## The shell, available depth and completion deficit -/
 
 def rho (P : Plane) :=
   max |P 0| (|P 1| / (p.T + 1)) / p.k
 
 def shell : Set Plane := rho p ⁻¹' Set.Icc 1 q
 
-/-- Baseline depth of b available by conditioning and powering. -/
 def baseline (P : Plane) := p.c * p.k * taper p 0 (P 0 / p.k)
 
-/-- Reflected, rescaled bill. -/
 def reclaim (P : Plane) :=
   max (baseline p P - max (max (P 0 - P 1) (P 1 - p.T * P 0)) 0) 0
 
@@ -135,25 +94,20 @@ def beta := 1 - 3 * q * p.eta
 
 def band : Set ℝ := Set.Icc (1 + 2 * p.eta) (q - 2 * p.eta)
 
-/-- Region of the targeted gain. -/
 def target : Set Plane := (rho p ⁻¹' band p) ∩ aperture
 
 def gain : Plane → ℝ :=
   (target p).indicator (fun P => p.c * p.sigma * beta p * P 0)
 
-/-- Available via the common wall W(−1,0). -/
 def wall (P : Plane) := max (-p.W * P 0) 0
 
 def depth (P : Plane) := wall p P + reclaim p P + gain p P
 
 def deficit (P : Plane) := max (P 1 - P 0 - depth p P) 0
 
-/-- Homogeneous majorant; close to mirror integrand. -/
 def major (P : Plane) :=
   max (P 1 - P 0 - wall p P)
     (max (2 * p.c * P 0 - max (P 0 - P 1) 0) 0)
-
-/-! ## Elementary facts -/
 
 private lemma B_ge : 1 ≤ p.B := le_trans (by norm_num) p.B_ge
 
@@ -227,7 +181,6 @@ lemma reclaim_le : reclaim p P ≤ baseline p P :=
 
 private lemma reclaim_pos (h : 0 < reclaim p P) :
     0 < P 0 ∧ P ∈ shell p ∧ reclaim p P ≤ p.c * P 0 - max (P 0 - P 1) 0 := by
-  -- Where reclamation is positive, the horizontal coordinate lies in the band.
   have ht := pos_of_mul_pos_right (h.trans_le (reclaim_le p))
     (mul_nonneg p.c_pos.le (kpos p).le)
   obtain ⟨hs₁, hs₂, hle⟩ := taper_pos p ht
@@ -239,7 +192,6 @@ private lemma reclaim_pos (h : 0 < reclaim p P) :
     rw [baseline, mul_assoc, mul_comm (p.k : ℝ)]
     exact mul_le_mul_of_nonneg_left
       ((le_div_iff₀ (kpos p)).mp (hle.trans (p.psi_upper ht₀.le))) p.c_pos.le
-  -- Also both reflected walls are small, controlling the vertical coordinate.
   have hx := (lt_max_iff.mp h).resolve_right (lt_irrefl _)
   refine ⟨hs, ?_, ?_⟩
   · have hb := hbase.trans (mul_le_of_le_one_left hs.le (c_le p))
@@ -256,10 +208,7 @@ lemma reclaim_support : Function.support (reclaim p) ⊆ shell p :=
 lemma reclaim_zero (hs : P 0 ≤ 0) : reclaim p P = 0 :=
   le_antisymm (le_of_not_gt fun h => (reclaim_pos p h).1.not_ge hs) (reclaim_nonneg p)
 
-/-! ## Pointwise comparison -/
-
 lemma reclaim_gain_le : reclaim p P + gain p P ≤ major p P := by
-  -- Drop the mirror term of the majorant.
   apply le_max_of_le_right
   by_cases ht : P ∈ target p
   · obtain ⟨hs, hr, -⟩ := ht.2
@@ -284,8 +233,6 @@ lemma deficit_le (P : Plane) : deficit p P ≤ major p P - (reclaim p P + gain p
   refine max_le ?_ (sub_nonneg.mpr (reclaim_gain_le p))
   rw [depth, add_assoc, ← sub_sub]
   exact sub_le_sub (le_max_left _ _) le_rfl
-
-/-! ## Pieces for certifying the depth -/
 
 lemma depth_wall (hs : P 0 ≤ 0) : depth p P = wall p P := by
   have ht : P ∉ target p := fun h => h.2.1.not_ge hs

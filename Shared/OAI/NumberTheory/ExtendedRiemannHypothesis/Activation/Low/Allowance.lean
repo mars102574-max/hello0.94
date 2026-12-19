@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Low.Net
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Radial
 
-/-!
-# Paying for low sensors on widened bands
-
-The positive profiles are supported in slight enlargements of the frequency
-bands. Given a nonnegative homogeneous allowance for all sensors on one low
-signal, we can restrict it to these strips. This gives an integrable allowance
-with cost equal to the total widened log length times the angular integral.
--/
-
 public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.LowSensors.Resolution
@@ -21,8 +12,6 @@ open OAI.NumberTheory.Transcendence.Tensor (Plane)
 
 variable (r : Resolution)
 
-/-- A shared allowance (`g`) on the low sensors, obtained from a homogeneous
-one (`f`) by summing its restrictions to the widened strips. -/
 lemma widen (B : Band) {v : ℝ} (hv : 0 < v) {f : Plane → ℝ} (cf : Continuous f)
     (hf : ∀ s : ℝ, 0 < s → ∀ x, f (s • x) = s * f x)
     (hn : ∀ x, 0 ≤ f x)

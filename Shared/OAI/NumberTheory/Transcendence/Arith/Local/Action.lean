@@ -7,19 +7,6 @@ public import Mathlib.FieldTheory.Galois.Infinite
 public import Mathlib.FieldTheory.Galois.Profinite
 import OAI.NumberTheory.Transcendence.Arith.Galois
 
-/-!
-# Local Galois action
-
-The Krull-topological group `GQp p` acts continuously and isometrically on `Qpbar p`,
-`ℂ_[p]` and their integer rings. We also define inertia, (geometric) Frobenius representatives,
-the unramified part of `Qpbar p`, and the cyclotomic character.
-
-Open `OAI.NumberTheory.Transcendence.Arith.Local` for scoped action instances; see also the header of
-`Local.Basic`. For residue fields, combining the action by an element of a subgroup with
-`ResidueField.residue_smul` may lead to an instance diamond that commutes definitionally,
-but not at instances transparency; you may want to coerce to the ambient group first.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -30,7 +17,6 @@ open scoped Topology
 
 variable (p : ℕ) [Fact p.Prime]
 
-/-- Absolute Galois group of `ℚ_[p]`. -/
 abbrev GQp := Gal(Qpbar p/ℚ_[p])
 
 section Spectral
@@ -57,8 +43,6 @@ scoped instance [Algebra.IsAlgebraic K L] : IsIsometricSMul Gal(L/K) L :=
   ⟨fun g => isometry_algHom g.toAlgHom⟩
 
 end Spectral
-
-/-! ### Isometric actions, completions -/
 
 section Completion
 open UniformSpace Completion
@@ -104,8 +88,6 @@ scoped instance [Monoid G] [NormedRing X] [MulSemiringAction G X]
 
 end Completion
 
-/-! ### Galois action -/
-
 section
 variable (K L : Type*) [NontriviallyNormedField K] [IsUltrametricDist K] [CompleteSpace K]
   [NormedField L] [NormedAlgebra K L] [Algebra.IsAlgebraic K L]
@@ -147,8 +129,6 @@ theorem algebraMap_gqp_apply (g : GQp p) (x : Qpbar p) :
 scoped instance {G X : Type*} [Group G] [PseudoEMetricSpace X] [SMul G X] [IsIsometricSMul G X]
     (H : Subgroup G) : IsIsometricSMul H X :=
   ⟨fun g => isometry_smul X (g : G)⟩
-
-/-! ### Actions on integers and residue -/
 
 section Integers
 
@@ -196,10 +176,7 @@ theorem eventually_smul_res [TopologicalSpace G] [ContinuousSMul G K] (g : G) (x
 
 end Integers
 
-/-! ### Inertia and Frobenius -/
-
 variable (p) in
-/-- The kernel of the residue action on the algebraic closure. -/
 def inertia : Subgroup (GQp p) :=
   (MulAction.toPermHom (GQp p) (res (Qpbar p))).ker
 
@@ -210,8 +187,6 @@ theorem mem_inertia {g : GQp p} :
 
 instance : (inertia p).Normal := by unfold inertia; infer_instance
 
-/-- A lift of geometric Frobenius with respect to `q`: inverse acts by `x ↦ x ^ q`
-on residue. -/
 def IsGeoFrob (g : GQp p) (q : ℕ) : Prop :=
   ∀ x : Qpbar p, ‖x‖ ≤ 1 → ‖g x ^ q - x‖ < 1
 
@@ -275,12 +250,9 @@ theorem mul_inertia (hg : IsGeoFrob g q) (hh : h ∈ inertia p) :
 
 end IsGeoFrob
 
-/-! ### Completed intermediate fields -/
-
 section Completed
 variable (F : IntermediateField ℚ_[p] (Qpbar p))
 
-/-- Completion, realized inside `ℂ_[p]`. -/
 def completed : IntermediateField ℚ_[p] ℂ_[p] :=
   let S := (IsScalarTower.toAlgHom ℚ_[p] F ℂ_[p]).fieldRange
   let T := S.toSubfield.topologicalClosure
@@ -324,8 +296,6 @@ theorem denseRange_completed : DenseRange (algebraMap F (completed F)) := by
   exact x.prop
 
 end Completed
-
-/-! ### G-stable intermediate fields -/
 
 section Action
 variable {L : Type*} [NormedField L] [NormedAlgebra ℚ_[p] L]
@@ -380,13 +350,10 @@ theorem algebraMap_completed_smul (x : F) (g : GQp p) :
 
 end
 
-/-! ### Unramified extension -/
-
 open IntermediateField
 
 variable (p)
 
-/-- Inertia-fixed field. -/
 def unram : IntermediateField ℚ_[p] (Qpbar p) :=
   fixedField (inertia p)
 
@@ -401,10 +368,7 @@ theorem fixingSubgroup_unram : (unram p).fixingSubgroup = inertia p :=
 instance : IsGalois ℚ_[p] (unram p) :=
   (InfiniteGalois.normal_iff_isGalois _).mp (by rw [fixingSubgroup_unram]; infer_instance)
 
-/-- Completion of the maximal unramified extension. -/
 abbrev completedUnram := completed (unram p)
-
-/-! ### Cyclotomic character -/
 
 theorem cyclotomicCharacter_eq {K L : Type*} [Field K] [Field L]
     [∀ i, HasEnoughRootsOfUnity K (p ^ i)]
@@ -418,7 +382,6 @@ theorem cyclotomicCharacter_eq {K L : Type*} [Field K] [Field L]
   rw [← cyclotomicCharacter.spec _ _ _ hy.pow_eq_one, ← map_pow,
     ← cyclotomicCharacter.spec _ _ _ hx.pow_eq_one, H]
 
-/-- The p-adic cyclotomic character on `GQp`. -/
 def cyc : GQp p →* ℤ_[p]ˣ :=
   (cyclotomicCharacter (Qpbar p) p).comp (MulSemiringAction.toRingAut _ _)
 

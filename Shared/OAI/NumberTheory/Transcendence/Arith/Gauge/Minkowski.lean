@@ -7,27 +7,6 @@ import OAI.NumberTheory.Transcendence.Arith.Place.Product
 import OAI.NumberTheory.Transcendence.Arith.Place.Approx
 import Mathlib.NumberTheory.NumberField.Discriminant.Basic
 
-/-!
-# Minkowski bounds over a number field
-
-We work directly over the field (the target centers in the field itself).
-A log-radius will be assumed exact at finite places, not falling strictly
-between two values. The homogeneous problem is Minkowski's theorem on a
-convex body in a fractional ideal. Multiplying one such small element by
-a bounded basis gives the inhomogeneous and counting versions.
-
-For an adelic gauge, we deduce the following (the assembly node `MinkowskiLaws`):
-* A representative of each line with good control at every place, and discreteness
-  of costs.
-* Asymptotic lower bound for counts in terms of the cost: induct by quotienting
-  by a line. This uses inhomogeneous scalar counting in fibers. It avoids any
-  calculation of a high-rank adelic volume.
-* Upper bound by successive minima by parity splitting (as in real GoN).
-* Lower bound by successive minima by combining independent vectors.
-* Sum of minima estimate by comparing the asymptotic counts.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -252,8 +231,6 @@ theorem ScalarCover.assemblyStep : ScalarCover where
   cover hR hf hm c hc := cover_ne hR hf (by linarith) c
     ((show ∀ᶠ v in cofinite, c v = 0 from hc).mono (fun v hv => by simp [hv])) _
 
-/-! ## Finiteness -/
-
 theorem finite_box {R : Place K → ℝ} (hR : Light R) :
     {x : K | ∀ v, v.abv x ≤ exp (R v)}.Finite := by
   have hf : Function.HasFiniteSupport (fun v : FinPlace K => -R (.fin v)) :=
@@ -305,9 +282,6 @@ theorem Good.card_pos [FiniteDimensional K V] (hg : Good g) (t : ℝ) :
     (0 : ℝ) < (ball g t).ncard :=
   Nat.cast_pos.mpr ((Set.ncard_pos (hg.finite t)).mpr ⟨_, hg.zero_mem_ball _⟩)
 
-/-! ## Many scalar multiples -/
-
-/-- Basic cost in the counting argument (leaving slack). -/
 def baseLoss (E : Place K → ℝ) : ℝ := fieldLoss K + mean E - 40
 
 theorem Good.cover_smul (hg : Good g) (hE : Rounds g E) {x : V} (hx : x ≠ 0)
@@ -364,8 +338,6 @@ theorem Good.discrete [FiniteDimensional K V] (hg : Good g) :
     rintro _ ⟨x, ⟨_, hx⟩, rfl⟩
     obtain ⟨a, ha, ha'⟩ := hg.represent hE x
     exact ⟨_, ball_mono (by gcongr) ha', hg.height_smul ha x⟩
-
-/-! ## Counting in fibers -/
 
 theorem exists_step_gap (w : FinPlace K) {r : ℝ} (hr : 0 < r) :
     ∃ t : ℝ, r < t ∧ ∀ a, w.abv a < t → w.abv a ≤ r := by
@@ -472,8 +444,6 @@ theorem Good.fiber_many (hg : Good g) (hE : Rounds g E) {x : V} (hx : x ≠ 0)
       (Submodule.mem_span_singleton_self _)
     rw [map_add, map_smul, this, smul_zero, add_zero, hz]
 
-/-! ## Asymptotic lower count -/
-
 private theorem card_lower {X Y : Type*} [DecidableEq Y] {s : Set X} {u : Set Y}
     (hs : s.Finite) (hu : u.Finite) (f : X → Y) {C : ℝ}
     (h : ∀ y ∈ u, ∃ w : Finset X, C ≤ w.card ∧ ∀ x ∈ w, x ∈ s ∧ f x = y) :
@@ -548,8 +518,6 @@ theorem Good.eventually_le_logCount (hg : Good g) (hE : Rounds g E)
       (by rw [exp_add, exp_add, exp_log (by positivity), exp_log (by positivity), mul_add _ _ 1,
         mul_one]; ring_nf; exact le_rfl))
     linear_combination hi + hc + log_le_log (Nat.cast_pos.mpr (by omega)) hN
-
-/-! ## Parity upper bound -/
 
 theorem finrank_span_int {S : Set V} (hS : S.Finite)
     (W : Submodule K V) (h : S ⊆ W) :
@@ -643,8 +611,6 @@ theorem Good.logCount_le (hg : Good g) (t) :
     exact ((hg.seminorm v).nonarch hv ..).trans
       (max_le (hx v) (((hg.seminorm v).map_neg y).trans_le (hy v)))
 
-/-! ## Counting for all radii -/
-
 theorem Good.le_logCount (hg : Good g) (hE : Rounds g E) (t : ℝ) :
     profile g t ≤ logCount g (t + loss (finrank K V) E) := by
   obtain ⟨b, -, he⟩ := hg.discrete.exists_basis rfl
@@ -684,8 +650,6 @@ theorem Good.abs_logCount (hg : Good g) (hE : Rounds g E) (t : ℝ) :
   · refine (profile_le (t := t - loss (finrank K V) E) (zero_le_two.trans hL)
       (by linarith)).trans (add_le_add ?_ le_rfl)
     simpa using hg.le_logCount hE (t - loss (finrank K V) E)
-
-/-! ## Sum of minima -/
 
 theorem Good.cost_le_sum_min (hg : Good g) :
     cost g ≤ ∑ i ∈ Finset.range (finrank K V), minHeight g i := by

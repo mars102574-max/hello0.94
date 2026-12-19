@@ -2,8 +2,6 @@ import Psi094.RS.Flip
 import Psi094.RS.Coeff
 import Psi094.RS.Solve
 
-/-! Simultaneous integer evaluations of the constant and linear
-coefficients, valid at every p in [0,1] including 1/4, 1/2, 3/4. -/
 namespace Psi094.RS.Horner
 open Real Poly Zeta.RiemannSiegel
 noncomputable section

@@ -1,8 +1,6 @@
 import OAI.LinearAlgebra.SpectralBooks.EuclideanPrice
 import Mathlib.Analysis.Normed.Affine.Isometry
 
-/-! # Restricting finite prices to an affine subspace -/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -13,7 +11,6 @@ section
 
 open scoped Classical
 
-/-- Intersecting submodularity pulls back along an injection of sites. -/
 theorem IntersectingSubmodular.pullback {E F : Type*} [DecidableEq E] [DecidableEq F]
     {δ : Finset F → ℝ} (h : IntersectingSubmodular δ) (f : E → F) (hf : Function.Injective f) :
     IntersectingSubmodular (fun S ↦ δ (S.image f)) := by
@@ -21,7 +18,6 @@ theorem IntersectingSubmodular.pullback {E F : Type*} [DecidableEq E] [Decidable
   simpa only [Finset.image_union, Finset.image_inter A B hf] using
     h (A := A.image f) (B := B.image f) (Finset.image_inter A B hf ▸ hI.image f)
 
-/-- Monotonicity of prices is preserved under a relabeling or an identification of sites. -/
 theorem monotone_price_image {E F : Type*} [DecidableEq F] {δ : Finset F → ℝ}
     (h : Monotone δ) (f : E → F) : Monotone (fun S : Finset E ↦ δ (S.image f)) :=
   fun _ _ hST ↦ h (Finset.image_subset_image hST)
@@ -29,9 +25,6 @@ theorem monotone_price_image {E F : Type*} [DecidableEq F] {δ : Finset F → �
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- Joint convexity pulls back by any affine map carrying the source patch into
-the target patch. In particular this applies to an affine isometry onto the
-affine span of a finite configuration. -/
 theorem JointlyConvexPriceOn.pullback {C : Set E} {C' : Set F} {δ : Finset F → ℝ}
     (hj : JointlyConvexPriceOn C' δ) (f : E →ᵃ[ℝ] F) (hf : Set.MapsTo f C C') :
     JointlyConvexPriceOn C (fun S ↦ δ (S.image f)) := by
@@ -47,7 +40,6 @@ theorem JointlyConvexPriceOn.pullback {C : Set E} {C' : Set F} {δ : Finset F �
     exact f.apply_lineMap _ _ _
   simpa only [pair, Finset.image_image, Function.comp_def, hcomb] using h
 
-/-- Restrict all the diagonal price laws along an affine isometric embedding. -/
 theorem DiagonalPriceLawsOn.comp_affineIsometry {C : Set F} {δ : Finset F → ℝ}
     (H : DiagonalPriceLawsOn C δ) (f : E →ᵃⁱ[ℝ] F) :
     DiagonalPriceLawsOn (f ⁻¹' C) (fun S ↦ δ (S.image f)) where

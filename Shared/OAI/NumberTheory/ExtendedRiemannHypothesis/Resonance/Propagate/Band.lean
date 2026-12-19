@@ -4,25 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Params
 public import OAI.NumberTheory.Transcendence.Tensor.Price
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Tactic
 
-/-!
-# The band of normalized horizontal momentum
-
-In the propagation lemma (t:prop), an estimate is sought at each node
-when the normalized horizontal momentum (horizontal momentum divided
-by assigned degree) lies in the node's band. This is a fixed interval
-(the window) progressively trimmed with node height.
-
-This file controls errors when the estimate is propagated across
-
-* a multiplication with pinning as in (t:pin);
-* a permutation, using the large wall of the controller.
-
-In each case we want to propagate through a product `x * y`. If output
-momentum `P = Px + Py` is in band, the relevant operand momenta are
-again in band: their normalized horizontals are sufficiently close to
-the output's. Across other gates propagation costs no band loss.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance
@@ -32,7 +13,6 @@ variable {q : ℕ}
 
 namespace Propagate
 
-/-- A closed interval in [B⁻², q], used for normalized horizontal momentum. -/
 structure Window (p : Params q) where
   left : ℝ
   right : ℝ
@@ -46,7 +26,6 @@ variable {p : Params q}
 def trims (w : Window p) (h : ℕ) : Set ℝ :=
   Set.Icc (w.left + h * (p.B ^ 8)⁻¹) (w.right - h * (p.B ^ 8)⁻¹)
 
-/-- The band of a node of degree `i` and height `h`. -/
 def band (w : Window p) (i h : ℕ) : Set Plane :=
   {P | P 0 / i ∈ w.trims h}
 

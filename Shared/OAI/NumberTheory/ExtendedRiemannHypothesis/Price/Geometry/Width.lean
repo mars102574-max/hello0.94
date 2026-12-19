@@ -3,13 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Cell
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Width
 
-/-! # Width of cells
-
-Express the Gaussian width as the angular integral of support.
-It is thus intrinsic, independent of the finite generating set,
-and inherits support's positivity, additivity, and homogeneity.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -20,12 +13,10 @@ open scoped Real Classical RealInnerProductSpace
 
 variable (K L : Cell)
 
-/-- Angular formula with angular measure normalized as half arc length. -/
 lemma width_eq_angular : K.width = ∫ P, K.support P ∂angular := by
   rw [width, OAI.NumberTheory.ExtendedRiemannHypothesis.width_eq_angular K.vertices_nonempty]
   simp_rw [support_eq]
 
-/-- Gaussian width is independent of finite generating set. -/
 lemma width_of_convexHull (s : Finset Plane) (h : convexHull ℝ (s : Set Plane) = K) :
     K.width = Flat.width s := by
   have hs : s.Nonempty := by
@@ -90,8 +81,6 @@ lemma width_sup_sub :
   funext P
   rw [support_sup, PL.sup_apply, ← max_sub_sub_right, sub_self, max_comm]
 
-/-- Width increment on adjoining a point; this integral appears in the low cost
-`B_low` of equation (r:normalized). -/
 lemma width_sup_seg_sub (x : Plane) :
     (K ⊔ seg x).width - K.width = ∫ P, max (⟪x, P⟫ - K.support P) 0 ∂angular := by
   rw [width_sup_sub]

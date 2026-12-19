@@ -10,34 +10,19 @@ public import Enclosure
 public import Enclosure.BinarySplit.Taylor
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
-/-!
-# `log` via `artanh` on the ℕ binary-split engine
-
-`artanh(u/v) = ∑_i (u/v)^{2i+1}/(2i+1)` is a positive series (a single ℕ split), and
-`log(yn/yd) = 2·artanh((yn−yd)/(yn+yd))`. Also the `log`-specific `IsNear` transports
-(reciprocal, `sfrac`-form recasting, argument transport) and the signed verifier `log_verify_gen`.
--/
 @[expose] public section
-
 
 namespace BSN
 open Enclosure
 
 open Finset
 
-
-/-- `∏_{k<i} (2k+3) = (∏_{k<i} (2k+1)) · (2i+1)`. -/
 private theorem prod_2k3 (i : ℕ) :
     ∏ k ∈ range i, (2 * k + 3) = (∏ k ∈ range i, (2 * k + 1)) * (2 * i + 1) := by
   induction i with
   | zero => simp
   | succ n ih => rw [prod_range_succ, ih, prod_range_succ]; ring
 
-
-/-! ### The binary split for `log` (via `artanh`). -/
-
-/-- The split's per-term running product is an artanh Taylor term shifted by one:
-`∏_{0≤j≤i}(artanhP u j / artanhQ v j) = (u/v)^(2(i+1))/(2(i+1)+1)`. -/
 theorem artanh_fold_term (u v i : ℕ) (hv : v ≠ 0) :
     ∏ j ∈ Finset.Ico 0 (i + 1), ((artanhP u j : ℚ) / (artanhQ v j))
       = ((u : ℚ) / v) ^ (2 * (i + 1)) / ((2 * (i + 1) + 1 : ℕ) : ℚ) := by
@@ -61,8 +46,6 @@ theorem artanh_fold_term (u v i : ℕ) (hv : v ≠ 0) :
   push_cast
   field_simp
 
-/-- The value of the split. With `(T,Q,P) = binarySplit (artanhP u) (artanhQ v) 0 (N-1)`, the artanh
-partial sum `∑_{i<N} (u/v)^(2i+1)/(2i+1)` equals `u·(Q+T)/(v·Q)`. -/
 theorem artanh_value (u v N T Q P : ℕ) (hv : v ≠ 0) (hN : 1 ≤ N)
     (h : (T, Q, P) = binarySplit (artanhP u) (artanhQ v) 0 (N - 1)) :
     ((u : ℚ) * (Q + T) / (v * Q))
@@ -87,8 +70,6 @@ theorem artanh_value (u v N T Q P : ℕ) (hv : v ≠ 0) (hN : 1 ≤ N)
   field_simp
   ring
 
-/-- Enclosure for `log(S/Dd)` via binary splitting, numerator `S = v+u`, denominator `Dd = v−u`.
-The artanh value `u·(Qd+T)/(v·Qd)` is doubled (`log = 2·artanh`) and rounded to `p/Qdy`. -/
 theorem log_dyadic_bound (u v N Nm Qd Qdy D T P p S Dd : ℕ)
     (huv : u.blt v) (hg : (Nat.mul 2 (u.pow 2)).ble (v.pow 2)) (hQd : Nat.ble 1 Qd)
     (hD : Nat.ble 1 D) (hv : Nat.ble 1 v) (hN : Nat.ble 1 N) (hNm : (Nm.succ).beq N)
@@ -116,7 +97,6 @@ theorem log_dyadic_bound (u v N Nm Qd Qdy D T P p S Dd : ℕ)
   have hv0 : (0 : ℝ) < v := by exact_mod_cast (by lia : 0 < v)
   have hQd0 : (0 : ℝ) < Qd := by exact_mod_cast (by lia : 0 < Qd)
   have hden0 : (0 : ℝ) < (v : ℝ) * Qd := mul_pos hv0 hQd0
-  -- artanh value of the split as a real, = the artanh Taylor partial sum
   have hsumR : (u : ℝ) * ((Qd : ℝ) + T) / ((v : ℝ) * Qd)
       = ∑ i ∈ Finset.range N, ((u : ℝ) / v) ^ (2 * i + 1) / (2 * (i : ℝ) + 1) := by
     have hq := artanh_value u v N T Qd P hvne hN hsplit.symm
@@ -157,32 +137,23 @@ theorem log_dyadic_bound (u v N Nm Qd Qdy D T P p S Dd : ℕ)
   exact grid_round _ _ _ _ Qdy D hlog' (by exact_mod_cast hr1) (by exact_mod_cast hr2)
     (by exact_mod_cast hden0) hDr hQdyr hQ
 
-/-! ### `log` enclosure transports and the signed verifier -/
-
-/-- Signed reciprocal transport: `log P = −log Q` for `P = Q⁻¹` gives a `true`-signed enclosure. -/
 theorem isNear_log_inv (P Q : ℝ) (cn cd rn rd : ℕ) (hPQ : P = Q⁻¹)
     (h : Real.IsNear (Real.log Q) false cn cd rn rd) :
     Real.IsNear (Real.log P) true cn cd rn rd := by
   have hlog : Real.log P = -Real.log Q := by rw [hPQ, Real.log_inv]
   rw [hlog]; exact h.neg
 
-/-- `sfrac false a b = (b/a)⁻¹`: the reciprocal witness in canonical `sfrac` form. -/
 theorem sfrac_recip (a b : ℕ) : sfrac false a b = ((b : ℝ) / a)⁻¹ := by
   rw [sfrac_false_div, inv_div]
 
-/-- Recast a `log(↑pn/↑pd)` enclosure into canonical `log(sfrac false pn pd)` form. -/
 theorem isNear_log_sfrac (pn pd cn cd rn rd : ℕ) (neg : Bool)
     (h : Real.IsNear (Real.log ((pn : ℝ) / pd)) neg cn cd rn rd) :
     Real.IsNear (Real.log (sfrac false pn pd)) neg cn cd rn rd := by rwa [sfrac_false_div]
 
-/-- Argument transport: move a `log(sfrac false pn pd)` enclosure onto the goal's argument `P` via
-`P = sfrac false pn pd`. -/
 theorem isNear_log_arg (P : ℝ) (pn pd cn cd rn rd : ℕ) (neg : Bool) (hP : P = sfrac false pn pd)
     (h : Real.IsNear (Real.log (sfrac false pn pd)) neg cn cd rn rd) :
     Real.IsNear (Real.log P) neg cn cd rn rd := by rw [hP]; exact h
 
-/-- `log` of a positive enclosure `x ∈ [lo, hi]` with rational endpoints `L1/K1 = lo`,
-`L2/K2 = hi`, from certified `log` enclosures at the endpoints. -/
 theorem isNear_log_image {x : ℝ} {n1 n2 nR : Bool}
     {cn cd ρn ρd L1 K1 L2 K2 c1 d1 r1 e1 c2 d2 r2 e2 cnR cdR rnR rdR : ℕ}
     (hx : Real.IsNear x false cn cd ρn ρd)
@@ -264,14 +235,8 @@ theorem isNear_log_image {x : ℝ} {n1 n2 nR : Bool}
       have h := hx.upper; rwa [sfrac_false_div] at h
     exact Real.log_le_log hxpos hle
 
-/-! ### Sign-specialized `isNear_log_image` variants
-
-Variants of `isNear_log_image` with the endpoint/result signs baked in as plain `Nat.ble`
-conditions. -/
-
 private theorem ble_of_le {a b : ℕ} (h : a ≤ b) : Nat.ble a b = true := Nat.ble_eq.mpr h
 
-/-- Both endpoint logs and the result centre positive (argument interval above `1`). -/
 theorem isNear_log_image_fff {x : ℝ}
     {cn cd ρn ρd L1 K1 L2 K2 c1 d1 r1 e1 c2 d2 r2 e2 cnR cdR rnR rdR : ℕ}
     (hx : Real.IsNear x false cn cd ρn ρd)
@@ -299,7 +264,6 @@ theorem isNear_log_image_fff {x : ℝ}
       simp only [Nat.mul_eq, Nat.add_eq] at h
       simp [numPos, numNeg, Nat.mul_eq, Nat.add_eq]; omega))
 
-/-- Both endpoint logs and the result centre negative (argument interval below `1`). -/
 theorem isNear_log_image_ttt {x : ℝ}
     {cn cd ρn ρd L1 K1 L2 K2 c1 d1 r1 e1 c2 d2 r2 e2 cnR cdR rnR rdR : ℕ}
     (hx : Real.IsNear x false cn cd ρn ρd)
@@ -327,7 +291,6 @@ theorem isNear_log_image_ttt {x : ℝ}
       simp only [Nat.mul_eq, Nat.add_eq] at h
       simp [numPos, numNeg, Nat.mul_eq, Nat.add_eq]; omega))
 
-/-- Straddling interval (`lo < 1 < hi`), result centre positive. -/
 theorem isNear_log_image_tff {x : ℝ}
     {cn cd ρn ρd L1 K1 L2 K2 c1 d1 r1 e1 c2 d2 r2 e2 cnR cdR rnR rdR : ℕ}
     (hx : Real.IsNear x false cn cd ρn ρd)
@@ -356,7 +319,6 @@ theorem isNear_log_image_tff {x : ℝ}
       simp only [Nat.mul_eq, Nat.add_eq] at h
       simp [numPos, numNeg, Nat.mul_eq, Nat.add_eq]; omega))
 
-/-- Straddling interval (`lo < 1 < hi`), result centre negative. -/
 theorem isNear_log_image_tft {x : ℝ}
     {cn cd ρn ρd L1 K1 L2 K2 c1 d1 r1 e1 c2 d2 r2 e2 cnR cdR rnR rdR : ℕ}
     (hx : Real.IsNear x false cn cd ρn ρd)
@@ -385,8 +347,6 @@ theorem isNear_log_image_tft {x : ℝ}
       simp only [Nat.mul_eq, Nat.add_eq] at h
       simp [numPos, numNeg, Nat.mul_eq, Nat.add_eq]; omega))
 
-/-- General signed verifier: from a signed enclosure of `log P`, the target `X = sfrac xneg xn xd`
-and precision `EPS = sfrac false en ed`, conclude `|log P − X| < EPS`. -/
 theorem log_verify_gen (P X EPS : ℝ) (cneg xneg : Bool) (cn cd rn rd xn xd en ed : ℕ)
     (hcert : Real.IsNear (Real.log P) cneg cn cd rn rd)
     (hX : X = sfrac xneg xn xd) (hEPS : EPS = sfrac false en ed)

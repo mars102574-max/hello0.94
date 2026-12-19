@@ -3,17 +3,8 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Place.Defs
 public import Mathlib.NumberTheory.NumberField.Completion.InfinitePlace
 
-/-! # Infinite-place completions, orienting by a square root of -1
-
-* Bridge `Place.inf` completions to Mathlib's `InfinitePlace` completions.
-* Real normed-algebra structure, equivalences with ℝ or ℂ as appropriate.
-* When `K` contains a square root of -1 (specified using `RootI`),
-  `RootI.embedding` and `RootI.equiv` are oriented embeddings to ℂ.
--/
-
 @[expose] public section
 noncomputable section
-
 
 open NumberField
 open scoped Classical
@@ -147,7 +138,6 @@ lemma proper : ProperSpace (Place.inf v).Completion := inferInstance
 
 end Place.Infinity
 
-/-- A chosen square root of -1. -/
 @[ext] structure RootI (K : Type*) [Field K] where
   val : K
   sq : val ^ 2 = -1

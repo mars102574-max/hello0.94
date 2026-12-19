@@ -5,17 +5,8 @@ public import OAI.NumberTheory.Transcendence.Arith.Adelic.Defs
 public import Mathlib.Algebra.FiniteSupport.Basic
 import Mathlib.NumberTheory.NumberField.ProductFormula
 
-/-! # Sums over places
-
-* `Place.product_formula` in additive form with weights (for absolute heights).
-* `Emb.place` and counting embeddings.
-* Invariance of weighted sums under extension of the field.
-* Identifying weighted sums with the adelic mean.
--/
-
 @[expose] public section
 noncomputable section
-
 
 open NumberField
 open scoped Classical BigOperators
@@ -123,7 +114,6 @@ namespace Emb
 
 attribute [local instance] primes_fact
 
-/-- Place induced by an embedding. -/
 def place : Emb K → Place K
   | ⟨none, σ⟩ => .inf (.mk σ)
   | ⟨some _, σ⟩ => (PPlace.ofEmb σ).place

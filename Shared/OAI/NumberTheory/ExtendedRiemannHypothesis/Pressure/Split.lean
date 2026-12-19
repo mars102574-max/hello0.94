@@ -2,14 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.SeriesBlocks
 
-/-!
-# Extracting a block of power-series variables (right block outermost)
-
-A version of `sumEquiv` useful for extracting coefficients
-in fresh variables added to an existing system. Includes a pure-tensor
-coefficient rule over a commutative semiring.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -19,7 +11,6 @@ open MvPowerSeries
 
 variable {σ τ R : Type*} [CommSemiring R]
 
-/-- Collect the fresh variables on the outside. -/
 def sumEquivRight :
     MvPowerSeries (σ ⊕ τ) R ≃ₐ[R] MvPowerSeries τ (MvPowerSeries σ R) :=
   (renameEquiv R (Equiv.sumComm σ τ)).trans sumEquiv

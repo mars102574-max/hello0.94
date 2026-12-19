@@ -2,26 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Dual.Symmetric
 
-/-!
-# Sharing at half the perimeter
-
-A common variable on the vertices of a polygon can be supplied at cost
-(half the perimeter) times its size in bits. Our proof goes through
-a simple wire *degeneration*.
-
-Amplify and break the variable into (intercept, slope). Choose one closing
-edge and send slope across that edge. On the remaining path, on edge j send
-"intercept + j * slope". This by itself would admit inconsistent choices of
-the variable; to repair it, penalize the square of the deviation of the slope
-read at each vertex from the closing-edge slope. The *total* penalty can be
-priced into local factors by telescoping (thus no need to communicate the
-closing-edge slope to everyone). In the limit only the diagonal survives.
-
-We expose here the resulting `Width` API, including the important case of
-a triangle. We also provide the `Band` API for simple network upper
-bounds via delivering information to a site.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -31,9 +11,6 @@ variable {S X Y I J : Type}
 variable [PseudoMetricSpace S]
 open scoped Classical
 
-/-! ### Sharing restrictions -/
-
-/-- Use sharing on a bigger set of sites (carried as the image of `f`). -/
 theorem TP.shared_of_subset [Finite I] [Finite J] [Nonempty J] [Finite X]
     {f : I → S} {g : J → S} {p : ℝ}
     (h : TP (Layout.shared f X) (shared I X ℂ) p) (hs : Set.range g ⊆ Set.range f) :
@@ -54,7 +31,6 @@ theorem TP.shared_of_subset [Finite I] [Finite J] [Nonempty J] [Finite X]
   simpa using Layout.sum_shared_mul
     (fun z : J → X => if z = y then (1 : ℂ) else 0)
 
-/-- Relabel injection. -/
 theorem TP.shared_of_injective [Finite I] [Finite Y] {f : I → S} {p : ℝ}
     (h : TP (Layout.shared f Y) (shared I Y ℂ) p) (e : X ↪ Y) :
     TP (Layout.shared f X) (shared I X ℂ) p := by
@@ -90,8 +66,6 @@ theorem width_empty : Width (∅ : Set S) 0 := by
   exact (width_range (f := Empty.elim (C := S)) le_rfl
     (by intro X _; rw [zero_mul]; exact (TP.const _ 1).congr (by simp [shared]))).subset (Set.empty_subset _)
 
-/-! ### Specializing a Laurent weighting -/
-
 theorem TP.initial [Finite X] {L : Layout S X} (T : X → ℂ) (e : X → ℤ)
     (he : ∀ x, T x ≠ 0 → 0 ≤ e x) {p : ℝ}
     (h : ∀ z : ℂ, z ≠ 0 → TP L (fun x => T x * z ^ e x) p) :
@@ -116,15 +90,12 @@ theorem TP.initial [Finite X] {L : Layout S X} (T : X → ℂ) (e : X → ℤ)
   · have := he x hx
     rw [zero_pow (by omega), mul_zero]
 
-/-! ### Intercept-slope construction -/
-
 namespace SharingCycle
 
 variable {n q : ℕ}
 
 abbrev Label (q : ℕ) := Fin q × Fin q
 
-/-- A position on a line determined by a label. -/
 def atTime (x : Label q) (i : ℕ) : ℕ := x.1.val + i*x.2.val
 
 abbrev Track (n q : ℕ) := Fin ((n+2)*q)
@@ -139,12 +110,10 @@ def packet (i : Fin n) (x : Label q) : Track n q :=
 
 abbrev Scene (n q : ℕ) := Fin (n+1) → Label q
 
-/-- Nonzero entry of the wire restriction. -/
 def valid (x : Scene n q) : Prop :=
   (x (Fin.last n)).2 = (x 0).2 ∧
   ∀ i : Fin n, packet i (x i.castSucc) = packet i (x i.succ)
 
-/-- Total slope equals final minus initial position. -/
 theorem valid.sum {x : Scene n q} (h : valid x) :
     ∑ i, ((x i).2.val : ℤ) =
       atTime (x (Fin.last n)) (n+1) - (atTime (x 0) 0 : ℤ) := by
@@ -162,7 +131,6 @@ theorem valid.sum {x : Scene n q} (h : valid x) :
   simp_rw [link]
   ring
 
-/-- Penalty via local terms. Last two terms are boundary terms. -/
 def energy (x : Scene n q) : ℤ :=
   (∑ i, ((x i).2.val : ℤ)^2) +
     (2 * (x 0).2.val * (atTime (x 0) 0 : ℤ) + (n+1 : ℤ) * ((x 0).2.val : ℤ)^2) +
@@ -265,11 +233,8 @@ theorem price :
 
 end SharingCycle
 
-/-! ### Amplification -/
-
 variable {n : ℕ}
 
-/-- Semiperimeter of a polygon. -/
 def semiPerim (f : Fin (n+1) → S) : ℝ :=
   ((∑ i : Fin n, dist (f i.castSucc) (f i.succ)) + dist (f (Fin.last n)) (f 0)) / 2
 
@@ -312,7 +277,6 @@ theorem width_polygon (f : Fin (n+1) → S) : Width (Set.range f) (semiPerim f) 
   unfold path
   linarith only [hd]
 
-/-- A finite set of sites has a sharing cost. -/
 theorem exists_width {A : Set S} (h : A.Finite) : ∃ w, Width A w := by
   rcases A.eq_empty_or_nonempty with e | hne
   · exact e.symm ▸ ⟨_, width_empty⟩
@@ -326,8 +290,6 @@ theorem exists_width {A : Set S} (h : A.Finite) : ∃ w, Width A w := by
 
 theorem Layout.exists_width [Finite X] (L : Layout S X) : ∃ w, Width L.supp w :=
   Tensor.exists_width L.finite_supp
-
-/-! ### Short polygons -/
 
 theorem width_singleton (a : S) : Width ({a} : Set S) 0 := by
   simpa [semiPerim] using width_polygon (n:=0) (fun _ => a)
@@ -364,16 +326,8 @@ theorem tp_triple (a b c : S) (X : Type) [Finite X] :
     simp [triple,shared,Fin.forall_fin_succ]
     grind
 
-/-! ### Band: delivering data to a site
-
-For network upper bounds where a site requires several inputs at once and
-indices are moved among sites.
--/
-
 variable {A B : Type}
 
-/-- Supply the graph indicator for making `a` available at site `s`.
-Used with finite `X,A`. -/
 def Band (L : Layout S X) (s : S) (a : X → A) (p : ℝ) : Prop :=
   TP (L.prod (Layout.atom s A)) (fun u => if a u.1 = u.2 then 1 else 0) p
 
@@ -414,7 +368,6 @@ theorem sub [Finite X] [Finite A] (h : Band L s a p)
   let := Fintype.ofFinite A
   exact (TP.mul h g).contract.congr (by simp)
 
-/-- Finish via a function of the supplied data. -/
 theorem tp [Finite X] [Finite A] (h : Band L s a p) (f : A → ℂ) :
     TP L (fun x => f (a x)) p := by
   have hat : (L.prod (Layout.atom s A)).At s (fun u => f u.2) :=
@@ -427,7 +380,6 @@ theorem tp_of_factors [Finite X] [Finite A] (h : Band L s a p)
   obtain ⟨f,rfl⟩ := (Function.factorsThrough_iff T).mp hf
   exact h.tp f
 
-/-- Finish if all indices are determined. -/
 theorem tp_any [Finite X] [Finite A] (h : Band L s a p)
     (ha : Function.Injective a) (T : X → ℂ) :
     TP L T p := h.tp_of_factors (fun _ _ e => congrArg T (ha e))
@@ -466,7 +418,6 @@ theorem pi [Finite X] [Fintype I] {A : I → Type} [∀ i, Finite (A i)]
 
 end Band
 
-/-- Gather every site in a tuple layout. -/
 theorem tp_star [Fintype I] (f : I → S) (A : I → Type) [∀ i, Finite (A i)]
     (T : (∀ i, A i) → ℂ) (s : S) :
     TP (Layout.pi (fun i => Layout.atom (f i) (A i))) T
@@ -475,8 +426,6 @@ theorem tp_star [Fintype I] (f : I → S) (A : I → Type) [∀ i, Finite (A i)]
       (fun x => x i) :=
     fun _ _ e => e i rfl
   exact (Band.pi (fun i => (h i).band_send s)).tp T
-
-/-! ### Finiteness and closedness -/
 
 theorem ShortSupply.tp [Finite X] {T : X → ℂ}
     (h : ShortSupply L T p q) {w : ℝ} (hw : Width L.supp w) :

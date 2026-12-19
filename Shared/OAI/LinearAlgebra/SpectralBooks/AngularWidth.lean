@@ -2,8 +2,6 @@ import OAI.LinearAlgebra.SpectralBooks.TriangleWidth
 import OAI.LinearAlgebra.SpectralBooks.WidthSphere
 import OAI.Probability.Perceptron.Sphere.GaussianPolar
 
-/-! # Gaussian and spherical forms of mean width -/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -74,8 +72,6 @@ private theorem exists_gaussian_factor (e : S) :
   exact hk (f ∘ g) (hf.comp g.continuous.measurable) (fun r hr x ↦ by
     simp only [Function.comp_apply, map_smul, hscale r hr])
 
-/-- The normalized spherical integral agrees with the Gaussian width integral for
-any measurable, positively homogeneous integrand of degree one. -/
 theorem gaussian_integral_eq_widthSphereMeasure (e : S) (f : E → ℝ) (hf : Measurable f)
     (hscale : ∀ (r : ℝ), 0 < r → ∀ x, f (r • x) = r * f x) :
     Real.sqrt (2 * Real.pi) * (∫ x, f x ∂stdGaussian E) =
@@ -97,7 +93,6 @@ theorem gaussian_integral_eq_widthSphereMeasure (e : S) (f : E → ℝ) (hf : Me
   rw [hk f hf hscale, ← mul_assoc, hcal, widthSphereMeasure, integral_smul_measure,
     ENNReal.toReal_ofReal (inv_nonneg.mpr (segmentMoment_pos e).le), smul_eq_mul]
 
-/-- The two definitions of mean width in the flat diagonal law. -/
 theorem meanWidth_eq_sphereIntegral (e : S) (T : Finset E) (hT : T.Nonempty) :
     meanWidth T hT = ∫ n : S, support T hT n.1 ∂widthSphereMeasure e := by
   apply gaussian_integral_eq_widthSphereMeasure
@@ -113,7 +108,6 @@ theorem meanWidth_eq_sphereIntegral (e : S) (T : Finset E) (hT : T.Nonempty) :
     exact (Finset.apply_sup'_eq_sup'_comp hT (r * ·)
       (fun b c ↦ mul_max_of_nonneg b c hr.le) (f := fun v ↦ ⟪x, v⟫)).symm
 
-/-- The normal-cone increment on the unit sphere in the width-marginal formula. -/
 theorem gaussian_normalConeIntegral_eq_sphereIntegral (e : S) (T : Finset E) (v : E) :
     Real.sqrt (2 * Real.pi) * (∫ w in normalConeAtZero T, max ⟪w, v⟫ 0 ∂stdGaussian E) =
       ∫ n : S in Subtype.val ⁻¹' normalConeAtZero T,
@@ -135,7 +129,6 @@ theorem gaussian_normalConeIntegral_eq_sphereIntegral (e : S) (T : Finset E) (v 
   rw [← integral_indicator hm, ← integral_indicator (hm.preimage measurable_subtype_coe)]
   exact h
 
-/-- Translation adds a linear function to the support. Its Gaussian expectation vanishes. -/
 theorem meanWidth_translate [DecidableEq E] (T : Finset E) (hT : T.Nonempty) (a : E) :
     meanWidth (T.image (· + a)) (hT.image _) = meanWidth T hT := by
   have heq (u : E) : support (T.image (· + a)) (hT.image _) u =
@@ -151,8 +144,6 @@ theorem meanWidth_translate [DecidableEq E] (T : Finset E) (hT : T.Nonempty) (a 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
   [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
 
-/-- Embedding the sites linearly and isometrically preserves their mean width,
-including when the ambient dimension increases. -/
 theorem meanWidth_linearIsometry [DecidableEq F] (i : E →ₗᵢ[ℝ] F)
     (T : Finset E) (hT : T.Nonempty) :
     meanWidth (T.image i) (hT.image _) = meanWidth T hT := by
@@ -174,7 +165,6 @@ theorem meanWidth_linearIsometry [DecidableEq F] (i : E →ₗᵢ[ℝ] F)
   rw [hmap] at h
   simp only [meanWidth, heq, h]
 
-/-- The support-integral mean width is invariant under affine isometric embeddings. -/
 theorem meanWidth_affineIsometry [DecidableEq F] (i : E →ᵃⁱ[ℝ] F)
     (T : Finset E) (hT : T.Nonempty) :
     meanWidth (T.image i) (hT.image _) = meanWidth T hT := by

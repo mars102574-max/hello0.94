@@ -1,7 +1,5 @@
 import Psi094.Weight.Freeze
 
-/-! A single rational static coefficient works at every height used for
-the top decade. No log approximation is used for the static penalty. -/
 namespace Psi094.Weight
 open Buthe.Opt.Stage3Bandlimited
 open scoped Real

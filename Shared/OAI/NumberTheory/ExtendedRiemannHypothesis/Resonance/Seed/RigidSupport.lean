@@ -4,12 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.CoreTest
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Geometry.Rigid
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Cell
 
-/-!
-# Small support on rigid realizations
-
-To use planar support and sector bounds for a core test.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.CoreTest
@@ -19,8 +13,6 @@ open Filter NumberField OAI.NumberTheory.Transcendence.Tensor
 variable {K k : Type} [Field K] [NumberField K] [Field k] {m : ℕ} {A : SpectralAlgebra k m}
 variable {E : Type} {V : View Plane E} {t : CoreTest K A E}
 
-/-- If the interpretation has spectrum at `P`, the holding cell has small support on
-rigid approximants of `P`. -/
 theorem Available.eventually_support_le (ht : t.Available V)
     {U : Cell} {x : E → 𝓞 K} (hx : V.center.HoldsOn U x)
     {i : ℕ} {P : Momentum} (hp : P ∈ A.spec i (t.eval x)) :

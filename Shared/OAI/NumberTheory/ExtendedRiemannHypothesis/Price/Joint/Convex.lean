@@ -4,12 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Split
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Movement
 import OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry
 
-/-!
-# Joint convexity and translation invariance on the plane
-
-Consequences of the general `real_between`.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 
 open OAI.NumberTheory.Transcendence.Tensor Filter Topology
@@ -17,7 +11,6 @@ open OAI.NumberTheory.Transcendence.Tensor Filter Topology
 variable {K M X : Type} [Field K] [Finite X] {v : AbsoluteValue K ℝ}
   (p : PlanePrice v)
 
-/-- Joint placement convexity (the paper at `r:jointplacement`). -/
 public theorem convexOn_real (L : Layout M X) (T : X → K) :
     ConvexOn ℝ Set.univ (fun z => p.real (L.map z) T) := by
   classical
@@ -38,7 +31,6 @@ lemma translation_le (L : Layout Plane X) (T : X → K) (z : Plane) :
   · simp [hT]
   have : Nonempty X := ⟨(Function.ne_iff.mp hT).choose⟩
   obtain ⟨x,hx⟩ := Finite.exists_max (v ∘ T)
-  -- Interpolate with total collapse to translate at the limit.
   let f (t : ℝ) (i : Plane) := (1 - t) • i + z
   have hf : Continuous f := by unfold f; fun_prop
   have h := ((p.continuous_real_map L T).comp hf).tendsto 0
@@ -55,7 +47,6 @@ lemma translation_le (L : Layout Plane X) (T : X → K) (z : Plane) :
     exact p.entry_le_val ..
   linarith only [h₁, mul_le_mul_of_nonneg_left h₂ ht.1.le]
 
-/-- Translation invariance. -/
 public theorem translation (L : Layout Plane X) (T : X → K) (z : Plane) :
     p.real (L.map (· + z)) T = p.real L T := by
   apply le_antisymm (p.translation_le L T z)

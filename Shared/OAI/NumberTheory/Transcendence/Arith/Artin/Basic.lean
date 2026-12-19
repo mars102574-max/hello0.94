@@ -2,15 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Defs
 
-/-!
-# Elementary Artin representation lemmas
-
-Here we include dimensions, irreducibles, equivariant maps,
-the unit representation, and invariants. No compactness or
-semisimplicity assumptions here.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -91,7 +82,6 @@ lemma Irred.nontrivial {A : Artin k G} (h : A.Irred) : Nontrivial A.V := by
 lemma Irred.dim_pos {A : Artin k G} (h : A.Irred) : 0 < A.dim :=
   A.dim_pos_iff.mpr h.nontrivial
 
-
 lemma irred_iff : A.Irred ↔
     0 < A.dim ∧ ∀ W : Subrepresentation A.ρ,
       W.toSubmodule = ⊥ ∨ W.toSubmodule = ⊤ := by
@@ -123,7 +113,6 @@ theorem Irred.injective (h : A.Irred) (f : A.Hom B) (hf : f ≠ 0) :
     Function.Injective f :=
   (IsIrreducible.injective_or_eq_zero f).resolve_right hf
 
-
 variable {A B} in
 theorem Irred.surjective (h : B.Irred) (f : A.Hom B) (hf : f ≠ 0) :
     Function.Surjective f := by
@@ -147,7 +136,6 @@ theorem Irred.pair_pos_iff (h : A.Irred) :
     0 < A.pair B ↔ ∃ f : A.Hom B, Function.Injective f :=
   ⟨fun hp => let ⟨f,hf⟩ := (A.pair_pos_iff B).mp hp; ⟨f,h.injective f hf⟩,
    fun ⟨f,hf⟩ => pair_pos_of_injective A B h.dim_pos f hf⟩
-
 
 variable {A B} in
 theorem Irred.pair_pos_iff_iso (ha : A.Irred) (hb : B.Irred) :
@@ -179,7 +167,6 @@ theorem Irred.dim_of_comm [IsMulCommutative G] (h : A.Irred) : A.dim = 1 :=
 
 end
 
-
 variable (k G) in
 @[implicit_reducible] def inert (V : Type) [AddCommGroup V] [Module k V]
     [Module.Finite k V] : Artin k G where
@@ -190,7 +177,6 @@ variable (k G) in
     exact Set.eq_univ_of_forall (fun _ => rfl)
 
 variable (k G) in
-/-- Unit representation. -/
 abbrev triv := inert k G k
 
 @[simp] theorem triv_rho (g : G) : (triv k G).ρ g = 1 := rfl
@@ -204,7 +190,6 @@ abbrev triv := inert k G k
 instance irred_triv : (triv k G).Irred :=
   irred_of_dim_one _ dim_triv
 
-/-- Equivariant maps from the unit representation give invariants. -/
 def homTriv : (triv k G).Hom A ≃ₗ[k] A.ρ.invariants where
   toFun f := ⟨f (1 : k), fun g => (f.map_rho g (1 : k)).symm⟩
   invFun x := ⟨LinearMap.toSpanSingleton k A.V x.val, fun g =>
@@ -230,7 +215,6 @@ theorem pair_triv :
 section Zero
 
 variable (k G) in
-/-- Zero representation. -/
 abbrev null := inert k G (Fin 0 → k)
 
 @[simp] theorem dim_null : (null k G).dim = 0 :=

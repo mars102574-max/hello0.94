@@ -1,8 +1,6 @@
 import Psi094.Bezier.Moment
 import Psi094.Continuous.Grid
 
-/-! A fully evaluated continuous bound. It uses the pole terms of the
-1517 certified midpoints and the moving static term. -/
 namespace Psi094.Bezier
 open Psi094.Orbit Psi094.Orbit.Pilot Psi094.Continuous
 open Psi094.Weight Psi094.EM

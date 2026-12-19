@@ -2,10 +2,6 @@ module
 
 public import Mathlib.Topology.Compactness.Compact
 
-/-!
-# Ultralimits of sets via ultralimits of witnesses
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Transfer
@@ -13,9 +9,6 @@ open Filter Topology Set
 
 variable {I X : Type} [TopologicalSpace X]
 
-/-- Ultrafilter limit of sets. Equivalently, every neighborhood of `x` meets almost all
-of the sets. We formulate it as: given any large set of indices and neighborhood,
-some index therein works. -/
 def ulim (U : Ultrafilter I) (S : I → Set X) : Set X :=
   {x | ∃ᶠ p in (U : Filter I) ×ˢ 𝓝 x, p.2 ∈ S p.1}
 
@@ -36,8 +29,6 @@ lemma of_witness {J : Type} {V : Filter J} [NeBot V] {i : J → I} {y : J → X}
   intro bad
   exact h.frequently ((hi.prodMk hy).eventually bad)
 
-/-- To reason about a specified point of the limiting set, one may refine the index
-so it becomes the limit of a net of witnesses. -/
 lemma witness (hx : x ∈ ulim U S) :
     ∃ (J : Type) (V : Ultrafilter J) (i : J → I) (y : J → X),
       Tendsto i V U ∧ Tendsto y V (𝓝 x) ∧ ∀ᶠ j in V, y j ∈ S (i j) := by

@@ -2,15 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Press
 
-/-!
-# Splitting tap and row degrees
-
-When adding a family of taps, `Graded.splitTaps` splits the new degrees into
-the old degrees and a finsupp of degrees for the new taps. `splitTap` is
-the one-tap version with a natural-number index. Similarly `splitRows` splits
-off new row degrees.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -20,7 +11,6 @@ namespace Graded
 
 variable {X I J : Type}
 
-/-- Split off the degrees for a new batch of taps. -/
 def splitTaps : Deg X (I ⊕ J) ≃+ Deg X I × (J →₀ ℕ) :=
   (AddEquiv.prodCongr (.refl _) Finsupp.sumFinsuppAddEquivProdFinsupp).trans
     AddEquiv.prodAssoc.symm
@@ -36,7 +26,6 @@ def splitTaps : Deg X (I ⊕ J) ≃+ Deg X I × (J →₀ ℕ) :=
 lemma splitTaps_symm (d : Deg X I × (J →₀ ℕ)) :
     splitTaps.symm d = (d.1.1, d.1.2.sumElim d.2) := rfl
 
-/-- Split off the degree for a single new tap. -/
 def splitTap : Deg X (I ⊕ Unit) ≃+ Deg X I × ℕ :=
   splitTaps.trans (AddEquiv.prodCongr (.refl _) (Finsupp.uniqueAddEquiv ()))
 
@@ -53,7 +42,6 @@ lemma splitTap_symm (d : Deg X I × ℕ) :
 
 variable {Y : Type}
 
-/-- Split off the degrees for a new batch of rows. -/
 def splitRows : Deg (X ⊕ Y) I ≃+ Deg X I × (Y →₀ ℕ) :=
   (AddEquiv.prodComm.trans splitTaps).trans (.prodCongr .prodComm (.refl _))
 

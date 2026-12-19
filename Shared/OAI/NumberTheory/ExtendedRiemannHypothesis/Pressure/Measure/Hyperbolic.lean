@@ -5,23 +5,16 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
-/-!
-## Scalar calculations for Bose density
--/
-
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.BoseMeasure
 
 open Real Filter Set
 open scoped Topology
 
-/-- Projected density. -/
 @[expose] public def axis (t x : ℝ) : ℝ := 1 / (4 * t ^ 2 * sinh (x / (2 * t)) ^ 2)
 
-/-- Mass above a projection threshold (positive). -/
 @[expose] public def tail (t x : ℝ) : ℝ := (1 / (exp (x / t) - 1)) / t
 
-/-- Expected hinge at threshold. -/
 @[expose] public def potential (t x : ℝ) : ℝ := -log (1 - exp (-(x / t)))
 
 variable {t x : ℝ}
@@ -92,7 +85,6 @@ public theorem tendsto_potential (ht : 0 < t) : Tendsto (potential t) atTop (�
   unfold potential
   simpa using ((h.const_sub 1).log (by norm_num)).neg
 
-/-- Hyperbolic Lazarević inequality in the form needed for the sharp bound. -/
 private theorem mul_cosh_le (hx : 0 ≤ x) : x ^ 3 * cosh x ≤ sinh x ^ 3 := by
   let r (x : ℝ) := cosh x ^ (1 / 3 : ℝ)
   have rc (x) : r x ^ 3 = cosh x := by

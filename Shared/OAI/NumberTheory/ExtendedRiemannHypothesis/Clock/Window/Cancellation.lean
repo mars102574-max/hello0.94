@@ -2,37 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window.Slope
 
-/-!
-# Window cancellation
-
-The cancellation theorem for a speed window, in an explicit form used to build a formula.
-
-Here is the calculation in symbols. Write `E = F S` for the two-factor factorization of the
-polarized exponential, at threshold `u`. Take the derivative for insertion of a slot at a
-letter with matrix `L`. Assuming the letter matrices commute, we have
-
-```
-  F⁻¹ F' + S' S⁻¹ = F⁻¹ E' S⁻¹ = S L S⁻¹ = F⁻¹ L F.
-```
-
-The two summands have fast and slow slope support respectively, **counting** the extra slot.
-Thus `X := F⁻¹ F'` is the fast projection of `S L S⁻¹`. The slow blocks of `L` make no
-contribution because both `S` and `S⁻¹` have slow slope support. Now differentiate
-`F_a W = F_b`, where `W` is the window on `[a,b)`:
-
-```
-  W' = W X_b - X_a W.
-```
-
-This expresses `W'` just using the blocks of `L` of displacement `≥ a`.
-An analogous formula just uses the blocks of displacement `< b`.
-
-This simplification of the cancellation argument has a further payoff. Since the fast
-formula is *explicit* in the projected matrix of the marked slot, we can construct the
-correction circuit already syntactically suitable for peeling; no need for a separate
-cancellation argument there.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -69,13 +38,11 @@ theorem slow_mul_window :
     slow t a T * window t a b T = slow t b T := by
   rw [window_eq_slow, ← mul_assoc, slow_mul_slowFactor, one_mul]
 
-/-- Fast projection term for slot insertion (also called `mark`). -/
 def X : Mat →+ Ser where
   toFun L := cut .fast t u 1 (slowFactor t u T * const L * slow t u T)
   map_zero' := by simp
   map_add' _ _ := by simp [mul_add, add_mul]
 
-/-- Slow projection term for slot insertion. -/
 def Y : Mat →+ Ser where
   toFun L := cut .slow t u 1 (fast t u T * const L * fastFactor t u T)
   map_zero' := by simp
@@ -119,7 +86,6 @@ variable (u a b) {T}
 variable (hc : ∀ x y, Commute (T x) (T y)) (x : α)
 include hc
 
-/-- `X = F⁻¹ F'` and `Y = S' S⁻¹` for the marked slot. -/
 theorem insertion :
     X t u T (T x) = fast t u T * D x (fastFactor t u T) ∧
     Y t u T (T x) = D x (slowFactor t u T) * slow t u T := by
@@ -151,7 +117,6 @@ theorem D_window_slow :
     ← window_mul_slowFactor t a b T, D_mul, add_mul, mul_assoc, mul_assoc,
     slowFactor_mul_slow, mul_one, add_sub_cancel_right]
 
-/-- Inserting a slot into a window coefficient is additive in that letter matrix. -/
 theorem window_multilinear (s : Multiset α) :
     ∃ h : Mat →+ Mat, ∀ x, coeff (x ::ₘ s) (window t a b T) = h (T x) := by
   let h : Mat →+ Ser :=
@@ -162,7 +127,6 @@ theorem window_multilinear (s : Multiset α) :
 
 variable {a b}
 
-/-- The projection-based formula used in the correction template is correct. -/
 theorem insertWindow_eq (hab : a ≤ b) :
     insertWindow t a b T x = D x (window t a b T) := by
   rw [D_window_fast t a b hc, ← X_mask t T hab, ← X_mask t T (le_refl a)]

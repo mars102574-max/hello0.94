@@ -4,18 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.CFT.Hecke
 public import OAI.NumberTheory.Transcendence.Arith.Local.Place
 public import OAI.NumberTheory.Transcendence.Arith.Arch
 
-/-!
-# Class field theory: character correspondence
-
-`Match χ ψ` means values of a continuous Galois character χ on arithmetic
-Frobenii agree with values of a finite order Hecke character ψ on
-uniformizers away from some finite set of primes.
-
-`Reciprocity` is the assembly node that every χ has a match; uniqueness
-(both sides); and local compatibility. `Existence` is that every ψ has a
-match. We bundle the main interface into class `Full`.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -25,28 +13,22 @@ open Filter NumberField Local Place
 
 variable {K : IntermediateField ℚ ℂ} [NumberField K]
 
-/-- The graph of the character correspondence. -/
 def Match (χ : GalChar K) (ψ : Hecke K) : Prop :=
   ∀ᶠ p : Nat.Primes in cofinite, ∀ (ι : qbar →+* Qpbar p) (g : GK K), IsGeoFrobK K ι g⁻¹ →
     ∀ x, (finPlace K ι).ord x = 1 → χ g = ψ.component (fin (finPlace K ι)) x
 
-/-- Local compatibilities at a finite place. See `Match.localInfo`. -/
 structure LocalInfo (χ : GalChar K) (ψ : Hecke K) {p : ℕ} [Fact p.Prime]
     (ι : qbar →+* Qpbar p) : Prop where
-  /-- Value set on Frobenius lifts = value set on uniformizers. -/
   frobenius :
     χ '' {g | IsGeoFrobK K ι g⁻¹} =
     ψ.component (fin (finPlace K ι)) '' {x | (finPlace K ι).ord x = 1}
-  /-- Value set on inertia = value set on units. -/
   ramification :
     (fun g : localGal K ι => χ (resK K ι g)) '' {g | (g : GQp p) ∈ inertia p} =
     ψ.component (fin (finPlace K ι)) '' ((fin (finPlace K ι)).subgroup : Set _)
-  /-- Full local image. -/
   decomposition :
     Set.range (fun g : localGal K ι => χ (resK K ι g)) =
     Set.range (ψ.component (fin (finPlace K ι)))
 
-/-- Collection of reciprocity properties at a number field. -/
 structure ReciprocityAt (K : IntermediateField ℚ ℂ) [NumberField K] : Prop where
   unique_left {χ χ' ψ} : Match (K := K) χ ψ → Match χ' ψ → χ = χ'
   unique_right {χ ψ ψ'} : Match (K := K) χ ψ → Match χ ψ' → ψ = ψ'
@@ -121,11 +103,9 @@ lemma euler (h : Match χ ψ) (hu : ψ.Unramified (finPlace K ι)) {g : GK K}
 
 end Match
 
-/-- Corresponding Hecke character (chooses a match when available). -/
 def GalChar.hecke (χ : GalChar K) : Hecke K :=
   open Classical in if h : ∃ ψ, Match χ ψ then h.choose else 1
 
-/-- Corresponding Galois character (chooses a match when available). -/
 def Hecke.galois (ψ : Hecke K) : GalChar K :=
   open Classical in if h : ∃ χ, Match χ ψ then h.choose else 1
 
@@ -145,7 +125,6 @@ lemma match_iff : Match χ ψ ↔ χ.hecke = ψ :=
 lemma GalChar.injective_hecke : Function.Injective (hecke (K := K)) :=
   fun χ _ h => χ.match_hecke.unique_left ((match_iff _ _).mpr h.symm)
 
-/-- Pull back finite-order characters along the Artin symbol. -/
 def heckeHom : GalChar K →* Hecke K where
   toFun := GalChar.hecke
   map_one' := (match_iff _ _).mp Match.one
@@ -175,7 +154,6 @@ lemma GalChar.galois_hecke : χ.hecke.galois = χ := (match_iff' ..).mp χ.match
 
 lemma Hecke.hecke_galois : ψ.galois.hecke = ψ := (match_iff ..).mp ψ.match_galois
 
-/-- The class field theory correspondence. -/
 def heckeEquiv : GalChar K ≃* Hecke K where
   __ := heckeHom
   invFun := Hecke.galois
@@ -191,7 +169,6 @@ namespace OAI.NumberTheory.Transcendence.Arith.CFT
 
 open NumberField Place
 
-/-- Assembly input: cyclotomic Hecke characters. -/
 class CycloAux : Prop where
   exists_cyclo (K : IntermediateField ℚ ℂ) [NumberField K] (m : ℕ) [NeZero m]
     (φ : (ZMod m)ˣ →* qbar) :

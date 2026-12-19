@@ -4,17 +4,10 @@ public import OAI.NumberTheory.Transcendence.Arith.Place.Below
 public import OAI.NumberTheory.Transcendence.Arith.Galois
 import OAI.NumberTheory.Transcendence.Arith.Place.Product
 
-/-!
-# Places over the bottom field
-
-Identify its finite places with rational primes.
--/
-
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Arith
-
 
 namespace FinPlace
 

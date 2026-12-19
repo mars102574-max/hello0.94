@@ -5,18 +5,10 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Trivial
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Reflection
 import OAI.NumberTheory.Transcendence.Arith.Thesis.LTheory
 
-/-!
-# Dedekind zeta continuation and reflection of strip zeros
-
-Assembly of the trivial-character case from Hecke L-function theory.
--/
-
 open OAI.NumberTheory.Transcendence.Arith OAI.NumberTheory.Transcendence.Arith.CFT
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
-/-- For every number field, the entire pole-removed continuation
-exists and its strip zeros are symmetric about the point `1/2`. -/
 public theorem existsContinuation : ExistsContinuation := by
   let := Thesis.assemblyStepLTheory.{0}
   intro K _ _

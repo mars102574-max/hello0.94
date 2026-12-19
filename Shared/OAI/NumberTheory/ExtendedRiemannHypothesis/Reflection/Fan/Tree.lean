@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Fan.Basic
 
-/-!
-# Half-space decision trees
-
-Sectors, their sides, and a logarithmic-depth binary search tree that sorts
-points into bins. Branches may be taken on the boundaries arbitrarily.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -19,14 +12,12 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Fan
 
 variable {n : ℕ} (f : Fan n)
 
-/-- Normal at the `j`-th cut, facing higher slopes. -/
 def normal (j : Fin (n + 1)) : Plane :=
   f.y - f.cut j • f.x
 
 lemma normal_ne_zero (j : Fin (n + 1)) : f.normal j ≠ 0 :=
   f.diff_ne _
 
-/-- Inner normals defining the sectors. -/
 def sides : Bin n → Finset Plane
   | .back => {-f.x}
   | .low => {f.x, -f.normal 0}
@@ -60,9 +51,6 @@ lemma mem_cover_iff {i : Bin n} {P : Plane} :
 lemma inside_subset_cover (i : Bin n) : f.inside i ⊆ f.cover i :=
   fun _ hi => f.mem_cover_iff.mpr fun v hv => (f.mem_inside_iff.mp hi v hv).le
 
-/-- Binary search certificate: within `d` further decisions, the known
-half-planes with inner normals `path` can be enlarged to include all sides
-of some bin. -/
 inductive Search (f : Fan n) : Finset Plane → ℕ → Prop where
   | leaf {path d} (i : Bin n) (h : f.sides i ⊆ path) : Search f path d
   | branch {path d} (v : Plane) (v0 : v ≠ 0)
@@ -70,9 +58,6 @@ inductive Search (f : Fan n) : Finset Plane → ℕ → Prop where
       (minus : Search f (insert (-v) path) d) :
       Search f path (d + 1)
 
--- In the front half, number the bins from 0 (low) to n+1 (high).
--- Keep an inclusive interval [a,b] and the two endpoint bounds (when
--- present). These suffice even when cuts coincide.
 private lemma front_leaf {d a : ℕ} (ha : a ≤ n + 1) (path : Finset Plane)
     (hx : f.x ∈ path)
     (lo : ∀ j : Fin (n + 1), a = j.val + 1 → f.normal j ∈ path)
@@ -118,8 +103,6 @@ private lemma front_search {d a b : ℕ} (hab : a ≤ b) (hb : b ≤ n + 1)
       rw [show l = j by omega]
       exact Finset.mem_insert_self ..
 
-/-- Find a bin by binary cuts: one cut followed by
-`d = ceil(log₂(n + 2))` cuts suffice. -/
 lemma search (d : ℕ) (hd : n + 2 ≤ 2 ^ d) : f.Search ∅ (d + 1) := by
   apply Search.branch f.x f.x_ne_zero
   · refine f.front_search (Nat.zero_le (n + 1)) le_rfl (by omega) _ (by simp) ?_ ?_ <;>
@@ -156,7 +139,6 @@ lemma unique {P : Plane} {i j : Bin n} (hi : P ∈ f.inside i) (hj : P ∈ f.cov
   have bj : j ≠ .back := by
     rintro rfl
     exact not_lt_of_ge (show ⟪f.x, P⟫ ≤ 0 from hj) hz
-  -- Both in front. Compare the relevant endpoints via monotonicity.
   have m {a b : Fin (n + 1)} (h : a ≤ b) :
       f.cut a * ⟪f.x, P⟫ ≤ f.cut b * ⟪f.x, P⟫ :=
     mul_le_mul_of_nonneg_right (f.mono h) hz.le

@@ -3,8 +3,6 @@ import Buthe.StageOne
 namespace Hello094.ScanAssembly
 open PsiSlice Buthe.StageOne
 
-/-- Concatenate two successful scans. The right scan starts at the state
-    produced by the left scan, and the shared integer is visited only once. -/
 theorem append {a left right : Nat} {input middle output : Interval}
     (hl : scan a input left = (true, middle))
     (hr : scan (a + left) middle right = (true, output)) :
@@ -30,7 +28,6 @@ theorem append {a left right : Nat} {input middle output : Interval}
       rw [Nat.succ_add]
       exact hr
 
-/-- The equalities are closed numeral equalities in a generated parent. -/
 theorem join (a b c : Nat) {input middle output : Interval}
     (aligned : a + (b - a) = b) (length : (b - a) + (c - b) = c - a)
     (left : Goal a b input middle) (right : Goal b c middle output) :
@@ -41,7 +38,6 @@ theorem join (a b c : Nat) {input middle output : Interval}
   rw [aligned]
   exact right
 
-/-- A scan starting at the actual prefix certifies every integer endpoint. -/
 theorem fromPrefix {start len : Nat} {outgoing : Interval}
     (ok : scan (start + 1) (prefixSum start) len = (true, outgoing)) :
     prefixSum (start + len) = outgoing ∧

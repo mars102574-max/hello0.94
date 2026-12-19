@@ -4,19 +4,6 @@ namespace Buthe.StageTwo.Opt
 
 open Complex Finset Native Enclosure DirichletInterpolation SharedBand
 
-/-! # Fast Prime-Sieve 128-bit Few-Block Band Builder (`FewBlockBuilder`)
-
-Builds certified `MidBlock`s covering `[1, N)` in O(1) blocks (e.g. 4 blocks for `N = 467`,
-vs 191 blocks in v4) using:
-- Multiplicative prime factorization `n = p * m`: composites compute `(log n, 1/√n, n^{-1/2-ic})`
-  with 1 add + 5 `F128.mul`s (zero `log`, zero `cosSin`, zero `sqrt`).
-- Adjacent-log trick `log p = log(p - 1) + log(1 + 1/(p - 1))` for primes `p ≥ 5`:
-  zero binary-splitting `logNat` calls for ALL primes `p ≥ 5`!
-- Perfect low-bit-first binary tree `FreqTree` for O(log N) kernel lookups.
--/
-
-/-! ### Global Precomputed `log 2` and `log 3` on `F128` -/
-
 open Lean Meta Elab Term in
 elab "log_nat128% " n:num : term => do
   let some e := Native.logNat n.getNat FastStage2.W128 | throwError "logNat failed"
@@ -40,9 +27,6 @@ theorem log3F_encloses : log3F.Encloses (Real.log 3) := by
   obtain ⟨e, he, hf⟩ := Option.bind_eq_some_iff.mp h
   simpa using F128.ofEncl_encloses (Native.logNat_encloses he) hf
 
-/-! ### Depth-Indexed Low-Bit-First Binary Tree `FreqTree` -/
-
-/-- Entry for frequency `n`: `(log n, 1/√n, n^{-1/2 - ic})`. -/
 structure FreqEntry where
   lg : F128
   invSq : F128
@@ -159,9 +143,6 @@ theorem freqTree_set_valid {c : ℝ} {d n : Nat} {t : FreqTree} {e : FreqEntry}
   · rw [freqTree_get_set_ne d t n m e ht.1 hn hm (Ne.symm hmn)] at hget
     exact ht.2 m hm e' hget
 
-/-! ### Multiplicative Sieve Entry Computation (Zero Binary Splitting for All `n ≥ 4`!) -/
-
-/-- Compute `log(1 + 1/m)` cleanly with small adaptive Taylor count (zero binary splitting!). -/
 def log1pInv (m : Nat) : Option F128 :=
   let r := F128.ofRat false 1 m
   if Nat.ble 65 m then log1p128 64 22 r
@@ -195,7 +176,6 @@ def primeLog (d : Nat) (t : FreqTree) (n : Nat) : Option F128 :=
     let inc ← log1pInv (n - 1)
     return prev.lg.add inc
 
-/-- Compute `FreqEntry` for `n` given `FreqTree` containing entries `< n`. -/
 def makeFreqEntry (c : F128) (d : Nat) (t : FreqTree) (n : Nat) : Option FreqEntry :=
   if n == 0 then none
   else if n == 1 then
@@ -358,8 +338,6 @@ theorem buildSieve_valid {cR : ℝ} {c : F128} {d N : Nat} {out : FreqTree}
     exact buildSieveAux_valid hc (N - 1) 1 _ out (freqTree_empty_valid cR d) (by omega) h
   · cases h
 
-/-! ### Fast Tree-Backed Mid-Log Coefficient Accumulator -/
-
 private def addPowers128 (gap : F128) (v : C128) : List C128 → List C128
   | [] => []
   | c :: cs => C128.add c v :: addPowers128 gap (v.2.mul gap, (v.1.mul gap).neg) cs
@@ -421,7 +399,6 @@ theorem accumBlockCoeffs_encloses {cR muR : ℝ} {d : Nat} {t : FreqTree} {mu : 
       (fun j hj => hprevE j (hsz ▸ hj)) k (hsz.symm ▸ hk)
     simpa only [midCoeff, ← Nat.add_assoc, Finset.sum_Ico_succ_top (Nat.le_add_right start len)] using hstep
 
-/-- Build a packed `MidBlock` directly from a valid `FreqTree`. -/
 def buildMidBlock (t : FreqTree) (d first stop deg : Nat) (mu : F128) (truncRad : Nat) :
     Option MidBlock := do
   let cs ← accumBlockCoeffs t d mu deg first (stop - first)

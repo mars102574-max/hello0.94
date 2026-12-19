@@ -7,32 +7,7 @@ module
 
 public import Zeta.RiemannSiegel.InnerSharp
 
-/-!
-# The linear term of the sharp saddle estimate outside the inner region
-
-`Zeta.RiemannSiegel.norm_integral_inner_sub_linear_le` subtracts the `T^{-1/2}`-linear part
-`P₁(y)/√T` of the saddle discrepancy over the inner region `|w| ≤ W` only. What the assembly needs
-subtracted is the *moment*: the same integrand over the whole contour `L(1/2)`, which is
-`-M'''(p)/(96π²)` by `Zeta.RiemannSiegel.neg_half_modelMoment_one_sub_eq`. The difference between
-the two is the tail estimated here (`riemann_siegel_first.tex`, `lem:rsf_linear_tail`).
-
-The tail is a Gaussian one taken against a cubic in the contour parameter, which is what
-`integral_compl_Icc_exp_neg_mul_sq_mul_poly_comp_add_right_le` supplies. At the sharp splitting
-radius `W = (√T - 1)/(2√2)` the surviving exponent `4π(W - 1/4)²` grows linearly in `T`, so the
-Gaussian factor beats the lone `√T` that the linear term carries and the bound `T^{-1}/200` is
-uniform over `T ≥ 16`.
-
-## Main results
-
-* `Zeta.RiemannSiegel.norm_integral_linear_tail_le`
-  (`riemann_siegel_first.tex`, `lem:rsf_linear_tail`): outside the inner region the linear term
-  contributes at most `T^{-1}/200`;
-* `Zeta.RiemannSiegel.norm_integral_linear_add_iteratedDeriv_three_modelIntegral_le`: the same
-  estimate in the form the assembly consumes: over the inner region the linear term is
-  `-M'''(p)T^{-1/2}/(96π²)` to within `T^{-1}/200`.
--/
 @[expose] public section
-
 
 open Complex MeasureTheory
 
@@ -40,9 +15,6 @@ open scoped Real
 
 namespace Zeta.RiemannSiegel
 
-/-- The pointwise majorant for the linear term: the model integrand against `P₁(y)`, dominated
-by the model Gaussian in the centred contour parameter `ξ = w + (1/2 - p)/2` times a cubic in
-`|ξ|`. -/
 private theorem norm_modelIntegrand_mul_saddleLinear_le {p : ℝ} (hκ : |1 / 2 - p| ≤ 1 / 2)
     (w : ℝ) :
     ‖modelIntegrand (p : ℂ) (1 / 2) w * saddleLinear (line (1 / 2) w - (p : ℂ))‖
@@ -58,13 +30,11 @@ private theorem norm_modelIntegrand_mul_saddleLinear_le {p : ℝ} (hκ : |1 / 2 
   set u : ℝ := w + (1 / 2 - p) / 2 with hu
   have hu0 : (0 : ℝ) ≤ |u| := abs_nonneg u
   have husq : |u| ^ 2 = u ^ 2 := sq_abs u
-  -- the model integrand, dominated by its Gaussian numerator of peak `e^{π/4} ≤ 11/5`
   have h8 : ‖modelIntegrand (p : ℂ) (1 / 2) w‖
       ≤ 11 / 5 / Real.sqrt 2 * Real.exp (-(4 * π) * u ^ 2) :=
     (norm_modelIntegrand_le_exp_neg_mul_sq hκ w).trans (by
       rw [← hu, div_mul_eq_mul_div, div_le_div_iff_of_pos_right hs2]
       exact mul_le_mul_of_nonneg_right Real.exp_pi_div_four_le (Real.exp_nonneg _))
-  -- the linear part of the discrepancy, as a cubic in the centred parameter
   have hY : ‖line (1 / 2) w - (p : ℂ)‖ ≤ Real.sqrt 2 * |u| + Real.sqrt 2 / 4 := by
     refine (norm_line_sub_ofReal_le' (1 / 2) w p).trans ?_
     rw [show Real.sqrt 2 * |u| + Real.sqrt 2 / 4 = Real.sqrt 2 * (|u| + 1 / 4) by ring]
@@ -88,7 +58,6 @@ private theorem norm_modelIntegrand_mul_saddleLinear_le {p : ℝ} (hκ : |1 / 2 
           ≤ 2 * π / 3 * (2 * Real.sqrt 2
               * (|u| ^ 3 + 3 / 4 * |u| ^ 2 + 3 / 16 * |u| + 1 / 64)) := h
         _ = _ := by ring
-    -- the four coefficients, compared once and for all
     have hc0 : Real.sqrt 2 / 8 + Real.sqrt 2 * π / 48 ≤ 27 / 100 := by linarith
     have hc1 : Real.sqrt 2 / 2 + Real.sqrt 2 * π / 4 ≤ 182 / 100 := by linarith
     have hc2 : Real.sqrt 2 * π ≤ 445 / 100 := by linarith
@@ -105,8 +74,6 @@ private theorem norm_modelIntegrand_mul_saddleLinear_le {p : ℝ} (hκ : |1 / 2 
         mul_le_mul h8 ((norm_saddleLinear_le _).trans hcubic) (norm_nonneg _) (by positivity)
     _ = _ := by rw [husq]; ring
 
-/-- The radius `A = W - 1/4` surviving the recentring of the model Gaussian is at least
-`81/100` above the threshold `T ≥ 16`. -/
 private theorem le_sharpSplitRadius_sub_quarter {t : ℝ} (ht : 16 ≤ t / (2 * π)) :
     81 / 100 ≤ sharpSplitRadius t - 1 / 4 := by
   have hs2u : Real.sqrt 2 ≤ 1.41422 := sqrt_two_le
@@ -114,8 +81,6 @@ private theorem le_sharpSplitRadius_sub_quarter {t : ℝ} (ht : 16 ≤ t / (2 * 
   rw [sharpSplitRadius, le_sub_iff_add_le, le_div_iff₀ (by positivity)]
   linarith
 
-/-- The numerical bound closing the linear tail estimate: past `A = 81/100` the Gaussian factor
-`e^{-4πA²}` beats the single power of `√T` that the linear term carries. -/
 private theorem linear_tail_constant_le {S A : ℝ} (hS : 0 ≤ S) (hA : 81 / 100 ≤ A)
     (hSA : S ≤ 5 * A) :
     S * (Real.exp (-(4 * π) * A ^ 2)
@@ -123,18 +88,15 @@ private theorem linear_tail_constant_le {S A : ℝ} (hS : 0 ≤ S) (hA : 81 / 10
       ≤ π / 110 := by
   have hπ : (3.14 : ℝ) ≤ π := by linarith [Real.pi_gt_d4]
   have hA0 : (0 : ℝ) < A := by linarith
-  -- the tail polynomial is dominated by a single monomial
   have hP : 27 / 100 / A + 182 / 100 + 2 * (445 / 100) * A + 2 * (593 / 100) * A ^ 2
       ≤ 27 * A ^ 2 := by
     have h1 : 27 / 100 / A ≤ 1 / 3 := by
       rw [div_le_div_iff₀ hA0 (by norm_num)]
       linarith
     nlinarith [mul_nonneg (sub_nonneg.2 hA) hA0.le]
-  -- `A³e^{-4πA²}` is decreasing past `81/100`, where already `4π(81/100)² ≥ 3`
   have hmono : A ^ 3 * Real.exp (-(4 * π) * A ^ 2)
       ≤ (81 / 100 : ℝ) ^ 3 * Real.exp (-(4 * π) * (81 / 100 : ℝ) ^ 2) :=
     pow_mul_exp_neg_mul_sq_le (by positivity) (by norm_num) (by push_cast; nlinarith) hA
-  -- and at `A = 81/100` the Gaussian is already smaller than `e^{-8}`
   have hnum : 135 * ((81 / 100 : ℝ) ^ 3 * Real.exp (-(4 * π) * (81 / 100 : ℝ) ^ 2))
       ≤ π / 110 := by
     have hthr : Real.exp (-(4 * π) * (81 / 100 : ℝ) ^ 2) * 2900 ≤ 1 := by
@@ -151,9 +113,6 @@ private theorem linear_tail_constant_le {S A : ℝ} (hS : 0 ≤ S) (hA : 81 / 10
     _ ≤ 135 * ((81 / 100 : ℝ) ^ 3 * Real.exp (-(4 * π) * (81 / 100 : ℝ) ^ 2)) := by gcongr
     _ ≤ π / 110 := hnum
 
-/-- The linear term outside the inner region (`riemann_siegel_first.tex`,
-`lem:rsf_linear_tail`): over `|w| > W = (√T - 1)/(2√2)` the `T^{-1/2}`-linear part `P₁(y)/√T` of
-the saddle discrepancy contributes at most `T^{-1}/200`. -/
 theorem norm_integral_linear_tail_le {t : ℝ} (ht : 16 ≤ t / (2 * π)) {ν : ℕ}
     (hν : (ν : ℝ) ≤ Real.sqrt (t / (2 * π)))
     (hν' : Real.sqrt (t / (2 * π)) ≤ ν + 1) :
@@ -168,7 +127,6 @@ theorem norm_integral_linear_tail_le {t : ℝ} (ht : 16 ≤ t / (2 * π)) {ν : 
   have hπ : (3.14 : ℝ) ≤ π := by linarith [Real.pi_gt_d4]
   have hA81 : 81 / 100 ≤ sharpSplitRadius t - 1 / 4 := le_sharpSplitRadius_sub_quarter ht
   have hS4 : 4 ≤ Real.sqrt (t / (2 * π)) := four_le_sqrt ht
-  -- abbreviations for the splitting radius, the saddle `√T` and the fractional part `p`
   set W : ℝ := sharpSplitRadius t with hWdef
   set S : ℝ := Real.sqrt (t / (2 * π)) with hSdef
   set p : ℝ := S - (ν : ℝ) with hpdef
@@ -179,7 +137,6 @@ theorem norm_integral_linear_tail_le {t : ℝ} (ht : 16 ≤ t / (2 * π)) {ν : 
   have hκ : |1 / 2 - p| ≤ 1 / 2 := by
     rw [abs_le, hpdef]
     constructor <;> linarith
-  -- the radius surviving the recentring of the model Gaussian
   set A : ℝ := W - 1 / 4 with hAdef
   have hA0 : (0 : ℝ) < A := by linarith
   have hAW : A + |(1 / 2 - p) / 2| ≤ W := by
@@ -194,7 +151,6 @@ theorem norm_integral_linear_tail_le {t : ℝ} (ht : 16 ≤ t / (2 * π)) {ν : 
       linarith
     rw [hAdef, hW]
     linarith
-  -- the Gaussian majorant: the model Gaussian against a cubic in the centred parameter
   set maj : ℝ → ℝ := fun w ↦ 11 / 5 / Real.sqrt 2 *
     (Real.exp (-(4 * π) * (w + (1 / 2 - p) / 2) ^ 2) *
       (27 / 100 + 182 / 100 * |w + (1 / 2 - p) / 2|
@@ -205,9 +161,7 @@ theorem norm_integral_linear_tail_le {t : ℝ} (ht : 16 ≤ t / (2 * π)) {ν : 
     exact ((integrable_exp_neg_mul_sq_mul_poly (b := 4 * π) (by positivity) _ _ _
       _).comp_add_right _).const_mul _
   clear_value maj
-  -- integrability of the linear term against the model integrand
   have hFint := integrable_modelIntegrand_mul_saddleLinear_div (p : ℂ) (S : ℂ)
-  -- the pointwise majorant, valid on the whole line
   have key : ∀ w ∈ (Set.Icc (-W) W)ᶜ, ‖modelIntegrand (p : ℂ) (1 / 2) w
       * (saddleLinear (line (1 / 2) w - (p : ℂ)) / (S : ℂ))‖ ≤ maj w / S := by
     intro w _
@@ -218,7 +172,6 @@ theorem norm_integral_linear_tail_le {t : ℝ} (ht : 16 ≤ t / (2 * π)) {ν : 
       div_le_div_iff_of_pos_right hS0]
     simp only [hmajdef]
     exact norm_modelIntegrand_mul_saddleLinear_le hκ w
-  -- the Gaussian tail against the cubic, at the surviving radius `A`
   have htail : ∫ w in (Set.Icc (-W) W)ᶜ, maj w
       ≤ 11 / 5 / Real.sqrt 2 * (Real.exp (-(4 * π) * A ^ 2) / (4 * π)
           * (27 / 100 / A + 182 / 100 + 2 * (445 / 100) * A + 2 * (593 / 100) * A ^ 2)) := by
@@ -252,9 +205,6 @@ theorem norm_integral_linear_tail_le {t : ℝ} (ht : 16 ≤ t / (2 * π)) {ν : 
         linarith [linear_tail_constant_le hS0.le (by linarith) hSA]
     _ = 1 / 200 / (t / (2 * π)) := by rw [hTS]
 
-/-- The linear term over the inner region is the third derivative of the model integral
-(`riemann_siegel_first.tex`, `lem:rsf_linear_tail`, second display): the truncated linear integral
-differs from `-M'''(p)T^{-1/2}/(96π²)` by at most `T^{-1}/200`. -/
 theorem norm_integral_linear_add_iteratedDeriv_three_modelIntegral_le {t : ℝ}
     (ht : 16 ≤ t / (2 * π)) {ν : ℕ} (hν : (ν : ℝ) ≤ Real.sqrt (t / (2 * π)))
     (hν' : Real.sqrt (t / (2 * π)) ≤ ν + 1) :
@@ -280,7 +230,6 @@ theorem norm_integral_linear_add_iteratedDeriv_three_modelIntegral_le {t : ℝ}
   have h1 := integrable_modelMomentIntegrand 1 (p : ℂ) hhalf
   have h3 := integrable_modelMomentIntegrand 3 (p : ℂ) hhalf
   have hFint : Integrable F := integrable_modelIntegrand_mul_saddleLinear_div (p : ℂ) (S : ℂ)
-  -- the full-line integral is the moment identity of `lem:rsf_c1`
   have hfull : (1 + I) * ∫ w : ℝ, F w
       = -(iteratedDeriv 3 (fun q : ℂ ↦ modelIntegral q (1 / 2)) (p : ℂ) / (96 * (π : ℂ) ^ 2))
           / (S : ℂ) := by
@@ -293,7 +242,6 @@ theorem norm_integral_linear_add_iteratedDeriv_three_modelIntegral_le {t : ℝ}
         simp only [modelMoment]; ring,
       neg_half_modelMoment_one_sub_eq (p : ℂ) hhalf]
     ring
-  -- and the inner region is the whole line minus the tail
   have hsplit : (∫ w in Set.Icc (-W) W, F w) + ∫ w in (Set.Icc (-W) W)ᶜ, F w = ∫ w : ℝ, F w :=
     integral_add_compl measurableSet_Icc hFint
   have hrewrite : (1 + I) * (∫ w in Set.Icc (-W) W, F w)

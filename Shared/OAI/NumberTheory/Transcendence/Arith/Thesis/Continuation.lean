@@ -5,9 +5,6 @@ import Mathlib.Analysis.SpecialFunctions.Log.Summable
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.Standard
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.Zeta
 
-/-! # Continuation of Hecke L-functions
--/
-
 @[expose] public section
 noncomputable section
 

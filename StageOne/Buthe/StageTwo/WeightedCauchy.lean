@@ -10,7 +10,6 @@ private theorem assoc (a b c : Nat) : a*b*c=a*(b*c) := by
 private theorem swap (u v w : Nat) : u*(v*w)=v*(u*w) := by
   rw [←assoc,Nat.mul_comm u v,assoc]
 
-/-- Projections from equal rational sums. Positivity avoids truncating any difference. -/
 private theorem natCancel {a b : Nat} (c : Nat) (h : a+c ≤ b+c) : a ≤ b := by
   induction c with
   | zero => exact h
@@ -37,14 +36,11 @@ theorem zero_le (a : PosRat) : zero ≤ a := by
 theorem le_add (a b : PosRat) : a ≤ a.add b :=
   le_trans (add_zero a).2 (add_mono (le_refl _) (zero_le _))
 
-/-- Increasing a positive denominator decreases the reciprocal. -/
 theorem unit_falls {m n : Nat} (mp : 0 < m) (np : 0 < n) (h : m ≤ n) :
     (⟨1,n,np⟩ : PosRat) ≤ (⟨1,m,mp⟩ : PosRat) := by
   change 1*m ≤ 1*n
   exact Nat.mul_le_mul_left _ h
 
-/-- With a sufficiently fine input precision, multiplication by any fixed
-    rational scale fits a prescribed absolute error. -/
 theorem scaled_epsilon (c : PosRat) (q : Nat) (qp : 0 < q) :
     ∃ d : Nat, ∃ dp : 0 < d, c.mul ⟨1,d,dp⟩ ≤ (⟨1,q,qp⟩ : PosRat) := by
   let d := c.num*q+1
@@ -55,8 +51,6 @@ theorem scaled_epsilon (c : PosRat) (q : Nat) (qp : 0 < q) :
   rw [Nat.one_mul] at hd
   exact Nat.le_trans (Nat.le_succ _) hd
 
-/-- A product of sums distributes through a common scale, in both directions
-    of the unreduced rational setoid. -/
 theorem mul_add_same (a b c : PosRat) :
     ((a.mul b).add (a.mul c)).Same (a.mul (b.add c)) := by
   have expand (x y z w : Nat) : x*y*(z*w) = x*z*(y*w) := by
@@ -78,8 +72,6 @@ end Buthe.StageTwo.PosRat
 
 namespace Buthe.StageTwo.EnclosedReal
 
-/-- Multiplication by a nonnegative rational on actual interval-real names.
-    The required input precision is derived from the scale. -/
 def scale (c : PosRat) (x : EnclosedReal) : EnclosedReal where
   ball := fun k =>
     ⟨c.mul (x.ball k).lower,c.mul (x.ball k).upper,PosRat.mul_mono (PosRat.le_refl c) (x.ball k).valid⟩

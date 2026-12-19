@@ -4,13 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Window
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Bend
 
-/-!
-# Perturbing a sensor to allow localized shifts of its profile
-
-We add the same small bend to **both** branches of a sensor. The resulting profile has
-independent parameters, each affecting it in a short horizontal interval.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -20,11 +13,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain
 open Filter Set
 open scoped Topology
 
-/-- Family of sensors dominating `t` where positive; includes knobs (intercept perturbations)
-each affecting a small horizontal region.
-
-The `loss` condition controls the loss of profile in passing from one perturbation to
-another by a loss in one knob whose center is close on the log scale. -/
 structure Perturb (t : Tent) (d u peak ρ ε : ℝ) where
   I : Type
   [fin : Fintype I]
@@ -61,7 +49,6 @@ lemma Perturb.mono (P : Perturb t d u peak ρ ε)
   obtain ⟨i, hi, _⟩ := P.loss h h' s
   exact sub_nonpos.mp (hi.trans (sub_nonpos.mpr (hle i)))
 
-/-- Build a sensor realizing both branches plus the bend. -/
 private lemma realize {η : ℝ} {b : Bend} {θ}
     (h : b.Valid d u ρ η θ)
     (hhead : ∀ i, (t.head i).b + η ≤ 0)
@@ -125,13 +112,11 @@ private lemma realize {η : ℝ} {b : Bend} {θ}
       exact t'.side_le s ⟨(j, k), e⟩)
   exact ⟨hf, hg, by simp [Tent.W, hf, hg, min_add_add_right]⟩
 
-/-- Supply all knob perturbations simultaneously. -/
 theorem perturb (hp : 0 < peak) (hρ : 0 < ρ) (hε : 0 < ε)
     (h : t.Window d u peak) :
     Nonempty (Perturb t d u peak ρ ε) := by
   obtain ⟨s₀, -, hmax⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr h.lt.le)
     t.continuous_W.continuousOn
-  -- Choose a small η preserving bounds through the window
   have eh : ∀ᶠ η in 𝓝 (0 : ℝ), ∀ i, (t.head i).b + η ≤ 0 := by
     rw [eventually_all]
     intro i
@@ -157,7 +142,6 @@ theorem perturb (hp : 0 < peak) (hρ : 0 < ρ) (hε : 0 < ε)
   obtain ⟨η, (hη : 0 < η), hh, ht, hsmall, hf, hg, hb⟩ :=
     (pos.and
       (all.filter_mono (nhdsWithin_le_nhds (s := Ioi 0)))).exists
-  -- Construct the perturbations, valid uniformly in the chosen region.
   obtain ⟨b, he⟩ := Bend.exists_valid h.pos h.lt.le hρ hη
   let region := {θ | b.Valid d u ρ η θ}
   have : Nonempty Tent := ⟨t⟩

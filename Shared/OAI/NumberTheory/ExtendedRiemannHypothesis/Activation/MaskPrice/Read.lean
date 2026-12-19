@@ -4,8 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.MaskPrice.De
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Embedding
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Read
 
-/-! # Reading genuine signals from a family of masks -/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.View

@@ -6,18 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
 import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.BaseChange
 import OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry
 
-/-!
-# From prices to spectral spaces
-
-For any sites, `Price.toRates` turns a price with trivial absolute value
-into compatible logarithmic spectral prices. The map `Price.toTensorPrice`
-realizes the same conversion for fields that are not number fields,
-including finite fields.
-
-Both maps convert natural logarithms to binary logarithms and preserve
-width, even when the width is zero.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 
 noncomputable section
@@ -30,8 +18,6 @@ variable {S K : Type} [Field K] {W : Finset S → ℝ}
 
 variable (p : Price W (trivAV K))
 
-/-- Descend evaluation along the quotient by format isomorphism
-(with all zeros identified). -/
 private def quoteVal : Obj K S → WithBot ℝ :=
   Quotient.lift (fun r => p.val r.lay r.val) (by
     intro r s h
@@ -66,7 +52,6 @@ private lemma quoteVal_label {I : Type} [Finite I] [Nonempty I]
   rw [show (Set.finite_range g).toFinset = Finset.univ.image g by ext; simp]
   exact p.val_shared g X
 
-/-- The IsPoint case after normalizing by positive width. -/
 private lemma quoteVal_point {s : Finset S} (hs : s.Nonempty) (hW : 0 < W s) :
     IsPoint (fun x => expBot (scaleBot (W s)⁻¹
       (p.quoteVal (Obj.map (Subtype.val : s → S) x)))) where
@@ -90,8 +75,6 @@ private lemma quoteVal_point {s : Finset S} (hs : s.Nonempty) (hW : 0 < W s) :
         hr ⟨a, ha⟩ _ _ _ _ h₁ h₂ (h ⟨a, ha⟩ rfl)
     rw [p.direct hs hm ht, expBot_soft hW.ne']
 
-/-- At width zero, all nonzero tensors cost zero.
-They are sandwiched between unit and full label. -/
 private lemma quoteVal_zero {s : Finset S} (h : s.Nonempty → W s = 0)
     {x : Obj K s} (hx : x ≠ 0) :
     p.quoteVal (Obj.map (Subtype.val : s → S) x) = 0 := by
@@ -136,14 +119,11 @@ private lemma quoteVal_isRates :
     · rw [p.quoteVal_zero hz hx]
       exact zero_div _
 
-/-- A price with trivial absolute value gives compatible log-spectral prices. -/
 public def toRates : Rates K S := ⟨_, p.quoteVal_isRates⟩
 
-/-- Conversion of log-price. Both zero at zero. -/
 public theorem toRates_apply {X : Type} [Finite X] (L : Layout S X) (t : X → K) :
     p.toRates (Raw.of L t).obj = p.real L t / Real.log 2 := Eq.refl _
 
-/-- Agreement of width. -/
 public theorem toRates_width {I : Type} [Finite I] [Nonempty I] (g : I → S) :
     p.toRates.width g = W (Set.finite_range g).toFinset := by
   change (p.quoteVal (Raw.label K g (Fin 2)).obj).unbotD 0 / Real.log 2 = _
@@ -152,22 +132,18 @@ public theorem toRates_width {I : Type} [Finite I] [Nonempty I] (g : I → S) :
 
 attribute [local instance] priceCorrespondence
 
-/-- The tensor price corresponding to a price with trivial absolute value. -/
 public def toTensorPrice (hn : ¬ NumberField K) : TensorPrice.Price K S :=
   ⟨_, PriceCorrespondence.price hn p.toRates⟩
 
-/-- Conversion of log-price. Both zero at zero. -/
 public theorem toTensorPrice_apply (hn : ¬ NumberField K) {X : Type} [Finite X]
     (L : Layout S X) (t : X → K) :
     p.toTensorPrice hn (Raw.of L t).obj = p.real L t / Real.log 2 := Eq.refl _
 
-/-- Agreement of width. -/
 public theorem toTensorPrice_width (hn : ¬ NumberField K) {I : Type}
     [Finite I] [Nonempty I] (g : I → S) :
     (p.toTensorPrice hn).width g = W (Set.finite_range g).toFinset :=
   p.toRates_width g
 
-/-- Agreement of distance on the plane. -/
 public theorem toTensorPrice_d (q : PlanePrice (trivAV K)) (hn : ¬ NumberField K) :
     (q.toTensorPrice hn).d = dist := by
   funext a b

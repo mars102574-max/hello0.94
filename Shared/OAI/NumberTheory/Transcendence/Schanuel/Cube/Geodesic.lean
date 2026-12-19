@@ -14,7 +14,6 @@ open scoped Classical unitInterval
 
 variable {K S T : Type} [Field K]
 
-/-- A subset of the laws for a fixed field. -/
 class Geometry (K : Type) [Field K] : Prop where
   wirelaws {S : Type} (p : Price K S) : WireLaws p.d
   compact {S : Type} (D : S → S → ℝ) :
@@ -54,7 +53,6 @@ lemma finite_source [Nonempty S] (x : Obj K S) :
 
 variable [Geometry K]
 
-/-- The distance matrix depends properly on price, even on infinite site sets. -/
 theorem proper [Nonempty S] : IsProperMap (Price.d : Price K S → Distance S) := by
   refine isProperMap_iff_ultrafilter_of_t2.mpr
     ⟨continuous_pi fun _ => continuous_pi fun _ => Price.continuous_d .., ?_⟩
@@ -73,7 +71,6 @@ theorem proper [Nonempty S] : IsProperMap (Price.d : Price K S → Distance S) :
   exact ⟨⟨p, Price.closed.mem_of_tendsto (tendsto_pi_nhds.mpr hp) (Eventually.of_forall Price.spec)⟩,
     tendsto_id'.mp (IsInducing.subtypeVal.tendsto_nhds_iff.mpr (tendsto_pi_nhds.mpr hp))⟩
 
-/-- Stretch, with incidence conclusion. -/
 theorem stretch [Finite S] [Nonempty S] [Finite T] [Nonempty T]
     (p : Price K S) (i : S → T) (f g : T → S)
     (hf : Function.LeftInverse f i) (hg : Function.LeftInverse g i)
@@ -144,10 +141,6 @@ lemma space_of_segments [MetricSpace S] (p : Price K S) (e : p.d = dist)
     rw [dist_comm z c, dist_comm z a, dist_comm z b,
       mul_comm (1 - (t : ℝ)) (t : ℝ)]
     exact (family K).cat (x := 0) (y := 1) (o := 2) g t.2 hc 3
-
-/-! ### Compactness construction of geodesic hulls
-Variation of the construction in WireGeometry.Realize, keeping prices.
--/
 
 inductive Term (S : Type)
 | leaf (s : S)
@@ -257,7 +250,6 @@ lemma pull_eq (p : Price K T) (f g : S → T) (h : ∀ i, p.d (f i) (g i) = 0) :
   Price.ext fun x => (pull_le p f g h x).antisymm (pull_le _ _ _
     (fun i => ((Geometry.wirelaws p).comm ..).trans (h i)) _)
 
-/-- Geodesic hull for a finite price. No completeness asserted. -/
 theorem realize [Finite S] [Nonempty S] (p : Price K S) :
     ∃ (X : Type) (_ : MetricSpace X) (_ : CAT.Space X)
       (p' : Price K X) (f : S → X), p'.d = dist ∧ p'.pull f = p := by
@@ -277,8 +269,6 @@ theorem realize [Finite S] [Nonempty S] (p : Price K S) :
   rw [← Price.pull_comp, ← he]
   apply pull_eq
   intro i; rw [iso, Function.comp_apply, hg]; exact dist_self _
-
-/-! ### Joint convexity of price -/
 
 private lemma joint_finite [Finite S] [Finite T] [Nonempty T]
     (p : Price K T) (a b c : S → T) {t : ℝ} (ht : t ∈ Icc (0:ℝ) 1)

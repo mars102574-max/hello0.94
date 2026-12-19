@@ -5,16 +5,6 @@ public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
 public import Mathlib.NumberTheory.ModularForms.Petersson
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Measure
 
-/-! # Petersson product: definitions and interface
-
-We use hyperbolic volume on the upper half-plane. Normalize the integral
-to an average; since this makes the product independent of the level at
-which one computes, we package a single operation `petr` on functions.
-Its validity as a model of the Petersson product is part of the interface.
-
-Conventions: weight two, conjugate-linear in the *first* argument.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -26,8 +16,6 @@ namespace OAI.NumberTheory.Transcendence.MixedTate.Rankin
 open scoped ModularForm
 open MeasureTheory
 
-/-- Measurable finite-covolume fundamental domain with controlled
-behavior at the cusps. Exact tiling, so only for subgroups acting freely. -/
 structure SiegelDomain (Γ : Subgroup SL(2, ℤ)) where
   carrier : Set ℍ
   measurableSet : MeasurableSet carrier
@@ -57,8 +45,6 @@ class BoundedSpec : Prop where
   cusp {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.IsArithmetic] (f : CuspForm Γ 2) :
     BoundedAutomorphic f
 
-/-- Characterization of the level-independent mean on bounded continuous
-arithmetic functions (the only case for which we specify the value). -/
 def ExtendsMean (L : (ℍ → ℂ) →ₗ[ℂ] ℂ) : Prop :=
   ∀ (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] (F : SiegelDomain Γ)
     (h : ℍ → ℂ), Continuous h → (∃ C, ∀ z, ‖h z‖ ≤ C) →
@@ -67,8 +53,6 @@ def ExtendsMean (L : (ℍ → ℂ) →ₗ[ℂ] ℂ) : Prop :=
 
 def complexMean : (ℍ → ℂ) →ₗ[ℂ] ℂ := Classical.epsilon ExtendsMean
 
-/-- We equip the mean with an arbitrary linear extension to all functions,
-symmetrized so that it commutes with conjugation. -/
 def symmetricMean : (ℍ → ℂ) →ₗ[ℂ] ℂ where
   toFun h := (complexMean h + conj (complexMean (star h))) / 2
   map_add' f g := by simp; ring
@@ -77,7 +61,6 @@ def symmetricMean : (ℍ → ℂ) →ₗ[ℂ] ℂ where
 lemma symmetricMean_star (h : ℍ → ℂ) : symmetricMean (star h) = conj (symmetricMean h) := by
   simp [symmetricMean, add_comm, map_ofNat]
 
-/-- Petersson sesquilinear pairing (weight 2), averaged. -/
 def petr : (ℍ → ℂ) →ₗ⋆[ℂ] (ℍ → ℂ) →ₗ[ℂ] ℂ := by
   refine LinearMap.mk₂'ₛₗ _ _ (fun f g => symmetricMean (petersson 2 f g)) ?_ ?_ ?_ ?_
   all_goals
@@ -103,12 +86,6 @@ class PetrSpec : Prop where
   slash {f g} : BoundedAutomorphic f → BoundedAutomorphic g →
     ∀ A : GL (Fin 2) ℚ, petr (f ∣[(2:ℤ)] (liftGL A)) (g ∣[(2:ℤ)] (liftGL A)) =
       σ (liftGL A) (petr f g)
-  /-- At any level, choose a finite-index freely-acting subgroup
-  inside the level group (e.g. intersect with Γ₁(5), use `DomainSpec.nonempty`).
-  Then `petr` on cusp forms for this level agrees with the normalized
-  Petersson average at this auxiliary level. There are multiple
-  normalization conventions; multiplying by the covolume is harmless
-  for testing orthogonality, since it is nonzero. -/
   cusp_eq {Γ H : Subgroup SL(2, ℤ)} [Γ.FiniteIndex] [H.FiniteIndex]
       (h : H ≤ Γ) (F : SiegelDomain H) (f g : CuspForm Γ 2) :
     IntegrableOn (petersson 2 f g) F.carrier ∧

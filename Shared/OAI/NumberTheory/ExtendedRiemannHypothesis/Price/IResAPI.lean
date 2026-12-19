@@ -3,13 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.IRes
 public import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
 
-/-!
-# Integral restrictions
-
-Analogous to unrestricted `Layout.Res`. Adapting in particular
-the transitivity proof of `OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions`.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Layout

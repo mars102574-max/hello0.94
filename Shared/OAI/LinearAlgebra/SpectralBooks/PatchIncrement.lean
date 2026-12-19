@@ -1,16 +1,12 @@
 import OAI.LinearAlgebra.SpectralBooks.Increment
 import Mathlib.Analysis.Convex.Hull
 
-/-! # Bounding the price of an insertion by its price on an inner patch -/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
 
 open scoped Classical
 
-/-- Monotonicity extends the one-site inequality to insertions already present in the
-larger configuration. -/
 theorem price_increment_le_of_subset {α : Type*} (δ : Finset α → ℝ)
     (hmono : ∀ ⦃S T : Finset α⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
     (hsub : IntersectingSubmodular δ) {I A : Finset α}
@@ -21,8 +17,6 @@ theorem price_increment_le_of_subset {α : Type*} (δ : Finset α → ℝ)
     exact hmono hI (Finset.subset_insert z I)
   · exact intersectingSubmodular_iff_diminishingIncrements.mp hsub hI hIA hz
 
-/-- If every point of the patch lies in the convex hull of the configuration,
-its insertion cost bounds the insertion cost for the whole configuration. -/
 theorem price_increment_le_of_hull_patch {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (δ : Finset E → ℝ)
     (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)

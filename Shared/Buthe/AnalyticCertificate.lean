@@ -6,7 +6,6 @@ public import Buthe.Spec
 
 namespace Buthe
 
-/-- Rational smoothing parameters and the two cutoffs used by a slice. -/
 structure AnalyticParameters where
   c : ℚ
   epsilon : ℚ
@@ -15,13 +14,10 @@ structure AnalyticParameters where
 
 noncomputable section
 
-/-- sinh(sqrt u)/sqrt u, with its removable value at zero and real continuation. -/
 def loganFactor (u : ℝ) : ℝ :=
   if u = 0 then 1 else if 0 < u then Real.sinh (Real.sqrt u) / Real.sqrt u
   else Real.sin (Real.sqrt (-u)) / Real.sqrt (-u)
 
-/-- The normalized finite term in the smoothed explicit formula, evaluated at the actual
-    zero of each certified box. The common c/sinh(c) cancels in the ratio. -/
 def finiteZeroTerm (p : AnalyticParameters) (e : SliceZeroEvidence p.sumHeight p.tailHeight)
     (x : ℝ) : ℝ :=
   let c : ℝ := p.c
@@ -33,9 +29,6 @@ def finiteZeroTerm (p : AnalyticParameters) (e : SliceZeroEvidence p.sumHeight p
     2 * (b.val.multiplicity : ℝ) * weight *
       ((Complex.exp (Complex.I * (z.im * Real.log x)) / z).re)).sum
 
-/-- All bounds use the same certified zeros, nodes and budgets. The combined
-    residual covers smoothing, the omitted zeros and any explicit-formula error.
-    A slice may prove the interpolation estimate using any rigorous algorithm. -/
 structure AnalyticCertificate (lo hi : ℕ) (expected : Option AnalyticParameters) where
   params : AnalyticParameters
   matchesPlan : ∀ p, expected = some p → params = p
@@ -48,7 +41,6 @@ structure AnalyticCertificate (lo hi : ℕ) (expected : Option AnalyticParameter
   anchor : ℝ → Fin count
   tailError : ℝ → ℝ
   interpolationError : ℝ → ℝ
-  /-- Use unnormalized values so that no division at an endpoint is needed. -/
   explicitRemainder : ∀ x : ℝ, lo < x → x ≤ hi →
     |(x - Chebyshev.psi x) - Real.sqrt x * finiteZeroTerm params zeros x| ≤ tailError x
   interpolate : ∀ x : ℝ, lo < x → x ≤ hi →

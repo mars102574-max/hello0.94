@@ -2,12 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Momentum
 
-/-!
-# Working with virtual spectral algebras
-
-Basic API for the algebra axioms (`SpectralAlgebra`, r:axioms).
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.SpectralAlgebra
@@ -87,8 +81,6 @@ lemma pass_iff (hi : i ≤ m) : A.Pass i x P ↔ i ≤ A.tau x P :=
 lemma tau_lt (h : P ∈ A.spec i x) : A.tau x P < i :=
   lt_of_not_ge fun hle => (A.pass_tau x P).of_le hle h
 
-/-- Failure of tag `i` on a product is witnessed by a momentum splitting across which
-the factors' passed tags would be inadequate to force it. -/
 lemma spec_mul (h : P ∈ A.spec i (x * y)) :
     ∃ X ∈ A.spec m x, ∃ Y ∈ A.spec m y,
       X.SumsTo Y P ∧ max (A.tau x X) (A.tau y Y) < i ∧

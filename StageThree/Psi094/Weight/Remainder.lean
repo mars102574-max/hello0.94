@@ -1,8 +1,6 @@
 import Psi094.Weight.Identity
 import Psi094.Weight.Series
 
-/-! The pole at w = 1 cancels. After removing the first partial
-fraction, the remaining absolutely convergent series has no nearby pole. -/
 namespace Psi094.Weight
 open Complex Finset
 open scoped Real

@@ -6,20 +6,12 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.SpectralPrice.Polynomial
 import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.BaseChange
 
-/-!
-# Polynomial degeneration after extension of scalars
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 open OAI.NumberTheory.Transcendence Tensor Schanuel OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
 open TensorPrice (Raw Obj)
 
 variable {S K : Type} [Field K] {W : Finset S → ℝ}
 
-/-- Specialization inequality. If over an infinite extension a
-polynomial family of restrictions of `T` specializes to `U`
-(restriction relation not assumed to hold at the limit), then
-the price of `U` is at most the price of `T`. -/
 public theorem val_specialize (p : Price W (trivAV K))
     {E : Type} [Field E] [Infinite E] (σ : K →+* E)
     {X Y : Type} [Finite X] [Finite Y]

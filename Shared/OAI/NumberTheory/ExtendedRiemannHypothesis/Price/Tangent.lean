@@ -6,18 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Movement
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Scale
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
 
-/-!
-# Cold price on residue tensors
-
-See the paper at `r:residue`. Put integral tensors over an auxiliary ring R mapping to
-the priced field. We take the positional tangent price at total collapse,
-including on tensors reducing to zero: there the limit exists and equals bottom.
-The folding rule then forces this limit to descend to residue tensors. Indeed,
-adding the difference of two lifts can only decrease this limit (pass to the
-limit in the soft fold bound). The price rules hold on residue tensors by
-taking appropriate lifts.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 
 noncomputable section
@@ -41,12 +29,9 @@ namespace Residue
 variable (D : Residue R K F)
   {X Y : Type} [Finite X] [Finite Y] (L : Layout Plane X) (T : X → R)
 
-/-! ## Rate, monotonicity, and tangent limit -/
-
 lemma unit {r : R} (hr : D.j r ≠ 0) : D.v (D.i r) = 1 :=
   le_antisymm (D.integral r) (not_lt.mp ((D.vanish r).not.mpr hr))
 
-/-- Bill per unit scale. -/
 def rate (a : ℝ) :=
   scaleBot a⁻¹ (D.p.val (L.map (a • ·)) (D.i ∘ T))
 
@@ -55,7 +40,6 @@ lemma collapse : D.p.val (L.map (0 : Plane → Plane)) (D.i ∘ T) ≤ 0 := by
   rw [L.map_const]
   exact D.p.val_pure_le_zero (Layout.at_atom _ _).pure (fun _ => D.integral _)
 
-/-- Convexity makes the rate monotone since the collapsed bill is nonpositive. -/
 lemma rate_mono : MonotoneOn (D.rate L T) (Set.Ioi 0) := by
   intro a ha b hb hab
   by_cases hT : D.i ∘ T = 0
@@ -117,7 +101,6 @@ lemma tangent_eq_bot : D.tangent L T = ⊥ ↔ D.j ∘ T = 0 := by
   | coe r =>
     have hi : D.i ∘ T ≠ 0 := fun h => (WithBot.bot_lt_coe r).not_ge
       (he.symm.trans_le ((D.tangent_le L T).trans_eq (D.p.val_eq_bot.mpr h)))
-    -- A finite lower bound on the rates rules out a negative collapsed price.
     let g (a : ℝ) := D.p.real (L.map (a • ·)) (D.i ∘ T)
     have hg : Continuous g := (D.p.continuous_real_map L _).comp (by fun_prop)
     have hl : 0 ≤ g 0 := by
@@ -136,8 +119,6 @@ lemma tangent_eq_bot : D.tangent L T = ⊥ ↔ D.j ∘ T = 0 := by
     rw [← D.p.val_eq_real _ hi, D.p.val_atom _ _ x hx, WithBot.coe_zero, ← logBot_one,
         logBot_le_logBot zero_le_one (D.v.nonneg _)] at hc
     exact False.elim (((D.vanish _).mpr (congrFun hT x)).not_ge hc)
-
-/-! ## Limit respects folding, hence factors through the residue map -/
 
 variable {I : Type} [Fintype I]
 
@@ -217,8 +198,6 @@ lemma tangent_scale {a : ℝ} (ha : 0 < a) :
   refine Eventually.of_forall fun b => ?_
   simp only [Function.comp_apply, rate, scaleBot_scaleBot, mul_inv_rev,
     mul_inv_cancel_left₀ ha.ne', ← Layout.map_comp, Function.comp_def, smul_smul]
-
-/-! ## Cold price rules -/
 
 def lift (x : F) := if x = 0 then 0 else (D.surj x).choose
 
@@ -302,9 +281,6 @@ def coldPrice : ColdPrice F where
 
 end Residue
 
-/-- A cold price on the residue field, dominated on integral tensors by a given
-thermal price on the valued field. More generally one may work with any ring
-of integral elements giving a surjective residue map. -/
 public theorem exists_residue {v : AbsoluteValue K ℝ} (p : PlanePrice v)
     (i : R →+* K) (j : R →+* F) (hj : Function.Surjective j)
     (hi : ∀ r, v (i r) ≤ 1) (h : ∀ r, v (i r) < 1 ↔ j r = 0) :

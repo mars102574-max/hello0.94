@@ -4,26 +4,11 @@ public import Mathlib.Algebra.BigOperators.Ring.Multiset
 public import Mathlib.Algebra.Ring.Pi
 import Mathlib.Algebra.BigOperators.Group.List.Lemmas
 
-/-!
-# Polarized series
-
-We use (multivariate) Hurwitz series to do ordered factorization of polarized exponentials
-in the clock construction. This gives a compact way to handle the combinatorics
-of labelled slots and their square-free variables. A coefficient corresponds to
-the contribution for ONE choice of slots (not a sum over choices), and is indexed
-by the multiset of slot colors. Thus multiplication carries binomial factors.
-The ring works integrally, including over noncommutative rings.
-
-For comparison the univariate polynomial variant is used elsewhere
-(`OAI/NumberTheory/Transcendence/Deep/Hurwitz`).
--/
-
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window
 
-/-- Polarized series in slots colored by `α`, with coefficients in `R`. -/
 def Series (α R : Type*) := Multiset α → R
 
 namespace Series
@@ -32,7 +17,6 @@ variable {α β R : Type*} [Ring R]
 
 instance : AddCommGroup (Series α R) := inferInstanceAs (AddCommGroup (Multiset α → R))
 
-/-- Read the coefficient on slots with the specified multiset of colors. -/
 def coeff (s : Multiset α) : Series α R →+ R where
   toFun f := f s
   map_zero' := rfl
@@ -42,7 +26,6 @@ def coeff (s : Multiset α) : Series α R →+ R where
 theorem ext {f g : Series α R} (h : ∀ s, coeff s f = coeff s g) : f = g :=
   funext h
 
-/-- Construct a series given coefficients. -/
 def ofCoeff (p : Multiset α → R) : Series α R := p
 
 @[simp]
@@ -67,7 +50,6 @@ instance : NonUnitalNonAssocRing (Series α R) where
   left_distrib _ _ _ := by ext; simp [coeff_mul, mul_add, Multiset.sum_map_add]
   right_distrib _ _ _ := by ext; simp [coeff_mul, add_mul, Multiset.sum_map_add]
 
-/-- Formal partial derivative: insert a new slot. -/
 def D (x : α) : Series α R →+ Series α R where
   toFun f := ofCoeff (fun s => coeff (x ::ₘ s) f)
   map_zero' := rfl
@@ -83,7 +65,6 @@ theorem D_mul (x : α) (f g : Series α R) :
   simp [coeff_mul, coeff_D, add_comm]
 
 open Classical in
-/-- Series concentrated at the empty multiset. -/
 def const : R →+ Series α R where
   toFun r := ofCoeff fun s => if s = 0 then r else 0
   map_zero' := by ext; simp
@@ -154,7 +135,6 @@ theorem const_mul (x y : R) :
   rw [coeff_const_mul, coeff_const, coeff_const]
   split <;> simp
 
-/-- Pull back the colors along a map. -/
 def pull (σ : β → α) : Series α R →+ Series β R where
   toFun f := ofCoeff (fun s => coeff (s.map σ) f)
   map_zero' := rfl
@@ -184,8 +164,6 @@ theorem pull_mul (σ : β → α) (f g : Series α R) :
     rw [← coeff_D, ← coeff_D]
     simp only [D_pull, D_mul, map_add, ih]
 
-/-- Polarized exponential. We will apply this to pairwise commuting letters `T`;
-otherwise we simply multiply in one order (which can vary arbitrarily by coefficient). -/
 def expo (T : α → R) : Series α R :=
   ofCoeff (fun s => (s.toList.map T).prod)
 

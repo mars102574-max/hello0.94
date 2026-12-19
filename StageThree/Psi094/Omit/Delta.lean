@@ -3,9 +3,6 @@ import Psi094.Omit.Rows
 import Psi094.Omit.Price
 import Psi094.Arc.Sides
 
-/-! Concatenable bounds for incomplete zero lists. All multiplicities
-missing from the chosen signs are charged at the larger amplitude.
-The frozen-weight correction is charged once per occurrence. -/
 namespace Psi094.Omit
 open Complex Buthe Buthe.StageTwo Buthe.Opt.Stage3BandlimitedMain
 open OAI.NumberTheory.ExtendedRiemannHypothesis

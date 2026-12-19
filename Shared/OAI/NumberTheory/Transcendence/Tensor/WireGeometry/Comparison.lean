@@ -4,20 +4,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Defs
 import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Realize
 import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Rigidity
 
-/-!
-# Comparison geometry
-
-We derive squared-distance comparison and obtain a plane from non-treeness.
-We streamline the blow-up argument. Rather than classifying tangent cones,
-we tighten a finite configuration (preserving specified lengths, shortening
-the others). Minimality then forces radial scaling to be exact. The release's
-sector geometry and norm rigidity identify sectors as Euclidean; a length
-comparison glues the sectors at the comparison point.
-
-The sector-to-linear-space argument follows in part the release's
-`SectorQuadratic`; here we also track admissibility and dimension.
--/
-
 namespace OAI.NumberTheory.Transcendence.Tensor.WireGeometry
 
 open Set Filter Topology OAI.NumberTheory.Transcendence.Shared.SpectralBooks
@@ -26,8 +12,6 @@ variable {F : Family}
 
 def HasPlane (F : Family) : Prop :=
   Local F (dist : Distance (EuclideanSpace ℝ (Fin 2)))
-
-/-! ## Sector geometry -/
 
 section Linear
 
@@ -87,7 +71,6 @@ theorem Local.acute (h : Local F (dist : Distance E)) (hn : ¬HasPlane F) (x y :
 
 end Linear
 
-/-- Two consequences of realizing the lengths in a Euclidean sector. -/
 structure SectorLaws (F : Family) (a c d : ℝ) (D : ℝ → ℝ) : Prop where
   quadratic : ∀ t ∈ Icc (0 : ℝ) 1, D t ^2 = (1-t)*a^2 + t*d^2 - t*(1-t)*c^2
   acute : ¬HasPlane F → d < a+c → d^2 < a^2+c^2
@@ -96,8 +79,6 @@ theorem sector_E {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] (h : Local F (dist : Distance E))
     (x y : E) {D : ℝ → ℝ} (hD : ∀ t ∈ Icc (0 : ℝ) 1, D t = ‖x - t • y‖) :
     SectorLaws F ‖x‖ ‖y‖ ‖x-y‖ D := by
-  -- Use the parallelogram identity to obtain the structure extending
-  -- the *given* normed space structure.
   let : InnerProductSpace ℝ E := InnerProductSpace.ofNorm ℝ (by
     obtain ⟨_⟩ := h.shifted.innerProductSpace
     exact parallelogram_law_with_norm_mul ℝ)
@@ -172,11 +153,8 @@ theorem sector (h : Local F (dist : Distance X)) (g : IsGeodesic X)
     _ _ fun t ht => ?_
   simpa [ha.2.1, Prod.smul_mk] using haxes 1 (by simp) t ht
 
-/-! ## Tightening a finite configuration -/
-
 variable {I : Type} [Fintype I] [Nonempty I] {d : Distance I}
 
-/-- Cannot shrink the metric preserving distances from o and the edge xy. -/
 def Tight (F : Family) (o x y : I) (d : Distance I) : Prop :=
   ∀ e : Distance I, F.good e → e ≤ d → e o = d o → e x y = d x y → e = d
 
@@ -198,7 +176,6 @@ theorem tighten (hd : F.good d) (o x y : I) :
 
 variable {o x y : I}
 
-/-- Tightness plus a saturated triangle forces exact radial scaling. -/
 theorem Tight.scaling (htg : Tight F o x y d) (hs : d o x + d o y = d x y)
     (h : Local F (dist : Distance X)) {p : I → X} (hp : ∀ i j, dist (p i) (p j) = d i j)
     {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {q : I → X}
@@ -226,10 +203,6 @@ theorem Tight.scaling (htg : Tight F o x y d) (hs : d o x + d o y = d x y)
   rw [← htg e (F.smul (h q) _ (inv_pos.mpr ht0)) hed hor hxy]
   exact (mul_inv_cancel_left₀ ht0.ne' _).symm
 
-/-! ## Gluing two sectors -/
-
-/-- Two sectors along a cevian. The length inequality all along
-the cevian gives an inequality on the squares. -/
 theorem glue {t L c dx dy : ℝ} {D E : ℝ → ℝ} (ht : t ∈ Icc (0 : ℝ) 1) (hL : 0 ≤ L)
     (hx : SectorLaws F (t*L) c dx D)
     (hy : SectorLaws F ((1-t)*L) c dy E)
@@ -291,16 +264,11 @@ theorem comparisons (hd : F.good d) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1)
     (mul_le_mul_of_nonneg_left (hsq y) ht.1)) le_rfl),
     fun hn => (ha hn).imp (·.trans (hle x z)) (·.trans (hle y z))⟩
 
-/-! ## Results -/
-
-/-- CAT(0) comparison for members of the family. -/
 public theorem Family.cat (F : Family) (hd : F.good d) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1)
     (ho : Between d x y o t) (z : I) :
     d o z^2 ≤ (1-t)*d x z^2 + t*d y z^2 - t*(1-t)*d x y^2 :=
   (comparisons hd ht ho z).1
 
-/-- Any violation of the four-point condition yields the Euclidean plane.
-Indeed if not, comparisons give tripods. -/
 public theorem Family.plane (F : Family) (hd : F.good d) (hnt : NonTree d)
     {J : Type} [Fintype J] [Nonempty J] (p : J → EuclideanSpace ℝ (Fin 2)) :
     F.good (fun x y => dist (p x) (p y)) := by

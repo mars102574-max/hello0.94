@@ -3,9 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.Poisson
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.Functional
 
-/-! # Tate zeta for pure tensors
--/
-
 @[expose] public section
 noncomputable section
 
@@ -18,7 +15,6 @@ variable {K : Type*} [Field K] [NumberField K]
 
 open CFT Idele
 
-/-- Theta omitting the zero term. -/
 def thetaStar (f : Tests K) : Idele K → ℂ :=
   periodize (fun t => tensor f (toAdele t))
 
@@ -105,7 +101,6 @@ lemma thetaZeta_centered (hf : Test f) (h₀ : tensor f 0 = 0) (h₁ : tensor (h
   exact ⟨hp.center_integrable ψ hf.regular hf.hat.regular s,
     hp.center_analytic ψ hf.regular hf.hat.regular s⟩
 
-/-- The meromorphic zeta integral. -/
 def Z (f : Tests K) (ψ : Hecke K) : ℂ → ℂ :=
   Tate.completed (thetaStar f) ψ
 

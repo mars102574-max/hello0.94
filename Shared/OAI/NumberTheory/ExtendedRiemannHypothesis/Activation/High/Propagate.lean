@@ -3,17 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Schedule
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Repeat
 
-/-!
-# Propagation using an installed pool
-
-Given a pool of installed batches at the previous stage, we can use the union of
-their half-cores as a boost band. The two density bounds then guarantee a surplus
-for adding an individual batch, whenever sufficiently far out (center sufficiently
-negative). Importantly, this works given any intervening history containing the
-installed pool. This step requires no uniformity in the band's density bound and
-no uniform bound on the budget as the history grows.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High
@@ -103,8 +92,6 @@ private lemma enough_small (s : Scale q P) (B : Band)
   unfold height
   linarith
 
-/-- A batch of the next stage can be added cheaply given enough half-cores.
-Thus the one-by-one `Grow` lemmas apply with cost increment `9 * exp(-gain/2)`. -/
 public lemma Pool.propagate (s : Scale q P)
     (hp : Pool (radius P) cap stage hist centers) (hcap : exp cap < 1 / s.b)
     (hd : 0 < d) (ha : Density d wa) (hb : Density d wb)
@@ -114,8 +101,6 @@ public lemma Pool.propagate (s : Scale q P)
     Grow cost hist stage' (9 * exp (-gain / 2)) := by
   intro hist' hsub
   obtain ⟨U, _, hcost⟩ := hstep hist'
-  -- The boost band and the two weight lower bounds are fixed before sending
-  -- the center of the new batch toward minus infinity.
   have hp' : Pool (radius P) cap stage hist' centers :=
     ⟨hp.apart, hp.bound, fun z hz => hsub (hp.used z hz)⟩
   obtain ⟨B, hlen, hB⟩ := hp'.boost hnext

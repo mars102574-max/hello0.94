@@ -3,13 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Local
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Exp
 
-/-!
-# Algebra of phases
-
-Lemmas here are purely formal power series identities. We never need
-analytic convergence of weights.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -19,7 +12,6 @@ variable {R L X Y : Type} [CommRing R] {x y : Signal R L X}
 
 namespace Signal
 
-/-- A signal vanishes at rows = 0 (for every label). -/
 def Vanishes (x : Signal R L X) : Prop :=
   ∀ l, MvPolynomial.constantCoeff (x l) = 0
 
@@ -68,7 +60,6 @@ open PowerSeries
 
 variable {K : Type} [Field K] {p : ℕ} (D : LocalData R K p)
 
-/-- Evaluate a signal at a label, as a series over K. -/
 def image (l : L) : Signal R L X →+* MvPowerSeries X K :=
   MvPolynomial.coeToMvPowerSeries.ringHom.comp ((Pi.evalRingHom _ l).comp (Signal.map D.φ))
 

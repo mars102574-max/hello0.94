@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.Read
 
-/-!
-# Changes of labels for reads
-
-Pulling back a signal, swapping two reads, adding an independent
-context, and subtracting an available share decomposition.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -19,7 +12,6 @@ namespace Shares
 
 variable {E F G H : Type} [AddCommGroup G] [AddCommGroup H]
 
-/-- Same shares, changing the base label. -/
 def mapBase {ι : Type} (f : F → E) {x : E → G} :
     Shares ι (x ∘ f) → Shares ι x :=
   fun a => ⟨f a.base, a.part, a.sum_part⟩
@@ -36,7 +28,6 @@ lemma mapBase_surjective {ι : Type} {f : F → E} (hf : Function.Surjective f) 
   obtain ⟨a, rfl⟩ := hf e
   exact ⟨⟨a, p, hp⟩, rfl⟩
 
-/-- Swap reads along two signals of the same base label. -/
 def swap (ι κ : Type) (x : E → G) (y : E → H) :
     Shares κ (fun a : Shares ι x => y a.base) ≃
       Shares ι (fun a : Shares κ y => x a.base) where
@@ -45,7 +36,6 @@ def swap (ι κ : Type) (x : E → G) (y : E → H) :
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- Read the first of two independent factors. -/
 def prod (ι : Type) (x : E → G) (F : Type) :
     Shares ι (fun e : E × F => x e.1) ≃ Shares ι x × F where
   toFun a := (⟨a.base.1, a.part, a.sum_part⟩, a.base.2)
@@ -53,7 +43,6 @@ def prod (ι : Type) (x : E → G) (F : Type) :
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- Subtract a given share decomposition of `x`. -/
 def subtract {ι : Type} [Finite ι] {x : E → G}
     (u : ι → E → G) (hu : ∀ e, ∑ᶠ i, u i e = x e) :
     Shares ι x ≃ E × Shares ι (fun _ : Unit => (0 : G)) where

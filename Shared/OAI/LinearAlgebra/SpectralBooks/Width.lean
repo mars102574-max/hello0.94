@@ -5,13 +5,6 @@ import Mathlib.Probability.Distributions.Gaussian.Fernique
 import Mathlib.Probability.Distributions.Gaussian.Multivariate
 import Mathlib.Tactic.Linarith
 
-/-!
-# Mean width of a finite Euclidean configuration
-
-We use the Gaussian normalization of the manuscript. The first variation when a
-site leaves the origin is an integral over the directions supported at the origin.
--/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -25,7 +18,6 @@ section
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- Support function of a finite nonempty set of sites. -/
 def support (S : Finset E) (hS : S.Nonempty) (u : E) : ℝ :=
   S.sup' hS (fun x ↦ ⟪u, x⟫)
 
@@ -46,7 +38,6 @@ theorem support_nonneg_of_zero_mem {S : Finset E} (h0 : 0 ∈ S) (u : E) :
     0 ≤ support S ⟨0, h0⟩ u := by
   simpa only [support, inner_zero_right] using S.le_sup' (fun x ↦ ⟪u, x⟫) h0
 
-/-- Directions at which the origin supports the given configuration. -/
 def normalConeAtZero (S : Finset E) : Set E :=
   {u | ∀ x ∈ S, ⟪u, x⟫ ≤ 0}
 
@@ -67,7 +58,6 @@ theorem measurableSet_normalConeAtZero (S : Finset E) : MeasurableSet (normalCon
   exact .biInter S.countable_toSet fun x _ ↦
     measurableSet_le (f := fun u : E ↦ ⟪u, x⟫) (by fun_prop) measurable_const
 
-/-- Gaussian mean width, normalized to give a segment its Euclidean length. -/
 def meanWidth (S : Finset E) (hS : S.Nonempty) : ℝ :=
   Real.sqrt (2 * Real.pi) * ∫ u, support S hS u ∂stdGaussian E
 
@@ -87,7 +77,6 @@ theorem meanWidth_smul (S : Finset E) (hS : S.Nonempty) {a : ℝ} (ha : 0 ≤ a)
   simp only [meanWidth, support_smul S hS _ ha, integral_const_mul, ← mul_assoc]
   rw [mul_comm (Real.sqrt _)]
 
-/-- The exact width increment upon adjoining a site to a dilation. -/
 theorem meanWidth_insert_smul_sub (S : Finset E) (hS : S.Nonempty) (v : E)
     {a : ℝ} (ha : 0 ≤ a) :
     meanWidth (insert v (S.image (a • ·))) (Finset.insert_nonempty _ _) -
@@ -113,8 +102,6 @@ private theorem tendsto_max_sub_mul (b : ℝ) {s : ℝ} (hs : 0 ≤ s) :
     filter_upwards [eventually_ge_atTop (b / s)] with a ha
     exact (max_eq_right (sub_nonpos.mpr ((div_le_iff₀ (lt_of_le_of_ne hs (Ne.symm h))).mp ha))).symm
 
-/-- The large-dilation limit in the width-marginal formula, using the equivalent
-Gaussian integral of the support function. -/
 theorem tendsto_meanWidth_insert_smul_sub {S : Finset E} (h0 : 0 ∈ S) (v : E) :
     Tendsto (fun a : ℝ ↦
       meanWidth (insert v (S.image (a • ·))) (Finset.insert_nonempty _ _) -
@@ -141,7 +128,6 @@ theorem tendsto_meanWidth_insert_smul_sub {S : Finset E} (h0 : 0 ∈ S) (v : E) 
     simpa only [Set.indicator_apply, mem_normalConeAtZero_iff h0] using
       tendsto_max_sub_mul ⟪u, v⟫ (support_nonneg_of_zero_mem h0 u)
 
-/-- Right derivative at the instant when the added site separates from the origin. -/
 theorem hasDerivWithinAt_meanWidth_insert {S : Finset E} (h0 : 0 ∈ S) (v : E) :
     HasDerivWithinAt
       (fun h : ℝ ↦ meanWidth (insert (h • v) S) (Finset.insert_nonempty _ _))

@@ -1,7 +1,5 @@
 import Mathlib.Analysis.Convex.Intrinsic
 
-/-! # Centering a Euclidean patch in its affine span -/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -10,8 +8,6 @@ open Set
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- A nonempty convex patch admits affine Euclidean coordinates centered at a
-relative interior point. This also applies to a singleton in its zero-dimensional span. -/
 theorem exists_centered_affinePatch {C : Set E} (hC : Convex ℝ C) (hne : C.Nonempty) :
     ∃ i : (affineSpan ℝ C).direction →ᵃⁱ[ℝ] E,
       C ⊆ range i ∧ (0 : (affineSpan ℝ C).direction) ∈ interior (i ⁻¹' C) := by

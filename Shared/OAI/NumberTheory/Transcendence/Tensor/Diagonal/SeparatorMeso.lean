@@ -4,14 +4,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorGraded
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorFast
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Bound
 
-/-!
-# Mesoscopic separator
-
-Apply the local separator scheme at an intermediate scale, with a cheap
-test. Combined with the bounded-scale scheme this supports two-stage
-diagonalization.
--/
-
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 

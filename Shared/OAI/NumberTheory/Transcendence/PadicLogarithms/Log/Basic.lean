@@ -2,13 +2,6 @@ module
 public import OAI.NumberTheory.Transcendence.PadicLogarithms.Log.Approximation
 import Mathlib.Algebra.Category.Grp.Injective
 
-/-!
-# Existence and uniqueness of the logarithm
-
-The local logarithm extends by Baer's criterion; uniqueness in Cp
-uses approximation by balanced powers.
--/
-
 noncomputable section
 namespace PadicComplex
 open LogTheory
@@ -43,8 +36,6 @@ private theorem injective_small (t : Kˣ) (ht : ‖(t : K)‖ < 1) :
   rw [← hz, this, zpow_zero]
   rfl
 
-
-/-- Existence in a complete extension. -/
 public theorem exists_log (p : ℕ) [hp : Fact p.Prime] [NormedAlgebra ℚ_[p] K]
     [CharZero K] [CompleteSpace K] : ∃ f : K → K, IsLog p f := by
   classical
@@ -111,7 +102,6 @@ public lemma balanced {x : K} (hx : x ≠ 0) (n : ℕ) (z : ℤ) :
   have hpne : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hp.out.ne_zero
   rw [hf.mul (pow_ne_zero _ hx) (zpow_ne_zero _ hpne), hf.pow, hf.zpow, hf.at_p, mul_zero, add_zero]
 
-/-- Functoriality and uniqueness when the source has approximation. -/
 public lemma map {L : Type*} [NormedField L] [CharZero L] {g : L → L}
     (hg : IsLog p g) (hap : Approximation p K) (i : K →+* L) (hi : Isometry i) (x : K) :
     i (f x) = g (i x) := by
@@ -194,7 +184,6 @@ end Padic
 
 open PadicComplex PadicComplex.LogTheory
 
-/-- Compatibility of the Qp and Cp logarithms. -/
 public lemma PadicComplex.log_algebraMap {p : ℕ} [Fact p.Prime] (x : ℚ_[p]) :
     log (algebraMap ℚ_[p] ℂ_[p] x) = algebraMap ℚ_[p] ℂ_[p] (Padic.log x) := by
   symm

@@ -15,14 +15,6 @@ public import Enclosure.Defs
 public import Enclosure.BinarySplit.Defs
 public import Enclosure.BinarySplit.Taylor
 
-/-!
-# Fixed-point enclosures
-
-Soundness of `Native.Eval.Fix`: `Fx.Encloses Q a x` says `|x − c/Q| ≤ r/Q` and `|c| ≤ m·Q`, and
-each operation's result encloses the real operation's result. The grid `1/Q` is shared, so
-addition and subtraction are exact on numerators; multiplication and division round the centre
-down and the radius up, which `intDiv_bounds` and `natDiv_bound` account for.
--/
 @[expose] public section
 
 namespace Native
@@ -31,13 +23,9 @@ open Enclosure BSN
 
 namespace Fx
 
-/-- `a` encloses `x` on the grid `1/Q`: `|x − c/Q| ≤ r/Q`, with the magnitude bound `|c| ≤ m·Q`. -/
 def Encloses (Q : ℕ) (a : Fx) (x : ℝ) : Prop :=
   |x - (a.c : ℝ) / Q| ≤ (a.r : ℝ) / Q ∧ a.c.natAbs ≤ a.m * Q
 
-/-! ### Rounding -/
-
-/-- Integer division by a positive `Q` is the floor: `⌊A/Q⌋ ≤ A/Q < ⌊A/Q⌋ + 1`. -/
 theorem intDiv_bounds (A : ℤ) {Q : ℕ} (hQ : 0 < Q) :
     ((A / (Q : ℤ) : ℤ) : ℝ) ≤ (A : ℝ) / Q ∧ (A : ℝ) / Q < ((A / (Q : ℤ) : ℤ) : ℝ) + 1 := by
   have hQZ : (0 : ℤ) < Q := by exact_mod_cast hQ
@@ -48,7 +36,6 @@ theorem intDiv_bounds (A : ℤ) {Q : ℕ} (hQ : 0 < Q) :
   · rw [le_div_iff₀ hQR]; exact_mod_cast h1
   · rw [div_lt_iff₀ hQR]; exact_mod_cast h2
 
-/-- Natural division by a positive `Q` loses less than one: `N/Q ≤ ⌊N/Q⌋ + 1`. -/
 theorem natDiv_bound (N : ℕ) {Q : ℕ} (hQ : 0 < Q) : (N : ℝ) / Q ≤ ((N / Q : ℕ) : ℝ) + 1 := by
   have hQR : (0 : ℝ) < Q := by exact_mod_cast hQ
   have h : N < (N / Q + 1) * Q := by
@@ -58,14 +45,12 @@ theorem natDiv_bound (N : ℕ) {Q : ℕ} (hQ : 0 < Q) : (N : ℝ) / Q ≤ ((N / 
   rw [div_le_iff₀ hQR]
   exact_mod_cast h.le
 
-/-- Rounded-up natural division: `n ≤ ⌈n/d⌉·d`. -/
 theorem le_ceilDiv_mul (n : ℕ) {d : ℕ} (hd : 0 < d) : n ≤ (n + d - 1) / d * d := by
   have := Nat.div_add_mod (n + d - 1) d
   have := Nat.mod_lt (n + d - 1) hd
   have := Nat.mul_comm ((n + d - 1) / d) d
   omega
 
-/-- The rounding error of `A/Q ↦ ⌊A/Q⌋/Q` on the grid: at most `1/Q`. -/
 theorem floor_grid_err (A : ℤ) {Q : ℕ} (hQ : 0 < Q) :
     |(A : ℝ) / Q / Q - ((A / (Q : ℤ) : ℤ) : ℝ) / Q| ≤ 1 / Q := by
   have hQR : (0 : ℝ) < Q := by exact_mod_cast hQ
@@ -73,7 +58,6 @@ theorem floor_grid_err (A : ℤ) {Q : ℕ} (hQ : 0 < Q) :
   rw [← sub_div, abs_div, abs_of_pos hQR, div_le_div_iff_of_pos_right hQR, abs_le]
   constructor <;> linarith
 
-/-- Floor division keeps a magnitude bound: `|P| ≤ K·Q` gives `|⌊P/Q⌋| ≤ K`. -/
 theorem natAbs_ediv_le (P : ℤ) {K Q : ℕ} (hQ : 0 < Q) (h : P.natAbs ≤ K * Q) :
     (P / (Q : ℤ)).natAbs ≤ K := by
   have h1 : -(K : ℤ) * Q ≤ P := by rw [Int.neg_mul]; omega
@@ -84,12 +68,10 @@ theorem natAbs_ediv_le (P : ℤ) {K Q : ℕ} (hQ : 0 < Q) (h : P.natAbs ≤ K * 
   rw [Int.mul_ediv_cancel _ hQ'.ne'] at e1 e2
   omega
 
-/-- `a ≤ (a/b + 1)·b`. -/
 theorem le_div_add_one_mul (a : ℕ) {b : ℕ} (hb : 0 < b) : a ≤ (a / b + 1) * b := by
   have := Nat.lt_div_mul_add (a := a) hb
   rw [Nat.add_mul, one_mul]; omega
 
-/-- The magnitude of `⌊±a·Q/b⌋`: at most `(a/b + 1)·Q`. -/
 theorem natAbs_scaled_le (neg : Bool) (a : ℕ) {b : ℕ} (Q : ℕ) (hb : 0 < b) :
     ((if neg then -(a : ℤ) else a) * Q / (b : ℤ)).natAbs ≤ (a / b + 1) * Q := by
   refine natAbs_ediv_le _ hb ?_
@@ -98,9 +80,6 @@ theorem natAbs_scaled_le (neg : Bool) (a : ℕ) {b : ℕ} (Q : ℕ) (hb : 0 < b)
   rw [h, Nat.mul_right_comm]
   exact Nat.mul_le_mul_right _ (le_div_add_one_mul a hb)
 
-/-! ### Exact operations -/
-
-/-- The triangle inequality for two enclosure errors. -/
 theorem abs_add_sub_le {x y cx cy rx ry : ℝ} (ha : |x - cx| ≤ rx) (hb : |y - cy| ≤ ry) :
     |x + y - (cx + cy)| ≤ rx + ry := by
   calc |x + y - (cx + cy)| = |(x - cx) + (y - cy)| := by ring_nf
@@ -150,15 +129,11 @@ theorem smul_encloses {Q : ℕ} (k : ℤ) {a : Fx} {x : ℝ} (ha : a.Encloses Q 
 theorem tighten_encloses {Q : ℕ} (hQ : 0 < Q) {a : Fx} {x : ℝ} (ha : a.Encloses Q x) :
     (tighten Q a).Encloses Q x := ⟨ha.1, le_div_add_one_mul _ hQ⟩
 
-/-! ### Multiplication and division -/
-
-/-- The rounded product's error, with the centres themselves in the radius. -/
 theorem abs_mul_sub_floor_le {Q : ℕ} (hQ : 0 < Q) {a b : Fx} {x y : ℝ} (ha : a.Encloses Q x)
     (hb : b.Encloses Q y) :
     |x * y - ((a.c * b.c / (Q : ℤ) : ℤ) : ℝ) / Q|
       ≤ (((a.c.natAbs : ℝ) * b.r + b.c.natAbs * a.r + a.r * b.r) / Q + 1) / Q := by
   have hQR : (0 : ℝ) < Q := by exact_mod_cast hQ
-  -- the exact product's error, `|xy − cₐc_b/Q²| ≤ N/Q²`
   have hprod := Enclosure.abs_mul_sub ha.1 hb.1
   have hNR : |(a.c : ℝ) / Q| * ((b.r : ℝ) / Q) + |(b.c : ℝ) / Q| * ((a.r : ℝ) / Q)
       + (a.r : ℝ) / Q * ((b.r : ℝ) / Q) =
@@ -178,7 +153,6 @@ theorem abs_mul_sub_floor_le {Q : ℕ} (hQ : 0 < Q) {a b : Fx} {x y : ℝ} (ha :
         add_le_add hprod hround
     _ = _ := (add_div _ _ _).symm
 
-/-- The magnitude bound of a product: `|⌊cₐc_b/Q⌋| ≤ mₐm_b·Q`. -/
 theorem natAbs_mul_ediv_le {Q : ℕ} (hQ : 0 < Q) {a b : Fx} {x y : ℝ} (ha : a.Encloses Q x)
     (hb : b.Encloses Q y) : (a.c * b.c / (Q : ℤ)).natAbs ≤ a.m * b.m * Q := by
   refine natAbs_ediv_le _ hQ ?_
@@ -191,7 +165,6 @@ theorem mul_encloses {Q : ℕ} (hQ : 0 < Q) {a b : Fx} {x y : ℝ} (ha : a.Enclo
   have hQR : (0 : ℝ) < Q := by exact_mod_cast hQ
   refine ⟨?_, natAbs_mul_ediv_le hQ ha hb⟩
   refine (abs_mul_sub_floor_le hQ ha hb).trans (div_le_div_of_nonneg_right ?_ hQR.le)
-  -- the centres bounded by their magnitudes
   have hca : (a.c.natAbs : ℝ) ≤ a.m * Q := by exact_mod_cast ha.2
   have hcb : (b.c.natAbs : ℝ) ≤ b.m * Q := by exact_mod_cast hb.2
   have h1 := mul_le_mul_of_nonneg_right hca (Nat.cast_nonneg (α := ℝ) b.r)
@@ -225,7 +198,6 @@ theorem divNat_encloses {Q k : ℕ} (hQ : 0 < Q) (hk : 0 < k) {a : Fx} {x : ℝ}
   · simp only [divNat]
     obtain ⟨h1, h2⟩ := intDiv_bounds a.c hk
     have hrk := natDiv_bound a.r hk
-    -- `|x/k − c/(kQ)| ≤ r/(kQ)` and `|c/(kQ) − ⌊c/k⌋/Q| ≤ 1/Q`
     have e1 : |x / k - (a.c : ℝ) / k / Q| ≤ (a.r : ℝ) / k / Q := by
       rw [show x / k - (a.c : ℝ) / k / Q = (x - (a.c : ℝ) / Q) / k by field_simp, abs_div,
         abs_of_pos hkR, div_div, mul_comm (k : ℝ), ← div_div]
@@ -246,7 +218,6 @@ theorem divNat_encloses {Q k : ℕ} (hQ : 0 < Q) (hk : 0 < k) {a : Fx} {x : ℝ}
       _ ≤ (a.m / k + 1) * k * Q := Nat.mul_le_mul_right _ (le_div_add_one_mul _ hk)
       _ = (a.m / k + 1) * Q * k := Nat.mul_right_comm _ _ _
 
-/-- The bound `absBound`: `|x| ≤ B/Q`. -/
 theorem abs_le_absBound {Q : ℕ} {a : Fx} {x : ℝ} (ha : a.Encloses Q x) :
     |x| ≤ (a.absBound : ℝ) / Q := by
   have ha := ha.1
@@ -254,8 +225,6 @@ theorem abs_le_absBound {Q : ℕ} {a : Fx} {x : ℝ} (ha : a.Encloses Q x) :
   have := abs_sub_abs_le_abs_sub x ((a.c : ℝ) / Q)
   rw [abs_div, Nat.abs_cast] at this
   linarith
-
-/-! ### Conversions -/
 
 theorem ofRat_encloses {Q a b : ℕ} (hQ : 0 < Q) (hb : 0 < b) (neg : Bool) :
     (ofRat neg a b Q).Encloses Q (sfrac neg a b) := by
@@ -318,8 +287,6 @@ theorem toEncl_encloses {Q : ℕ} {a : Fx} {x : ℝ} (ha : a.Encloses Q x) :
       rw [abs_of_nonneg (by exact_mod_cast not_lt.mp hc)]; ring
   rw [hval]; exact ha.1
 
-/-! ### Inverse and square root -/
-
 theorem ofBounds_encloses {Q a b : ℕ} (hQ : 0 < Q) {y : ℝ} (ha : (a : ℝ) ≤ Q * y)
     (hb : Q * y ≤ b) : (ofBounds Q a b).Encloses Q y := by
   have hQR : (0 : ℝ) < Q := by exact_mod_cast hQ
@@ -361,7 +328,6 @@ theorem invPos_encloses {Q : ℕ} {X Y : Fx} {x : ℝ} (hX : X.Encloses Q x)
     have hlo0 : 0 < lo := by omega
     have hloR0 : (0 : ℝ) < lo := by exact_mod_cast hlo0
     have hhiR0 : (0 : ℝ) < hi := by exact_mod_cast (show 0 < hi by omega)
-    -- `lo/Q ≤ x ≤ hi/Q`
     obtain ⟨hx1, hx2⟩ := abs_le.mp hX.1
     have hxlo : (lo : ℝ) ≤ Q * x := by
       rw [hloR]
@@ -375,7 +341,7 @@ theorem invPos_encloses {Q : ℕ} {X Y : Fx} {x : ℝ} (hX : X.Encloses Q x)
       have : 0 < (Q : ℝ) * x := lt_of_lt_of_le hloR0 hxlo
       exact pos_of_mul_pos_right this hQR.le
     refine ofBounds_encloses hQ ?_ ?_
-    · -- `⌊Q²/hi⌋ ≤ Q²/hi ≤ Q/x`
+    ·
       calc ((Q * Q / hi : ℕ) : ℝ) ≤ ((Q * Q : ℕ) : ℝ) / hi := Nat.cast_div_le
         _ ≤ Q * x⁻¹ := by
           rw [div_le_iff₀ hhiR0, Nat.cast_mul]
@@ -383,7 +349,7 @@ theorem invPos_encloses {Q : ℕ} {X Y : Fx} {x : ℝ} (hX : X.Encloses Q x)
           calc (Q : ℝ) * Q = Q * x⁻¹ * (Q * x) := by field_simp
             _ ≤ Q * x⁻¹ * hi :=
               mul_le_mul_of_nonneg_left hxhi (by positivity)
-    · -- `Q/x ≤ Q²/lo ≤ ⌈Q²/lo⌉`
+    ·
       have hceil := le_ceilDiv_mul (Q * Q) hlo0
       have hceilR : ((Q * Q : ℕ) : ℝ) ≤ (((Q * Q + lo - 1) / lo : ℕ) : ℝ) * lo := by
         exact_mod_cast hceil
@@ -459,8 +425,6 @@ theorem sqrt_encloses {Q : ℕ} {X Y : Fx} {x : ℝ} (hX : X.Encloses Q x)
   · rw [ite_eq_right hQ1] at h
     cases h
 
-/-! ### Taylor polynomials -/
-
 theorem fact_eq : ∀ n, fact n = Nat.factorial n
   | 0 => rfl
   | n + 1 => by simp [fact, fact_eq n, Nat.factorial_succ]
@@ -513,13 +477,11 @@ theorem sinSeries_encloses {Q : ℕ} (hQ : 0 < Q) {X X2 : Fx} {x : ℝ} (hX : X.
     · rw [Finset.sum_range_succ]
       exact add_encloses hs ht
 
-/-- `|x| < m` from `2|x|² ≤ 2B² ≤ m²`. -/
 theorem abs_lt_of_sq_bound {x B m : ℝ} (hm : 0 < m) (hx : |x| ≤ B) (hB : 2 * B ^ 2 ≤ m ^ 2) :
     |x| < m := by
   have h0 := abs_nonneg x
   nlinarith [sq_nonneg (|x| - m), sq_nonneg B]
 
-/-- `y^m/m!·(1 − (y/(m+1))²)⁻¹ ≤ 2B^m/m!` for `0 ≤ y ≤ B`, `2B² ≤ (m+1)²`. -/
 theorem taylor_rem_le {y B : ℝ} (m : ℕ) (hy : 0 ≤ y) (hyB : y ≤ B)
     (hB : 2 * B ^ 2 ≤ ((m : ℝ) + 1) ^ 2) :
     y ^ m / m.factorial * (1 - (y / ((m : ℝ) + 1)) ^ 2)⁻¹ ≤ 2 * B ^ m / m.factorial := by
@@ -535,8 +497,6 @@ theorem taylor_rem_le {y B : ℝ} (m : ℕ) (hy : 0 ≤ y) (hyB : y ≤ B)
           (div_nonneg (pow_nonneg (hy.trans hyB) _) hf.le)
     _ = 2 * B ^ m / m.factorial := by ring
 
-/-- The `cos` Taylor bound in the form the grid uses: `|cos x − P_N(x)| ≤ 2B^{2N}/(2N)!` for
-`|x| ≤ B`, `2B² ≤ (2N+1)²`. -/
 theorem cos_taylor_bound {x B : ℝ} (N : ℕ) (hx : |x| ≤ B) (hB : 2 * B ^ 2 ≤ (2 * N + 1) ^ 2) :
     |Real.cos x - ∑ k ∈ Finset.range N, (-1) ^ k * x ^ (2 * k) / (2 * k).factorial| ≤
       2 * B ^ (2 * N) / (2 * N).factorial := by
@@ -550,8 +510,6 @@ theorem cos_taylor_bound {x B : ℝ} (N : ℕ) (hx : |x| ≤ B) (hB : 2 * B ^ 2 
   push_cast at this
   exact this
 
-/-- The `sin` Taylor bound in the form the grid uses: `|sin x − P_N(x)| ≤ 2B^{2N+1}/(2N+1)!` for
-`|x| ≤ B`, `2B² ≤ (2N+2)²`. -/
 theorem sin_taylor_bound {x B : ℝ} (N : ℕ) (hx : |x| ≤ B) (hB : 2 * B ^ 2 ≤ (2 * N + 2) ^ 2) :
     |Real.sin x - ∑ k ∈ Finset.range N, (-1) ^ k * x ^ (2 * k + 1) / (2 * k + 1).factorial| ≤
       2 * B ^ (2 * N + 1) / (2 * N + 1).factorial := by
@@ -576,7 +534,6 @@ theorem sin_taylor_bound {x B : ℝ} (N : ℕ) (hx : |x| ≤ B) (hB : 2 * B ^ 2 
         (2 * k + 1).factorial = -(Real.sin x - ∑ k ∈ Finset.range N, (-1) ^ k *
         x ^ (2 * k + 1) / (2 * k + 1).factorial) by ring, abs_neg] at h
 
-/-- The grid remainder: `2B^m/m! ≤ remainder Q D m / Q` for `0 ≤ B ≤ 1/D`. -/
 theorem remainder_spec {Q D m : ℕ} {B : ℝ} (hQ : 0 < Q) (hD : 0 < D) (hB0 : 0 ≤ B)
     (hB : B ≤ 1 / D) : 2 * B ^ m / m.factorial ≤ (remainder Q D m : ℝ) / Q := by
   have hQR : (0 : ℝ) < Q := by exact_mod_cast hQ
@@ -593,7 +550,6 @@ theorem remainder_spec {Q D m : ℕ} {B : ℝ} (hQ : 0 < Q) (hD : 0 < D) (hB0 : 
     _ ≤ (remainder Q D m : ℝ) / Q := by
         rw [div_le_div_iff₀ (by positivity) hQR]; linarith
 
-/-- Combine a polynomial enclosure and the Taylor bound into an enclosure of the function. -/
 theorem encloses_of_poly {Q : ℕ} {s : Fx} {f p E : ℝ} {R : ℕ} (hs : s.Encloses Q p)
     (hfp : |f - p| ≤ E) (hE : E ≤ (R : ℝ) / Q) : (addRad s R).Encloses Q f := by
   refine ⟨?_, hs.2⟩
@@ -603,7 +559,6 @@ theorem encloses_of_poly {Q : ℕ} {s : Fx} {f p E : ℝ} {R : ℕ} (hs : s.Encl
     _ ≤ (R : ℝ) / Q + (s.r : ℝ) / Q := add_le_add (hfp.trans hE) hs
     _ = _ := by ring
 
-/-- What `taylorOk` gives: a positive grid, and `|x| ≤ B ≤ 1/D` with `2B² ≤ (2N+1)²`. -/
 theorem taylorOk_spec {Q D N : ℕ} {X : Fx} (hc : taylorOk Q D N X = true) :
     0 < Q ∧ 0 < D ∧ 0 ≤ (X.absBound : ℝ) / Q ∧ (X.absBound : ℝ) / Q ≤ 1 / D ∧
       2 * ((X.absBound : ℝ) / Q) ^ 2 ≤ (2 * N + 1) ^ 2 := by
@@ -669,8 +624,6 @@ theorem rotate_encloses {Q : ℕ} (hQ : 0 < Q) {a b : Fx × Fx} {α β : ℝ}
       (sub_encloses (mul_encloses hQ ha.1 hb.1) (mul_encloses hQ ha.2 hb.2)),
     tighten_encloses hQ (add_encloses (mul_encloses hQ ha.2 hb.1) (mul_encloses hQ ha.1 hb.2))⟩
 
-/-! ### Reduction by `k·π/2` -/
-
 theorem quadrantCos_encloses {Q : ℕ} {C S : Fx} {y : ℝ} (q : ℤ) {j : ℕ} (hj : j < 4)
     (hC : C.Encloses Q (Real.cos y)) (hS : S.Encloses Q (Real.sin y)) :
     (quadrantCos j C S).Encloses Q (Real.cos (y + (4 * (q : ℝ) + j) * (Real.pi / 2))) := by
@@ -697,7 +650,6 @@ theorem quadrantSin_encloses {Q : ℕ} {C S : Fx} {y : ℝ} (q : ℤ) {j : ℕ} 
     simp only [quadrantSin, Nat.cast_ofNat]
     rw [this]; exact neg_encloses hC
 
-/-- The reduction identity: `x = (x − k·π/2) + (4⌊k/4⌋ + (k mod 4))·π/2`. -/
 theorem quarter_reduce_eq (x : ℝ) (k : ℤ) :
     x = (x - k * (Real.pi / 2)) +
       (4 * ((k / 4 : ℤ) : ℝ) + ((k % 4).toNat : ℕ)) * (Real.pi / 2) := by
@@ -714,7 +666,6 @@ theorem toNat_emod_four_lt (k : ℤ) : (k % 4).toNat < 4 := by
   have h2 := Int.emod_lt_of_pos k (by norm_num : (0 : ℤ) < 4)
   omega
 
-/-- `reduce` is sound given a sound evaluator `g` for the reduced argument. -/
 theorem reduce_encloses {Q : ℕ} (hQ : 0 < Q) {H X : Fx} {g : Fx → Option (Fx × Fx)} {x : ℝ}
     {cs : Fx × Fx} (hH : H.Encloses Q (Real.pi / 2))
     (hg : ∀ Y y cs, Y.Encloses Q y → g Y = some cs →
@@ -736,11 +687,8 @@ theorem cosSin_encloses {Q : ℕ} (hQ : 0 < Q) {H X : Fx} {x : ℝ} {cs : Fx × 
     cs.1.Encloses Q (Real.cos x) ∧ cs.2.Encloses Q (Real.sin x) :=
   reduce_encloses hQ hH (fun _ _ _ hY h ↦ taylorPair_encloses hY h) hX h
 
-/-! ### The table of `cos`/`sin` at multiples of `1/128` -/
-
 theorem tableScale_pos : 0 < tableScale := by decide
 
-/-- Every entry `i` of a table encloses `(cos(i/128), sin(i/128))`. -/
 def TableValid (Q : ℕ) (tbl : Array (Option (Fx × Fx))) : Prop :=
   ∀ i (hi : i < tbl.size) cs, tbl[i] = some cs →
     cs.1.Encloses Q (Real.cos ((i : ℝ) / tableScale)) ∧
@@ -760,7 +708,6 @@ theorem join_getElem?_spec {arr : Array (Option (Fx × Fx))} {i : ℕ} {cs : Fx 
   obtain ⟨hi, rfl⟩ := Array.getElem?_eq_some_iff.mp ho
   exact ⟨hi, hcs⟩
 
-/-- `±|j|/b` with the sign of `j` is `j/b`. -/
 theorem sfrac_sign_natAbs (j : ℤ) (b : ℕ) : sfrac (decide (j < 0)) j.natAbs b = (j : ℝ) / b := by
   rw [sfrac, Nat.cast_natAbs, Int.cast_abs]
   by_cases hj : j < 0

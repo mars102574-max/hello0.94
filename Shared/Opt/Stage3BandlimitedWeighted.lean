@@ -1,24 +1,5 @@
 import Opt.Stage3BandlimitedCert
 
-/-!
-# `1/γ`-Weighted Graham–Vaaler Midpoint Discretization Error (`Opt/Stage3BandlimitedWeighted.lean`)
-
-Upgrades the uniform midpoint Lipschitz bound (`10 * Tmax + 70`) in `Opt/Stage3BandlimitedMain.lean`
-to the sharp height-weighted Lipschitz bound:
-
-For every zero box `b` with `b.lower ≥ 1`:
-  `gvBoxLipWeight H Tmax b = Tmax * (2 / b.lower + 2 / H) + (4 / b.lower ^ 2 + 200 / H ^ 2)`.
-
-This relaxes the midpoint discretization error across all `~73–107B` zeros up to `H ∈ [2.0e10, 3.15e10]`
-by **`~10¹⁰×`** compared to unweighted `gvMidErrConst`:
-- With box half-width `r = 2⁻²⁰` (`9.5 × 10⁻⁷`) at `x = 10¹⁹, H = 2.2 × 10¹⁰`,
-  `gvMidErrConstWeighted ≤ 0.0072` (less than 1% of the `0.48` oscillatory budget!),
-- Allowing high-height zeros (`γ ≳ 10⁶`) to skip multi-round in-kernel bisection completely,
-  while low/mid-height zeros can be verified in 1 shot from known zeta zero tables (`[γ̃_k - ε, γ̃_k + ε]`).
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.Opt.Stage3BandlimitedWeighted
 
 open Complex Real MeasureTheory Filter Set Topology ArithmeticFunction Buthe
@@ -30,23 +11,15 @@ open scoped Real
 
 noncomputable section
 
-/-! ### 1. Definitions: Per-Box `1/γ`-Weighted Lipschitz Factor & Total Midpoint Error -/
-
-/-- Sharp `1/γ`-weighted Lipschitz constant for a zero box `b` at cutoff `H` and `Tmax = log hi`.
-    Every real zeta zero has `γ₁ ≈ 14.1347 ≥ 1`, so all nontrivial boxes take the `1/γ` branch;
-    the `b.lower < 1` fallback keeps the theorem completely hypothesis-free on box lower bounds. -/
 def gvBoxLipWeight (H Tmax : ℝ) (b : Buthe.ZeroBox) : ℝ :=
   if (1 : ℝ) ≤ (b.lower : ℝ) then
     Tmax * (2 / (b.lower : ℝ) + 2 / H) + (4 / (b.lower : ℝ) ^ 2 + 200 / H ^ 2)
   else
     10 * Tmax + 70
 
-/-- Total `1/γ`-weighted midpoint discretization error for `gvBoxSumM` and `gvBoxSumm`. -/
 def gvMidErrConstWeighted (H : ℝ) (boxes : List Buthe.ZeroBox) (Tmax : ℝ) : ℝ :=
   2 * (boxes.map fun b =>
     (b.multiplicity : ℝ) * boxHalfWidth b * gvBoxLipWeight H Tmax b).sum
-
-/-! ### 2. Elementary Trigonometric Lower Bound for `‖1 - e^{-a ± iθ}‖` -/
 
 private lemma sin_ge_two_div_pi_mul {x : ℝ} (hx0 : 0 ≤ x) (hxpi : x ≤ Real.pi / 2) :
     (2 / Real.pi) * x ≤ Real.sin x := by
@@ -138,9 +111,6 @@ private lemma norm_one_sub_exp_neg_add_ge {a θ : ℝ}
   rw [hconj, Complex.norm_conj]
   exact norm_one_sub_exp_neg_sub_ge ha0 ha hθ0 hθ
 
-/-! ### 3. Sharp Pole-Free Identities & `1/γ`-Weighted Kernel/Derivative Bounds on `[1, H]` -/
-
-/-- Exact formula for `gvKm_pos` whenever `1 - exp(-2π s / H) ≠ 0`. -/
 private lemma gvKm_pos_eq_formula' {σ H : ℝ} (hH : 0 < H) {s : ℂ} (hs : s ≠ 0)
     (hE : 1 - Complex.exp (-2 * (Real.pi : ℂ) * s / (H : ℂ)) ≠ 0) :
     gvKm_pos σ H s =
@@ -165,7 +135,6 @@ private lemma gvKm_pos_eq_formula' {σ H : ℝ} (hH : 0 < H) {s : ℂ} (hs : s �
   field_simp [hHC, h1e]
   ring
 
-/-- Shifted complex Bernoulli coordinate `v(γ) = π/H - 2π i (1 - γ/H)` near the upper cutoff `γ = H`. -/
 private def gvShiftCoord (H γ : ℝ) : ℂ :=
   ((Real.pi / H : ℝ) : ℂ) - (((2 * Real.pi * (1 - γ / H) : ℝ) : ℂ)) * I
 
@@ -220,8 +189,6 @@ private lemma gvKm_pos_eq_cBernPos_shift {σ H : ℝ} (hH : 0 < H) (γ : ℝ)
   rw [hnum]; ring
 
 set_option maxHeartbeats 600000 in
-/-- Core pointwise value and derivative bounds for `gvKM_pos` and `gvKm_pos` along `s = 1/2 + iγ`,
-    for all `γ ∈ [1, H]`, `0 < σ ≤ 2`, `200 ≤ H`. -/
 private lemma gvK_weighted_bounds {σ H γ : ℝ}
     (hσ1 : 0 < σ) (hσ2 : σ ≤ 2) (hH : 200 ≤ H) (hγ1 : 1 ≤ γ) (hγH : γ ≤ H) :
     let sLine : ℝ → ℂ := fun r => (1 / 2 : ℂ) + (r : ℂ) * I
@@ -262,7 +229,6 @@ private lemma gvK_weighted_bounds {σ H γ : ℝ}
     have heq : Complex.exp (-2 * (Real.pi : ℂ) * z / (H : ℂ)) = 1 := by
       dsimp only [E] at h0; exact (sub_eq_zero.mp h0).symm
     rw [heq, norm_one] at hexp_lt1; linarith
-  -- Bernoulli constant bounds `‖(I/H) * b_+(2πσ/H)‖ ≤ 2/H` and `‖(I/H) * b_-(2πσ/H)‖ ≤ 1/H`
   have haσ_pos : 0 < 2 * Real.pi * σ / H := by positivity
   have haσ_le1 : 2 * Real.pi * σ / H ≤ 1 := by
     rw [div_le_one hHpos]; nlinarith
@@ -282,7 +248,6 @@ private lemma gvK_weighted_bounds {σ H γ : ℝ}
       Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hHpos, abs_of_nonneg hbNeg_nn,
       one_div_mul_eq_div]
     exact div_le_div_of_nonneg_right hbNeg_le1 hHpos.le
-  -- Quotient-rule derivative of `gvKM_pos σ H (sLine r)` at `r = γ`
   set num' : ℂ := (2 * (Real.pi : ℂ) / (H : ℂ)) * (I * I / (H : ℂ))
   set den' : ℂ := -(Complex.exp (-2 * (Real.pi : ℂ) * z / (H : ℂ)) * (-2 * (Real.pi : ℂ) * I / (H : ℂ)))
   set dKM : ℂ := (num' * E - (2 * (Real.pi : ℂ) / (H : ℂ) * (1 + I * z / (H : ℂ))) * den') / E ^ 2
@@ -307,7 +272,6 @@ private lemma gvK_weighted_bounds {σ H γ : ℝ}
     have hDeriv0 := (hNum.div hDen hE_ne).sub_const ((I / (H : ℂ)) * (bernPos (2 * Real.pi * σ / H) : ℂ))
     exact hDeriv0.congr_of_eventuallyEq
       (Filter.Eventually.of_forall fun r => gvKM_pos_eq_formula hHpos (hsLine_ne0 r))
-  -- Derivative of `gvKm_pos σ H (sLine r)` differs by `+ 2π / H²` (`‖·‖ ≤ 7 / H²`)
   have hDerivm : HasDerivAt (fun r : ℝ => gvKm_pos σ H (sLine r))
       (dKM - 2 * (Real.pi : ℂ) * I / (H : ℂ) ^ 2 * I) γ := by
     have hEq : (fun r : ℝ => gvKm_pos σ H (sLine r)) = fun r =>
@@ -338,12 +302,11 @@ private lemma gvK_weighted_bounds {σ H γ : ℝ}
   have hdKM_split : dKM =
       num' / E - ((2 * (Real.pi : ℂ) / (H : ℂ)) * (1 + I * z / (H : ℂ)) * den') / E ^ 2 := by
     dsimp only [dKM]; field_simp [hE_ne]
-  -- Prove the sharper `‖gvKM_pos‖ ≤ 2/γ + 2/H`, `‖gvKm_pos‖ ≤ 2/γ + 2/H`, `‖dKM‖ ≤ 4/γ² + 190/H²`
   have hMain : ‖gvKM_pos σ H z‖ ≤ 2 / γ + 2 / H ∧
       ‖gvKm_pos σ H z‖ ≤ 2 / γ + 2 / H ∧
       ‖dKM‖ ≤ 4 / γ ^ 2 + 190 / H ^ 2 := by
     rcases le_or_gt γ (H / 2) with hReg1 | hReg2
-    · -- REGIME 1: `1 ≤ γ ≤ H / 2`, `θ = 2π γ / H ∈ (0, π]`
+    ·
       have hE_eq : E = 1 - Complex.exp (-((Real.pi / H : ℝ) : ℂ) - ((2 * Real.pi * γ / H : ℝ) : ℂ) * I) := by
         dsimp only [E, z, sLine]; congr 2; push_cast; field_simp [hHC]; ring
       have hθ0 : 0 ≤ 2 * Real.pi * γ / H := by positivity
@@ -425,7 +388,7 @@ private lemma gvK_weighted_bounds {σ H γ : ℝ}
           nlinarith [sq_pos_of_pos hγpos]
         have hnn : 0 ≤ 190 / H ^ 2 := by positivity
         exact (norm_sub_le _ _).trans (by linarith)
-    · -- REGIME 2: `H / 2 < γ ≤ H`, use shifted Bernoulli coordinate `v = gvShiftCoord H γ`
+    ·
       set v : ℂ := gvShiftCoord H γ
       have hv_ne : v ≠ 0 := gvShiftCoord_ne_zero hHpos γ
       have hexp_v_le1 : ‖Complex.exp (-v)‖ ≤ 1 := by
@@ -434,7 +397,7 @@ private lemma gvK_weighted_bounds {σ H γ : ℝ}
         div_le_div_of_nonneg_left (by norm_num) hγpos hγH
       have h42H : 4 / H = 2 / H + 2 / H := by ring
       rcases le_or_gt ‖v‖ (1 / 5) with hv_small | hv_large
-      · -- Subcase 2a: `‖v‖ ≤ 1/5 < 1/4` (reuses `norm_cBernDenom_ge_half` & `norm_cBernPos_sub_le`!)
+      ·
         have hcB_le2 : ‖cBernPos v‖ ≤ 2 := by
           have hden := norm_cBernDenom_ge_half (by linarith : ‖v‖ ≤ 1 / 4)
           rw [cBernPos, norm_inv]
@@ -468,7 +431,7 @@ private lemma gvK_weighted_bounds {σ H γ : ℝ}
               _ = 3 / H := by ring
           have h34 : 3 / H ≤ 4 / H := div_le_div_of_nonneg_right (by norm_num) hHpos.le
           linarith
-        · -- Bound `‖dKM‖ ≤ 16π / H² ≤ 190 / H²` via `HasDerivAt.tendsto_slope_zero_right` + `norm_cBernPos_sub_le`!
+        ·
           have htend : Tendsto (fun h : ℝ => ‖h⁻¹ • (gvKM_pos σ H (sLine (γ + h)) - gvKM_pos σ H (sLine γ))‖)
               (𝓝[>] (0 : ℝ)) (𝓝 ‖dKM‖) :=
             (continuous_norm.continuousAt.tendsto).comp hDerivM.tendsto_slope_zero_right
@@ -506,7 +469,7 @@ private lemma gvK_weighted_bounds {σ H γ : ℝ}
             div_le_div_of_nonneg_right (by linarith) (sq_nonneg H)
           have hnn : 0 ≤ 4 / γ ^ 2 := by positivity
           linarith
-      · -- Subcase 2b: `1/5 < ‖v‖`, `θ = 2π(1 - γ/H) ∈ [0, π]`
+      ·
         set θ : ℝ := 2 * Real.pi * (1 - γ / H)
         have hθ0 : 0 ≤ θ := by
           have : γ / H ≤ 1 := (div_le_one hHpos).mpr hγH
@@ -609,10 +572,6 @@ private lemma gvK_weighted_bounds {σ H γ : ℝ}
     ⟨hvm, dKM - 2 * (Real.pi : ℂ) * I / (H : ℂ) ^ 2 * I, hDerivm, ?_⟩⟩
   exact (norm_sub_le _ _).trans (by linarith)
 
-/-! ### 4. `1/γ`-Weighted MVT Lipschitz Bound & Box-Sum Substitution Theorem -/
-
-/-- `1/γ`-weighted Lipschitz bound for `e^{i γ log x} * gvKM_pos` and `gvKm_pos` on `[γ_lo, H]`
-    (`1 ≤ γ_lo`). -/
 theorem norm_gvTerm_sub_le_weighted {σ H x γ_lo γ₁ γ₂ : ℝ}
     (hσ1 : 0 < σ) (hσ2 : σ ≤ 2) (hH : 200 ≤ H) (hx : 1 ≤ x)
     (hlo1 : 1 ≤ γ_lo) (h1lo : γ_lo ≤ γ₁) (h1H : γ₁ ≤ H) (h2lo : γ_lo ≤ γ₂) (h2H : γ₂ ≤ H) :
@@ -976,8 +935,6 @@ private lemma norm_gvTerm_sub_le_unif {σ H x : ℝ} (hσ1 : 0 < σ) (hσ2 : σ 
       nlinarith [Real.pi_lt_d4, hH]
     exact ⟨hVal_m, _, hd_m, (norm_sub_le _ _).trans (by linarith)⟩
 
-/-- **`1/γ`-Weighted Exact Box-Sum Substitution Theorem**:
-    replaces `gvMidErrConst boxes Tmax` with the `~10¹⁰×` smaller `gvMidErrConstWeighted H boxes Tmax`! -/
 theorem gv_finite_sum_sub_boxes_weighted_le {σ x Tmax : ℝ}
     (hσ1 : 0 < σ) (hσ2 : σ ≤ 2) (hx : 1 ≤ x) (ht : Real.log x ≤ Tmax)
     {H : ℕ} (hH : 200 ≤ (H : ℝ))
@@ -1273,10 +1230,6 @@ theorem gv_finite_sum_sub_boxes_weighted_le {σ x Tmax : ℝ}
       (fun γ_lo γ₁ γ₂ hlo1 h1lo h1H h2lo h2H =>
         (norm_gvTerm_sub_le_weighted hσ1 hσ2 hH hx hlo1 h1lo h1H h2lo h2H).2)
 
-/-! ### 5. Master `1/γ`-Weighted Zero-Tail Stage-3 Theorems & Ready-to-Use `10¹⁹` Certificates -/
-
-/-- **Master `1/γ`-Weighted Zero-Tail Stage-3 Theorem (under OpenAI Family 384 / Full RH)**:
-    replaces the unweighted midpoint error with `gvMidErrConstWeighted (H : ℝ) boxes Tmax` (`~10¹⁰×` tighter!). -/
 theorem psiBoundOn_of_validWideZeroList_bandlimited_weighted_OAI_RH
     {H : ℕ} (hH : 200 ≤ (H : ℝ))
     {boxes : List Buthe.ZeroBox} (hval : ValidWideZeroList 0 H boxes)
@@ -1370,13 +1323,6 @@ theorem psiBoundOn_of_validWideZeroList_bandlimited_weighted_OAI_RH
     rw [hlhs] at hup_mul
     linarith [(abs_le.mp hRe_M).2, (abs_le.mp hMid_M).1, hSandHi, hup_mul]
 
-/-- **Pointwise-Coupled `1/γ`-Weighted `Buthe.PsiBoundOn (10^18) (10^19)` for ANY `H ∈ [2 × 10¹⁰, 4 × 10¹⁰]`**:
-    Couples the exact local static main-term shift `√x * (bernPos (2π/H) - 1)` (resp. `1 - bernNeg`)
-    with `-gvBoxSumM` (resp. `+gvBoxSumm`) AT THE SAME POINT `x`, using only the uniform contour
-    residual bound `gvErrConst / √x ≤ 1 / 10000` (`gvErrConst_div_sqrt_le_1e_4`).
-    Unlike a uniform top-decade cap (`≤ 0.62`, which fails near `x ≈ 1.325e18` where full-table
-    oscillation exceeds `0.7282` while the local static term is only `~0.115`), this preserves the
-    full local headroom `9399 / 10000` at every `x ∈ (10¹⁸, 10¹⁹]`. -/
 theorem psiBoundOn_1e18_1e19_pointwise_OAI_RH
     {H : ℕ} (hHLo : 20000000000 ≤ (H : ℝ)) (hHHi : (H : ℝ) ≤ 40000000000)
     {boxes : List Buthe.ZeroBox}
@@ -1395,10 +1341,6 @@ theorem psiBoundOn_1e18_1e19_pointwise_OAI_RH
   have ⟨hU, hD⟩ := hBound x hlo hhi
   constructor <;> linarith
 
-/-- **Pointwise Local-Floor Variant using Elementary Rational Static Bounds**:
-    Replaces `bernPos (2π/H) - 1` by `31416/10000 / H + 5 / H^2` and `1 - bernNeg (2π/H)` by
-    `31416/10000 / H`, so any dyadic / interval-FFT verifier pays only `√(e^b) * π / H` on each
-    local log-interval `[a, b]`! -/
 theorem psiBoundOn_1e18_1e19_pointwise_localFloor_OAI_RH
     {H : ℕ} (hHLo : 20000000000 ≤ (H : ℝ)) (hHHi : (H : ℝ) ≤ 40000000000)
     {boxes : List Buthe.ZeroBox}
@@ -1437,11 +1379,6 @@ theorem psiBoundOn_1e18_1e19_pointwise_localFloor_OAI_RH
   have hmm := mul_le_mul_of_nonneg_left hbm hsq_nn
   constructor <;> linarith
 
-/-- **DEPRECATED (Unsatisfiable Uniform Cap on `(10¹⁸, 10¹⁹]`)**:
-    Applies the worst-case `x = 10¹⁹` static shift (`0.32`) uniformly across `(10¹⁸, 10¹⁹]`, leaving
-    only `0.62` for oscillation + `midErr`; however, real full-table oscillation near `x ≈ 1.325e18`
-    exceeds `0.7282` (where the actual static shift is only `~0.115`).
-    Use `psiBoundOn_1e18_1e19_pointwise_OAI_RH` instead! -/
 @[deprecated psiBoundOn_1e18_1e19_pointwise_OAI_RH (since := "2026-12-15")]
 theorem psiBoundOn_1e18_1e19_weighted_H315e8
     {boxes : List Buthe.ZeroBox}
@@ -1458,8 +1395,6 @@ theorem psiBoundOn_1e18_1e19_weighted_H315e8
   have ⟨hO1, hO2⟩ := hOsc x hlo hhi
   constructor <;> linarith
 
-/-- **DEPRECATED (Unsatisfiable Uniform Cap on `(10¹⁸, 10¹⁹]`)**:
-    Use `psiBoundOn_1e18_1e19_pointwise_OAI_RH` instead! -/
 @[deprecated psiBoundOn_1e18_1e19_pointwise_OAI_RH (since := "2026-12-15")]
 theorem psiBoundOn_1e18_1e19_weighted_H22e9
     {boxes : List Buthe.ZeroBox}
@@ -1476,8 +1411,6 @@ theorem psiBoundOn_1e18_1e19_weighted_H22e9
   have ⟨hO1, hO2⟩ := hOsc x hlo hhi
   constructor <;> linarith
 
-/-- **DEPRECATED (Unsatisfiable Uniform Cap on `(10¹⁸, 10¹⁹]`)**:
-    Use `psiBoundOn_1e18_1e19_pointwise_OAI_RH` instead! -/
 @[deprecated psiBoundOn_1e18_1e19_pointwise_OAI_RH (since := "2026-12-15")]
 theorem psiBoundOn_1e18_1e19_weighted_H20e9
     {boxes : List Buthe.ZeroBox}

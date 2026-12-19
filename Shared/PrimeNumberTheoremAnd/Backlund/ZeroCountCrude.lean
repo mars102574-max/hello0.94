@@ -12,55 +12,20 @@ public import PrimeNumberTheoremAnd.ZetaBounds
 public import PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.HadamardFactorization.Summability
 public import Mathlib.Analysis.Real.Pi.Bounds
 
-/-!
-# A crude polynomial bound for the zeta zero-counting function
-
-The headline is `Backlund.zetaCounting_crude_majorant`: there is a constant `A > 0`
-with `|riemannZeta.N T| <= A * T ^ (3/2)` for every `T >= 2`, unconditionally.
-
-The route avoids the argument principle. All zeta zeros with `0 < Im rho <= T` have
-real part in `[0, 1]`, hence lie in the closed ball `B(0, T + 1)`; the counting
-function is therefore dominated by the divisor mass of the entire surrogate
-`zetaSurrogate s = (s - 1) * riemannZeta s` (patched to its limiting value `1` at
-`s = 1`) on that ball, and `Complex.Hadamard.divisorMassClosedBall₀_le_of_growth`
-turns a log-growth bound for the surrogate into a mass bound. The growth bound
-`log (1 + ‖zetaSurrogate z‖) <= C * (1 + ‖z‖) ^ (3/2)` is proved by region: the
-Dirichlet series for `Re z >= 2`, the truncated Euler-Maclaurin representation
-(`Zeta0EqZeta` at `N = 1`) on `-1 <= Re z <= 2`, and the functional equation with a
-factorial bound on `Gamma` for `Re z <= -1`.
-
-The exponent `3/2` is not cosmetic: `zeta` has order `1` with maximal type on the
-left half-plane (`|zeta (-2k-1)|` grows factorially), so an exponent-`1` growth
-bound is false there, while `x * log x <= 2 * x ^ (3/2)` keeps every region linear.
-Any polynomial exponent suffices for the intended consumer, the summability of
-`Re (1 / rho ^ 2)` over the zeta zeros.
--/
-
 @[expose] public section
 
 open Real Complex Function
 
 namespace Backlund
 
-/-! ### The entire surrogate -/
-
-/-- Entire surrogate: `(s - 1) · ζ(s)` away from `1`, patched with the residue value
-`1` at `s = 1`. The unpatched `(s - 1) * riemannZeta s` takes the value `0` at
-`s = 1` while its limit there is `1` (`riemannZeta_residue_one`), so it is
-discontinuous at `1` (not entire) and its divisor would carry a spurious zero at
-`s = 1`, polluting the count. The patch removes both problems. -/
 noncomputable def zetaSurrogate (s : ℂ) : ℂ :=
   if s = 1 then 1 else (s - 1) * riemannZeta s
 
-/-- Away from `s = 1` the surrogate agrees with `(s - 1) · ζ(s)` on a neighbourhood. -/
 private lemma zetaSurrogate_eventuallyEq {s : ℂ} (hs : s ≠ 1) :
     zetaSurrogate =ᶠ[nhds s] fun w ↦ (w - 1) * riemannZeta w := by
   filter_upwards [isOpen_compl_singleton.mem_nhds hs] with w hw
   simp [zetaSurrogate, Set.mem_compl_singleton_iff.mp hw]
 
-/-- The surrogate is entire: differentiable off `1` by congruence with
-`(s - 1) · ζ(s)`, and at `1` by the removable-singularity criterion with the
-residue limit. -/
 lemma zetaSurrogate_differentiable : Differentiable ℂ zetaSurrogate := by
   rw [← differentiableOn_univ,
     ← Complex.differentiableOn_compl_singleton_and_continuousAt_iff
@@ -82,8 +47,6 @@ lemma zetaSurrogate_differentiable : Differentiable ℂ zetaSurrogate := by
       exact Filter.Tendsto.congr' hev riemannZeta_residue_one
     exact continuousWithinAt_compl_self.mp key
 
-/-- Elementary: `log x ≤ 2√x` for `x ≥ 1` (via `log √x ≤ √x - 1`). The helper that
-absorbs every logarithm into the `3/2`-power below. -/
 private lemma log_le_two_mul_sqrt {x : ℝ} (hx : 1 ≤ x) :
     Real.log x ≤ 2 * Real.sqrt x := by
   have h0 : (0 : ℝ) < x := by linarith
@@ -94,7 +57,6 @@ private lemma log_le_two_mul_sqrt {x : ℝ} (hx : 1 ≤ x) :
     Real.log_le_sub_one_of_pos (Real.sqrt_pos.mpr h0)
   nlinarith [Real.sqrt_nonneg x]
 
-/-- The uniform series bound on `Re ≥ 2`. -/
 private lemma exists_zeta_bound_right :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ z : ℂ, 2 ≤ z.re → ‖riemannZeta z‖ ≤ M := by
   refine ⟨∑' n : ℕ, 1 / ((n : ℝ) + 1) ^ 2, tsum_nonneg fun n ↦ by positivity, ?_⟩
@@ -130,9 +92,6 @@ private lemma exists_zeta_bound_right :
       ≤ ∑' n : ℕ, ‖1 / ((n : ℂ) + 1) ^ z‖ := norm_tsum_le_tsum_norm hns
     _ ≤ ∑' n : ℕ, 1 / ((n : ℝ) + 1) ^ 2 := Summable.tsum_le_tsum hle hns hMsum
 
-
-/-- Region `Re ≥ 2`: the Dirichlet series bounds `‖ζ‖` by an absolute constant, so the
-surrogate's log-norm is linear in `‖z‖`. -/
 private lemma surrogate_growth_right :
     ∃ B : ℝ, 0 < B ∧ ∀ z : ℂ, 2 ≤ z.re →
       Real.log (1 + ‖zetaSurrogate z‖) ≤ B * (1 + ‖z‖) := by
@@ -170,11 +129,6 @@ private lemma surrogate_growth_right :
           linarith
       _ = (Real.log (1 + M) + 1) * (1 + ‖z‖) := by ring
 
-/-- Polynomial bound for `ζ` on the region `1/2 ≤ Re`, `1 ≤ |Im|`, via the
-truncated Euler-Maclaurin representation at `N = 1` (`Zeta0EqZeta`): the finite sum is
-`1`, the two boundary terms are at most `1` and `1/2` (the denominator `1 - z` has norm
-at least `|Im z| ≥ 1`), and the tail integral is at most `‖z‖` after the fractional-part
-bound `|⌊x⌋ + 1/2 - x| ≤ 1/2` and `∫_1^∞ x^(-Re z - 1) = 1/Re z ≤ 2`. -/
 private lemma zeta_norm_le_subband {z : ℂ} (h1 : 1 / 2 ≤ z.re) (him : 1 ≤ |z.im|) :
     ‖riemannZeta z‖ ≤ 3 + ‖z‖ := by
   have hzr : (0 : ℝ) < z.re := by linarith
@@ -274,8 +228,6 @@ private lemma zeta_norm_le_subband {z : ℂ} (h1 : 1 / 2 ≤ z.re) (him : 1 ≤ 
         refine add_le_add ?_ (mul_le_mul_of_nonneg_left hI (norm_nonneg z))
         exact add_le_add ((norm_add_le _ _).trans (add_le_add hA hB)) hC
     _ ≤ 3 + ‖z‖ := by linarith [norm_nonneg z]
-/-- The Euler integral bounds the complex `Γ` by the real `Γ` of the real part, on the
-right half-plane. Not in Mathlib; the keystone for the left-region growth bound. -/
 private lemma norm_Gamma_le_Gamma_re {z : ℂ} (hz : 0 < z.re) :
     ‖Complex.Gamma z‖ ≤ Real.Gamma z.re := by
   rw [Complex.Gamma_eq_integral hz, Real.Gamma_eq_integral hz]
@@ -287,8 +239,6 @@ private lemma norm_Gamma_le_Gamma_re {z : ℂ} (hz : 0 < z.re) :
     Complex.norm_cpow_eq_rpow_re_of_pos hx]
   simp [Complex.sub_re, Complex.one_re]
 
-/-- `Γ ≤ 2` on `[1, 2]`: the integrand is dominated by `e⁻ᵗ(t⁰ + t¹)`, whose integral
-is `Γ(1) + Γ(2) = 2`. -/
 private lemma Gamma_le_two_of_mem_Icc {x : ℝ} (h1 : 1 ≤ x) (h2 : x ≤ 2) :
     Real.Gamma x ≤ 2 := by
   have hx0 : 0 < x := by linarith
@@ -321,8 +271,6 @@ private lemma Gamma_le_two_of_mem_Icc {x : ℝ} (h1 : 1 ≤ x) (h2 : x ≤ 2) :
           Real.Gamma_eq_integral two_pos]
     _ = 2 := by rw [Real.Gamma_one, hΓ2]; norm_num
 
-/-- Crude factorial bound: `Γ(x) ≤ 2 · (n+1)!` for `1 ≤ x ≤ n + 2`, by induction
-through the recursion `Γ(x) = (x-1)Γ(x-1)`. -/
 private lemma Gamma_le_two_mul_factorial :
     ∀ (n : ℕ) {x : ℝ}, 1 ≤ x → x ≤ n + 2 →
       Real.Gamma x ≤ 2 * ((n + 1).factorial : ℝ) := by
@@ -362,8 +310,6 @@ private lemma Gamma_le_two_mul_factorial :
             push_cast
             ring
 
-/-- The cosine is dominated by the exponential of the norm, via the exponential
-formula and `‖exp u‖ = exp (Re u)`. -/
 private lemma norm_cos_le_exp (v : ℂ) : ‖Complex.cos v‖ ≤ Real.exp ‖v‖ := by
   have h1 : ‖Complex.exp (v * Complex.I)‖ ≤ Real.exp ‖v‖ := by
     rw [Complex.norm_exp]
@@ -391,14 +337,11 @@ private lemma norm_cos_le_exp (v : ℂ) : ‖Complex.cos v‖ ≤ Real.exp ‖v�
         linarith
     _ ≤ Real.exp ‖v‖ := by linarith
 
-/-- Splitting logs across products shifted by one. -/
 private lemma log_one_add_mul_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     Real.log (1 + a * b) ≤ Real.log (1 + a) + Real.log (1 + b) := by
   rw [← Real.log_mul (by linarith) (by linarith)]
   refine Real.log_le_log (by nlinarith) (by nlinarith)
 
-/-- Left region `Re ≤ -1`: the functional equation with `|Γ(1-z)| ≤ Γ(1 - Re z)` and a
-crude factorial bound; the `Γ`-growth is what forces the `3/2` exponent. -/
 private lemma surrogate_growth_left :
     ∃ B : ℝ, 0 < B ∧ ∀ z : ℂ, z.re ≤ -1 →
       Real.log (1 + ‖zetaSurrogate z‖) ≤ B * (1 + ‖z‖) ^ (3/2 : ℝ) := by
@@ -485,7 +428,6 @@ private lemma surrogate_growth_left :
             _ = (4 * M * ((n + 1).factorial : ℝ)) *
               Real.exp (Real.pi * ‖w‖ / 2) := by ring
       exact mul_le_mul hz1n hζz (norm_nonneg _) (by linarith)
-    -- the log chain
     have hK1 : (1 : ℝ) ≤ (1 + ‖z‖) ^ (3/2 : ℝ) := by
       calc (1 : ℝ) = 1 ^ (3/2 : ℝ) := (Real.one_rpow _).symm
         _ ≤ _ := Real.rpow_le_rpow zero_le_one (by linarith) (by norm_num)
@@ -573,7 +515,6 @@ private lemma surrogate_growth_left :
           Real.rpow_one]
         ring
       linarith [s1, s2, s3, hs32]
-    -- final assembly
     have l2 : (0 : ℝ) ≤ Real.log 2 := Real.log_nonneg one_le_two
     have l4 : (0 : ℝ) ≤ Real.log (1 + 4 * M) := Real.log_nonneg (by linarith)
     have q1 : 2 * (1 + ‖z‖) ≤ 2 * (1 + ‖z‖) ^ (3/2 : ℝ) := by linarith [hKlin]
@@ -596,13 +537,9 @@ private lemma surrogate_growth_left :
     have hK0 : (0 : ℝ) ≤ (1 + ‖z‖) ^ (3/2 : ℝ) := by linarith [hK1]
     linarith [step1, step2, step3, p1, p2, p3, q1, q2, q3, q4, hBK, hK1]
 
-/-- Linear log-growth on the band `-1 ≤ Re ≤ 2`: compact box for `|Im| ≤ 1`,
-the explicit subband bound for `Re ∈ [1/2, 2]`, and the functional equation (with a
-constant `Γ`-factor) reflecting `Re ∈ [-1, 1/2)` into the subband. -/
 private lemma surrogate_growth_band :
     ∃ B : ℝ, 0 < B ∧ ∀ z : ℂ, -1 ≤ z.re → z.re ≤ 2 →
       Real.log (1 + ‖zetaSurrogate z‖) ≤ B * (1 + ‖z‖) := by
-  -- the compact box bound for |Im| ≤ 1
   obtain ⟨Cb, hCb⟩ := (Complex.equivRealProdCLM.toHomeomorph.isClosedEmbedding.isCompact_preimage
     ((isCompact_Icc (a := (-1 : ℝ)) (b := 2)).prod (isCompact_Icc (a := (-1 : ℝ)) (b := 1)))).exists_bound_of_continuousOn
     (zetaSurrogate_differentiable.continuous.continuousOn)
@@ -619,14 +556,13 @@ private lemma surrogate_growth_band :
   · have hzn : (0 : ℝ) ≤ ‖z‖ := norm_nonneg z
     have hz1K : (1 : ℝ) ≤ 1 + ‖z‖ := by linarith
     have hgnn : (0 : ℝ) ≤ ‖zetaSurrogate z‖ := norm_nonneg _
-    -- it suffices to bound by the per-case constants
     have l1 : (0 : ℝ) ≤ Real.log (1 + Cb') := Real.log_nonneg (by linarith)
     have l2 : (0 : ℝ) ≤ Real.log 4 := Real.log_nonneg (by norm_num)
     have l3 : (0 : ℝ) ≤ Real.log 65 := Real.log_nonneg (by norm_num)
     have l4 : (0 : ℝ) ≤ Real.log 2 := Real.log_nonneg one_le_two
     have hπ := Real.pi_pos
     rcases le_total |z.im| 1 with him | him
-    · -- box case
+    ·
       have hmem : z ∈ ⇑Complex.equivRealProdCLM ⁻¹'
           (Set.Icc (-1 : ℝ) 2 ×ˢ Set.Icc (-1 : ℝ) 1) := by
         simp only [Set.mem_preimage, Complex.equivRealProdCLM_apply, Set.mem_prod,
@@ -649,7 +585,7 @@ private lemma surrogate_growth_band :
         mul_nonneg (by linarith) (by linarith)
       linarith [hlog, hmul, hBK, hrest]
     · rcases le_total (1/2 : ℝ) z.re with hhalf | hhalf
-      · -- direct subband case
+      ·
         have hzeta := zeta_norm_le_subband hhalf him
         have hz1 : z ≠ 1 := by
           intro h
@@ -688,7 +624,7 @@ private lemma surrogate_growth_band :
               (Real.log 65 + 1 + (Real.log 2 + Real.pi) + 2) + 1 - 6) * (1 + ‖z‖) :=
           mul_nonneg (by linarith) (by linarith)
         linarith [hlog1, hsplit, hp1, hp2, hBK, hrest, hz1K]
-      · -- reflection case: Re ∈ [-1, 1/2], |Im| ≥ 1
+      ·
         set w : ℂ := 1 - z with hw
         have hwre1 : 1/2 ≤ w.re := by
           rw [hw]; simp only [Complex.sub_re, Complex.one_re]; linarith
@@ -816,11 +752,6 @@ private lemma surrogate_growth_band :
           mul_nonneg (by linarith) (by linarith)
         linarith [hlog0, hsplit1, hsplit2, hp1, hp2, hp3, hconst, hBK, hrest]
 
-
-/-- The exponent-`3/2` log-growth majorant for the surrogate. The exponent-1 form is
-FALSE on the left half-plane (`|ζ(-2k-1)| ~ 2(2k+1)!/(2π)^{2k+2}` via Bernoulli
-numbers: order 1 but maximal type), and `x log x ≤ 2 x^(3/2)` restores a true bound.
-Assembled from the three region lemmas above. -/
 lemma zetaSurrogate_log_growth :
     ∃ C : ℝ, 0 < C ∧
       ∀ z : ℂ, Real.log (1 + ‖zetaSurrogate z‖) ≤ C * (1 + ‖z‖) ^ (3/2 : ℝ) := by
@@ -851,13 +782,6 @@ lemma zetaSurrogate_log_growth :
         _ ≤ (B₁ + B₂ + B₃) * (1 + ‖z‖) ^ (3/2 : ℝ) :=
             mul_le_mul_of_nonneg_right (by linarith) hpos.le
 
-/-! ### Zero mass in a ball -/
-
-/-- Zero-mass-in-ball bound for the surrogate. An `O(R)` form would be false: the
-true mass in `B(0, R)` is `~ (R/2π) · log R` (Riemann-von Mangoldt), which beats
-`C' · (1 + R)` for every fixed `C'`. The `(1 + R)^(3/2)` form follows directly from
-`divisorMassClosedBall₀_le_of_growth` at `ρ = 3/2` plus the trailing-coefficient term
-(`zetaSurrogate 0 = 1/2 ≠ 0`, so that term is the constant `|log (1/2)|`). -/
 lemma zetaSurrogate_zeros_in_closedBall₀_count :
     ∃ C' : ℝ, 0 < C' ∧
       ∀ R : ℝ, 1 ≤ R →
@@ -893,13 +817,6 @@ lemma zetaSurrogate_zeros_in_closedBall₀_count :
             (le_mul_of_one_le_right hKnn hone)
       _ = (C * 2 ^ (3/2 : ℝ) + K) * (1 + R) ^ (3/2 : ℝ) := by ring
 
-/-- Zeros of ζ with positive imaginary part lie in the closed strip `0 ≤ Re ≤ 1`.
-Right edge: `riemannZeta_ne_zero_of_one_le_re` (mathlib) forces `Re < 1`. Left edge:
-for `Re s < 0` the functional equation `riemannZeta_one_sub` writes `ζ(s)` as a
-nonvanishing prefactor times `sin (π s / 2) · Γ(1 - s) · ζ(1 - s)`; the last two
-factors are nonzero (`Re (1 - s) > 1`), and `Complex.sin_eq_zero_iff` forces `s`
-real, contradicting `0 < Im s`. Needed to place all counted zeros inside the single
-ball `B(0, T + 1)`. -/
 lemma zeta_zero_re_mem_of_im_pos {s : ℂ} (hs : riemannZeta s = 0) (him : 0 < s.im) :
     0 ≤ s.re ∧ s.re ≤ 1 := by
   refine ⟨?_, ?_⟩
@@ -954,10 +871,6 @@ lemma zeta_zero_re_mem_of_im_pos {s : ℂ} (hs : riemannZeta s = 0) (him : 0 < s
     push Not at hre
     exact riemannZeta_ne_zero_of_one_le_re hre.le hs
 
-/-! ### The crude majorant -/
-/-- Order transport: away from `s = 1`, the surrogate's divisor value is exactly the
-ζ-order (the linear factor is analytic and nonvanishing there, and the patch is
-invisible on a punctured neighbourhood). -/
 private lemma divisor_surrogate_eq_order {ρ : ℂ} (hρ : ρ ≠ 1) :
     (MeromorphicOn.divisor zetaSurrogate Set.univ) ρ = riemannZeta.order ρ := by
   have hζan : AnalyticAt ℂ riemannZeta ρ :=
@@ -987,7 +900,6 @@ lemma zetaCounting_le_surrogate_mass :
         Complex.Hadamard.divisorMassClosedBall₀ zetaSurrogate (T + 1) := by
   intro T hT
   classical
-  -- localization: the rect over `univ` equals the rect over the closed strip
   have hseteq : riemannZeta.zeroes_rect Set.univ (Set.Ioo 0 T) =
       riemannZeta.zeroes_rect (Set.Icc 0 1) (Set.Ioo 0 T) := by
     ext ρ
@@ -1005,7 +917,6 @@ lemma zetaCounting_le_surrogate_mass :
         (Set.preimage_mono Set.Ioo_subset_Icc_self)) le_rfl)
     exact Complex.equivRealProdCLM.toHomeomorph.isClosedEmbedding.isCompact_preimage
       (isCompact_Icc.prod isCompact_Icc)
-  -- basic facts about rect members
   have hmem : ∀ ρ ∈ riemannZeta.zeroes_rect Set.univ (Set.Ioo 0 T),
       riemannZeta ρ = 0 ∧ 0 < ρ.im ∧ ρ.im < T ∧ 0 ≤ ρ.re ∧ ρ.re ≤ 1 ∧ ρ ≠ 1 := by
     intro ρ hρ
@@ -1016,7 +927,6 @@ lemma zetaCounting_le_surrogate_mass :
     refine ⟨hzero, him0, himT, hre0, hre1, fun h ↦ ?_⟩
     rw [h] at him0
     simp [Complex.one_im] at him0
-  -- N T as a finite sum
   have hNT : riemannZeta.N T =
       ∑ ρ ∈ hfin.toFinset, ((riemannZeta.order ρ : ℤ) : ℝ) := by
     have h1 : riemannZeta.N T =
@@ -1039,7 +949,6 @@ lemma zetaCounting_le_surrogate_mass :
       _ = ∑ ρ ∈ hfin.toFinset, ((riemannZeta.order ρ : ℤ) : ℝ) :=
           Finset.sum_congr rfl fun ρ hρ ↦ by
             rw [Set.indicator_of_mem (hfin.mem_toFinset.mp hρ)]
-  -- order nonnegativity on the rect
   have hnn : ∀ ρ ∈ hfin.toFinset, (0 : ℝ) ≤ ((riemannZeta.order ρ : ℤ) : ℝ) := by
     intro ρ hρ
     obtain ⟨-, -, -, -, -, hρ1⟩ := hmem ρ (hfin.mem_toFinset.mp hρ)
@@ -1054,7 +963,6 @@ lemma zetaCounting_le_surrogate_mass :
       rw [horder] at hord
       change (0 : ℤ) ≤ n
       exact_mod_cast hord
-  -- the divisor of the surrogate
   set D := MeromorphicOn.divisor zetaSurrogate Set.univ with hDdef
   have hterm : ∀ ρ ∈ hfin.toFinset,
       ((riemannZeta.order ρ : ℤ) : ℝ) = ((D ρ : ℤ) : ℝ) := by
@@ -1062,13 +970,11 @@ lemma zetaCounting_le_surrogate_mass :
     obtain ⟨-, -, -, -, -, hρ1⟩ := hmem ρ (hfin.mem_toFinset.mp hρ)
     rw [hDdef, divisor_surrogate_eq_order hρ1]
   have hDnn : 0 ≤ D := Differentiable.divisor_nonneg zetaSurrogate_differentiable
-  -- assemble: |N T| = N T = Σ orders = Σ divisor values ≤ mass
   have habs : |riemannZeta.N T| = riemannZeta.N T := by
     rw [abs_of_nonneg]
     rw [hNT]
     exact Finset.sum_nonneg hnn
   rw [habs, hNT, Finset.sum_congr rfl hterm]
-  -- drop zero terms, then dominate by the mass finset
   rw [← Finset.sum_filter_ne_zero]
   rw [Complex.Hadamard.divisorMassClosedBall₀,
     Function.locallyFinsuppWithin.massClosedBall₀]
@@ -1099,10 +1005,6 @@ lemma zetaCounting_le_surrogate_mass :
   · intro z _ _
     exact_mod_cast hDnn z
 
-/-- A crude polynomial majorant for the zero-counting function `riemannZeta.N`,
-unconditional and with no argument-principle input. The constant is existential
-(the growth and ball-count inputs are existential); the intended consumer, dyadic
-summability over the zeta zeros, is indifferent to its value. -/
 theorem zetaCounting_crude_majorant :
     ∃ A : ℝ, 0 < A ∧ ∀ T : ℝ, 2 ≤ T →
       |riemannZeta.N T| ≤ A * T ^ (3/2 : ℝ) := by

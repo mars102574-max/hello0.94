@@ -4,14 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Coeff
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Law
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Pure
 
-/-!
-# From sector operations to Bose pressure comparisons
-
-We give some variants of the sector kernel lemma used to prove the Bose laws.
-For coefficient calculations it helps to work over the pricing field after
-sending each signal to a series.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -22,9 +14,6 @@ open Graded
 
 variable {R K L X Y : Type} [CommRing R] [Field K]
 
-/-! ## Coefficient formulas -/
-
-/-- Realize a signal as a series at a label. -/
 def series (P : Pricing R K) (l : L) : Signal R L X →+* MvPowerSeries X K :=
   MvPolynomial.coeToMvPowerSeries.ringHom.comp ((Pi.evalRingHom _ l).comp (Signal.map P.map))
 
@@ -53,11 +42,9 @@ section
 
 variable (T : Bose R L X) (P : Pricing R K) (t : ℝ) (w : BoseWeight K L X)
 
-/-- Single-copy coefficients for this pricing and weight. -/
 def entry (l : L) (d : Deg X T.I) : K :=
   MvPowerSeries.coeff d.1 (w l * series P l (T.powers d.2))
 
-/-- The priced graded array. -/
 def table : Graded K L X T.I where
   label := T.label
   row x := (T.row x).site
@@ -65,7 +52,6 @@ def table : Graded K L X T.I where
   score := T.score t
   coeff := T.entry P w
 
-/-- We can always work with this array. -/
 lemma table_pressure [Finite L] [Finite X] :
     (T.table P t w).pressure P.price = T.press P t w := by
   have h : T.table P t w = (T.map P.map).graded t w := by
@@ -75,7 +61,6 @@ lemma table_pressure [Finite L] [Finite X] :
   rw [h]
   rfl
 
-/-- Degree leg placement. Independent of prices etc. -/
 def seat [Finite X] : View OAI.NumberTheory.Transcendence.Tensor.Plane (Deg X T.I) :=
   (T.graded 0 1).degreeView
 
@@ -86,8 +71,6 @@ lemma seat_rel [Finite X] (s : OAI.NumberTheory.Transcendence.Tensor.Plane) (d e
 
 end
 
-/-! ## Kernel comparisons -/
-
 variable [Graded.Law] [Finite L] [Finite X] [Finite Y]
   (P : Pricing R K) (t : ℝ)
   (T : Bose R L X) (U : Bose R L Y)
@@ -95,14 +78,6 @@ variable [Graded.Law] [Finite L] [Finite X] [Finite Y]
 
 open Function
 
-/-- Branching rule for pressure comparison. To produce target entries
-(sum over branches indexed by `J`), each branch requests one source degree.
-Require that the branch can be recovered (`pick`) and each site can check
-its own degree coordinates (`hreq`); also allow local multipliers depending
-on the label, target degree, and branch.
-
-These are conditions on single-copy coefficients; sector estimates handle
-the sums on arbitrary powers. -/
 lemma press_le_branch {J : Type}
     (req : Deg Y U.I → J → Deg X T.I) (pick : Deg X T.I → J)
     (m : L → Deg Y U.I → J → R)
@@ -117,7 +92,6 @@ lemma press_le_branch {J : Type}
       U.score t e ≤ T.score t (req e j)) :
     U.press P t v ≤ T.press P t w := by
   classical
-  -- Write the branch formula as a degree kernel.
   let k (l : L) (d : Deg X T.I) (e : Deg Y U.I) :=
     (if req e (pick d) = d then 1 else 0) * m l e (pick d)
   let g l e d := T.entry P w l d * P.map (k l d e)
@@ -153,8 +127,6 @@ lemma press_le_branch {J : Type}
     rw [add_zero]
     exact hs l e j hj
 
-
-/-- Deterministic request with local multipliers. -/
 lemma press_le_pull (req : Deg Y U.I → Deg X T.I) (m : L → Deg Y U.I → R)
     (hl : U.label.center ≤ T.label.center)
     (hreq : T.seat.comap req ≤ U.seat)
@@ -170,7 +142,6 @@ lemma press_le_pull (req : Deg Y U.I → Deg X T.I) (m : L → Deg Y U.I → R)
       (f := fun z => (z.1, z.2.2)) (fun _ _ _ h => ⟨h.1, h.2.2⟩)
   · simpa [finsum_eq_sum_of_fintype] using hc l e
 
-/-- Deterministic request without multipliers. -/
 lemma press_le_copy (req : Deg Y U.I → Deg X T.I)
     (hl : U.label.center ≤ T.label.center)
     (hreq : T.seat.comap req ≤ U.seat)

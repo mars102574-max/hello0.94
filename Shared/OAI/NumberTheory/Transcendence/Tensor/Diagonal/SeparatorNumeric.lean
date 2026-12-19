@@ -2,10 +2,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorGraded
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLArithmetic
 
-/-!
-# Fuel grades for DSL arithmetic
--/
-
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 

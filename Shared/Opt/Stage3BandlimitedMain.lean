@@ -1,29 +1,5 @@
 import Opt.Stage3BandlimitedFormula
 
-/-!
-# Stage 3 Chirre–Helfgott (2025) / Graham–Vaaler (1981) Zero-Tail Explicit Formula & `Buthe.PsiBoundOn`
-
-Completes the fully verified, zero-tail bandlimited Stage-3 explicit formula driven by
-**OpenAI Family 384** (`OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis`) and
-ANY certified wide-box Stage-2 zero list (`ValidWideZeroList 0 H boxes`, `H ≥ 200`):
-
-1. **Unified Three-Rectangle Contour Shift (`explicit_formula_gv_core`)**:
-   Shifts the finite-band vertical integral `[-H, H]` along `Re(s) = σ ∈ (1, 2]` to `Re(s) = -3/2`
-   across three fixed finite rectangles `[-3/2, σ] × [y₀, H']`, `[-3/2, σ] × [-H', -y₀]`,
-   and `[-3/2, σ] × [-y₀, y₀]` (`y₀ ∈ [2, 11/4]`, `H' ∈ [H - 1, H - 1/4]`):
-   - **NO infinite height limit `H_k → ∞`**!
-   - **ZERO zero-sum tail above `H`**!
-   - Main term: `x * bernPos (2π / H)` (majorant) and `x * bernNeg (2π / H)` (minorant),
-     giving sharp shift `π √x / H` (`0.3154 √x` at `x = 10¹⁹, H = 3.15 × 10¹⁰` — **`4.7×` more
-     headroom than Hann + Abel**!).
-   - All residual edge terms are `O(x (log H)² / H² + H log H / x^(3/2))` (`< 0.006 √x` at `10¹⁹`).
-2. **Master Bandlimited Zero-Tail Stage-3 Theorems**:
-   - `psiBoundOn_of_validWideZeroList_bandlimited_OAI_RH : Buthe.PsiBoundOn lo hi`
-   - `psiBoundOn_of_validZeroList_bandlimited_OAI_RH : Buthe.PsiBoundOn lo hi`
-   Automatically chooses `σ = 1 + 1 / log x` (`x^σ = e · x`, `1 < σ < 2` for `x ≥ 3`),
-   with **ZERO `sorry`**, **ZERO custom `axiom`**, **ZERO `native_decide`**.
--/
-
 namespace Buthe.Opt.Stage3BandlimitedMain
 
 open Complex Real MeasureTheory Filter Set Topology ArithmeticFunction Buthe
@@ -33,8 +9,6 @@ open OAI.NumberTheory.ExtendedRiemannHypothesis
 open scoped Real
 
 noncomputable section
-
-/-! ### 1. Residue Helpers & Non-Vanishing on `[-3/2, 0)` -/
 
 private lemma logDeriv_riemannZeta_eq_xi_sub' {z₀ : ℂ} (hre0 : 0 < z₀.re) :
     ∀ᶠ s in 𝓝[≠] z₀,
@@ -231,12 +205,6 @@ private lemma riemannZeta_ne_zero_of_re_mem_neg_three_halves_zero' {z : ℂ}
     have hk2 : k < (1 : ℤ) := by exact_mod_cast hk_lt
     omega
 
-/-! ### 2. Unified Three-Rectangle Contour Shift (`explicit_formula_gv_core`) -/
-
-/-- Explicit residual error constant of the Graham–Vaaler zero-tail explicit formula
-    (using exact `∫_{-3/2}^σ x^u du ≤ x^σ / log x` on the horizontal edges).
-    At `x = 10¹⁹, H = 3.15 × 10¹⁰, σ = 1 + 1 / log x`, `gvErrConst σ H x / √x < 0.000025`
-    (`250×` tighter than the unintegrated bound!). -/
 def gvErrConst (σ H x : ℝ) : ℝ :=
   2 +
   (x ^ σ / H ^ 2) *
@@ -285,9 +253,6 @@ private lemma riemannXi_mem_support_of_zero {z : ℂ} (hξ : riemannXi z = 0) :
   exact ⟨hord_pos, hsupp⟩
 
 set_option maxHeartbeats 1200000 in
-/-- **Unified Zero-Tail Three-Rectangle Contour Shift** (shared by both majorant `gvM` and
-    minorant `gvm`): shifts the finite-band right vertical integral `[-H, H]` on `Re(s) = σ`
-    to `Re(s) = -3/2` with NO infinite height limit and ZERO zero tail above `H`. -/
 theorem explicit_formula_gv_core {σ H x : ℝ}
     (hσ1 : 1 < σ) (hσ2 : σ ≤ 2) (hH : 200 ≤ H) (hx : 3 ≤ x)
     (A B K_pos K_neg : ℂ → ℂ)
@@ -329,7 +294,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
     rw [Complex.norm_exp]
     have hre : (((u : ℂ) + (v : ℂ) * I) * (t : ℂ)).re = u * t := by simp
     rw [hre, Real.rpow_def_of_pos hxPos]; congr 1; dsimp only [t]; ring
-  -- Choose zero-free heights `y₀ ∈ [2, 11/4]` and `H' ∈ [H - 1, H - 1/4]`
   obtain ⟨y₀, hy₀Icc, hy₀_ne, hy₀_bound⟩ := exists_good_height_logDeriv_bound (T := 3) (by norm_num)
   obtain ⟨H', hH'Icc, hH'_ne, hH'_bound⟩ := exists_good_height_logDeriv_bound (T := H) (by linarith)
   have hy₀_lo : 2 ≤ y₀ := by linarith [hy₀Icc.1]
@@ -343,7 +307,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
   let fn : ℂ → ℂ := fun s => g s * K_neg s
   let fm : ℂ → ℂ := fun s => g s * A s
   let fB : ℂ → ℂ := fun s => g s * B s
-  -- Helper: zero-index sets for each of the 3 rectangles
   set I_pos : Finset RiemannXiZerosIndex :=
     (finite_setOf_norm_riemannXiZeros_le (H + 1)).toFinset.filter
       (fun i => y₀ < (riemannXiZeros i).im ∧ (riemannXiZeros i).im < H')
@@ -359,7 +322,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
     mem_I_band_iff_lt (-H') (-y₀) (by linarith) (by rw [abs_neg, abs_neg, abs_of_pos (by linarith), abs_of_pos (by linarith)]; exact max_le hH'_lt_H.le (by linarith))
   have hmem_Imid : ∀ i, i ∈ I_mid ↔ -y₀ < (riemannXiZeros i).im ∧ (riemannXiZeros i).im < y₀ :=
     mem_I_band_iff_lt (-y₀) y₀ (by linarith) (by rw [abs_neg, abs_of_pos (by linarith)]; exact max_le (by linarith) (by linarith))
-  -- 1. Rectangle 1: `[-3/2, σ] × [y₀, H']` for `fp`
   have hRect1 : Rectangle.boundaryIntegral fp (-(3 / 2 : ℝ)) σ y₀ H' =
       -(∑ i ∈ I_pos, Complex.exp (riemannXiZeros i * (t : ℂ)) * K_pos (riemannXiZeros i)) := by
     set Z1 : Finset ℂ := I_pos.image riemannXiZeros
@@ -428,7 +390,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
       simp only [Finset.mem_filter, hmem_Ipos, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
       exact ⟨fun h => h.2, fun heq => ⟨by rw [heq]; exact ((hmem_Z1 p).mp hp).2, heq⟩⟩
     exact_mod_cast hcard_eq.symm
-  -- 2. Rectangle 2: `[-3/2, σ] × [-H', -y₀]` for `fn`
   have hRect2 : Rectangle.boundaryIntegral fn (-(3 / 2 : ℝ)) σ (-H') (-y₀) =
       -(∑ i ∈ I_neg, Complex.exp (riemannXiZeros i * (t : ℂ)) * K_neg (riemannXiZeros i)) := by
     set Z2 : Finset ℂ := I_neg.image riemannXiZeros
@@ -497,7 +458,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
       simp only [Finset.mem_filter, hmem_Ineg, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
       exact ⟨fun h => h.2, fun heq => ⟨by rw [heq]; exact ((hmem_Z2 p).mp hp).2, heq⟩⟩
     exact_mod_cast hcard_eq.symm
-  -- 3. Rectangle 3: `[-3/2, σ] × [-y₀, y₀]` for `fm`
   have hRect3 : Rectangle.boundaryIntegral fm (-(3 / 2 : ℝ)) σ (-y₀) y₀ =
       (x : ℂ) * A 1 - logDeriv riemannZeta 0 -
         ∑ i ∈ I_mid, Complex.exp (riemannXiZeros i * (t : ℂ)) * A (riemannXiZeros i) := by
@@ -604,7 +564,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
         exact ⟨fun h => h.2, fun heq => ⟨by rw [heq]; exact ((hmem_Z3 p).mp hp).2, heq⟩⟩
       exact_mod_cast hcard_eq.symm
     rw [hZ_sum]; ring
-  -- 4. Continuity on `Re = σ` and on horizontal lines `Im = ±y₀` for exact edge algebra
   have hCont_g_sigma : Continuous (fun y : ℝ => g ((σ : ℂ) + (y : ℂ) * I)) := by
     have hL : Continuous (fun y : ℝ => -logDeriv riemannZeta ((σ : ℂ) + (y : ℂ) * I)) := by
       refine continuous_iff_continuousAt.mpr fun y => ?_
@@ -635,8 +594,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
     hCont_g_sigma.mul hA_cont_sigma
   have hCont_fB_sigma : Continuous (fun y : ℝ => fB (Rectangle.xy σ y)) :=
     hCont_g_sigma.mul hB_cont_sigma
-  -- Right vertical edge identity:
-  -- `V_right - (V_rect1 + V_rect2 + V_rect3) = V_top_tail + V_bot_tail + V_B_pos - V_B_neg`
   set V_right : ℂ :=
     Rectangle.verticalEdge fn σ (-H) 0 + Rectangle.verticalEdge fp σ 0 H
   have hV_right_eq : V_right =
@@ -694,7 +651,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
     dsimp only [V_right]
     rw [h1, h2, h3]
     linear_combination h4 + h5
-  -- Horizontal edge cancellation at `±y₀`
   have hxy_cont : ∀ v : ℝ, Continuous (fun w : ℝ => Rectangle.xy w v) := fun v => by
     unfold Rectangle.xy; fun_prop
   have hCont_hor : ∀ (v : ℝ), |v| = y₀ →
@@ -761,7 +717,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
     rw [← sub_div, ← intervalIntegral.integral_sub hi1 hi2]
     congr 1; refine intervalIntegral.integral_congr fun u _ => ?_
     dsimp only [fn, fm, fB]; rw [hK_neg]; ring
-  -- 5. Partition `zerosUpTo H` into `I_pos ∪ I_neg ∪ I_mid ∪ I_top`
   set I_top : Finset RiemannXiZerosIndex :=
     (zerosUpTo H).filter (fun i => H' < |(riemannXiZeros i).im|)
   let Z_term : RiemannXiZerosIndex → ℂ := fun i =>
@@ -834,7 +789,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
       · rw [hK_pos]; ring
       · rw [hK_neg]; ring
     rw [hSp, hSn]; linear_combination hSm
-  -- 6. Master exact algebraic identity combining all 3 rectangles!
   have hMaster_eq :
       V_right - (x : ℂ) * A 1 + ∑ i ∈ zerosUpTo H, Z_term i =
       (-logDeriv riemannZeta 0) +
@@ -853,15 +807,12 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
     have hSumR := congrArg₂ (· + ·) (congrArg₂ (· + ·) hRect1 hRect2) hRect3
     simp only [Rectangle.boundaryIntegral] at hSumR
     linear_combination hRight_diff + hZero_sum_diff - hHor_y0_pos - hHor_y0_neg + hSumR
-  -- 7. Bound each of the 8 error pieces explicitly!
   have h2pi_norm : ‖(2 * (Real.pi : ℂ))‖ = 2 * Real.pi := by
     rw [norm_mul, Complex.norm_ofNat, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
   have h2piI_norm : ‖(2 * (Real.pi : ℂ) * I)‖ = 2 * Real.pi := by
     rw [norm_mul, h2pi_norm, Complex.norm_I, mul_one]
-  -- Piece 1: `‖-logDeriv ζ 0‖ ≤ 2`
   have hB1 : ‖-logDeriv riemannZeta 0‖ ≤ 2 := by
     rw [norm_neg]; exact norm_logDeriv_riemannZeta_zero_le
-  -- Piece 2: Right tails `[H', H]` and `[-H, -H']`
   have hB2 : ‖Rectangle.verticalEdge fp σ H' H + Rectangle.verticalEdge fn σ (-H) (-H')‖ ≤
       110 * (x ^ σ / H ^ 2) * (1 / (σ - 1) + 8) := by
     have hp_le : ‖Rectangle.verticalEdge fp σ H' H‖ ≤
@@ -921,7 +872,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
       _ = (2 * (1 / (2 * Real.pi)) * 320) * ((x ^ σ / H ^ 2) * (1 / (σ - 1) + 8)) := by ring
       _ ≤ 110 * ((x ^ σ / H ^ 2) * (1 / (σ - 1) + 8)) := mul_le_mul_of_nonneg_right hcoeff hnn
       _ = 110 * (x ^ σ / H ^ 2) * (1 / (σ - 1) + 8) := by ring
-  -- Piece 3: Right middle `[0, y₀]` and `[-y₀, 0]` of `fB`
   have hB3 : ‖Rectangle.verticalEdge fB σ 0 y₀ - Rectangle.verticalEdge fB σ (-y₀) 0‖ ≤
       500 * (x ^ σ / H ^ 2) * (1 / (σ - 1) + 8) := by
     have hseg : ∀ (c d : ℝ), c ≤ d → -y₀ ≤ c → d ≤ y₀ → d - c ≤ 3 →
@@ -967,7 +917,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
       _ = (2 * (3 / (2 * Real.pi)) * 460) * ((x ^ σ / H ^ 2) * (1 / (σ - 1) + 8)) := by ring
       _ ≤ 500 * ((x ^ σ / H ^ 2) * (1 / (σ - 1) + 8)) := mul_le_mul_of_nonneg_right hcoeff hnn
       _ = 500 * (x ^ σ / H ^ 2) * (1 / (σ - 1) + 8) := by ring
-  -- Exact horizontal exponential integral `∫_{-3/2}^σ x^u du ≤ x^σ / log x` (saves `~150×–260×`!)
   have ht_pos : 0 < Real.log x := Real.log_pos (by linarith)
   have hCont_xu : Continuous (fun u : ℝ => x ^ u) :=
     continuous_const.rpow continuous_id fun _ => Or.inl hxPos.ne'
@@ -987,7 +936,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
     have hneg : 0 ≤ Real.exp (Real.log x * (-(3 / 2 : ℝ))) / Real.log x := by positivity
     rw [← Real.rpow_def_of_pos hxPos σ]
     linarith
-  -- Piece 4: Horizontal edges at `±y₀` of `fB`
   have hB4 : ‖-Rectangle.horizontalEdge fB y₀ (-(3 / 2 : ℝ)) σ -
       Rectangle.horizontalEdge fB (-y₀) (-(3 / 2 : ℝ)) σ‖ ≤
       37000000 / Real.log x * (x ^ σ / H ^ 2) := by
@@ -1045,7 +993,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
       _ ≤ 18500000 / Real.log x * (x ^ σ / H ^ 2) + 18500000 / Real.log x * (x ^ σ / H ^ 2) :=
           add_le_add (hseg y₀ (abs_of_pos (by linarith))) (hseg (-y₀) (by rw [abs_neg, abs_of_pos (by linarith)]))
       _ = 37000000 / Real.log x * (x ^ σ / H ^ 2) := by ring
-  -- Piece 5: Horizontal edges at `±H'` of `fp` and `fn`
   have hB5 : ‖Rectangle.horizontalEdge fp H' (-(3 / 2 : ℝ)) σ -
       Rectangle.horizontalEdge fn (-H') (-(3 / 2 : ℝ)) σ‖ ≤
       35000 * (Real.log (H + 3) + 25) ^ 2 / Real.log x * (x ^ σ / H ^ 2) := by
@@ -1116,7 +1063,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
       _ ≤ 35000 * ((Real.log (H + 3) + 25) ^ 2 / Real.log x * (x ^ σ / H ^ 2)) :=
           mul_le_mul_of_nonneg_right hcoeff hnn
       _ = 35000 * (Real.log (H + 3) + 25) ^ 2 / Real.log x * (x ^ σ / H ^ 2) := by ring
-  -- Piece 6: Left vertical edge `Re(s) = -3/2`
   have hB6 : ‖Rectangle.verticalEdge fp (-(3 / 2 : ℝ)) y₀ H' +
       Rectangle.verticalEdge fn (-(3 / 2 : ℝ)) (-H') (-y₀) +
       Rectangle.verticalEdge fm (-(3 / 2 : ℝ)) (-y₀) y₀‖ ≤
@@ -1178,7 +1124,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
             linarith
       _ ≤ (2 * H) * ((14 + Real.log (3 + H)) / x ^ (3 / 2 : ℝ)) := mul_le_mul_of_nonneg_right h4pi hnn
       _ = 2 * H * (14 + Real.log (3 + H)) / x ^ (3 / 2 : ℝ) := by ring
-  -- Piece 7: Low-zero `B(ρ)` adjustment on `I_mid` (`|Im ρ| < y₀ ≤ 11/4`)
   have hB7 : ‖∑ i ∈ I_mid, Complex.exp (riemannXiZeros i * (t : ℂ)) *
       (if 0 < (riemannXiZeros i).im then B (riemannXiZeros i) else -B (riemannXiZeros i))‖ ≤
       100000 * (Real.sqrt x / H ^ 2) := by
@@ -1231,7 +1176,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
       _ ≤ 140 * (Real.sqrt x * (460 / H ^ 2)) := mul_le_mul_of_nonneg_right hcard_mid (by positivity)
       _ = (140 * 460) * (Real.sqrt x / H ^ 2) := by ring
       _ ≤ 100000 * (Real.sqrt x / H ^ 2) := mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
-  -- Piece 8: Top-band zeros `H' < |Im ρ| ≤ H` (`I_top`)
   have hB8 : ‖∑ i ∈ I_top, Z_term i‖ ≤
       320 * (6 * Real.log (H + 3) + 120) * (Real.sqrt x / H ^ 2) := by
     obtain ⟨hfinH, hcardH⟩ := ncard_zeros_near_le (T := H) (by linarith)
@@ -1269,7 +1213,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
       _ ≤ (6 * Real.log (H + 3) + 120) * (Real.sqrt x * (320 / H ^ 2)) :=
           mul_le_mul_of_nonneg_right hcard_top (by positivity)
       _ = 320 * (6 * Real.log (H + 3) + 120) * (Real.sqrt x / H ^ 2) := by ring
-  -- 8. Sum all 8 bounds!
   rw [← hV_right_eq, hMaster_eq]
   have htri : ∀ (a1 a2 a3 a4 a5 a6 a7 a8 : ℂ),
       ‖a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8‖ ≤
@@ -1302,8 +1245,6 @@ theorem explicit_formula_gv_core {σ H x : ℝ}
         90 * ((x ^ σ / H ^ 2) * (1 / (σ - 1) + 8)) := by unfold gvErrConst; ring
     linarith
   linarith [hB1, hB2, hB3, hB4, hB5, hB6, hB7, hB8, htot]
-
-/-! ### 3. Specializations to `psiGVM` and `psiGVm` -/
 
 lemma continuousAt_cBernPos_zero : ContinuousAt cBernPos 0 := by
   have hcontD : ContinuousAt cBernDenom 0 := by
@@ -1351,17 +1292,14 @@ lemma gvAm_one {H : ℝ} (hH : 0 < H) :
   rw [gvAM_one hH, bernPos_eq_add_bernNeg (2 * Real.pi / H)]
   push_cast; ring
 
-/-- Majorant zero-term `exp(ρ log x) * K_M^{sgn(Im ρ)}(ρ)`. -/
 def gvZeroTermM (σ H x : ℝ) (ρ : ℂ) : ℂ :=
   Complex.exp (ρ * (Real.log x : ℂ)) *
     (if 0 < ρ.im then gvKM_pos σ H ρ else gvKM_neg σ H ρ)
 
-/-- Minorant zero-term `exp(ρ log x) * K_m^{sgn(Im ρ)}(ρ)`. -/
 def gvZeroTermm (σ H x : ℝ) (ρ : ℂ) : ℂ :=
   Complex.exp (ρ * (Real.log x : ℂ)) *
     (if 0 < ρ.im then gvKm_pos σ H ρ else gvKm_neg σ H ρ)
 
-/-- **Zero-Tail Graham–Vaaler Majorant Explicit Formula (under OpenAI Family 384)**. -/
 theorem explicit_formula_gvM_OAI_RH {σ H x : ℝ}
     (hσ1 : 1 < σ) (hσ2 : σ ≤ 2) (hH : 200 ≤ H) (hx : 3 ≤ x) :
     ‖(psiGVM σ H x : ℂ) - (x : ℂ) * (bernPos (2 * Real.pi / H) : ℂ) +
@@ -1442,7 +1380,6 @@ theorem explicit_formula_gvM_OAI_RH {σ H x : ℝ}
     have ⟨hp, hn⟩ := norm_gvKM_left_le hσ0 hσ2 hH hy
     exact ⟨by linarith, by linarith, by linarith⟩
 
-/-- **Zero-Tail Graham–Vaaler Minorant Explicit Formula (under OpenAI Family 384)**. -/
 theorem explicit_formula_gvm_OAI_RH {σ H x : ℝ}
     (hσ1 : 1 < σ) (hσ2 : σ ≤ 2) (hH : 200 ≤ H) (hx : 3 ≤ x) :
     ‖(psiGVm σ H x : ℂ) - (x : ℂ) * (bernNeg (2 * Real.pi / H) : ℂ) +
@@ -1545,17 +1482,12 @@ theorem explicit_formula_gvm_OAI_RH {σ H x : ℝ}
     have ⟨hA, hp, hn⟩ := norm_gvKm_left_le hσ0 hσ2 hH hy
     exact ⟨by linarith, hp, hn⟩
 
-/-! ### 4. Midpoint Substitution & Master Zero-Tail `Buthe.PsiBoundOn` Theorems -/
-
-/-- Normalized (`√x` factored out) majorant single-zero contribution at ordinate `γ` on `Re = 1/2`. -/
 def gvBoxTermM (σ H x γ : ℝ) : ℝ :=
   (Complex.exp (((γ * Real.log x : ℝ) : ℂ) * I) * gvKM_pos σ H ((1 / 2 : ℂ) + (γ : ℂ) * I)).re
 
-/-- Normalized (`√x` factored out) minorant single-zero contribution at ordinate `γ` on `Re = 1/2`. -/
 def gvBoxTermm (σ H x γ : ℝ) : ℝ :=
   (Complex.exp (((γ * Real.log x : ℝ) : ℂ) * I) * gvKm_pos σ H ((1 / 2 : ℂ) + (γ : ℂ) * I)).re
 
-/-- Box midpoint clamped to `[0, H]` (equals `boxMid b` whenever `0 ≤ b.lower ≤ b.upper ≤ H`). -/
 def boxClampedMid (H : ℝ) (b : Buthe.ZeroBox) : ℝ :=
   max 0 (min H (boxMid b))
 
@@ -1566,15 +1498,12 @@ lemma boxClampedMid_eq_boxMid {H : ℝ} {b : Buthe.ZeroBox}
   unfold boxClampedMid
   rw [min_eq_right (by linarith), max_eq_right (by linarith)]
 
-/-- Normalized finite zero sum over `boxes` for the Graham–Vaaler majorant. -/
 def gvBoxSumM (σ H x : ℝ) (boxes : List Buthe.ZeroBox) : ℝ :=
   2 * (boxes.map fun b => (b.multiplicity : ℝ) * gvBoxTermM σ H x (boxClampedMid H b)).sum
 
-/-- Normalized finite zero sum over `boxes` for the Graham–Vaaler minorant. -/
 def gvBoxSumm (σ H x : ℝ) (boxes : List Buthe.ZeroBox) : ℝ :=
   2 * (boxes.map fun b => (b.multiplicity : ℝ) * gvBoxTermm σ H x (boxClampedMid H b)).sum
 
-/-- Explicit midpoint substitution error bound for arbitrary-width `ZeroBox` lists. -/
 def gvMidErrConst (boxes : List Buthe.ZeroBox) (Tmax : ℝ) : ℝ :=
   2 * (10 * Tmax + 70) * (boxes.map fun b => (b.multiplicity : ℝ) * boxHalfWidth b).sum
 
@@ -1604,8 +1533,6 @@ private lemma gvZeroTermm_conj {σ H x : ℝ} (hH : 0 < H) {ρ : ℂ} (hρ0 : ρ
   · rw [if_neg (by linarith), if_pos hpos]
     exact gvKm_neg_conj hH hρ0
 
-/-- Elementary uniform Lipschitz bound on `Re = 1/2`, `0 ≤ γ ≤ H` for `exp(i γ t) * K(1/2 + i γ)`,
-    using `‖1 - e^{-π/H - 2πiγ/H}‖ ≥ 1 - e^{-π/H} ≥ π / (2 H)`. -/
 private lemma norm_gvTerm_sub_le {σ H x : ℝ} (hσ1 : 0 < σ) (hσ2 : σ ≤ 2) (hH : 200 ≤ H) (hx : 1 ≤ x)
     {γ₁ γ₂ : ℝ} (h1 : 0 ≤ γ₁) (h1H : γ₁ ≤ H) (h2 : 0 ≤ γ₂) (h2H : γ₂ ≤ H) :
     ‖Complex.exp (((γ₁ * Real.log x : ℝ) : ℂ) * I) * gvKM_pos σ H ((1 / 2 : ℂ) + (γ₁ : ℂ) * I) -
@@ -1617,7 +1544,6 @@ private lemma norm_gvTerm_sub_le {σ H x : ℝ} (hσ1 : 0 < σ) (hσ2 : σ ≤ 2
   have hHpos : 0 < H := by linarith
   have ht_nn : 0 ≤ Real.log x := Real.log_nonneg hx
   set t : ℝ := Real.log x
-  -- Uniform denominator lower bound on `Re(s) = 1/2`: `‖1 - exp(-2π (1/2 + iγ)/H)‖ ≥ π / (2 H)`
   have hden_ge : ∀ γ : ℝ, Real.pi / (2 * H) ≤
       ‖1 - Complex.exp (-2 * (Real.pi : ℂ) * ((1 / 2 : ℂ) + (γ : ℂ) * I) / (H : ℂ))‖ := fun γ => by
     have hnorm_e : ‖Complex.exp (-2 * (Real.pi : ℂ) * ((1 / 2 : ℂ) + (γ : ℂ) * I) / (H : ℂ))‖ =
@@ -1631,7 +1557,6 @@ private lemma norm_gvTerm_sub_le {σ H x : ℝ} (hσ1 : 0 < σ) (hσ2 : σ ≤ 2
         ‖1 - Complex.exp (-2 * (Real.pi : ℂ) * ((1 / 2 : ℂ) + (γ : ℂ) * I) / (H : ℂ))‖ :=
       norm_sub_norm_le _ _
     rw [norm_one, hnorm_e] at htri
-    -- `1 - e^{-u} ≥ u / 2` for `0 < u = π / H ≤ 1`: since `e^u ≥ 1 + u` implies `e^{-u} ≤ 1/(1+u) ≤ 1 - u/2`!
     have hu_pos : 0 < Real.pi / H := by positivity
     have hu_le1 : Real.pi / H ≤ 1 := by rw [div_le_one hHpos]; linarith [Real.pi_lt_d4]
     have hexp_le : Real.exp (-(Real.pi / H)) ≤ 1 - Real.pi / (2 * H) := by
@@ -1645,7 +1570,6 @@ private lemma norm_gvTerm_sub_le {σ H x : ℝ} (hσ1 : 0 < σ) (hσ2 : σ ≤ 2
         nlinarith [Real.pi_pos, div_pos Real.pi_pos hHpos]
       exact hinv.trans halg
     linarith
-  -- Helper: apply MVT on `Icc (min γ₁ γ₂) (max γ₁ γ₂)` to `fM` and `fm`
   let sLine : ℝ → ℂ := fun γ => (1 / 2 : ℂ) + (γ : ℂ) * I
   have hsLine_deriv : ∀ γ : ℝ, HasDerivAt sLine I γ := fun γ => by
     have hof : HasDerivAt (fun r : ℝ => (r : ℂ)) (1 : ℂ) γ := Complex.ofRealCLM.hasDerivAt
@@ -1656,7 +1580,6 @@ private lemma norm_gvTerm_sub_le {σ H x : ℝ} (hσ1 : 0 < σ) (hσ2 : σ ≤ 2
     norm_pos_iff.mp (lt_of_lt_of_le (by positivity) (hden_ge γ))
   have hsLine_ne0 : ∀ γ : ℝ, sLine γ ≠ 0 := fun γ h => by
     have := congrArg Complex.re h; simp [sLine] at this
-  -- Derivative & value bounds for `KM_pos ∘ sLine` on `γ ∈ [0, H]`
   have hKM_bounds : ∀ γ ∈ Set.Icc (0 : ℝ) H,
       ‖gvKM_pos σ H (sLine γ)‖ ≤ 9 ∧
       ∃ dK : ℂ, HasDerivAt (fun r => gvKM_pos σ H (sLine r)) dK γ ∧ ‖dK‖ ≤ 66 := by
@@ -1714,7 +1637,6 @@ private lemma norm_gvTerm_sub_le {σ H x : ℝ} (hσ1 : 0 < σ) (hσ2 : σ ≤ 2
             linarith
         _ = 6 + 1 / 2 := by field_simp [Real.pi_ne_zero, hHpos.ne']; ring
         _ ≤ 9 := by norm_num
-    -- Derivative of `gvKM_pos ∘ sLine` via quotient rule!
     have hfn_eq : (fun r : ℝ => gvKM_pos σ H (sLine r)) = fun r =>
         (2 * (Real.pi : ℂ) / (H : ℂ)) * (1 + I * sLine r / (H : ℂ)) /
           (1 - Complex.exp (-2 * (Real.pi : ℂ) * sLine r / (H : ℂ))) -
@@ -1793,7 +1715,6 @@ private lemma norm_gvTerm_sub_le {σ H x : ℝ} (hσ1 : 0 < σ) (hσ2 : σ ≤ 2
         _ = 24 := by field_simp [Real.pi_ne_zero, hHpos.ne']; ring
         _ ≤ 48 := by norm_num
     exact (norm_sub_le _ _).trans (by linarith)
-  -- Apply MVT for `M` and `m`!
   have hMVT : ∀ (K : ℂ → ℂ) (hK_b : ∀ γ ∈ Set.Icc (0 : ℝ) H,
       ‖K (sLine γ)‖ ≤ 10 ∧ ∃ dK : ℂ, HasDerivAt (fun r => K (sLine r)) dK γ ∧ ‖dK‖ ≤ 70),
       ‖Complex.exp (((γ₁ * t : ℝ) : ℂ) * I) * K (sLine γ₁) -
@@ -1877,8 +1798,6 @@ private lemma norm_gvTerm_sub_le {σ H x : ℝ} (hσ1 : 0 < σ) (hσ2 : σ ≤ 2
       nlinarith [Real.pi_lt_d4, hH]
     exact ⟨hVal_m, _, hd_m, (norm_sub_le _ _).trans (by linarith)⟩
 
-/-- Exact identification and midpoint substitution error between `∑ i ∈ zerosUpTo H` and
-    `gvBoxSumM` / `gvBoxSumm` for ANY wide-box list `ValidWideZeroList 0 H boxes`. -/
 theorem gv_finite_sum_sub_boxes_le {σ x Tmax : ℝ}
     (hσ1 : 0 < σ) (hσ2 : σ ≤ 2) (hx : 1 ≤ x) (ht : Real.log x ≤ Tmax)
     {H : ℕ} (hH : 200 ≤ (H : ℝ))
@@ -1960,7 +1879,6 @@ theorem gv_finite_sum_sub_boxes_le {σ x Tmax : ℝ}
       simp
     rw [Set.top_eq_univ, MeromorphicOn.divisor_apply analyticOnNhd_riemannXi.meromorphicOn (Set.mem_univ _), hmer]
     simp
-  -- Shared bijection helper for any conjugate-symmetric zero term `T : ℂ → ℂ`
   have hCommon : ∀ (T : ℂ → ℂ) (K : ℂ → ℂ)
       (hT_conj : ∀ ρ : ℂ, ρ ≠ 0 → ρ.im ≠ 0 → T (starRingEnd ℂ ρ) = starRingEnd ℂ (T ρ))
       (hT_pos : ∀ γ : ℝ, 0 < γ →
@@ -2139,11 +2057,6 @@ theorem gv_finite_sum_sub_boxes_le {σ x Tmax : ℝ}
         simp [Complex.mul_re])
       (fun γ₁ γ₂ h1 h1H h2 h2H => (norm_gvTerm_sub_le hσ1 hσ2 hH hx h1 h1H h2 h2H).2)
 
-/-- **Master Zero-Tail Bandlimited Stage-3 Theorem (Chirre–Helfgott / Graham–Vaaler under OpenAI Family 384)**:
-    Given ANY wide-box isolation list `ValidWideZeroList 0 H boxes` (`H ≥ 200`) and any `3 ≤ lo`,
-    proves `Buthe.PsiBoundOn lo hi` with **ZERO zero-sum tail above `H`** and main-term shift
-    `√x * (bernPos (2π / H) - 1) ≈ π √x / H` (`0.3154 √x` at `x = 10¹⁹, H = 3.15 × 10¹⁰`,
-    giving **`4.7×` more headroom** than Hann + Abel!). -/
 theorem psiBoundOn_of_validWideZeroList_bandlimited_OAI_RH
     {H : ℕ} (hH : 200 ≤ (H : ℝ))
     {boxes : List Buthe.ZeroBox} (hval : ValidWideZeroList 0 H boxes)
@@ -2236,7 +2149,6 @@ theorem psiBoundOn_of_validWideZeroList_bandlimited_OAI_RH
     rw [hlhs] at hup_mul
     linarith [(abs_le.mp hRe_M).2, (abs_le.mp hMid_M).1, hSandHi, hup_mul]
 
-/-- Specialization of `psiBoundOn_of_validWideZeroList_bandlimited_OAI_RH` to `Buthe.ValidZeroList`. -/
 theorem psiBoundOn_of_validZeroList_bandlimited_OAI_RH
     {H : ℕ} (hH : 200 ≤ (H : ℝ))
     {boxes : List Buthe.ZeroBox} (hval : Buthe.ValidZeroList 0 H boxes)

@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Schedule
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Repeat
 
-/-!
-# Seeding the high sensors
-
-Use prime excess to add the first-stage batches together, as a single block. One
-center for each logarithmic midpoint of an interval of `H`, shifted back by `log X`.
-This is the only stage that needs an explicit bound on the budget of the prior history.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High
@@ -169,7 +161,6 @@ private lemma seed_surplus (hex : BandExcess s.b s.m q s.H s.core d wa)
       _ = s.m * (log q / d + (s.b : ℝ) / s.m) := by rw [mul_add, mul_div_cancel₀ _ (m_pos s).ne']
       _ ≤ _ := mul_le_mul_of_nonneg_left he (m_pos s).le
 
-/-- Add the first block and produce a large pool of centers. -/
 public lemma seed {cost : Hist → ℝ} (hstep : Step s wa wb (height s d C) cost)
     (hex : BandExcess s.b s.m q s.H s.core d wa)
     (hg : 2 ≤ gain) (hh : C * √(log s.m) + gain ≤ s.b)

@@ -14,7 +14,6 @@ open scoped Classical
 
 variable {K S S' S'' I X Y : Type} [Field K]
 
-/-- A raw tensor. -/
 structure Raw (K S : Type) [Field K] where
   X : Type
   [finite : Finite X]
@@ -64,7 +63,6 @@ def isoSetoid (K S : Type) [Field K] : Setoid (Raw K S) :=
 
 end Raw
 
-/-- Object (modulo local permutations, or both zero). -/
 def Obj (K S : Type) [Field K] := Quotient (Raw.isoSetoid K S)
 
 def Raw.obj (r : Raw K S) : Obj K S := Quotient.mk _ r
@@ -79,8 +77,6 @@ lemma Obj.induct {motive : Obj K S → Prop} (o : Obj K S) (mk : ∀ r, motive (
 
 lemma Obj.exists_rep (o : Obj K S) : ∃ r : Raw K S, r.obj = o :=
   Quotient.mk_surjective o
-
-/-! ### Commutative monoid -/
 
 abbrev Raw.one (K S : Type) [Field K] : Raw K S :=
   .of (.subsingle S Unit) (fun _ => 1)
@@ -165,8 +161,6 @@ abbrev power (r : Raw K S) (n : ℕ) := pi (fun _ : Fin n => r)
 
 @[simp] lemma power_obj (r : Raw K S) (n : ℕ) : (r.power n).obj = r.obj ^ n := by
   simp only [power, pi_obj, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-
-/-! ### Mapping sites -/
 
 abbrev map (f : S → S') (r : Raw K S) : Raw K S' :=
   .of (r.lay.map f) r.val
@@ -261,8 +255,6 @@ instance : NoZeroDivisors (Obj K S) where
   obtain ⟨r,rfl⟩ := x.exists_rep
   rw [← Raw.map_obj, Raw.obj_zero, Raw.obj_zero]
 
-/-! ### Restriction -/
-
 lemma Raw.res_zero (r : Raw K S) (z : s.val = 0) : r.lay.Res r.val s.lay s.val := by
   let := Fintype.ofFinite r.X
   rw [z]
@@ -278,7 +270,6 @@ lemma Raw.Rel.res (h : Rel r s) : r.lay.Res r.val s.lay s.val := by
 
 namespace Obj
 
-/-- `x.Res y`: x restricts to y, supply to target. -/
 def Res : Obj K S → Obj K S → Prop :=
   Quotient.lift₂ (fun r s : Raw K S => r.lay.Res r.val s.lay s.val) (by
     intro a b c d f g
@@ -349,8 +340,6 @@ lemma Res.prod {J : Type*} {s : Finset J} {f g : J → Obj K S}
     rw [Finset.prod_insert hi, Finset.prod_insert hi]
     exact (h i (Finset.mem_insert_self ..)).mul (ih fun j hj => h _ (Finset.mem_insert_of_mem hj))
 
-/-! ### Supports -/
-
 def supp (x : Obj K S) : Set S := if x = 0 then ∅ else (Quotient.out x).lay.supp
 
 @[simp] lemma supp_zero : (0 : Obj K S).supp = ∅ := ite_eq_left rfl
@@ -407,8 +396,6 @@ lemma map_congr {f g : S → S'} (h : Set.EqOn f g x.supp) : map f x = map g x :
   exact congrArg (fun L => (Raw.of L r.val).obj) (r.lay.map_congr h)
 
 end Obj
-
-/-! ### Wires and labels -/
 
 namespace Raw
 
@@ -478,8 +465,6 @@ lemma label_pow (f : I → S) (n : ℕ) :
   exact if_congr (forall_comm.trans (forall_congr' fun _ => forall_comm)) rfl rfl
 
 end Raw
-
-/-! ### Base change -/
 
 variable {L : Type} [Field L]
 

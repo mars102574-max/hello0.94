@@ -1,7 +1,5 @@
 import Psi094.Continuous.Nodes
 
-/-! A uniform stability and interpolation bound in the central cell.
-A common carrier and a separate derivative certificate are unnecessary. -/
 namespace Psi094.Continuous
 open Finset Psi094.Interp
 noncomputable section
@@ -46,8 +44,6 @@ theorem interp {x : ℝ} (hx : 0 < x) (hu : x < 1) (h : ℝ) :
     push_cast
     field_simp
 
-/-- The error is proportional to γ even at γ = 0. This absorbs the
-pole of the original kernel without a special first-zero estimate. -/
 theorem error {x H h γ : ℝ} (hx : 0 < x) (hu : x < 1) (hh : 0 ≤ h)
     (hg : 0 ≤ γ) (hgH : γ ≤ H) :
     ‖transfer 31 (start x h) h (weight x) γ - 1‖ ≤

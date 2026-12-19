@@ -4,10 +4,6 @@ public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Powers
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.FiniteGeneration
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Duality
 
-/-!
-# Grouping words and restricting to nonnegative weights
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
@@ -26,7 +22,6 @@ variable {K S : Type} [Field K] {I : Type*}
 abbrev issue (n : ℕ) (x : Obj K S) (j : ℤ) : GradedTensor K S :=
   ((ofAdd n, x), ofAdd j)
 
-/-- Tokens meeting the price cut; only unit object at zero length. -/
 def WeightedPrices.bank (P : WeightedPrices K S I) (b : I → ℝ) : Submonoid (GradedTensor K S) where
   carrier := {t | P.within (fun i => toAdd t.1.1 * b i) t.1.2 (toAdd t.2) ∧
     (toAdd t.1.1 = 0 → t.1.2 = 1)}
@@ -45,7 +40,6 @@ def WeightedPrices.bank (P : WeightedPrices K S I) (b : I → ℝ) : Submonoid (
       rcases Nat.add_eq_zero_iff.mp e with ⟨a, b⟩
       exact (congrArg₂ (· * ·) (hx a) (hy b)).trans (one_mul _)
 
-/-- Payouts from an inventory, at a given length. -/
 def issues (M : Submonoid (GradedTensor K S)) (n : ℕ) : WeightTest K S :=
   fun x j => issue n x j ∈ M
 
@@ -92,8 +86,6 @@ private lemma cash {n : ℕ} {x : Obj K S} {e c : ℝ}
   obtain ⟨s, hs⟩ := key.exists
   exact ⟨s, s.finite_toSet, hs.mono (add_le_add_right le _) le (fun _ _ => id)⟩
 
-/-- Uniform inventory funding words at the stated liquidity, up to
-a per-unit charge δ and a constant charge. -/
 theorem stock [Finite S] {A : Alpha K S} (hf : A.Finite)
     (hb : ∀ n x, (n,x) ∈ A → PowerBound P x (n*a) (fun i => n * b i))
     (hd : 0 < δ) :
@@ -127,8 +119,6 @@ theorem stock [Finite S] {A : Alpha K S} (hf : A.Finite)
     exact g
 
 omit [NumberField K] in
-/-- Nonnegative-weight payouts from the stock have a uniform finite
-alphabet at the target prices. -/
 theorem withdraw {M : Submonoid (GradedTensor K S)}
     (fg : M.FG) (ok : M ≤ P.bank b) :
     ∃ B : Alpha K S, B.Finite ∧
@@ -158,8 +148,6 @@ theorem withdraw {M : Submonoid (GradedTensor K S)}
       | mul _ _ _ _ h k => exact word_mul h k
     exact fun n x j h hj => all (issue n x j) ⟨h,hj⟩
 
-/-- Cash a funded ticket using a single finite alphabet (uniform as
-power varies), with small overhead rate. -/
 theorem redeem [Finite S] {A : Alpha K S} (hf : A.Finite)
     (hb : ∀ n x, (n,x) ∈ A → PowerBound P x (n*a) (fun i => n * b i))
     (r : Raw K S) {c ε : ℝ} (hc : 0 < c) (he : 0 < ε)

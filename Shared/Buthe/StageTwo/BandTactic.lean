@@ -46,7 +46,6 @@ meta def literalFx (e : Expr) : MetaM Fx := do
   let some mn ← getNatValue? m | throwError "invalid fixed-point magnitude"
   return ⟨cn,rn,mn⟩
 
-/-- Emit a flat literal list even for large partitions, so workers decode it in one pass. -/
 elab "band_logs% " scale:num " cutoff " cutoff:num : term => do
   let mut first := 1
   let mut xs := #[]
@@ -64,8 +63,6 @@ meta def readPacketValues (vec : Name) : MetaM (List Rect) := do
     let_expr Prod.mk _ _ re im := e | throwError "invalid coefficient pair in {vec}"
     return (← literalFx re, ← literalFx im)
 
-/-- A literal vector is compiled once into its own module. Its checked theorem is
-    imported by each endpoint process. Unfold only the vector of integers. -/
 private meta def importedPacket (key : List Nat) : MetaM (Option PacketRef) := do
   let base := publishedName key
   let vec := base.str "values"
@@ -73,8 +70,6 @@ private meta def importedPacket (key : List Nat) : MetaM (Option PacketRef) := d
   unless (← getEnv).contains proof do return none
   return some ⟨← readPacketValues vec, mkConst proof, mkConst vec⟩
 
-/-- Emit the canonical data for a named coefficient theorem. The producer also
-    proves `packet ... = some values` in the kernel. -/
 elab "band_values% " center:num den:num W:num K:num first:num stop:num : term => do
   let a := first.getNat
   let b := stop.getNat
@@ -136,8 +131,6 @@ meta def blockEnclosure (point center den W K first stop : Nat) : MetaM CNamed :
   let z := mkApp3 (mkConst ``dirichletBlockValue) s.z (natLitShared first) (natLitShared (stop-first))
   cnamedCheckpoint (← mkCNamed z pf (near x) (near y))
 
-/-- Sum a frequency partition with a common height centre and constant cutoff.
-    All endpoints in this height band reference the same coefficient proofs. -/
 meta def headEnclosure (point center den W K N : Nat) : MetaM CNamed := do
   let t := sfracExpr false point den
   let ht := mkApp2 (Expr.const ``Eq.refl [1]) (mkConst ``Real) t
@@ -155,8 +148,6 @@ meta def headEnclosure (point center den W K N : Nat) : MetaM CNamed := do
   let eqn := mkApp2 (mkConst ``head_sum_c_eq) s.z (natLitShared N)
   cnamedOfEq (← lemmaLhs eqn) eqn head
 
-/-- Emit the closed, kernel-checked rectangle for one real frequency block.
-    This is also the small-step entry point for replay and profiling. -/
 elab "band_block% " point:num center:num den:num scale:num order:num first:num stop:num : term => do
   return (← blockEnclosure point.getNat center.getNat den.getNat scale.getNat
     order.getNat first.getNat stop.getNat).proof

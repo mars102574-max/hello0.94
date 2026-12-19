@@ -7,21 +7,12 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 
-/-!
-# Logarithm estimates for Weierstrass products
-
-This file develops the finite truncation and tail estimates for the logarithm series
-`-log (1 - z)`.  These estimates are the local analytic input for bounding Weierstrass
-factors and canonical products.
--/
-
 public section
 
 open scoped BigOperators
 
 namespace Real
 
-/-- If `0 ≤ r ≤ 1 / 2`, then the geometric-factor denominator is bounded by `2`. -/
 lemma pow_div_one_sub_le_two_mul {r : ℝ} (hr : 0 ≤ r) (hrhalf : r ≤ 1 / 2) (m : ℕ) :
     r ^ (m + 1) / (1 - r) ≤ 2 * r ^ (m + 1) := by
   have hpow : 0 ≤ r ^ (m + 1) := pow_nonneg hr _
@@ -36,14 +27,12 @@ end Real
 namespace Complex
 
 open scoped BigOperators in
-/-- On the open unit disk, `-log (1 - z)` is the `tsum` with index shift `n ↦ n + 1`. -/
 lemma neg_log_one_sub_eq_tsum {z : ℂ} (hz : ‖z‖ < 1) :
     -log (1 - z) = ∑' n : ℕ, z ^ (n + 1) / (n + 1) := by
   have h := hasSum_taylorSeries_neg_log hz
   rw [← h.tsum_eq, h.summable.tsum_eq_zero_add]
   simp only [pow_zero, Nat.cast_zero, div_zero, zero_add, Nat.cast_add, Nat.cast_one]
 
-/-- The truncation of `-log (1 - z)`, expressed via `Complex.logTaylor`. -/
 noncomputable
 def partialLogSum (m : ℕ) (z : ℂ) : ℂ :=
   -logTaylor (m + 1) (-z)
@@ -72,14 +61,12 @@ lemma logTaylor_succ_neg (n : ℕ) (z : ℂ) :
     ring]
   abel
 
-/-- Recurrence for the truncated logarithm series. -/
 lemma partialLogSum_succ (m : ℕ) :
     partialLogSum (m + 1) = partialLogSum m + (fun z : ℂ ↦ z ^ (m + 1) / (m + 1)) := by
   funext z
   simpa [partialLogSum, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using
     congrArg Neg.neg (logTaylor_succ_neg (m + 1) z)
 
-/-- Evaluate `logTaylor` at `-z` as a finite positive-coefficient logarithm sum. -/
 lemma logTaylor_neg_eq_neg_sum (m : ℕ) (z : ℂ) :
     logTaylor (m + 1) (-z) = -∑ k ∈ Finset.range m, z ^ (k + 1) / (k + 1) := by
   induction m with
@@ -92,7 +79,6 @@ lemma logTaylor_neg_eq_neg_sum (m : ℕ) (z : ℂ) :
       rw [hcast]
       ring_nf
 
-/-- `partialLogSum` is the partial sum `∑_{k=1}^m z^k / k`. -/
 lemma partialLogSum_eq_sum (m : ℕ) (z : ℂ) :
     partialLogSum m z = ∑ k ∈ Finset.range m, z ^ (k + 1) / (k + 1) := by
   simpa [partialLogSum] using congrArg Neg.neg (logTaylor_neg_eq_neg_sum m z)
@@ -127,7 +113,6 @@ lemma differentiable_partialLogSum (m : ℕ) :
   intro z
   exact (hasDerivAt_partialLogSum m z).differentiableAt
 
-/-- The tail `∑_{k>m} z^k / k`, as `∑' k, z^(m+1+k)/(m+1+k)`. -/
 noncomputable
 def logTail (m : ℕ) (z : ℂ) : ℂ :=
   ∑' k, z ^ (m + 1 + k) / (m + 1 + k)
@@ -155,9 +140,6 @@ lemma summable_logTail {z : ℂ} (hz : ‖z‖ < 1) (m : ℕ) :
           exact pow_le_one₀ (norm_nonneg z) (le_of_lt hz)
     _ = ‖z‖ ^ k := one_mul _
 
-/-- A coarse geometric-series bound for the logarithm tail. This intentionally drops the
-extra denominator `m + 1 + k`; the weaker estimate is the form used by the Weierstrass-factor
-bounds below. -/
 lemma norm_logTail_le {z : ℂ} (hz : ‖z‖ < 1) (m : ℕ) :
     ‖logTail m z‖ ≤ ‖z‖ ^ (m + 1) / (1 - ‖z‖) := by
   dsimp only [logTail]
@@ -242,7 +224,6 @@ lemma norm_partialLogSum_le_nat_mul_max_one_norm_pow (m : ℕ) (z : ℂ) :
     simp [Finset.sum_const]
   exact hsum.trans (hsum_le.trans_eq hcard)
 
-/-- Decompose the logarithm series into its first `m` terms and the remaining tail. -/
 lemma neg_log_one_sub_eq_partialLogSum_add_logTail {z : ℂ} (hz : ‖z‖ < 1) (m : ℕ) :
     -log (1 - z) = partialLogSum m z + logTail m z := by
   let f : ℕ → ℂ := fun k ↦ z ^ (k + 1) / ((k : ℂ) + 1)

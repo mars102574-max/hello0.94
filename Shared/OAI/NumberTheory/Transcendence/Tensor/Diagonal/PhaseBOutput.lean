@@ -6,24 +6,6 @@ import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SoupCalculus
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Bound
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
-/-!
-# Second cut of the tensor diagonal: assembling the smaller soup
-
-The public coordinates, gate dimensions and volume check are
-global. The root count check is local to a key. All remaining checks
-are local to a worker, i.e. key and packet count.
-
-This file constructs the output soup `Stage.output`, and proves
-its value is exactly the sum of compressed bundle values. The
-re-indexing lemma is `Jobs.Faithful.tally`: the heart here is the
-iff for validity at each aggregate (`aggregate_valid`) and the
-ability to read out a kit execution in each valid worker fiber
-(`localize`, using `Rows`).
-
-The second half checks fast local description of this smaller soup;
-we finally deduce phase B.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -32,8 +14,6 @@ namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Recut
 open Classical
 
 set_option exponentiation.threshold 6000
-
-/-! ### Row statistics -/
 
 private theorem total_at {X C : Type} (q : X → C → ℤ) (m : Multiset X) (c : C) :
     Jobs.total q m c = Jobs.total (fun r => q r c) m := by
@@ -94,8 +74,6 @@ theorem total_blend (d : E.C.D) (a : ℤ) :
   rw [total_mix, total_post, ← total_at, total_fee]
   rfl
 
-/-! ### The soup -/
-
 local instance colorFinite : Finite E.Color := by
   let aux (n) : Finite (E.kit n).K := (E.C.tiny n).finiteKey
   exact inferInstance
@@ -114,16 +92,6 @@ def perKey (r : E.Row) := postAt (E.key r) (E.root (E.tile r))
 def perWorker (r : E.Row) (u : A.Worker × E.Local) :=
   if u.1 = E.tag r then E.check r u.2 else 0
 
-/-- The output rows are the decorated kit records.
-
-Charge components:
-* packets posted into the original public coordinates;
-* grammar acceptance plus one volume coordinate, with constant offsets supplied
-  at the exterior;
-* key uniqueness via root count (threshold 1);
-* per-worker check charges from `Rows` (threshold zero).
-
-The output exponent adds the packet contribution to the kit fee exponent. -/
 abbrev output : Soup s where
   Row := E.Row
   Coord := E.Coord
@@ -188,8 +156,6 @@ theorem localize (x : s.Input) (m : Multiset E.Row) (h : E.output.Valid x m)
     ((E.roots_fiber ..).trans (hk _))
     (fun c => (E.total_worker m w c) ▸ hw (w, c))
 
-/-! ### Validity of an aggregate -/
-
 theorem worker_checks (hd : Jobs.Distinct A.worker p) (u : A.Worker × E.Local) :
     Jobs.total (fun r => E.perWorker r u) (E.aggregate p v) ≤ 0 := by
   rcases u with ⟨w, c⟩
@@ -241,9 +207,6 @@ theorem aggregate_exponent :
     E.output.exponent (E.aggregate p v) = E.exponent p v :=
   (E.total_blend p v _ _).trans (by rw [one_mul, add_comm]; rfl)
 
-/-- Exact public validity at output = profile validity and gate acceptance.
-In particular the bounds from compression give size and exponent
-bounds, *conditional* on the RHS. -/
 theorem aggregate_valid (x : s.Input) (hd : Jobs.Distinct A.worker p) :
     E.output.Valid x (E.aggregate p v) ↔ A.Allowed x p ∧ E.Accept p v := by
   refine ⟨fun hv => (E.aggregate_charges p v x hd).mp hv.charges, fun h => ?_⟩
@@ -261,7 +224,6 @@ theorem aggregate_term :
   rw [Soup.weights, emit, Multiset.map_map]
   rfl
 
-/-- Reassembly, exactly. -/
 theorem value_eq (x : s.Input) :
     E.output.val x = E.value x := by
   refine (E.faithful.tally _ _ (A.Allowed x) E.Accept (E.localize x)
@@ -270,14 +232,6 @@ theorem value_eq (x : s.Input) :
   refine finsum_congr fun p => ?_
   rw [bundle_eq]
   exact finsum_congr fun _ => E.aggregate_term _ _
-
-/-! ## Output complexity
-
-Index is *very numerous*, but has very-short encoding; the same
-for tiles, colors and local token queries. The key and packet, on
-the other hand, may use bit strings much longer than the fan-in
-budget, but they interact simply with the local fields.
--/
 
 open Codec
 
@@ -380,8 +334,6 @@ private theorem any_amount (f : E.Tile → ℤ) :
     Digits (w s) E.rowCodec.src 1 (fun r => f (E.tile r)) := by
   simpa only [Nat.mul_zero] using E.tile_easy.gate_digits E.tile_len f
 
-/-! ### Gate fees -/
-
 private theorem post_emits :
     A.publicCodec.Emits (w s) E.rowCodec.src (s.B (10^250)) E.post :=
   (Emits.ite E.anchor_easy (A.posting E.packet_easy) (Emits.zero (k := 0))).mono
@@ -420,8 +372,6 @@ private theorem tax_emits :
       · exact Nat.zero_le _
     · exact ((E.mix_fast d (E.C.slope d)).2 r).trans (by diag_bound s)
   · rw [← Nat.card_eq_fintype_card]; diag_bound s [E.small_card]
-
-/-! ### Local checks -/
 
 private theorem key_emits :
     A.data.key.Emits (w s) E.rowCodec.src 1 E.perKey := by
@@ -472,8 +422,6 @@ private theorem charge_emits :
     E.coordCodec.Emits (w s) E.rowCodec.src (budget s) E.output.charge :=
   (E.post_emits.sumElim (E.tax_emits.sumElim (E.key_emits.sumElim E.worker_emits))).mono
     (by diag_bound s)
-
-/-! ### Exterior charges -/
 
 private theorem once_emits {X : Type} [Finite X] {c : Codec X} (f : X → ℤ)
     (hf : ∀ x, (f x).natAbs ≤ 2 ^ s.B (10^200))
@@ -531,7 +479,6 @@ theorem fast : E.output.FastB := by
 
 end Stage
 
-/-- Second cut completed. -/
 theorem assemblyStep : CompressionImpliesPhaseB := by
   intro h
   obtain ⟨T, hT⟩ := Stage.obtain_stage h

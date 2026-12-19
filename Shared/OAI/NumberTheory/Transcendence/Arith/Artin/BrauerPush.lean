@@ -3,11 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Artin.ScalarAction
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Open
 
-/-!
-# Push and pull of representations of finite groups
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -29,7 +24,6 @@ abbrev push (A : Artin k G) (f : G →* G') : Artin k G' :=
 
 abbrev pushSub {H : Subgroup G} (W : Artin k H) : Artin k G :=
   W.fromOpen (isOpen_discrete _)
-
 
 omit [Finite G] [DiscreteTopology G'] [Finite G'] in
 theorem irred_pull (hf : Function.Surjective f) :
@@ -73,7 +67,6 @@ theorem character_push_congr {A A' : Artin k G} (h : A.character = A'.character)
   (isAdditive_character_push f).congr h
 
 omit [Finite G] in
-/-- Induction factors through any subgroup containing the image. -/
 theorem exists_pushSub (H : Subgroup G') (hf : f.range ≤ H) :
     ∃ W : Artin k H, (A.push f).character = W.pushSub.character := by
   let f' := f.codRestrict H (fun x => hf ⟨x,rfl⟩)
@@ -85,7 +78,6 @@ theorem character_through (f' : G' →* G'') (g : G →* G'')
     ((B.pull f).push g).character = (B.push f').character := by
   rw [← show f'.comp f = g from MonoidHom.ext he, ← character_push_push]
   exact character_push_congr _ (character_pull_push _ _ hf)
-
 
 variable {M : Type*} [AddCommMonoid M]
 

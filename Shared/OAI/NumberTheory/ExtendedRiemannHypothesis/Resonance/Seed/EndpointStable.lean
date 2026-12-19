@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Geometry.Rigid
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Seed.Endpoint
 
-/-!
-# Rigidity of endpoint tests
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis

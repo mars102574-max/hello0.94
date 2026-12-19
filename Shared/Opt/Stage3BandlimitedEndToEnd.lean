@@ -3,36 +3,6 @@ import Opt.Stage3BandlimitedWeighted
 import Opt.OneShotZeroBracket
 import Opt.OSFFTBridgeTrig
 
-/-!
-# End-to-End Soundness Bridge for the 96-Bit Wide-Lane Graham–Vaaler Stage-3 Kernel (`Opt/Stage3BandlimitedEndToEnd.lean`)
-
-Connects the pure-`Init` 96-bit wide-lane Graham–Vaaler verifier (`Opt/Stage3BandlimitedKernel.lean`)
-to the full Mathlib `1/γ`-weighted zero-tail explicit formula (`Opt/Stage3BandlimitedWeighted.lean`)
-under **OpenAI Family 384** (`riemannHypothesis`):
-
-1. **Pure-`Nat` `1/γ`-Weighted Midpoint Error Soundness**:
-   - `checkGVMidErrWeightedRatQ30_sound`: any wide-box list `(a, b) / den` passing
-     `checkGVMidErrWeightedRatQ30 H tMaxNum den limQ30 boxes = true` satisfies
-     `gvMidErrConstWeighted H (boxes.map (wideBoxOfRat den)) Tmax ≤ limQ30 / 2^30`.
-   - `gvMidErr800_1e19_le`: directly certifies from `gvMidErr800_ok` that all `800` zeros of
-     `Prefix1184` have weighted midpoint error `≤ 3200 / 2^30 < 3 × 10⁻⁶` at `H = 3.15 × 10¹⁰`,
-     `x ≤ 10¹⁹`.
-2. **Graham–Vaaler Weight Approximation & Coefficient Checker Soundness**:
-   - `norm_gvKM_pos_sub_inv_le` / `norm_gvKm_pos_sub_inv_le`: proves
-     `‖gvKM_pos σ H (1/2 + iγ) - 1/(1/2 + iγ)‖ ≤ 55 / H` and
-     `‖gvKm_pos σ H (1/2 + iγ) - 1/(1/2 + iγ)‖ ≤ 63 / H`.
-   - `checkGVCoeffList_sound`: turns the division-free integer check `gvCoeffs300_ok` into exact
-     complex error bounds `≤ 530 / 2^30` on all `300` active weights `-K_M^+` and `+K_m^+`.
-3. **96-Bit Wide-Lane Batched Dyadic Soundness Across ALL `x ∈ (10¹⁸, 10¹⁹]`**:
-   - `gvActive300_1e18_1e19_H315e8_bound`: lifts `gv_1e19_s0_ok .. gv_1e19_s7_ok` (`8,192` leaves!)
-     via `verifyGVBatch_sound` + `checkGVDyadicScalar_sound` into the certified real-valued bound
-     `-gvBoxSumM ≤ 761/1000` and `+gvBoxSumm ≤ 761/1000` for **every real `x ∈ (10¹⁸, 10¹⁹]`**!
-   - `psiBoundOn_1e18_1e19_of_gvBatch_OAI_RH`: ready-to-plug-in production Stage-3 theorem combining
-     `psiBoundOn_1e18_1e19_weighted_H315e8`, `checkGVMidErrWeightedRatQ30_sound`, and `verifyGVBatch_sound`.
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.Opt.Stage3BandlimitedEndToEnd
 
 open Complex Real Buthe
@@ -43,8 +13,6 @@ open Buthe.Opt.Stage3EndToEndKernel Buthe.Opt.Stage3BandlimitedKernel Buthe.Opt.
 open scoped Real
 
 noncomputable section
-
-/-! ### 1. Pure-`Nat` Fixed-Point & Logarithmic Coverage Helpers -/
 
 private abbrev Q30R' : ℝ := (2 : ℝ) ^ 30
 
@@ -93,7 +61,6 @@ private lemma exp_bound_small5 {x : ℝ} (hx : |x| ≤ 1) :
   norm_num at h
   exact h.trans_eq (by ring)
 
-/-- Exact lower logarithmic coverage: `5305 / 128 ≤ log (10¹⁸)`. -/
 theorem gv_tLo_le_log_1e18 : (5305 / 128 : ℝ) ≤ Real.log ((10 ^ 18 : ℕ) : ℝ) := by
   rw [Real.le_log_iff_exp_le (by positivity)]
   have hsplit : Real.exp (5305 / 128 : ℝ) = Real.exp 1 ^ 41 * Real.exp (57 / 128 : ℝ) := by
@@ -111,7 +78,6 @@ theorem gv_tLo_le_log_1e18 : (5305 / 128 : ℝ) ≤ Real.log ((10 ^ 18 : ℕ) : 
   refine hmul.trans ?_
   norm_num
 
-/-- Exact upper logarithmic coverage: `log (10¹⁹) ≤ 5601 / 128`. -/
 theorem log_1e19_le_gv_tHi : Real.log ((10 ^ 19 : ℕ) : ℝ) ≤ (5601 / 128 : ℝ) := by
   rw [Real.log_le_iff_le_exp (by positivity)]
   have hsplit : Real.exp (5601 / 128 : ℝ) = Real.exp 1 ^ 44 * Real.exp (-(31 / 128 : ℝ)) := by
@@ -128,8 +94,6 @@ theorem log_1e19_le_gv_tHi : Real.log ((10 ^ 19 : ℕ) : ℝ) ≤ (5601 / 128 : 
   refine le_trans ?_ hmul
   norm_num
 
-/-! ### 2. Soundness of Pure-`Nat` `1/γ`-Weighted Midpoint Error (`checkGVMidErrWeightedRatQ30`, `gvMidErr800_ok`) -/
-
 private lemma nat_shiftLeft30_div_add_one_ge {a d : ℕ} (hd : 0 < d) :
     (a : ℝ) / (d : ℝ) ≤ ((Nat.add (Nat.div (Nat.shiftLeft a 30) d) 1 : ℕ) : ℝ) / Q30R' := by
   have hQpos : (0 : ℝ) < Q30R' := by unfold Q30R'; positivity
@@ -144,9 +108,6 @@ private lemma nat_shiftLeft30_div_add_one_ge {a d : ℕ} (hd : 0 < d) :
   rw [hL, hR] at hdiv
   exact hdiv
 
-/-- Exact single-box soundness of `gvBoxWeightedErrQ30`:
-    for any box `b` of multiplicity `1` with `b.lower = loNum / den ≥ 1` and `b.upper = hiNum / den`,
-    `2 * boxHalfWidth b * gvBoxLipWeight H Tmax b ≤ gvBoxWeightedErrQ30 H tMaxNum den loNum hiNum / 2^30`. -/
 theorem gvBoxWeightedErrQ30_sound {H tMaxNum den loNum hiNum : ℕ} {Tmax : ℝ} {b : Buthe.ZeroBox}
     (hH : 0 < H) (hden : 0 < den) (hlo_ge : den ≤ loNum) (hlo_le : loNum ≤ hiNum)
     (hT0 : 0 ≤ Tmax) (hTle : Tmax ≤ (tMaxNum : ℝ))
@@ -261,9 +222,6 @@ private lemma sumGVMidErrRatAux_sound {H tMaxNum den : ℕ} {Tmax : ℝ}
       simp only [gvMidErrConstWeighted, List.map_cons, List.sum_cons, mul_add] at hstep ⊢
       linarith
 
-/-- **Generic Pure-`Nat` Weighted Midpoint Error Soundness** for ANY wide-box list `(a, b) / den`
-    and ANY cutoff height `H`: if `checkGVMidErrWeightedRatQ30 H tMaxNum den limQ30 boxes = true`,
-    then `gvMidErrConstWeighted H (boxes.map (wideBoxOfRat den)) Tmax ≤ limQ30 / 2^30`. -/
 theorem checkGVMidErrWeightedRatQ30_sound {H tMaxNum den limQ30 : ℕ} {Tmax : ℝ}
     (hT0 : 0 ≤ Tmax) (hTle : Tmax ≤ (tMaxNum : ℝ))
     {boxes : List (ℕ × ℕ)}
@@ -331,8 +289,6 @@ private lemma sumGVMidErrBracketsAux_sound {H tMaxNum : ℕ} {Tmax : ℝ}
       simp only [gvMidErrConstWeighted, List.map_cons, List.sum_cons, mul_add] at hstep ⊢
       linarith
 
-/-- **Certified `1/γ`-Weighted Midpoint Error on All `800` Zeros of `Prefix1184` at `H = 3.15 × 10¹⁰`, `x ≤ 10¹⁹`**:
-    strictly `≤ 3200 / 2³⁰ < 3 × 10⁻⁶` (directly from `gvMidErr800_ok`!). -/
 theorem gvMidErr800_1e19_le :
     gvMidErrConstWeighted ((31500000000 : ℕ) : ℝ)
       (brackets800.map ZetaWindow.simpleBox) (Real.log ((10 ^ 19 : ℕ) : ℝ)) ≤
@@ -354,10 +310,6 @@ theorem gvMidErr800_1e19_le :
       div_le_div_of_nonneg_right (by exact_mod_cast hs_le) (by unfold Q30R'; positivity)
     exact hsound.trans hle
 
-/-! ### 3. Sharp Approximation `gvKM_pos, gvKm_pos ≈ 1 / s` & Soundness of `gvCoeffs300_ok` -/
-
-/-- Exact approximation `‖gvKM_pos σ H s - 1 / s‖ ≤ 55 / H` and
-    `‖gvKm_pos σ H s - 1 / s‖ ≤ 63 / H` for low/mid zeros (`‖s‖ ≤ H / 50`). -/
 theorem norm_gvK_pos_sub_inv_le {σ H : ℝ} {s : ℂ}
     (hσ0 : 0 < σ) (hσ2 : σ ≤ 2) (hH : 200 ≤ H) (hs0 : s ≠ 0) (hsH : ‖s‖ ≤ H / 50) :
     ‖gvKM_pos σ H s - 1 / s‖ ≤ 55 / H ∧
@@ -749,8 +701,6 @@ theorem checkGVCoeffList_sound {σ : ℝ} (hσ0 : 0 < σ) (hσ2 : σ ≤ 2) :
         have ⟨hM0, hm0⟩ := checkOneGVCoeff_sound hσ0 hσ2 h.1
         have ⟨hM1, hm1⟩ := ih ms ps h.2
         exact ⟨List.Forall₂.cons hM0 hM1, List.Forall₂.cons hm0 hm1⟩
-
-/-! ### 4. Rotor Multiplication, Dot-Product & 96-Bit Dyadic Tree Soundness on `(10¹⁸, 10¹⁹]` -/
 
 private lemma cn48ToB30_spec {x96 : ℕ} (hx : x96 ≤ 2 ^ 140) :
     |b30RVal (cn48ToB30 (cosSinPos48 x96)).1 - Real.cos ((x96 : ℝ) / Q96R)| ≤ 2 / Q30R' ∧
@@ -1687,13 +1637,6 @@ private lemma checkGVSlice1e19Scalar_sound {k : ℕ} (hk : k < 8)
   exact checkGVDyadicScalar_sound hM_all hm_all (buildStepsGV1e19 active300) 3 k
     (initRotorsGV1e19 active300 k) (5 / Q30R') heps hsteps hrot hok
 
-/-! ### 5. End-to-End `10¹⁸..10¹⁹` Certified Theorems (96-Bit Wide-Lane + OAI Family 384) -/
-
-/-- **Certified `10¹⁸..10¹⁹` Graham–Vaaler Oscillatory Bound for the `300` Active Zeros of `Prefix1184`**:
-    Directly lifts our `8,192`-leaf 96-bit wide-lane batched kernel (`gv_1e19_s0_ok .. gv_1e19_s7_ok`)
-    and `gvCoeffs300_ok` to certify that for **EVERY real `x ∈ (10¹⁸, 10¹⁹]`**,
-    `-gvBoxSumM (1 + 1/log x) 3.15e10 x active300 ≤ 761 / 1000` and
-    `+gvBoxSumm (1 + 1/log x) 3.15e10 x active300 ≤ 761 / 1000`! -/
 theorem gvActive300_1e18_1e19_H315e8_bound :
     ∀ x : ℝ, ((10 ^ 18 : ℕ) : ℝ) < x → x ≤ ((10 ^ 19 : ℕ) : ℝ) →
       let σ := 1 + 1 / Real.log x;
@@ -1723,22 +1666,6 @@ theorem gvActive300_1e18_1e19_H315e8_bound :
       · exact checkGVSlice1e19Scalar_sound (by omega) gv_1e19_s6_ok x hxLo hxHi h68.le h67
       · exact checkGVSlice1e19Scalar_sound (by omega) gv_1e19_s7_ok x hxLo hxHi h78.le hlogHi
 
-/-! ### 6. Grouped & Scaled Height-Band Midpoint Verification + Pointwise-Coupled Top-Decade Theorems
-
-Fixes TWO critical obstructions discovered by external audit of the ungrouped / uniform-cap shortcut:
-1. **Q30 Per-Row Rounding Wall**: `gvBoxWeightedErrQ30` adds `4` Q30 rounding units per row, so
-   direct per-row Q30 checking rejects `> 5,368,709` rows (whereas `N(3.15e10) = 106,962,364,010`).
-   Grouping raw rows into height bands `MidErrBand` replaces `107B` rows by `96` virtual summary
-   boxes (`topBands96`, `384` divisions, `≤ 17,248,165 / 2^30 = 0.01606361 < 0.02`), and rescaling
-   (`scalePair s`) supports Q80 (`s = 2^60`) with ZERO rounding of real zero coordinates!
-2. **Pointwise Static+Oscillatory Coupling**: On `(10¹⁸, 10¹⁹]`, real full-table oscillation near
-   `x ≈ 1.325e18` exceeds `0.7282` (making a uniform cap `≤ 0.60`/`0.62` unsatisfiable), while
-   the actual local static shift there is only `~0.115` (`0.115 + 0.765 = 0.880 < 0.94`).
-   Coupling `√x * (b_+(2π/H) - 1)` with `-gvBoxSumM` AT THE SAME `x` preserves full local headroom! -/
-
-/-- A height-band grouping of raw rational zero boxes `(a, b) / den`.
-    `virtualBox` is ONLY used as a monotonic upper bound for `gvMidErrConstWeighted`; real zero
-    boxes `rows` are kept untouched for `ValidWideZeroList` and oscillatory summation! -/
 structure MidErrBand where
   base : ℕ
   width : ℕ
@@ -1752,9 +1679,6 @@ def MidErrBand.Good (b : MidErrBand) (den : ℕ) : Prop :=
   den ≤ b.base ∧ b.rows.length ≤ b.count ∧
   ∀ p ∈ b.rows, b.base ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 - p.1 ≤ b.width
 
-/-- Common integer rescaling of virtual-box endpoints so a Q20 band certificate (`den = 2^20`)
-    automatically certifies Q80 (`s = 2^60`, `den' = 2^80`) or any finer denominator `2^20 * s`
-    without rounding any genuine zero coordinate! -/
 def scalePair (s : ℕ) (p : ℕ × ℕ) : ℕ × ℕ :=
   (p.1 * s, p.2 * s)
 
@@ -1789,7 +1713,6 @@ private lemma checkMidErrBandRowsAux_sound {base width : ℕ} :
         · exact hrest q hq'
       · cases h
 
-/-- Pure-`Nat` validator `checkMidErrBandRows` implies `MidErrBand.Good`. -/
 theorem checkMidErrBandRows_sound {den : ℕ} {b : MidErrBand}
     (h : checkMidErrBandRows den b.base b.width b.count b.rows = true) :
     b.Good den := by
@@ -1885,10 +1808,6 @@ theorem gvMidErrConstWeighted_grouped_le {H T : ℝ} {den : ℕ}
       List.map_append, List.sum_append] at h1 h2 ⊢
     linarith
 
-/-- **Grouped Band Midpoint Error Soundness**:
-    Only the small list `bs.map MidErrBand.virtualBox` enters `checkGVMidErrWeightedRatQ30`,
-    while the conclusion bounds `gvMidErrConstWeighted` for the FULL original row list
-    `bs.flatMap MidErrBand.rows`! -/
 theorem gvMidErrConstWeighted_grouped_sound {den H tMaxNum limQ30 : ℕ} {Tmax : ℝ}
     {bs : List MidErrBand}
     (hden : 0 < den) (hH : 0 < H) (hT0 : 0 ≤ Tmax) (hTle : Tmax ≤ (tMaxNum : ℝ))
@@ -1899,11 +1818,6 @@ theorem gvMidErrConstWeighted_grouped_sound {den H tMaxNum limQ30 : ℕ} {Tmax :
   (gvMidErrConstWeighted_grouped_le hden (by exact_mod_cast hH : (0 : ℝ) < (H : ℝ)) hT0 hgood).trans
     (checkGVMidErrWeightedRatQ30_sound hT0 hTle hok)
 
-/-- **96-Band Top-Height Scaled Midpoint Error Certificate (`H = 3.15 × 10¹⁰`, `E ≤ 0.01606361 < 0.02`)**:
-    For ANY scaling factor `s ≥ 1` (e.g. `s = 1` for Q20 `den = 2^20`, or **`s = 2^60` for full Q80**
-    `den = 2^80` with ZERO rounding of real zero midpoints!), any list of height-band blocks
-    whose virtual summaries equal `topBands96.map (scalePair s)` automatically satisfies
-    `gvMidErrConstWeighted 3.15e10 ((bs.flatMap rows).map (wideBoxOfRat (1048576 * s))) T ≤ 17248165 / 2^30`! -/
 theorem gvMidErrConstWeighted_topBands96_scaled_le {s : ℕ} (hs : 0 < s)
     {bs : List MidErrBand} {Tmax : ℝ} (hT0 : 0 ≤ Tmax) (hTle : Tmax ≤ 44)
     (hgood : ∀ b ∈ bs, b.Good (1048576 * s))
@@ -1919,12 +1833,6 @@ theorem gvMidErrConstWeighted_topBands96_scaled_le {s : ℕ} (hs : 0 < s)
   rw [hcomp]
   exact checkGVMidErrWeightedRatQ30_sound hT0 (by exact_mod_cast hTle : Tmax ≤ ((44 : ℕ) : ℝ)) topBands96_ok
 
-/-- **Production Grouped + Pointwise-Coupled `Buthe.PsiBoundOn (10^18) (10^19)` for ANY `H ∈ [2e10, 4e10]`**:
-    Eliminates BOTH the Q30 per-row rounding wall AND the unsatisfiable uniform top-decade cap!
-    - Keeps `H` tunable (`2 × 10¹⁰ ≤ H ≤ 4 × 10¹⁰`),
-    - Validates `gvMidErrConstWeighted` via compact grouped band summaries (`bs.map virtualBox`),
-    - Couples the exact local static term `√x * (b_+(2π/H) - 1)` (resp. `1 - b_-`) with `-gvBoxSumM`
-      (resp. `+gvBoxSumm`) AT THE SAME POINT `x`. -/
 theorem psiBoundOn_1e18_1e19_grouped_pointwise_OAI_RH
     {H den limQ30 : ℕ}
     (hHLo : 20000000000 ≤ (H : ℝ)) (hHHi : (H : ℝ) ≤ 40000000000)
@@ -1952,12 +1860,6 @@ theorem psiBoundOn_1e18_1e19_grouped_pointwise_OAI_RH
   have ⟨hU, hD⟩ := hBound x hxLo hxHi
   constructor <;> linarith
 
-/-- **Production 96-Band Scaled (Q20 / Q80) + Pointwise-Coupled `Buthe.PsiBoundOn (10^18) (10^19)` at `H = 3.15 × 10¹⁰`**:
-    Uses `topBands96_ok` (`midErr ≤ 17248165 / 2^30 = 0.01606361 < 0.0161`) and supports arbitrary
-    scaled denominators `1048576 * s` (e.g. `s = 2^60` for full Q80 boxes!).
-    Requires pointwise `√x * (b_+(2π/H) - 1) - gvBoxSumM ≤ 9238 / 10000` (and lower analog),
-    where `0.9238 + 0.016064 + 0.0001 = 0.939964 < 0.94` — satisfiable with `~0.0436` headroom
-    even at the `x ≈ 1.3251e18` prefix peak (`0.88015 < 0.9238`)! -/
 theorem psiBoundOn_1e18_1e19_topBands96_scaled_pointwise_OAI_RH
     {s : ℕ} (hs : 0 < s)
     {bs : List MidErrBand}
@@ -1981,11 +1883,6 @@ theorem psiBoundOn_1e18_1e19_topBands96_scaled_pointwise_OAI_RH
   have ⟨hU, hD⟩ := hBound x hxLo hxHi
   constructor <;> linarith
 
-/-- **DEPRECATED (Unsatisfiable on Full Table — DO NOT USE for Production!)**:
-    1. Direct per-row `checkGVMidErrWeightedRatQ30` caps `rawBoxes.length ≤ 5,368,709` (`<< 106.96B`).
-    2. Uniform `≤ 60 / 100` across `(10¹⁸, 10¹⁹]` is unsatisfiable near `x ≈ 1.325e18` (`osc > 0.7282`).
-    Use `psiBoundOn_1e18_1e19_topBands96_scaled_pointwise_OAI_RH` or
-    `psiBoundOn_1e18_1e19_grouped_pointwise_OAI_RH` instead! -/
 @[deprecated psiBoundOn_1e18_1e19_topBands96_scaled_pointwise_OAI_RH (since := "2026-12-15")]
 theorem psiBoundOn_1e18_1e19_of_ratMidCheck_OAI_RH
     {den limQ30 : ℕ} {rawBoxes : List (ℕ × ℕ)}

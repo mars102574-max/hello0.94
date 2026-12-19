@@ -1,7 +1,5 @@
 import Opt.OSFFTBridgeCore
 
-/-! # OS-FFT Bridge — Order Packing, Sieve Binning & Kronecker Convolution Soundness -/
-
 namespace Buthe.StageTwo.Opt.OSBridge
 
 open Complex Finset Native Enclosure Zeta.RiemannSiegel
@@ -10,8 +8,6 @@ open Buthe.StageTwo Buthe.StageTwo.Opt Buthe.StageTwo.Opt.OSKernel
 set_option exponentiation.threshold 2048
 set_option maxRecDepth 262144
 set_option maxHeartbeats 0
-
-/-! ### 3c. `OrderPackState`, `PackBundle`, `advanceBinPack`, and `sieveBinPackAux` -/
 
 noncomputable def aRealOf (ar ai : Nat) : ℂ :=
   ⟨((ar : ℝ) - (KRON_BA : ℝ)) / Q30R, ((ai : ℝ) - (KRON_BA : ℝ)) / Q30R⟩
@@ -1167,7 +1163,6 @@ private theorem packBundle_commitZero_kIdx (pb : PackBundle) (R beta96 : Nat) (s
     · rw [if_pos h7]; exact hadv1
     · rw [if_neg h7]; exact hadv1
 
-/-- Lightweight helper extracting `uk96'` and `lg96 ≤ uk96' + maxGap96` from `advanceBinPack`. -/
 private theorem advanceBinPack_uk_spec {du96 maxGap96 R beta96 K : Nat} {step2Neg : CN48}
     (hduEq : du96 = 2 * (du96 / 2)) :
     ∀ (lg96 kRem uk96 : Nat) (nonempty : Bool) (cur : BinAcc8) (pb : PackBundle)
@@ -1204,7 +1199,6 @@ private theorem advanceBinPack_uk_spec {du96 maxGap96 R beta96 K : Nat} {step2Ne
       exact ih (Nat.add uk96 du96) false BinAcc8.zero pb1 kRem' uk96' nonempty' cur' pb'
         (by omega) huk1 hrec
 
-/-- Unconditional lower bound `2^77 ≤ halfDu96` from `sieveBinPackAux` succeeding with `2 ≤ ν`! -/
 theorem sieve_halfDu_lb {tcNum tShift d R beta96 K du96 maxGap96 invHalfDu48 ν : Nat}
     {sp : SmallPrimes} {step2Neg : CN48} {pbOut : PackBundle}
     (hν : 2 ≤ ν) (hK1 : 1 ≤ K) (hKLe : K ≤ 65536) (hd : Nat.shiftRight ν 1 < 4 ^ d)
@@ -1260,7 +1254,6 @@ theorem sieve_halfDu_lb {tcNum tShift d R beta96 K du96 maxGap96 invHalfDu48 ν 
       _ ≤ 2 ^ 18 * (du96 / 2) := hbd
   exact Nat.le_of_mul_le_mul_left hmul (by positivity)
 
-/-- Exact accuracy of the binned relative coordinate `x48` computed inside `sieveBinPackAux`. -/
 theorem x48_bin_approx {halfDu96 maxGap96 lg uk96 n : Nat}
     (hduLb : 2 ^ 77 ≤ halfDu96) (hduUb : halfDu96 ≤ 2 ^ 98)
     (hgap : maxGap96 ≤ halfDu96 + halfDu96 / 1024)
@@ -1409,7 +1402,6 @@ theorem x48_bin_approx {halfDu96 maxGap96 lg uk96 n : Nat}
         exact hme
       linarith [abs_sub_le (n48Val x48) (((lg : ℝ) / Q96R - ukR) / halfDuR) xR, hdiff ▸ hlgScaled]
 
-/-- Full fused single-pass sieve + binning + pre-chirp + Kronecker packing soundness! -/
 theorem sieveBinPackAux_spec {tcNum tShift d R beta96 K du96 maxGap96 invHalfDu48 ν : Nat}
     {tcR halfDuR : ℝ} {step2Neg : CN48}
     (hR : R ≤ 8) (hK1 : 1 ≤ K) (hKLe : K ≤ 65536) (hνLe : ν ≤ 80000)
@@ -1666,7 +1658,6 @@ theorem sieveBinPackAux_spec {tcNum tShift d R beta96 K du96 maxGap96 invHalfDu4
         · have := hcurB' m hmem; rw [nat_add_eq]; omega)
       hbinsG' hcurG' hdisj' hdisjC' hcov' hcur'' hpb' hrec
 
-/-- Exact algebraic + analytic specification of ONE finalized convolution order `finalizeOrder`! -/
 theorem finalizeOrder_spec {tcR halfDuR betaR hR_step : ℝ} {K M cIdx r pConv : Nat}
     {cRe cIm : Nat → Nat} {bins : Nat → Finset Nat} {st : OrderPackState} {slotInChunk : Nat}
     (hK1 : 1 ≤ K) (hKLe : K ≤ 65536) (hM1 : 1 ≤ M) (hMLe : M ≤ 65536)
@@ -1920,7 +1911,6 @@ theorem finalizeOrder_spec {tcR halfDuR betaR hR_step : ℝ} {K M cIdx r pConv :
   have htri2 := norm_sub_le_norm_sub_add_norm_sub (cn48Val dec) midC target
   linarith
 
-/-- Soundness of `extractCombineOrders`: combines `R` orders into the truncated Taylor sum of `headSumC`! -/
 theorem extractCombineOrders_spec {shBits kBaBc2 wRe wIm zMag48 : Nat} {zNeg : Bool} {zR : ℝ}
     (hzSign : zR = if zNeg then -|zR| else |zR|)
     (hzLe : |zR| ≤ 1 / 2)
@@ -2145,7 +2135,6 @@ theorem extractCombineOrders_spec {shBits kBaBc2 wRe wIm zMag48 : Nat} {zNeg : B
                 (|zR| ^ r / (Nat.factorial r : ℝ)) * ordErrs r) := add_le_add hdErr hAB
           _ = (|zR| ^ r / (Nat.factorial r : ℝ)) * ordErrs r +
                 (4 * (r : ℝ) * (1.01 * maxL1R + 2 / Q48R) + 1.42) / Q48R := by ring
-      -- Exactness & geometric bound of `n48Add accRe dRe`, `n48Add accIm dIm`!
       have haccR2048 : |n48Val accRe| ≤ 2048 := by linarith only [haccR, show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ r by positivity]
       have haccI2048 : |n48Val accIm| ≤ 2048 := by linarith only [haccI, show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ r by positivity]
       have haddReEq : n48Val (n48Add accRe dRe) = n48Val accRe + n48Val dRe := by
@@ -2164,7 +2153,6 @@ theorem extractCombineOrders_spec {shBits kBaBc2 wRe wIm zMag48 : Nat} {zNeg : B
       have haccINext : |n48Val (n48Add accIm dIm)| ≤ 2048 * (1 - (1 / 2 : ℝ) ^ (r + 1)) := by
         rw [haddImEq, pow_succ]
         linarith only [haccI, hdIGeo, abs_add_le (n48Val accIm) (n48Val dIm)]
-      -- Step error of `sMagNext` and `sNegNext`:
       have hr1Pos : (0 : ℝ) < ((r + 1 : Nat) : ℝ) := by positivity
       have hr1Ge1 : (1 : ℝ) ≤ ((r + 1 : Nat) : ℝ) := by exact_mod_cast Nat.succ_pos r
       have hsMagNextLe : (sMagNext : ℝ) / Q48R ≤ 1.01 := by
@@ -2247,7 +2235,6 @@ theorem extractCombineOrders_spec {shBits kBaBc2 wRe wIm zMag48 : Nat} {zNeg : B
         have h4 : 2 / Q48R + 1.01 / Q48R + 2 * (r : ℝ) / Q48R ≤ 4 * ((r + 1 : Nat) : ℝ) / Q48R := by
           rw [← add_div, ← add_div]; refine div_le_div_of_nonneg_right ?_ Q48R_pos.le; push_cast; linarith
         linarith
-      -- Apply induction hypothesis on `chs`!
       simp only [List.length_cons] at hord0 hdec
       have hih := ih (Nat.add r 1) sNegNext sMagNext (n48Add accRe dRe) (n48Add accIm dIm) ss targets ordErrs maxL1R
         (by rw [nat_add_eq]; omega) (by omega) hL0 hL1000
@@ -2256,7 +2243,6 @@ theorem extractCombineOrders_spec {shBits kBaBc2 wRe wIm zMag48 : Nat} {zNeg : B
         (fun i hi hi2 => by
           have := hdec (i + 1) (by omega) (by omega)
           simpa [nat_add_eq, show r + 1 + i = r + (i + 1) by omega] using this)
-      -- Combine step 0 and tail `hih`!
       have haccEq : cn48Val ⟨n48Add accRe dRe, n48Add accIm dIm⟩ = cn48Val ⟨accRe, accIm⟩ + cn48Val ⟨dRe, dIm⟩ := by
         apply Complex.ext <;> simp [haddReEq, haddImEq]
       rw [haccEq] at hih
@@ -2277,6 +2263,5 @@ theorem extractCombineOrders_spec {shBits kBaBc2 wRe wIm zMag48 : Nat} {zNeg : B
               (cn48Val ⟨dRe, dIm⟩ - ((-Complex.I * (zR : ℂ)) ^ r / (Nat.factorial r : ℂ)) * targets r)‖ := by
               congr 1; ring
         _ ≤ _ := (norm_add_le _ _).trans (add_le_add hih hterm0)
-
 
 end Buthe.StageTwo.Opt.OSBridge

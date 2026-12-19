@@ -3,13 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.Holds
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Basic
 
-/-!
-# From holdings to taps
-
-We allow "free" holdings in the virtual tests, not just literally local
-information. Every such holding is also an available tap, with intercept 0.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Bose
@@ -17,7 +10,6 @@ open OAI.NumberTheory.Transcendence.Tensor Function
 
 variable {R L X : Type} [CommRing R] [Finite L] {T : Bose R L X} {s : Plane}
 
-/-- A held label signal (at a site) tapped at intercept zero. -/
 theorem Taps.holds {z : L → R} (h : T.label.center.Holds s z) :
     T.Taps (Signal.C z) ⟨s, 0⟩ := by
   suffices ∀ {u : Plane} {A : Type} {x : L → A}, T.label.center.Holds u x →
@@ -39,7 +31,6 @@ theorem Taps.holds {z : L → R} (h : T.label.center.Holds s z) :
       have hfac : FactorsThrough (f ∘ z') (fun l => (x l, y l)) :=
         fun _ _ e => congrArg f (h _ _ (Prod.mk.inj e).1 (Prod.mk.inj e).2)
       obtain ⟨g, eq⟩ := (factorsThrough_iff _).mp hfac
-      -- Expand a function of both signals as a sum over the first signal's range.
       let δ (a b : A) : R := if a = b then 1 else 0
       let I := (Set.finite_range x).toFinset
       have : f ∘ z' = ∑ a ∈ I, (δ a ∘ x) * ((g ∘ Prod.mk a) ∘ y) := by

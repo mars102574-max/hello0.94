@@ -9,49 +9,25 @@ public import Zeta.Gamma.Growth
 public import Zeta.RiemannXi
 public import Mathlib.Analysis.Real.Pi.Bounds
 
-/-!
-# The archimedean strip-difference integral
-
-The archimedean factor `Λ_a(s) = ½ s(s-1) Γ_ℝ(s)` of `ξ(s) = Λ_a(s) ζ(s)`, and the strip
-difference `A(½+d) - A(½)` of its log-modulus integral `A(a) = ∫_a^{a+d} log‖Λ_a(σ+it)‖ dσ`
-(`sec:ll_arch`).
-
-## Main definitions
-
-- `logNormGammaArchimedean`: the integrand `log‖Λ_a(σ+it)‖`.
-
-## Main results
-
-- `logNormGammaArchimedean_strip_diff_ge` (`lem:ll_arch`): `A(½+d) - A(½) ≥ (d²/2) log t - C`
-  for a `t`-independent `C`, `t ≥ 168π` and `0 < d ≤ 2`.
-- `logNormGammaArchimedean_strip_diff_ge_tight` (`lem:ls_Ca`): the same with an explicit `C`.
--/
 @[expose] public section
-
 
 open Complex Filter Topology Set MeasureTheory
 
 open scoped Real
 
-
-/-- The archimedean log-modulus integrand `log‖½ s(s-1) Γ_ℝ(s)‖` evaluated at `s = σ + it`,
-where `Γ_ℝ(s) = π^{-s/2} Γ(s/2)` is `Complex.Gammaℝ`. -/
 noncomputable def logNormGammaArchimedean (t σ : ℝ) : ℝ :=
   Real.log ‖(1 / 2 : ℂ) * (((σ : ℂ) + Complex.I * t) * (((σ : ℂ) + Complex.I * t) - 1)) *
     Complex.Gammaℝ ((σ : ℂ) + Complex.I * t)‖
 
-/-- Norm of a point on the vertical line `a + it`. -/
 private lemma norm_ofReal_add_I_mul (a t : ℝ) :
     ‖(a : ℂ) + Complex.I * t‖ = Real.sqrt (a ^ 2 + t ^ 2) := by
   rw [mul_comm, Complex.norm_add_mul_I]
 
-/-- A point on the line `σ + it` with `t ≠ 0` is not the pole `0` of `Λ`. -/
 lemma archLine_ne_zero {t : ℝ} (ht : t ≠ 0) (σ : ℝ) :
     (σ : ℂ) + Complex.I * t ≠ 0 := by
   intro h
   exact ht (by simpa using congrArg Complex.im h)
 
-/-- A point on the line `σ + it` with `t ≠ 0` is not the pole `1` of `Λ`. -/
 lemma archLine_sub_one_ne_zero {t : ℝ} (ht : t ≠ 0) (σ : ℝ) :
     (σ : ℂ) + Complex.I * t - 1 ≠ 0 := by
   intro h
@@ -61,13 +37,10 @@ private lemma Gammaℝ_archLine_ne_zero {t : ℝ} (ht : t ≠ 0) (σ : ℝ) :
     Complex.Gammaℝ ((σ : ℂ) + Complex.I * t) ≠ 0 :=
   Complex.Gammaℝ_ne_zero_of_im_ne_zero (by simpa using ht)
 
-/-- The line point `(σ+it)/2` rewritten with explicit real and imaginary parts. -/
 private lemma archLine_div_two (σ t : ℝ) :
     ((σ : ℂ) + Complex.I * t) / 2 = ((σ / 2 : ℝ) : ℂ) + ((t / 2 : ℝ) : ℂ) * Complex.I := by
   push_cast; ring
 
-/-- The half-line point `(σ+it)/2` is never a non-positive integer when `t ≠ 0`: its imaginary
-part is `t/2 ≠ 0`.  Feeds the `Complex.Gamma` differentiability/continuity side conditions. -/
 private lemma archLine_div_two_ne_neg_natCast {t : ℝ} (ht : t ≠ 0) (σ : ℝ) (m : ℕ) :
     ((σ : ℂ) + Complex.I * t) / 2 ≠ -m := by
   intro hm
@@ -79,7 +52,6 @@ private lemma archLine_div_two_ne_neg_natCast {t : ℝ} (ht : t ≠ 0) (σ : ℝ
     add_zero] at him
   linarith
 
-/-- `‖Γ_ℝ(σ + it)‖ = π^{-σ/2} · ‖Γ((σ+it)/2)‖`. -/
 private lemma norm_Gammaℝ_archLine (σ t : ℝ) :
     ‖Complex.Gammaℝ ((σ : ℂ) + Complex.I * t)‖ =
       Real.pi ^ (-σ / 2) * ‖Complex.Gamma (((σ : ℂ) + Complex.I * t) / 2)‖ := by
@@ -87,7 +59,6 @@ private lemma norm_Gammaℝ_archLine (σ t : ℝ) :
   congr 2
   simp [neg_div]
 
-/-- `log‖Γ_ℝ(σ + it)‖ = -(σ/2) log π + log‖Γ((σ+it)/2)‖` for `t ≠ 0`. -/
 private lemma log_norm_Gammaℝ_archLine {t : ℝ} (ht : t ≠ 0) (σ : ℝ) :
     Real.log ‖Complex.Gammaℝ ((σ : ℂ) + Complex.I * t)‖ =
       -(σ / 2) * Real.log Real.pi + Real.log ‖Complex.Gamma (((σ : ℂ) + Complex.I * t) / 2)‖ := by
@@ -97,7 +68,6 @@ private lemma log_norm_Gammaℝ_archLine {t : ℝ} (ht : t ≠ 0) (σ : ℝ) :
     Real.log_rpow Real.pi_pos]
   ring
 
-/-- Expansion of the archimedean integrand into a sum of logarithms. -/
 private lemma logNormGammaArchimedean_eq {t : ℝ} (ht : t ≠ 0) (σ : ℝ) :
     logNormGammaArchimedean t σ =
       Real.log (1 / 2) + Real.log ‖(σ : ℂ) + Complex.I * t‖ +
@@ -118,7 +88,6 @@ private lemma logNormGammaArchimedean_eq {t : ℝ} (ht : t ≠ 0) (σ : ℝ) :
     Real.log_mul (mul_ne_zero (by norm_num) hz_ne) hz1_ne,
     Real.log_mul (by norm_num) hz_ne]
 
-/-- Continuity of the complex archimedean factor along the line `σ + it` for `t ≠ 0`. -/
 private lemma continuous_archFactor {t : ℝ} (ht : t ≠ 0) :
     Continuous (fun σ : ℝ ↦ (1 / 2 : ℂ) * (((σ : ℂ) + Complex.I * t) *
       (((σ : ℂ) + Complex.I * t) - 1)) * Complex.Gammaℝ ((σ : ℂ) + Complex.I * t)) := by
@@ -141,7 +110,6 @@ private lemma continuous_archFactor {t : ℝ} (ht : t ≠ 0) :
     exact hcpow.mul hGamma
   exact (continuous_const.mul (hline.mul (hline.sub continuous_const))).mul hG
 
-/-- Continuity of the archimedean integrand `σ ↦ log‖Λ_a(σ+it)‖` for `t ≠ 0`. -/
 lemma continuous_logNormGammaArchimedean {t : ℝ} (ht : t ≠ 0) :
     Continuous (fun σ : ℝ ↦ logNormGammaArchimedean t σ) := by
   rw [continuous_iff_continuousAt]
@@ -153,22 +121,16 @@ lemma continuous_logNormGammaArchimedean {t : ℝ} (ht : t ≠ 0) :
   exact (Real.continuousAt_log (by simpa using hne)).comp
     ((continuous_norm.comp (continuous_archFactor ht)).continuousAt)
 
-/-- The archimedean integrand is interval-integrable on every interval, for `t ≠ 0`. -/
 lemma intervalIntegrable_logNormGammaArchimedean {t : ℝ} (ht : t ≠ 0) (a b : ℝ) :
     IntervalIntegrable (fun σ : ℝ ↦ logNormGammaArchimedean t σ) volume a b :=
   (continuous_logNormGammaArchimedean ht).intervalIntegrable a b
 
-/-- Strip integral as a shifted interval integral: for `a ≤ b` and any shift `s`,
-`∫_{Ioo (a+s) (b+s)} f = ∫ x in a..b, f (x + s)`. -/
 lemma intervalIntegral.Ioo_eq_comp_add_right (f : ℝ → ℝ) {a b s : ℝ} (hab : a ≤ b) :
     (∫ σ in Set.Ioo (a + s) (b + s), f σ) = ∫ x in a..b, f (x + s) := by
   rw [intervalIntegral.integral_comp_add_right f s,
     intervalIntegral.integral_of_le (by linarith : a + s ≤ b + s),
     integral_Ioc_eq_integral_Ioo]
 
-/-- A two-sided Stirling bound on `log‖Γ((σ+it)/2)‖` along the line, on the range
-`1/2 ≤ σ ≤ 1/2 + 2d` covering both width-`d` strips. The divergent `-(π/2)(t/2)` term is present
-on both sides. -/
 private lemma log_norm_Gamma_archLine_bounds {d : ℝ} (hd : 0 < d) :
     ∃ L₁ L₂ : ℝ, ∀ σ : ℝ, 1 / 2 ≤ σ → σ ≤ 1 / 2 + 2 * d → ∀ t : ℝ, 2 ≤ t →
       L₁ + (σ / 2 - 1 / 2) * Real.log (t / 2) - Real.pi / 2 * (t / 2) ≤
@@ -183,7 +145,6 @@ private lemma log_norm_Gamma_archLine_bounds {d : ℝ} (hd : 0 < d) :
   obtain ⟨hlo, hhi⟩ := hbound (σ / 2) (by linarith) (by linarith) (t / 2)
     (by rw [abs_of_pos ht2]; linarith)
   rw [← archLine_div_two σ t, abs_of_pos ht2] at hlo hhi
-  -- taking logs turns `c · (t/2)^{σ/2-1/2} · e^{-(π/2)(t/2)}` into the claimed affine expression
   have hlog : ∀ c : ℝ, 0 < c →
       Real.log (c * (t / 2) ^ (σ / 2 - 1 / 2) * Real.exp (-(Real.pi / 2) * (t / 2)))
         = Real.log c + (σ / 2 - 1 / 2) * Real.log (t / 2) + -(Real.pi / 2) * (t / 2) :=
@@ -198,14 +159,6 @@ private lemma log_norm_Gamma_archLine_bounds {d : ℝ} (hd : 0 < d) :
   rw [hlog c₂ hc₂] at h₂
   exact ⟨by linarith, by linarith⟩
 
-/-! ### The tight archimedean constant via horizontal differentiation
-
-The tight constant `C_a = (d²/2) log 2π + (d/2) log 2 + d²/10⁴` (`≤ 4/5` at `d = 74/100`),
-an order of magnitude below the Stirling-band constant of
-`logNormGammaArchimedean_strip_diff_ge_of`. -/
-
-/-- Horizontal derivative of `log‖Γ((σ+it)/2)‖`: for `t ≠ 0` and `σ > 0`,
-`d/dσ log‖Γ((σ+it)/2)‖ = ½ Re ψ((σ+it)/2)`. -/
 private lemma hasDerivAt_log_norm_Gamma_archLine_half {t : ℝ} (_ht : t ≠ 0) {σ : ℝ} (hσ : 0 < σ) :
     HasDerivAt (fun u : ℝ ↦ Real.log ‖Complex.Gamma (((u : ℂ) + Complex.I * t) / 2)‖)
       (1 / 2 * (Complex.digamma (((σ : ℂ) + Complex.I * t) / 2)).re) σ := by
@@ -215,8 +168,6 @@ private lemma hasDerivAt_log_norm_Gamma_archLine_half {t : ℝ} (_ht : t ≠ 0) 
     rw [Complex.div_ofNat_re, show ((σ : ℂ) + Complex.I * t).re = σ by simp]; linarith
   simpa [Complex.mul_re] using Complex.hasDerivAt_log_norm_Gamma_comp hpath hzpos
 
-/-- Pointwise digamma lower bound on the strip: for `t ≥ 168π` and `1/2 ≤ u ≤ 9/2`,
-`½ Re ψ((u+it)/2) ≥ ½ log(t/2) - 1/10⁴`. -/
 private lemma half_re_digamma_archLine_ge {t : ℝ} (ht : 168 * Real.pi ≤ t)
     {u : ℝ} (hu1 : 1 / 2 ≤ u) (hu2 : u ≤ 9 / 2) :
     1 / 2 * Real.log (t / 2) - 1 / 10000 ≤
@@ -227,7 +178,6 @@ private lemma half_re_digamma_archLine_ge {t : ℝ} (ht : 168 * Real.pi ≤ t)
   set z : ℂ := ((u : ℂ) + Complex.I * t) / 2 with hz
   have hzre : z.re = u / 2 := by rw [hz, Complex.div_ofNat_re]; simp
   have h2z : 2 * z = (u : ℂ) + Complex.I * t := by rw [hz]; ring
-  -- (1) `‖z‖ ≥ t/2`, hence `Re Log z = log‖z‖ ≥ log(t/2)`
   have hnorm_ge : t / 2 ≤ ‖z‖ := by
     have h : t ≤ Real.sqrt (u ^ 2 + t ^ 2) := by
       have := Real.sqrt_le_sqrt (show t ^ 2 ≤ u ^ 2 + t ^ 2 by nlinarith [sq_nonneg u])
@@ -238,7 +188,6 @@ private lemma half_re_digamma_archLine_ge {t : ℝ} (ht : 168 * Real.pi ≤ t)
   have hznpos : 0 < ‖z‖ := by linarith
   have hlogz : Real.log (t / 2) ≤ (Complex.log z).re := by
     rw [Complex.log_re]; exact Real.log_le_log (by linarith) hnorm_ge
-  -- (2) pole term `Re (2z)⁻¹ = u/(u²+t²) ≤ u/t²`
   have hpole_le : ((2 * z)⁻¹).re ≤ u / t ^ 2 := by
     rw [h2z, show ((u : ℂ) + Complex.I * t) = ((u : ℂ) + (t : ℂ) * Complex.I) by ring,
       Complex.inv_re, Complex.normSq_add_mul_I]
@@ -246,7 +195,6 @@ private lemma half_re_digamma_archLine_ge {t : ℝ} (ht : 168 * Real.pi ≤ t)
       Complex.ofReal_im, mul_zero, zero_mul, sub_zero, add_zero]
     gcongr
     nlinarith [sq_nonneg u]
-  -- (3) `Re E ≥ -‖E‖ ≥ -C₀‖z‖⁻² ≥ -3/t²`, `C₀ = 1/12 + 3/(2π²·(1/4)) = 1/12 + 6/π² ≤ 3/4`
   set E : ℂ := Complex.digamma z - Complex.log z + (2 * z)⁻¹ with hE
   have hEbound := Complex.Stirling.norm_digamma_sub_log_le' (a := 1 / 4) (by norm_num) z
     (by rw [hzre]; linarith)
@@ -261,7 +209,6 @@ private lemma half_re_digamma_archLine_ge {t : ℝ} (ht : 168 * Real.pi ≤ t)
           ≤ 3 / 4 * (4 / t ^ 2) := mul_le_mul (by linarith) hzn2_le (by positivity) (by norm_num)
         _ = 3 / t ^ 2 := by ring
     linarith [neg_abs_le E.re, Complex.abs_re_le_norm E, hEbound, h3]
-  -- assemble `Re ψ(z) = Re Log z - Re(2z)⁻¹ + Re E ≥ log(t/2) - (u + 3)/t² ≥ log(t/2) - 1/5000`
   have hψre : (Complex.digamma z).re = (Complex.log z).re - ((2 * z)⁻¹).re + E.re := by
     rw [hE]; simp only [Complex.add_re, Complex.sub_re]; ring
   have htail : u / t ^ 2 + 3 / t ^ 2 ≤ 2 * (1 / 10000) := by
@@ -269,9 +216,6 @@ private lemma half_re_digamma_archLine_ge {t : ℝ} (ht : 168 * Real.pi ≤ t)
     nlinarith [ht504, hu2]
   linarith [hlogz, hpole_le, hEre, hψre, htail]
 
-/-- Tight lower bound on the `Γ` strip difference: for `t ≥ 168π`, `0 < d ≤ 2` and
-`1/2 ≤ σ ≤ 1/2 + d`,
-`log‖Γ((σ+d+it)/2)‖ - log‖Γ((σ+it)/2)‖ ≥ (d/2) log(t/2) - d/10⁴`. -/
 private lemma logNormGamma_half_diff_ge {d : ℝ} (hd : 0 < d) (hd' : d ≤ 2) {t : ℝ}
     (ht : 168 * Real.pi ≤ t) {σ : ℝ} (hσ1 : 1 / 2 ≤ σ) (hσ2 : σ ≤ 1 / 2 + d) :
     (d / 2) * Real.log (t / 2) - d / 10000 ≤
@@ -280,8 +224,6 @@ private lemma logNormGamma_half_diff_ge {d : ℝ} (hd : 0 < d) (hd' : d ≤ 2) {
   have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
   have htne : t ≠ 0 := by nlinarith
   have hσd : σ ≤ σ + d := by linarith
-  -- the derivative `½ Re ψ((u+it)/2)` is `≥ ½ log(t/2) - 10⁻⁴` on the strip `[σ, σ+d] ⊂ (0, 9/2]`,
-  -- so the mean-value inequality gives the claim
   have hderiv : ∀ u ∈ Set.Icc σ (σ + d),
       HasDerivAt (fun v : ℝ ↦ Real.log ‖Complex.Gamma (((v : ℂ) + Complex.I * t) / 2)‖)
         (1 / 2 * (Complex.digamma (((u : ℂ) + Complex.I * t) / 2)).re) u :=
@@ -300,9 +242,6 @@ private lemma logNormGamma_half_diff_ge {d : ℝ} (hd : 0 < d) (hd' : d ≤ 2) {
   push_cast at hmvt ⊢
   nlinarith [hmvt]
 
-/-- Reverse-triangle bounds for the two linear factors of the archimedean function. Along the
-line `s = σ + it`, the `s`-factor log-modulus is nondecreasing under the `d`-shift, and the
-`(s-1)`-factor loses at most `½ log 2`. -/
 lemma logNormGammaArchimedean_line_log_norm_diff_ge {d : ℝ} (hd : 0 < d) (hd' : d ≤ 2)
     {t : ℝ} (ht : 2 ≤ t) {σ : ℝ} (hσ1 : 1 / 2 ≤ σ) (hσ2 : σ ≤ 1 / 2 + d) :
     Real.log ‖(σ : ℂ) + Complex.I * t‖ ≤ Real.log ‖((σ : ℂ) + (d : ℂ)) + Complex.I * t‖ ∧
@@ -312,13 +251,13 @@ lemma logNormGammaArchimedean_line_log_norm_diff_ge {d : ℝ} (hd : 0 < d) (hd' 
   have ht0 : (0 : ℝ) < t := by linarith
   have ht2pos : (0 : ℝ) < t ^ 2 := pow_pos ht0 2
   refine ⟨?_, ?_⟩
-  · -- E1 : log‖(σ+d)+it‖ - log‖σ+it‖ ≥ 0
+  ·
     rw [show ((σ : ℂ) + (d : ℂ)) + Complex.I * t = ((σ + d : ℝ) : ℂ) + Complex.I * t by
         push_cast; ring, norm_ofReal_add_I_mul, norm_ofReal_add_I_mul]
     apply Real.log_le_log (Real.sqrt_pos.2 (by nlinarith [sq_nonneg σ]))
     apply Real.sqrt_le_sqrt
     nlinarith
-  · -- E2 : log‖(σ+d)-1+it‖ - log‖σ-1+it‖ ≥ -(1/2)log2
+  ·
     rw [show ((σ : ℂ) + (d : ℂ)) + Complex.I * t - 1 = ((σ + d - 1 : ℝ) : ℂ) + Complex.I * t by
         push_cast; ring,
       show (σ : ℂ) + Complex.I * t - 1 = ((σ - 1 : ℝ) : ℂ) + Complex.I * t by push_cast; ring,
@@ -336,8 +275,6 @@ lemma logNormGammaArchimedean_line_log_norm_diff_ge {d : ℝ} (hd : 0 < d) (hd' 
     push_cast at hlow hhigh
     nlinarith [hlow, hhigh]
 
-/-- Tight pointwise lower bound for the shifted archimedean integrand difference, with an
-explicit constant; the tight counterpart of `logNormGammaArchimedean_diff_ge`. -/
 lemma logNormGammaArchimedean_diff_ge_tight {d : ℝ} (hd : 0 < d) (hd' : d ≤ 2)
     {t : ℝ} (ht : 168 * Real.pi ≤ t) {σ : ℝ} (hσ1 : 1 / 2 ≤ σ) (hσ2 : σ ≤ 1 / 2 + d) :
     (d / 2) * Real.log (t / 2) - (d / 2) * Real.log Real.pi - 1 / 2 * Real.log 2 - d / 10000 ≤
@@ -348,15 +285,11 @@ lemma logNormGammaArchimedean_diff_ge_tight {d : ℝ} (hd : 0 < d) (hd' : d ≤ 
   rw [logNormGammaArchimedean_eq htne (σ + d), logNormGammaArchimedean_eq htne σ,
     log_norm_Gammaℝ_archLine htne (σ + d), log_norm_Gammaℝ_archLine htne σ]
   push_cast
-  -- E1/E2 : the `s` and `(s-1)` linear-factor log-modulus differences
   obtain ⟨hE1, hE2⟩ := logNormGammaArchimedean_line_log_norm_diff_ge hd hd' ht2 hσ1 hσ2
-  -- E3 : tight Γ difference via FTC
   have hGamma := logNormGamma_half_diff_ge hd hd' ht hσ1 hσ2
   push_cast at hGamma
   nlinarith [hE1, hE2, hGamma]
 
-/-- Pointwise lower bound for the shifted archimedean integrand difference, in terms of any pair
-of Stirling constants `L₁, L₂`. -/
 lemma logNormGammaArchimedean_diff_ge {d : ℝ} (hd : 0 < d) (hd' : d ≤ 2)
     {L₁ L₂ : ℝ}
     (hL : ∀ σ : ℝ, 1 / 2 ≤ σ → σ ≤ 1 / 2 + 2 * d → ∀ t : ℝ, 2 ≤ t →
@@ -368,21 +301,15 @@ lemma logNormGammaArchimedean_diff_ge {d : ℝ} (hd : 0 < d) (hd' : d ≤ 2)
     (d / 2) * Real.log (t / 2) - (d / 2) * Real.log Real.pi - 1 / 2 * Real.log 2 + (L₁ - L₂) ≤
       logNormGammaArchimedean t (σ + d) - logNormGammaArchimedean t σ := by
   have htne : t ≠ 0 := by linarith
-  -- expand both integrands
   rw [logNormGammaArchimedean_eq htne (σ + d), logNormGammaArchimedean_eq htne σ,
     log_norm_Gammaℝ_archLine htne (σ + d), log_norm_Gammaℝ_archLine htne σ]
   push_cast
-  -- E1/E2 : the `s` and `(s-1)` linear-factor log-modulus differences
   obtain ⟨hE1, hE2⟩ := logNormGammaArchimedean_line_log_norm_diff_ge hd hd' ht hσ1 hσ2
-  -- E3 : Gamma part
   obtain ⟨_, hup⟩ := hL σ hσ1 (by linarith) t ht
   obtain ⟨hlo, _⟩ := hL (σ + d) (by linarith) (by linarith) t ht
   push_cast at hlo hup
   nlinarith [hE1, hE2, hlo, hup]
 
-/-- Constant lower bound for the strip difference. If the shifted archimedean integrand
-difference is `≥ G` pointwise on the strip `[1/2, 1/2+d]`, then the strip difference
-`A(½+d) - A(½)` is `≥ d · G`. -/
 private lemma logNormGammaArchimedean_strip_diff_ge_of_pointwise {d G : ℝ} (hd : 1 / 2 < d)
     {t : ℝ} (htne : t ≠ 0)
     (hpt : ∀ σ : ℝ, 1 / 2 ≤ σ → σ ≤ 1 / 2 + d →
@@ -391,7 +318,6 @@ private lemma logNormGammaArchimedean_strip_diff_ge_of_pointwise {d G : ℝ} (hd
       (∫ σ in Set.Ioo (1 / 2 + d) (1 / 2 + 2 * d), logNormGammaArchimedean t σ) -
         ∫ σ in Set.Ioo (1 / 2) (1 / 2 + d), logNormGammaArchimedean t σ := by
   have hab : (1 / 2 : ℝ) ≤ 1 / 2 + d := by linarith
-  -- convert the two strip integrals to interval integrals and shift the first
   have hshift : (∫ σ in Set.Ioo (1 / 2 + d) (1 / 2 + 2 * d), logNormGammaArchimedean t σ) =
       ∫ σ in (1 / 2 : ℝ)..(1 / 2 + d), logNormGammaArchimedean t (σ + d) := by
     rw [show (1 / 2 + 2 * d : ℝ) = (1 / 2 + d) + d by ring]
@@ -401,14 +327,12 @@ private lemma logNormGammaArchimedean_strip_diff_ge_of_pointwise {d G : ℝ} (hd
       ∫ σ in (1 / 2 : ℝ)..(1 / 2 + d), logNormGammaArchimedean t σ := by
     rw [intervalIntegral.integral_of_le hab, ← integral_Ioc_eq_integral_Ioo]
   rw [hshift, h1]
-  -- the integrand difference is interval-integrable
   have hint1 : IntervalIntegrable (fun σ : ℝ ↦ logNormGammaArchimedean t (σ + d)) volume
       (1 / 2) (1 / 2 + d) :=
     ((continuous_logNormGammaArchimedean htne).comp (by fun_prop)).intervalIntegrable _ _
   have hint2 : IntervalIntegrable (fun σ : ℝ ↦ logNormGammaArchimedean t σ) volume
       (1 / 2) (1 / 2 + d) := intervalIntegrable_logNormGammaArchimedean htne _ _
   rw [← intervalIntegral.integral_sub hint1 hint2]
-  -- lower-bound by the constant integral `∫ G = d · G`
   have hmono : (∫ _σ in (1 / 2 : ℝ)..(1 / 2 + d), G) ≤
       ∫ σ in (1 / 2 : ℝ)..(1 / 2 + d), (logNormGammaArchimedean t (σ + d) -
         logNormGammaArchimedean t σ) := by
@@ -419,10 +343,6 @@ private lemma logNormGammaArchimedean_strip_diff_ge_of_pointwise {d G : ℝ} (hd
   rwa [intervalIntegral.integral_const, smul_eq_mul,
     show (1 / 2 + d - 1 / 2 : ℝ) = d by ring] at hmono
 
-/-- Parametric archimedean strip-difference bound. Given any pair of Stirling constants
-`L₁, L₂` realising the two-sided bound on `log‖Γ((σ+it)/2)‖`, the strip difference is bounded
-below by `(d²/2) log t - C` with the explicit
-`C = (d²/2)(log 2 + log π) + (d/2) log 2 + d(L₂ - L₁)`. -/
 theorem logNormGammaArchimedean_strip_diff_ge_of {d L₁ L₂ : ℝ} (hd : 1 / 2 < d) (hd' : d ≤ 2)
     (hL : ∀ σ : ℝ, 1 / 2 ≤ σ → σ ≤ 1 / 2 + 2 * d → ∀ t : ℝ, 2 ≤ t →
       L₁ + (σ / 2 - 1 / 2) * Real.log (t / 2) - Real.pi / 2 * (t / 2) ≤
@@ -439,18 +359,13 @@ theorem logNormGammaArchimedean_strip_diff_ge_of {d L₁ L₂ : ℝ} (hd : 1 / 2
   have ht504 : (504 : ℝ) ≤ t := by nlinarith
   have ht2 : (2 : ℝ) ≤ t := by linarith
   have htne : t ≠ 0 := by linarith
-  -- the pointwise scaffold gives `d · G ≤ A(½+d) - A(½)` with `G` the pointwise diff bound
   have key := logNormGammaArchimedean_strip_diff_ge_of_pointwise hd htne
     (fun σ hσ1 hσ2 ↦ logNormGammaArchimedean_diff_ge (by linarith) hd' hL ht2 hσ1 hσ2)
-  -- algebra: d · G = (d²/2) log t - C
   have hlogt : Real.log (t / 2) = Real.log t - Real.log 2 := by
     rw [Real.log_div htne (by norm_num)]
   rw [hlogt] at key
   nlinarith [key]
 
-/-- Tight archimedean strip-difference bound (`lem:ls_Ca`). The strip difference
-`A(½+d) - A(½)` is bounded below by `(d²/2) log t - C_a` with the explicit
-`C_a = (d²/2)(log 2 + log π) + (d/2) log 2 + d²/10⁴` (`≤ 4/5` at `d = 74/100`). -/
 theorem logNormGammaArchimedean_strip_diff_ge_tight {d : ℝ} (hd : 1 / 2 < d) (hd' : d ≤ 2) :
     ∀ t : ℝ, 168 * Real.pi ≤ t →
       (d ^ 2 / 2) * Real.log t -
@@ -461,7 +376,6 @@ theorem logNormGammaArchimedean_strip_diff_ge_tight {d : ℝ} (hd : 1 / 2 < d) (
   have hpi : (3 : ℝ) < Real.pi := Real.pi_gt_three
   have ht504 : (504 : ℝ) ≤ t := by nlinarith
   have htne : t ≠ 0 := by linarith
-  -- the pointwise scaffold gives `d · G ≤ A(½+d) - A(½)` with `G` the tight pointwise diff bound
   have key := logNormGammaArchimedean_strip_diff_ge_of_pointwise hd htne
     (fun σ hσ1 hσ2 ↦ logNormGammaArchimedean_diff_ge_tight (by linarith) hd' ht hσ1 hσ2)
   have hlogt : Real.log (t / 2) = Real.log t - Real.log 2 := by
@@ -469,9 +383,6 @@ theorem logNormGammaArchimedean_strip_diff_ge_tight {d : ℝ} (hd : 1 / 2 < d) (
   rw [hlogt] at key
   nlinarith [key]
 
-/-- Archimedean strip-difference bound (`lem:ll_arch`). With
-`A(a) := ∫_a^{a+d} log‖½ s(s-1) Γ_ℝ(s)‖ dσ` along `s = σ + it`, there is a `t`-independent
-constant `C` with `A(½+d) - A(½) ≥ (d²/2) log t - C` for all `t ≥ 168π`. -/
 theorem logNormGammaArchimedean_strip_diff_ge {d : ℝ} (hd : 1 / 2 < d) (hd' : d ≤ 2) :
     ∃ C : ℝ, ∀ t : ℝ, 168 * Real.pi ≤ t →
       (d ^ 2 / 2) * Real.log t - C ≤
@@ -479,4 +390,3 @@ theorem logNormGammaArchimedean_strip_diff_ge {d : ℝ} (hd : 1 / 2 < d) (hd' : 
           ∫ σ in Set.Ioo (1 / 2) (1 / 2 + d), logNormGammaArchimedean t σ := by
   obtain ⟨L₁, L₂, hL⟩ := log_norm_Gamma_archLine_bounds (by linarith : (0 : ℝ) < d)
   exact ⟨_, logNormGammaArchimedean_strip_diff_ge_of hd hd' hL⟩
-

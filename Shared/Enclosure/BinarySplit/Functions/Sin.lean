@@ -9,24 +9,13 @@ public import Enclosure.BinarySplit.Basic
 public import Enclosure
 public import Enclosure.BinarySplit.Taylor
 
-/-!
-# `sin` via an even/odd split on the ℕ binary-split engine
-
-`sin(u/v)`'s alternating Taylor sum splits into positive even- and odd-indexed parts,
-recombined by a single subtraction:
-
-`∑_{i<2M} (-1)^i x^{2i+1}/(2i+1)! = E_M − O_M`, where
-`E_M = ∑_{j<M} x^{4j+1}/(4j+1)!` and `O_M = ∑_{j<M} x^{4j+3}/(4j+3)!`.
--/
 @[expose] public section
-
 
 namespace BSN
 open Enclosure
 
 open Finset
 
-/-- `∏_{k<j} (4k+2)(4k+3)(4k+4)(4k+5) = (4j+1)!`. -/
 theorem prod_even_denom (j : ℕ) :
     ∏ k ∈ range j, ((4 * k + 2) * (4 * k + 3) * (4 * k + 4) * (4 * k + 5))
         = (4 * j + 1).factorial := by
@@ -36,7 +25,6 @@ theorem prod_even_denom (j : ℕ) :
     have e : 4 * (n + 1) + 1 = (4 * n + 1) + 4 := by ring
     rw [prod_range_succ, ih, e, factorial_add_four]
 
-/-- `∏_{k<j} (4k+4)(4k+5)(4k+6)(4k+7) · 3! = (4j+3)!`. -/
 theorem prod_odd_denom (j : ℕ) :
     (∏ k ∈ range j, ((4 * k + 4) * (4 * k + 5) * (4 * k + 6) * (4 * k + 7))) * 6 =
       (4 * j + 3).factorial := by
@@ -47,10 +35,6 @@ theorem prod_odd_denom (j : ℕ) :
     rw [prod_range_succ, e, factorial_add_four, ← ih]
     ring
 
-/-! ### Even/odd instantiations and their rational sums -/
-
-/-- Even sub-series running product:
-`∏_{0≤k≤i}(sinEvenP u/sinEvenQ v) = (u/v)^(4(i+1)) / (4(i+1)+1)!` (combined `u^…/v^…` form). -/
 theorem sinEven_fold_term (u v i : ℕ) (hv : v ≠ 0) :
     ∏ k ∈ Finset.Ico 0 (i + 1), ((sinEvenP u k : ℚ) / (sinEvenQ v k))
       = (u : ℚ) ^ (4 * (i + 1)) / ((v : ℚ) ^ (4 * (i + 1)) * (4 * (i + 1) + 1).factorial) := by
@@ -72,7 +56,6 @@ theorem sinEven_fold_term (u v i : ℕ) (hv : v ≠ 0) :
   push_cast
   rw [← pow_mul]
 
-/-- Even sub-series value: `u·(Qe+Te)/(v·Qe)` is the even sub-series partial sum. -/
 theorem sinEven_value (u v M T Q P : ℕ) (hv : v ≠ 0) (hM : 1 ≤ M)
     (h : (T, Q, P) = binarySplit (sinEvenP u) (sinEvenQ v) 0 (M - 1)) :
     ((u : ℚ) * (Q + T) / (v * Q))
@@ -99,8 +82,6 @@ theorem sinEven_value (u v M T Q P : ℕ) (hv : v ≠ 0) (hM : 1 ≤ M)
   field_simp
   ring
 
-/-- Odd sub-series running product:
-`∏_{0≤k≤i}(sinOddP u/sinOddQ v) = 6·u^(4(i+1)) / (v^(4(i+1))·(4(i+1)+3)!)`. -/
 theorem sinOdd_fold_term (u v i : ℕ) (hv : v ≠ 0) :
     ∏ k ∈ Finset.Ico 0 (i + 1), ((sinOddP u k : ℚ) / (sinOddQ v k))
       = 6 * (u : ℚ) ^ (4 * (i + 1)) / ((v : ℚ) ^ (4 * (i + 1)) * (4 * (i + 1) + 3).factorial) := by
@@ -126,7 +107,6 @@ theorem sinOdd_fold_term (u v i : ℕ) (hv : v ≠ 0) :
   push_cast
   rw [← pow_mul]
 
-/-- Odd sub-series value: `u³·(Qo+To)/(6·v³·Qo)` is the odd sub-series partial sum. -/
 theorem sinOdd_value (u v M T Q P : ℕ) (hv : v ≠ 0) (hM : 1 ≤ M)
     (h : (T, Q, P) = binarySplit (sinOddP u) (sinOddQ v) 0 (M - 1)) :
     ((u : ℚ) ^ 3 * (Q + T) / (6 * v ^ 3 * Q))
@@ -155,8 +135,6 @@ theorem sinOdd_value (u v M T Q P : ℕ) (hv : v ≠ 0) (hM : 1 ≤ M)
   field_simp
   ring
 
-/-- Enclosure for `sin(u/v)` via binary splitting. `sin = E − O` from two `binarySplit`
-certificates; even `u(Qe+Te)/(v·Qe)`, odd `u³(Qo+To)/(6v³·Qo)`; signed centre `±cn/Q`. -/
 theorem sin_dyadic_bound (u v M Mm Q D Te Qe Pe To Qo Po : ℕ) (neg : Bool) (cn : ℕ)
     (hu : u.blt (((Nat.mul 2 (Nat.mul 2 M)).add 2).mul v))
     (hu2 : (Nat.mul 2 (u.pow 2)).ble ((((Nat.mul 2 (Nat.mul 2 M)).add 2).pow 2).mul (v.pow 2)))
@@ -182,9 +160,6 @@ theorem sin_dyadic_bound (u v M Mm Q D Te Qe Pe To Qo Po : ℕ) (neg : Bool) (cn
     lia
   subst hMm'
   have hMpos : 1 ≤ M := Nat.le_of_ble_eq_true hM
-  -- `v · Qe · sinEvenQ v (M-1) = v^(4M+1)·(4M+1)!`: the even split's denominator times its next
-  -- leaf is `∏_{k<M} sinEvenQ v k = v^(4M)·(4M+1)!`, and the leading `u/v` factor contributes one
-  -- more `v`.
   have hbridge : v * (Qe * sinEvenQ v (M - 1))
       = v ^ (2 * (2 * M) + 1) * (2 * (2 * M) + 1).factorial := by
     have hQeprod : Qe = ∏ k ∈ Finset.range (M - 1), sinEvenQ v k := by
@@ -251,11 +226,6 @@ theorem sin_dyadic_bound (u v M Mm Q D Te Qe Pe To Qo Po : ℕ) (neg : Bool) (cn
     rw [div_pow, ← mul_div_assoc, div_le_iff₀ (by positivity)]
     exact_mod_cast hu2)
 
-/-! ### Sign-specialized rounding conditions
-
-Variants of `sin_dyadic_bound` with the centre sign baked in as plain `ℕ` comparisons. -/
-
-/-- `sin_dyadic_bound` with the centre sign `false` (nonnegative value) baked in. -/
 theorem sin_dyadic_bound_f
     (v : ℕ) (hv : Nat.ble 1 v) (Q D : ℕ) (hD : Nat.ble 1 D) (hQ : (Nat.mul 2 D).ble Q) (M : ℕ)
     (hM : Nat.ble 1 M) (Mm : ℕ) (hMm : (Mm.succ).beq M) (Qe : ℕ) (hQe : Nat.ble 1 Qe) (Qo : ℕ)
@@ -277,7 +247,6 @@ theorem sin_dyadic_bound_f
   sin_dyadic_bound u v M Mm Q D Te Qe Pe To Qo Po false cn hu hu2 hQe hQo hD hv hM hMm
     heven hodd htail (roundLo_false hr1) (roundHi_false hr2) hQ
 
-/-- `sin_dyadic_bound` with the centre sign `true` (negative value) baked in. -/
 theorem sin_dyadic_bound_t (u v M Mm Q D Te Qe Pe To Qo Po cn : ℕ)
     (hu : u.blt (((Nat.mul 2 (Nat.mul 2 M)).add 2).mul v))
     (hu2 : (Nat.mul 2 (u.pow 2)).ble ((((Nat.mul 2 (Nat.mul 2 M)).add 2).pow 2).mul (v.pow 2)))
@@ -300,7 +269,6 @@ theorem sin_dyadic_bound_t (u v M Mm Q D Te Qe Pe To Qo Po cn : ℕ)
   sin_dyadic_bound u v M Mm Q D Te Qe Pe To Qo Po true cn hu hu2 hQe hQo hD hv hM hMm
     heven hodd htail (roundLo_true hr1) (roundHi_true hr2) hQ
 
-/-- An enclosure of `sin(u/v)` with its sign flag flipped encloses `sin(−u/v)`. -/
 theorem sin_neg_of_bound (u v : ℕ) (neg : Bool) (cn cd rn rd : ℕ)
     (hpos : Real.IsNear (Real.sin ((u : ℝ) / v)) neg cn cd rn rd) :
     Real.IsNear (Real.sin ((-(u : ℝ)) / v)) (!neg) cn cd rn rd := by

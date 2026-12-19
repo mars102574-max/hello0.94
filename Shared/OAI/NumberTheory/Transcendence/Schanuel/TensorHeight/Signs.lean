@@ -12,8 +12,6 @@ open Tensor
 
 variable {S X Y : Type} [Fintype X] [Fintype Y]
 
-/-- Span the constant-one tensor by `n` pure integral tensors,
-each contracting on a given stack. -/
 def SignExpansion (L : Layout S X) (n : ℕ) : Prop :=
   ∀ (I : Type) [Fintype I] (f : I → X → ℂ),
     ∃ c : Fin n → ℤ, ∃ d : Fin n → X → ℤ,
@@ -104,7 +102,6 @@ theorem tint_atom (s : S) (n) (h : Fintype.card X < 2 ^ n) :
 
 variable {L : Layout S X} {M : Layout S Y}
 
-/-- Sequential tinting. -/
 theorem SignExpansion.prod {a b} (h : SignExpansion L a) (k : SignExpansion M b) :
     SignExpansion (L.prod M) (b * a) := by
   intro I _ f
@@ -180,8 +177,6 @@ theorem tint [Fintype S] [Nonempty X] (L : Layout S X) (n) (h : Fintype.card X <
 
 variable {K : Type} [Field K] [Fintype S]
 
-/-- Decompose the power of a pure tensor into polynomially many pure
-indicator tensors. -/
 theorem mask_pow {m : X → K} (hm : L.Pure m) (n : ℕ) :
     ∃ (B : Type) (_ : Fintype B), Fintype.card B ≤ (n+1) ^ Fintype.card X ∧
     ∃ c : B → K, ∃ mask : B → (Fin n → X) → ℤ,
@@ -196,8 +191,6 @@ theorem mask_pow {m : X → K} (hm : L.Pure m) (n : ℕ) :
     simp_rw [h]
     rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
       Finset.prod_comm]
-  -- Mask out each possible tuple `g z`. These are determined by histograms
-  -- (as in Tensor/Dual/Symmetric).
   let B : Type := Set.range g
   let := Fintype.ofFinite B
   let hit (z) : B := ⟨g z, z, rfl⟩
@@ -243,14 +236,6 @@ private theorem tint_pow [Nonempty X] (L : Layout S X) (n : ℕ) :
       rw [← Nat.succ_le_iff, Nat.succ_eq_add_one, add_comm _ 1, add_comm n 1]
       exact_mod_cast one_add_mul_le_pow (a := (n : ℤ)) (by omega) (Fintype.card X)
 
-/-- Decompose a restriction kernel at a power into a linear combination
-of few digit kernels benign on a given stack: Frobenius cost at most
-square root of **output** dimension.
-
-First mask (decompose the kernel power, before applied to anything,
-as a combination of pure indicator masks). Then tint with respect to
-the masked input, stacked also over all output coordinates.
--/
 theorem benign_power [Nonempty X] {m : X × Y → K}
     (hm : (L.prod M).Pure m) (n : ℕ) (f : I → (Fin n → X) → ℂ) :
     ∃ (J : Type) (_ : Fintype J),

@@ -1,31 +1,5 @@
 import Opt.Stage3BandlimitedEndToEnd
 
-/-!
-# Stage-2 Closed Single-Window End-to-End Demo (`Opt/Stage2ClosedWindowDemo.lean`)
-
-Provides 100% closed single-window Stage-2 certificates combining:
-- `ValidWideZeroList lo hi boxes` (verified zero count matching Turing / `WindowTuring` bounds,
-  exact equality `ZetaWindow.count lo hi = boxes.length` with zero missing zeros, strictly ordered
-  isolated boxes, simple zeros on `Re(s) = 1/2`),
-- `MidErrBand.Good` and `checkMidErrBandRows` band summaries, plugged directly into
-  `Stage3BandlimitedEndToEnd.gvMidErrConstWeighted_grouped_sound` (plus lossless Q20 → Q80
-  rescaling via `wideBoxOfRat_scalePair`),
-- 1-to-1 strict nesting inside the pure-`Init` OS-FFT window `BenchOSFFT_1146.cert`, and
-- O(1) tail critical-line discharge via OpenAI Family 384 (`OAIRHBridge.criticalLineOn_of_OAI_RH`).
-
-Instantiated concretely on TWO real windows:
-1. **Window 1 — `(1146, 1165]` (`16` real zeros, Q20 `width = 3·2⁻²⁰ ≈ 2.86 × 10⁻⁶`)**:
-   production-tight `gvMidErrConstWeighted ≤ 3778 / 2³⁰ ≈ 3.52 × 10⁻⁶` at `H = 3.15 × 10¹⁰`,
-   `x ≤ 10¹⁹`, plus lossless Q80 (`s = 2⁶⁰`) rescaling.
-2. **Window 2 — Full 64-unit OS-FFT window `(1146, 1210]` (`54` real zeros, `den = 64`)**:
-   all `54` real zeros certified in 1 shot via `FastRS.checkOneShotTableRS`, strictly nested 1-to-1
-   inside all `54` intervals of `BenchOSFFT_1146.cert`, matching Turing bounds `768 ≤ N(1146)` and
-   `count 0 1210 ≤ 822`, with `MidErrBand.Good`, `gvMidErrConstWeighted_grouped_sound`, and glued
-   prefix `ValidWideZeroList 0 1210` (`822` zeros total).
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`, ZERO warnings.
--/
-
 namespace Buthe.Opt.Stage2ClosedWindowDemo
 
 open Complex Real Buthe Buthe.StageTwo Buthe.StageTwo.ZetaWindow
@@ -37,8 +11,6 @@ open Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedWeighted
 open Buthe.Opt.Stage3BandlimitedKernel Buthe.Opt.Stage3BandlimitedEndToEnd
 
 set_option maxRecDepth 262144
-
-/-! ### 1. Exact Zero-Count Equality, Lossless Band Rescaling & Generic Closed-Window Combinator -/
 
 private lemma analyticOrderAt_zeta_ne_top_demo {z : ℂ} (hz1 : z ≠ 1) :
     analyticOrderAt riemannZeta z ≠ ⊤ := by
@@ -54,8 +26,6 @@ private lemma analyticOrderAt_zeta_ne_top_demo {z : ℂ} (hz1 : z ≠ 1) :
     riemannZeta_ne_zero_of_one_le_re (by norm_num)
   exact fun h => hz2 (analyticOrderAt_eq_top.mp h).self_of_nhds
 
-/-- Any `ValidWideZeroList lo hi boxes` whose boxes all have multiplicity `1` has exact zero count
-    `ZetaWindow.count lo hi = boxes.length` (zero missing zeros, zero extra boxes). -/
 theorem count_eq_length_of_validWideZeroList_simple {lo hi : ℕ} {boxes : List Buthe.ZeroBox}
     (hval : ValidWideZeroList lo hi boxes)
     (hmult : ∀ b ∈ boxes, b.multiplicity = 1) :
@@ -112,7 +82,6 @@ theorem count_eq_length_of_validWideZeroList_simple {lo hi : ℕ} {boxes : List 
       exact (huniq z ⟨hzb, hcon⟩).symm
   rw [← hcard, Finset.card_fin]
 
-/-- Lossless integer rescaling of a `MidErrBand` by factor `s` (e.g. `s = 2⁶⁰` for Q20 → Q80). -/
 def scaleBand (s : ℕ) (b : MidErrBand) : MidErrBand where
   base := b.base * s
   width := b.width * s
@@ -142,10 +111,6 @@ theorem scaleBand_virtualBox (s : ℕ) (b : MidErrBand) :
   simp only [MidErrBand.virtualBox, scaleBand, scalePair, Prod.mk.injEq, true_and]
   ring
 
-/-- **Generic Closed Single-Window Stage-2 Theorem**:
-    Combines 1-shot bracket geometry, critical-line zero witnesses, a Turing count upper bound,
-    `checkMidErrBandRows`, `checkGVMidErrWeightedRatQ30`, and OAI Family 384 RH into a complete
-    Stage-2 window ready to plug into `Stage3BandlimitedEndToEnd.gvMidErrConstWeighted_grouped_sound`. -/
 theorem closedStage2Window_of_oneShot_with_band
     {lo hi den H tMaxNum limQ30 : ℕ} {Tmax : ℝ} {band : MidErrBand}
     (hden : 0 < den) (hH : 0 < H) (hT0 : 0 ≤ Tmax) (hTle : Tmax ≤ (tMaxNum : ℝ))
@@ -175,10 +140,6 @@ theorem closedStage2Window_of_oneShot_with_band
     (bs := [band]) (fun b hb => by simpa [List.mem_singleton.mp hb] using hGood) hMid
   exact ⟨hVW, hEq, hGood, hErr, criticalLineOn_of_OAI_RH hi tailHeight⟩
 
-/-! ### 2. Concrete Closed Window 1: Production-Tight Q20 `(1146, 1165]` (`16` Zeros) + Q80 Rescaling -/
-
-/-- Height-band summary wrapping all `16` production-tight Q20 zero brackets (`width = 3·2⁻²⁰`)
-    on `(1146, 1165]` (`OneShotZeroBracket.oneShotBracketsQ20`). -/
 def bandQ20_1146_1165 : MidErrBand where
   base := 1146 * 2 ^ 20
   width := 3
@@ -198,11 +159,6 @@ private lemma log_1e19_bounds :
     0 ≤ Real.log ((10 ^ 19 : ℕ) : ℝ) ∧ Real.log ((10 ^ 19 : ℕ) : ℝ) ≤ ((44 : ℕ) : ℝ) :=
   ⟨Real.log_nonneg (by norm_num), log_1e19_le_gv_tHi.trans (by norm_num)⟩
 
-/-- **Closed Single-Window Stage-2 Theorem on `(1146, 1165]` (`16` Real Zeros, Q20 `width = 3·2⁻²⁰`)**:
-    Proves `ValidWideZeroList 1146 1165`, exact count `ZetaWindow.count 1146 1165 = 16`,
-    `MidErrBand.Good (2^20)`, grouped midpoint error `≤ 3778 / 2³⁰ ≈ 3.52 × 10⁻⁶` at
-    `H = 3.15 × 10¹⁰, x ≤ 10¹⁹` via `gvMidErrConstWeighted_grouped_sound`, 1-to-1 strict nesting
-    inside `BenchOSFFT_1146.cert`, and OAI Family 384 tail `CriticalLineOn 1165 31500000000`. -/
 theorem closedWindow_1146_1165_Q20 :
     ValidWideZeroList 1146 1165 (bandQ20_1146_1165.rows.map (wideBoxOfRat (2 ^ 20))) ∧
     ZetaWindow.count (1146 : ℝ) (1165 : ℝ) = 16 ∧
@@ -226,7 +182,6 @@ theorem closedWindow_1146_1165_Q20 :
     bandQ20_1146_1165_mid_ok
   exact ⟨hOne.1, hCnt, hGood, hErr, hOne.2.1, criticalLineOn_of_OAI_RH 1165 31500000000⟩
 
-/-- Lossless Q80 rescaling (`s = 2⁶⁰`, `den = 2⁸⁰`) of `bandQ20_1146_1165` via `wideBoxOfRat_scalePair`. -/
 def bandQ80_1146_1165 : MidErrBand :=
   scaleBand (2 ^ 60) bandQ20_1146_1165
 
@@ -247,10 +202,6 @@ theorem closedWindow_1146_1165_Q80_scaled :
   rw [hBoxes]
   exact ⟨closedWindow_1146_1165_Q20.1, hGood, hErr⟩
 
-/-! ### 3. Concrete Closed Window 2: `(1165, 1210]` (`38` Zeros) & Full 64-Unit `(1146, 1210]` (`54` Zeros) -/
-
-/-- The `38` real zeta zeros in `(1165, 1210]` at `den = 64`, uniform width `6 / 64 = 3 / 32`,
-    strictly nested 1-to-1 inside pairs `16..53` of `BenchOSFFT_1146.cert`. -/
 def brackets38_1165_1210 : List (Nat × Nat) := [
   (74574, 74580), (74681, 74687), (74755, 74761), (74858, 74864), (74907, 74913), (75013, 75019),
   (75089, 75095), (75148, 75154), (75211, 75217), (75302, 75308), (75332, 75338), (75498, 75504),
@@ -267,7 +218,6 @@ def band64_1165_1210 : MidErrBand where
   count := 38
   rows := brackets38_1165_1210
 
-/-- Unified 2-band Q20 summary for the full 64-unit window `(1146, 1210]` (`16 + 38 = 54` zeros). -/
 def bands2_1146_1210_Q20 : List MidErrBand :=
   [bandQ20_1146_1165, scaleBand (2 ^ 14) band64_1165_1210]
 
@@ -298,10 +248,6 @@ private theorem bands2_1146_1210_Q20_mid_ok :
       (bands2_1146_1210_Q20.map MidErrBand.virtualBox) = true := by
   decide +kernel
 
-/-- **Closed Single-Window Stage-2 Theorem on `(1165, 1210]` (`38` Real Zeros, `FastRS` 1-Shot)**:
-    Proves `ValidWideZeroList 1165 1210`, exact count `ZetaWindow.count 1165 1210 = 38`,
-    `band64_1165_1210.Good 64`, `gvMidErrConstWeighted_grouped_sound` at `H = 3.15 × 10¹⁰`,
-    and 1-to-1 strict nesting inside pairs `16..53` of `BenchOSFFT_1146.cert`. -/
 theorem closedWindow_1165_1210_RS64 :
     ValidWideZeroList 1165 1210 (band64_1165_1210.rows.map (wideBoxOfRat 64)) ∧
     ZetaWindow.count (1165 : ℝ) (1210 : ℝ) = 38 ∧
@@ -363,10 +309,6 @@ theorem closedWindow_1165_1210_RS64 :
     rw [hcast, hcast] at hi
     exact ⟨hi.1, hi.2.2⟩
 
-/-- **Closed Full 64-Unit OS-FFT Window `(1146, 1210]` (`54` Real Zeros, Unified 2-Band Q20)**:
-    Glues `bandQ20_1146_1165` (`16` zeros) + `scaleBand (2^14) band64_1165_1210` (`38` zeros)
-    into `ValidWideZeroList 1146 1210`, `ZetaWindow.count 1146 1210 = 54`, multi-band
-    `MidErrBand.Good (2^20)`, `gvMidErrConstWeighted_grouped_sound`, and OAI RH tail! -/
 theorem closedWindow_1146_1210_full54 :
     ValidWideZeroList 1146 1210
         ((bands2_1146_1210_Q20.flatMap MidErrBand.rows).map (wideBoxOfRat (2 ^ 20))) ∧
@@ -420,9 +362,6 @@ theorem closedWindow_1146_1210_full54 :
     hGoodAll bands2_1146_1210_Q20_mid_ok
   exact ⟨hVW, hCnt, hGoodAll, hErr, criticalLineOn_of_OAI_RH 1210 31500000000⟩
 
-/-- **End-to-End Glued `ValidWideZeroList 0 1210` (`822` Real Zeros)**:
-    Glues `Prefix1184` on `(0, 1146]` (`768` Q80 boxes) with the closed 2-band window
-    `bands2_1146_1210_Q20` on `(1146, 1210]` (`54` boxes) across the exact seam `1146`. -/
 theorem glued_0_1210_validWideZeroList :
     ValidWideZeroList 0 1210
       (boxesThrough 1146 (First800Rows.boxes.map simpleBox) ++

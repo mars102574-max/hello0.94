@@ -2,30 +2,10 @@ module
 
 public import Mathlib.LinearAlgebra.Lagrange
 
-/-!
-# Interpolation with one common index
-
-The algebraic part of the catalyst interpolation step in Chapter 11
-of the ERH manuscript. The site receiving the values `zᵢ+c wᵢ` and
-the shared index `c` emits (after summing over `c`) the tuple of labels
-encoding `wᵢ`, via a local linear map with the matrix entries below.
-
-Equivalently to interpolating the top coefficient, we extrapolate at
-0 from the nodes `c⁻¹` (after combining the two Vandermonde maps).
--/
-
 open Finset Polynomial
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction
 
-/-- Recover any tuple of labels encoded injectively in the field via `f`.
-Sufficiently many nonzero choices for the *shared* scalar suffice,
-uniformly in all translates `z`.
-
-The local matrix using this kernel has input basis labels for `c` and the
-tuple of values `zᵢ+c f(aᵢ)` (ranging over a suitable finite set in applications).
-It has output basis labels `b`.
--/
 public theorem exists_decoder {F I A D : Type*} [Field F] [Finite I] [Finite A]
     [Fintype D] [DecidableEq (I → A)] {f : A → F} (hf : Function.Injective f)
     {s : D → F} (hs : Function.Injective s) (hs0 : ∀ d, s d ≠ 0)

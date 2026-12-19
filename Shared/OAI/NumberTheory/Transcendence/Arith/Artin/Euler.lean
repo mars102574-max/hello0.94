@@ -5,15 +5,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Local.Pointed
 public import OAI.NumberTheory.Transcendence.Arith.Place.Below
 public import Mathlib.LinearAlgebra.Charpoly.Basic
 
-/-!
-# Euler polynomials of Artin representations
-
-Reverse characteristic polynomial of arithmetic Frobenius acting on
-invariants under inertia. And the local ranks used in P5.
-See `Local.Pointed` for the choices; independence proved elsewhere.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -33,7 +24,6 @@ theorem mem_invariants {x : A.V} :
     x ∈ A.invariants U ↔ ∀ g ∈ U, A.ρ g x = x :=
   ⟨fun h g hg => h ⟨g,hg⟩, fun h g => h g g.prop⟩
 
-/-- Action on U-invariants. -/
 def onInvariants (g : G) (hg : g ∈ Subgroup.normalizer U) :
     Module.End k (A.invariants U) :=
   (A.ρ g).restrict (by
@@ -46,7 +36,6 @@ def onInvariants (g : G) (hg : g ∈ Subgroup.normalizer U) :
       _ = A.ρ (g * (g⁻¹ * u * g)) x := by simp [← mul_assoc]
       _ = _ := by rw [map_mul, Module.End.mul_apply, hx _ huv])
 
-/-- det(1-Xg | U-invariants). -/
 def eulerWith (g : G) (hg : g ∈ Subgroup.normalizer U) : Polynomial k :=
   (A.onInvariants U g hg).charpoly.reverse
 
@@ -62,7 +51,6 @@ def localPoly : Polynomial k :=
 def localRank : ℕ :=
   Module.finrank k (A.invariants (decompGroup v))
 
-/-- Gross's r: sum of dimensions of decomposition-group invariants at p. -/
 def r (p : ℕ) : ℕ := ∑ w ∈ pPlaces K p, A.localRank w
 
 end Artin

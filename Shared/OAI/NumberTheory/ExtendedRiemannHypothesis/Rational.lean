@@ -3,25 +3,18 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
 public import Mathlib.NumberTheory.LSeries.Nonvanishing
 
-/-! # The rational specialization of the Dedekind critical-line theorem -/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
 open NumberField
 
-/-- The pole-removed Dedekind zeta function of every number field is entire,
-has nonzero value at one and satisfies the extended Riemann hypothesis.
-The right half-plane equality determines the entire function uniquely. -/
 def CriticalLine : Prop :=
   ∀ (K : Type) [Field K] [NumberField K],
     ∃ g : ℂ → ℂ, Differentiable ℂ g ∧ g 1 ≠ 0 ∧
       (∀ s : ℂ, 1 < s.re → g s = (s - 1) * NumberField.dedekindZeta K s) ∧
       (∀ s : ℂ, 0 < s.re → s.re < 1 → g s = 0 → s.re = 1 / 2)
 
-
-/-- One ideal of each norm (including the zero ideal of norm zero). -/
 theorem cardinality_ideals_rat (n : ℕ) :
     Nat.card {I : Ideal (𝓞 ℚ) // I.absNorm = n} = 1 := by
   let A : Ideal (𝓞 ℚ) := Ideal.span {↑n}
@@ -47,8 +40,6 @@ theorem dedekindZeta_rat (hs : 1 < s.re) :
   simp only [cardinality_ideals_rat, Nat.cast_one]
   rfl
 
-/-- For ℚ the meromorphic continuation is the Riemann zeta function
-(excluding the value convention at the pole). -/
 theorem IsContinuation.meromorphicZeta_eq_riemannZeta {g : ℂ → ℂ}
     (hg : IsContinuation ℚ g) (hs : s ≠ 1) :
     meromorphicZeta g s = riemannZeta s := by
@@ -59,7 +50,6 @@ theorem IsContinuation.meromorphicZeta_eq_riemannZeta {g : ℂ → ℂ}
       mul_inv_cancel_left₀ (sub_ne_zero.mpr hz')]
   rw [heq, meromorphicZeta, riemannZeta_eq_inv_sub_mul hs, div_eq_mul_inv, mul_comm]
 
-/-- Every nontrivial zero lies in the open strip. -/
 theorem nontrivial_zero_in_strip (hz : riemannZeta s = 0)
     (hnt : ¬ ∃ n : ℕ, s = -2 * (n + 1)) : 0 < s.re ∧ s.re < 1 := by
   have hlt : s.re < 1 :=
@@ -80,8 +70,6 @@ theorem nontrivial_zero_in_strip (hz : riemannZeta s = 0)
   rw [riemannZeta_def_of_ne_zero hone, completedRiemannZeta_one_sub,
     hz.resolve_right hGamma, zero_div]
 
-
-/-- The critical-line assertion implies Mathlib's RH statement. -/
 theorem CriticalLine.riemannHypothesis (h : CriticalLine) : RiemannHypothesis := by
   obtain ⟨g, hg, hg1, hgeq, hgz⟩ := h ℚ
   have hcont : IsContinuation ℚ g := ⟨hg, hg1, hgeq⟩

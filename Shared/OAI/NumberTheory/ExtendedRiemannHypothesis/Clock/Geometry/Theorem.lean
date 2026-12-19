@@ -6,13 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Geometry.Peel
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Geometry.Transfer
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Seed.EndpointStable
 
-/-!
-# Clock geometry theorem
-
-For any clock pitch (the input geometry of one job), we provide a timed fan,
-end bins, Peel profile, and speed control for tag propagation.
--/
-
 public section
 
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
@@ -32,7 +25,6 @@ private theorem or_tiny {D : ℝ} {U : Cell} {region : Plane → Prop} {P : Mome
   h.mono fun x hx ↦ or_iff_not_imp_left.mpr fun h' ↦
     (wall x h').trans (hx.trans (by norm_num))
 
-/-- For each pitch there is a fan providing both Peel geometry and speed control. -/
 theorem exists_geometry (j : Pitch p) :
     ∃ (n : ℕ) (fan : Fan n) (time : Bin n → ℝ) (ends : Finset (Bin n)),
       (Fintype.card (Bin n) : ℝ) ≤ Real.exp ((p.B : ℝ) ^ 4) ∧

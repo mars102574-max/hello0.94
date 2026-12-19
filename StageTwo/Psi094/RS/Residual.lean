@@ -1,10 +1,6 @@
 import Psi094.RS.Compare
 import Psi094.RS.Check
 
-/-! The inequalities hold simultaneously on the entire interval.
-The radius calculation controls the rational residual. The second
-allowance accounts for the use of the exact circular constant and
-the untruncated sinc derivatives in the same expression. -/
 namespace Psi094.RS.Test
 open Real Poly
 noncomputable section
@@ -58,4 +54,3 @@ theorem residual3 (h : |z| ≤ 1) :
 #print axioms residual3
 end
 end Psi094.RS.Test
-

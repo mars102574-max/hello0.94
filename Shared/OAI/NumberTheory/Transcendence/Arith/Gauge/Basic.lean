@@ -3,9 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Gauge.Defs
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Algebra.Order.Ring.IsNonarchimedean
-/-!
-# Basic gauge calculus
--/
 
 @[expose] public section
 noncomputable section
@@ -19,8 +16,6 @@ open scoped Classical TensorProduct
 variable {P K : Type*} [Field K] [System P K]
 variable {V W : Type*} [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]
 variable {ι : Type*}
-
-/-! ## Archimedean losses -/
 
 lemma arch_eq {v : P} (h : IsArch v) (c : ℝ) : arch v c = c := ite_eq_left h
 
@@ -46,8 +41,6 @@ lemma arch_const_mul (v : P) (a b : ℝ) : arch v (a * b) = a * arch v b := by
 
 lemma arch_nonneg (v : P) {a : ℝ} (h : 0 ≤ a) : 0 ≤ arch v a :=
   (arch_zero _).symm.trans_le (arch_mono v h)
-
-/-! ## Light functions -/
 
 export Laws (light_arch light_log mean_mono mean_arch mean_mul mean_add product_formula)
 
@@ -106,7 +99,6 @@ lemma mean_sub (hf : Light f) (hg : Light g) :
 
 end
 
-/-- Handy packaging. -/
 structure HasMean (f : P → ℝ) (m : ℝ) : Prop where
   light : Light f
   eq : mean f = m
@@ -173,8 +165,6 @@ lemma exists_light_bound [Finite ι] {f : ι → P → ℝ}
     (fun _ _ => abs_nonneg _) (Finset.mem_univ i))
 
 end
-
-/-! ## Local seminorms -/
 
 theorem isSeminorm_abv (v : P) : IsSeminorm v (abv v) where
   nonneg := (abv v).nonneg
@@ -258,8 +248,6 @@ theorem isSeminorm_iSup {g : ι → V → ℝ} (hg : ∀ i, IsSeminorm v (g i))
     exact iSup_congr (fun i => (hg i).smul a x)
   · exact fun i => ((hg i).nonarch hv x y).trans (max_le_max (le_ciSup (hb x) i) (le_ciSup (hb y) i))
 
-/-! ## Local gauges -/
-
 namespace IsGauge
 
 variable {g : V → ℝ} (hg : IsGauge v g)
@@ -311,8 +299,6 @@ theorem scale {c : ℝ} (hc : 0 < c) : IsGauge v (fun x => c * g x) :=
   hg.of_le (hg.toIsSeminorm.scale hc.le) (c⁻¹) (fun _ => (inv_mul_cancel_left₀ hc.ne' _).symm.le)
 
 end IsGauge
-
-/-! ## Global gauges -/
 
 namespace Good
 
@@ -419,8 +405,6 @@ theorem neg_le_height {x : V} {a : K} (ha : a ≠ 0)
     rw [exp_add]; exact mul_le_mul_of_nonneg_left (le_exp_log _) (exp_pos _).le))
 
 end Good
-
-/-! ## Sup and test gauges -/
 
 theorem isGauge_abv (v : P) : IsGauge v (abv v) where
   toIsSeminorm := isSeminorm_abv v
@@ -539,8 +523,6 @@ theorem height_sup_nonneg [Laws P] [Finite ι] (x : ι → K) :
 theorem height_test_nonneg [Laws P] [Finite ι] (f : V →ₗ[K] (ι → K)) (x : V) :
     0 ≤ height (fun v : P => test v f) x :=
   height_sup_nonneg (f x)
-
-/-! ## Estimates via a basis -/
 
 theorem isGauge_repr [Finite ι] (v : P) (b : Basis ι K V) :
     IsGauge v (fun x => sup v (b.repr x)) := by

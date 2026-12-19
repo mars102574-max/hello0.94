@@ -7,21 +7,11 @@ module
 
 public import Enclosure.BinarySplit.Functions.Log
 
-/-!
-# High-precision `log 2` via a Machin-like decomposition
-
-`log 2 = 7·log(16/15) + 5·log(25/24) + 3·log(81/80)`, each factor a `log((k+1)/k)` certified
-by `log_dyadic_bound`, combined with weights `7, 5, 3`.
--/
 @[expose] public section
-
 
 namespace BSN
 open Enclosure
 
-/-- Machin combiner for `log 2`: from enclosures (denominator `Q`, precision `1/D`) of the three
-factors `log(32/30)`, `log(50/48)`, `log(162/160)`, conclude `log 2` at precision `1/E` when
-`15·E ≤ D`, centre `P = 7p₁ + 5p₂ + 3p₃`. -/
 theorem log2_combine (p₁ p₂ p₃ Q D E P : ℕ)
     (hD : Nat.ble 1 D) (hE : Nat.ble 1 E) (hDE : (Nat.mul 15 E).ble D)
     (hP : P.beq (((Nat.mul 7 p₁).add (Nat.mul 5 p₂)).add (Nat.mul 3 p₃)))

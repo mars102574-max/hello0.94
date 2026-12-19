@@ -2,8 +2,6 @@ import Init
 
 namespace Buthe.StageTwo.EMLeaf
 
-/-- Signed fixed-point bounds in units of 2^(-192). All divisions by
-    positive integers round outwards. -/
 structure Box where
   lo : Int
   hi : Int
@@ -11,7 +9,6 @@ structure Box where
 
 def unit : Int := 2^192
 
-/-- Ascending indices 0 through count-1, using structural recursion. -/
 def foldSteps {α : Type} (count : Nat) (initial : α) (step : Nat → α → α) : α :=
   loop count 0 initial
 where
@@ -71,7 +68,6 @@ def factorial : Nat → Nat
 
 private def choose (n k : Nat) : Nat := factorial n / (factorial k * factorial (n-k))
 
-/-- 2 atanh(u) up through u^159/159. All calls use 0 ≤ u ≤ 1/3. -/
 def logMantissa (u : Box) : Box :=
   let square := u.times u
   let result := foldSteps 80 (u, Box.integer 0) fun j (power,total) =>
@@ -84,8 +80,6 @@ def logInteger (logTwo : Box) (n : Nat) : Box :=
   let u := Box.fraction (Int.ofNat (n-d)) (n+d)
   ((Box.integer e).times logTwo).plus (logMantissa u)
 
-/-- For |a| ≤ 1/2 the absolute exponential tail after degree 50 is
-    at most 2/(2^51 * 51!), less than one working quantum. -/
 def exponentialPhase (angle : Box) : Option ComplexBox := do
   let a := angle.divNat 128
   if !(a.lo ≥ -(unit/2) && a.hi ≤ unit/2) then none else
@@ -99,8 +93,6 @@ def exponentialPhase (angle : Box) : Option ComplexBox := do
 
 def logTwoBox : Box := logMantissa (.fraction 1 3)
 
-/-- The precomputed logarithm is shared by the value and its complex
-    derivative. The amplitude is checked using the two exact integer squares. -/
 def powerTermAtLog (t logN : Box) (n : Nat) : Option ComplexBox := do
   if n == 0 then none else pure ()
   let q := Nat.sqrt ((2^384)/n)
@@ -112,8 +104,6 @@ def powerTermAtLog (t logN : Box) (n : Nat) : Option ComplexBox := do
 private def powerTerm (logTwo t : Box) (n : Nat) : Option ComplexBox :=
   powerTermAtLog t (logInteger logTwo n) n
 
-/-- B_0,...,B_32 over one common denominator. Verify all coefficients
-    by the triangular recurrence before using them for any correction. -/
 def bernDen : Nat := 200560490130
 def bernNum : Array Int := #[
   200560490130,-100280245065,33426748355,0,-6685349671,0,4775249765,0,
@@ -138,7 +128,6 @@ def correctionStep (t : Box) (j : Nat) (state : ComplexBox × ComplexBox) : Comp
     (state.1.plus ((rising.divNat (64^k)).scale c),rising)
   else (state.1,rising)
 
-/-- Rational correction factor multiplying 64^(-s) in the EM formula. -/
 def correctionFactor (t : Box) : Option ComplexBox := do
   let half := Box.fraction 1 2
   let inverseNorm ← ((half.times half).plus (t.times t)).reciprocalPositive
@@ -146,9 +135,6 @@ def correctionFactor (t : Box) : Option ComplexBox := do
   let first := (inverseSMinusOne.scale (.integer 64)).plus (.scalar half)
   return (foldSteps 31 (first,ComplexBox.scalar (.integer 1)) (correctionStep t)).1
 
-/-- The interval contains the finite EM formula evaluated with the indicated
-    series truncations and explicit numerical margins. Its identification
-    with classical zeta requires the analytic EM identity and its remainder. -/
 def em32 (q80 : Nat) : Option ComplexBox := do
   if q80 > 15*2^80 then none else pure ()
   let t := Box.fraction q80 (2^80)
@@ -160,16 +146,11 @@ def em32 (q80 : Nat) : Option ComplexBox := do
   let bracket ← correctionFactor t
   return head.plus (a.times bracket)
 
-/-- Integer numerator obtained by bounding |B_32(u)| coefficientwise
-    for 0 ≤ u ≤ 1. The remaining product bounds |(1/2+it)_32|
-    for t ≤ 15; the integral majorant is at most 64^(-31). -/
 def remainderBudgetOK : Bool :=
   let polynomial := foldSteps 33 0 fun k acc => acc + choose 32 k * (bernNum.getD k 0).natAbs
   let rising := foldSteps 32 1 fun k acc => acc*(31+2*k)
   decide (polynomial*rising*2^105 < bernDen*factorial 32*2^32*64^31)
 
-/-- Finite arithmetic alone. The bounds below concern the computed
-    rectangle plus a 2^(-105) margin in each coordinate. -/
 def padded (q80 : Nat) : Option ComplexBox := do
   let value ← em32 q80
   return ⟨value.re.widen (2^87), value.im.widen (2^87)⟩

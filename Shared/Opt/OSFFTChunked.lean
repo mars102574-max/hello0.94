@@ -1,25 +1,5 @@
 import Opt.OSFFTBridge
 
-/-!
-# Unconditional Soundness Bridge for Chunked Direct OS-FFT (`≤ 3.5 GiB` RAM at `T = 3.15 × 10^{10}`)
-
-Proves that chaining independent pure-`Init` chunk theorems (`checkSieveChunk` + `checkSieveFinish`)
-with `checkOSWindowFromPB cert fullPb = true` unconditionally certifies all
-`cert.sampleIdxs.length - 1` pairwise-disjoint critical-line zeros of `riemannZeta`!
-
-1. **`checkSieveChunk_sound` / `checkSieveFinish_sound`**: lifts fast pure-`Nat` `beq` checks to
-   exact equalities `sieveDirectSteps ... = some stOut` and `sieveDirectFinish ... = some pbOut`.
-2. **Exact algebraic chunk composition (`sieveDirectSteps_chain`, `sieveDirectFinish_chain`)**:
-   proves that stripping and re-prepending the write-only append log `OrderPackState.chunksRev`
-   between chunk theorems yields the EXACT same `PackBundle` as monolithic `sieveDirectFull`.
-3. **`directFreqEntry_spec` & `sieveDirectFull_spec`**: proves the direct sieve (zero `FreqTree4`)
-   satisfies the exact same `PackBundle.Good` & bin-partition invariants as `sieveBinPackAux`.
-4. **`checkOSWindowChunked_zeros` & `checkOSWindowChunked_with_OAI_RH`**: connects straight into
-   `OSBridge.checkOSWindowFromPB_sound` + `OAIRHBridge.criticalLineOn_of_OAI_RH`.
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.StageTwo.Opt.OSChunkedBridge
 
 open Complex Finset Native Enclosure Zeta.RiemannSiegel
@@ -29,8 +9,6 @@ open Buthe.StageTwo.Opt.OSChunked Buthe.StageTwo.Opt.OSBridge
 set_option exponentiation.threshold 2048
 set_option maxRecDepth 262144
 set_option maxHeartbeats 800000
-
-/-! ### 1. Soundness of Fast Pure-`Nat` Equality Checkers -/
 
 theorem eq_of_listNatBeq : ∀ {xs ys : List Nat}, listNatBeq xs ys = true → xs = ys
   | [], [], _ => rfl
@@ -95,8 +73,6 @@ theorem checkSieveFinish_sound {R beta96 : Nat} {step2Neg : CN48} {stIn : SieveS
   cases hs : sieveDirectFinish R beta96 step2Neg stIn with
   | none => rw [hs] at h; cases h
   | some pb => rw [hs] at h; exact congrArg some (eq_of_packBundleBeq h)
-
-/-! ### 2. Exact Write-Only Append-Log Commutation & Algebraic Chunk Chaining -/
 
 private theorem pushBin_prependOrderChunks_aux (old chunksRev : List Nat)
     (cond flush : Bool) (ch sR sI l1 : Nat) :
@@ -535,8 +511,6 @@ theorem stripChunks_prependChunks (old : PackBundle) (st : SieveState) :
       cases s0; cases s1; cases s2; cases s3; cases s4; cases s5; cases s6; cases s7
       rfl
 
-/-- Master chunk-chaining combinator: combines a completed prefix `st0 -> st1` (`a` steps)
-    with a stripped chunk `st1.stripChunks -> st2` (`b` steps) into `a + b` steps! -/
 theorem sieveDirectSteps_chain {tcNum tShift R beta96 : Nat} {step2Neg : CN48}
     {du96 maxGap96 invHalfDu48 a b : Nat} {st0 st1 st2 : SieveState}
     (h1 : sieveDirectSteps tcNum tShift R beta96 step2Neg du96 maxGap96 invHalfDu48 a st0 = some st1)
@@ -548,7 +522,6 @@ theorem sieveDirectSteps_chain {tcNum tShift R beta96 : Nat} {step2Neg : CN48}
   rw [sieveDirectSteps_prependChunks, h2]
   rfl
 
-/-- Chain the final stripped `sieveDirectFinish` onto a completed `ν`-step sieve! -/
 theorem sieveDirectFull_of_chain {tcNum tShift R beta96 : Nat} {step2Neg : CN48}
     {du96 maxGap96 invHalfDu48 ν K halfDu96 : Nat} {stEnd : SieveState} {pbFin : PackBundle}
     (hSteps : sieveDirectSteps tcNum tShift R beta96 step2Neg du96 maxGap96 invHalfDu48 ν
@@ -562,8 +535,6 @@ theorem sieveDirectFull_of_chain {tcNum tShift R beta96 : Nat} {step2Neg : CN48}
   conv_lhs => rw [← stripChunks_prepend_self stEnd]
   rw [sieveDirectFinish_prependChunks, hFin]
   rfl
-
-/-! ### 3. Soundness of `directSmallLog96`, `directFreqEntry`, and `sieveDirectFull` -/
 
 private theorem directSmallLog96_step {p lgP n : Nat} (hp : 2 ≤ p) (hn : p ≤ n)
     (hdiv : n % p = 0) (hlgP : |(lgP : ℝ) / Q96R - Real.log p| ≤ 1 / Q96R)
@@ -980,8 +951,6 @@ private theorem sieveDirectSteps_spec {tcNum tShift R beta96 K du96 maxGap96 inv
         (fun m hm1 hmLt => by dsimp only [stNext] at hmLt; rw [nat_add_eq] at hmLt; exact hcov' m hm1 hmLt)
         hcur'' hpb' h
 
-/-- Soundness of monolithic `sieveDirectFull`: produces the exact bin partition + `pbOut.Good`
-    invariant required by `OSBridge.checkOSWindowFromPB_sound`! -/
 theorem sieveDirectFull_spec {tcNum tShift R beta96 K du96 maxGap96 invHalfDu48 ν halfDu96 : Nat}
     {tcR halfDuR : ℝ} {step2Neg : CN48} {pbOut : PackBundle}
     (hR : R ≤ 8) (hK1 : 1 ≤ K) (hKLe : K ≤ 65536) (hν1 : 1 ≤ ν) (hνLe : ν ≤ 80000)
@@ -1093,11 +1062,6 @@ theorem sieveDirectFull_spec {tcNum tShift R beta96 K du96 maxGap96 invHalfDu48 
         (fun k hlo _ => by simp [binsOut, show ¬(k < stEnd.pb.kIdx) by omega, show k ≠ stEnd.pb.kIdx by omega]) hpb1
       exact ⟨binsOut, by omega, hbinsBOut, hbinsGOut, hdisjOut, hcovOut, hpb2⟩
 
-/-! ### 4. Top-Level Chunked OS-FFT Soundness & Family 384 Full-RH Integration -/
-
-/-- MAIN SOUNDNESS THEOREM for Chunked Direct OS-FFT!
-    Connects any chunked sieve equality `sieveDirectFull ... = some pb` and Phase-3 check
-    `checkOSWindowFromPB cert pb = true` directly into strict alternating signs of `Zeta.hardyZ`! -/
 theorem checkOSWindowChunked_sound {cert : OSWindowCert} {pb : PackBundle}
     {tcNum h96 du96 halfDu96 alpha96 beta96 maxGap96 invHalfDu48 : Nat} {step2Neg : CN48}
     (htcNum : tcNum = Nat.add cert.t0Num (Nat.mul cert.cIdx cert.hNum))
@@ -1173,8 +1137,6 @@ theorem checkOSWindowChunked_sound {cert : OSWindowCert} {pb : PackBundle}
   rw [hmaxGap96, hbetaEq] at hFull
   exact hFull
 
-/-- Lift any verified chunked OS-FFT window into `cert.sampleIdxs.length - 1` pairwise-disjoint
-    critical-line zeros of `riemannZeta`! -/
 theorem checkOSWindowChunked_zeros {cert : OSWindowCert} {pb : PackBundle}
     {tcNum h96 du96 halfDu96 alpha96 beta96 maxGap96 invHalfDu48 : Nat} {step2Neg : CN48}
     (htcNum : tcNum = Nat.add cert.t0Num (Nat.mul cert.cIdx cert.hNum))

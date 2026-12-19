@@ -22,8 +22,6 @@ namespace Starter
 
 variable (A : Starter s)
 
-/-! ## Slab inputs -/
-
 abbrev Field (n : Index s) := A.Key × (Slots n → A.Packet)
 abbrev Guess (n : Index s) := A.Field n × A.Vec
 
@@ -66,8 +64,6 @@ private theorem lab_easy :
   fun t => A.word_easy (A.guess_key n) (A.guess_packet n ((terminal n).symm t).1)
     ((terminal n).symm t).2
 
-/-! ## Canonical formatting -/
-
 private theorem test_sorted :
     Test (width s) (A.codec n).src (s.B (10^980))
       (fun g => A.Sorted (A.job n g)) := by
@@ -105,12 +101,6 @@ private theorem test_pure :
       cases hi : g.2 i with
       | none => simp
       | some r => simpa using h r ((mem_contents ..).mpr ⟨i, hi⟩)
-
-/-! ## Summary check
-
-A zero test on one big collection of sparse emissions:
-those from all rows minus those from all packets.
--/
 
 private theorem emissions_row :
     A.publicCodec.Emits (width s) A.data.row.src (s.B (10^260)) A.publicRow := by
@@ -159,8 +149,6 @@ private theorem test_pass :
   refine ((A.test_sorted n).and ((A.test_ordered n).and ((A.test_pure n).and
     (emissions.test_zero.congr fun _ => sub_eq_zero)))).mono ?_
   diag_bound s [A.public_fast.len_le]
-
-/-! ## Grid compilation -/
 
 private theorem wt_easy :
     Digits (width s) (A.codec n).src (s.B (10^1100)) (A.wt n) := by
@@ -226,8 +214,6 @@ theorem slabs :
 
 end Starter
 
-/-! ## The compressed stage -/
-
 structure Stage (A : Starter s) where
   S : (n : Index s) → Slab (terminals n)
   spec (j : A.Job) : (S j.index).value (A.bits j) = A.factor j
@@ -255,8 +241,6 @@ def bundle (p : A.Profile) : ℝ :=
 def value (x : s.Input) : ℝ :=
   ∑ᶠ p : {p // A.Allowed x p}, E.bundle p.val
 
-/-- The compressed kits approximate at each profile, including the
-global temperature factor. -/
 theorem bundle_near (x : s.Input) (p : A.Profile) (h : A.Allowed x p) :
     Near (err (volume s * s.B 1))
       ((2:ℝ) ^ A.temperature p * ((∏ j : p, A.factor j.val : ℤ) : ℝ))
@@ -272,8 +256,6 @@ theorem value_near (x : s.Input) :
   exact Near.sum_budget (fun p _ => E.bundle_near x _ p.property)
     (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact A.profile_card x)
     (by diag_bound s)
-
-/-! ## Exposing the grammar executions inward of bundle value -/
 
 abbrev State (j : A.Job) := (E.kit j.index).Cfg (A.bits j)
 

@@ -5,17 +5,6 @@ public import Mathlib.Data.Set.Finite.Range
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.GrammarKnit
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchLocal
 
-/-!
-# Projections of soup languages
-
-A projection is a map forgetting some of the information on a record. It
-maps balanced configurations upstairs to balanced configurations downstairs.
-Fibers can therefore be studied over one fixed panel. An equivalence criterion
-is unique liftability, which simplifies annotation by deterministic certificates.
-We apply this in particular to "decks": knits with an extra layer of
-numerical states.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -26,11 +15,9 @@ variable {b : ℕ} {D : Type}
 
 namespace Knit
 
-/-- Area potential, additively summed over records (temperature is its log). -/
 def mass (L : Knit b D) (base : ℕ) (m : Multiset L.R) : ℕ :=
   (m.map fun r => base ^ L.heat r).sum
 
-/-- A projection. -/
 structure Proj (U L : Knit b D) where
   forget : U.R → L.R
   terminal (r : U.R) : L.terminal (forget r) = U.terminal r
@@ -87,8 +74,6 @@ def cfg (c : U.Cfg x) : L.Cfg x :=
 
 @[simp] theorem rows_cfg (c : U.Cfg x) : (p.cfg c).rows = c.rows.map p.forget := rfl
 
-/-- Lift assignments over one graph realization correspond bijectively
-to the configurations over the projected one. -/
 theorem equiv_fiber [Finite V] (c : L.Cfg x) {f : V → L.R} (hf : Multiset.tab f = c.rows)
     {G : Map V} (hm : G.Match (onPorts L.sock f)) :
     ∃ e : {g : V → U.R // (∀ v, p.forget (g v) = f v) ∧ G.Match (onPorts U.sock g)} ≃
@@ -139,7 +124,6 @@ end Knit
 
 namespace Kit
 
-/-- A value-preserving refinement of a kit. -/
 structure Refines (U L : Kit b D) extends U.toKnit.Proj L.toKnit where
   wt (r : U.R) : L.wt (forget r) = U.wt r
   bijective (x : Fin b → Bool) : Function.Bijective (toProj.cfg (x := x))
@@ -164,8 +148,6 @@ theorem value (p : ∀ i, (U i).Refines (L i)) (C : CostGate D)
 end Refines
 
 end Kit
-
-/-! ## Economical coding of sockets -/
 
 private theorem code_one {X K : Type} [Finite X] (f : X → K) :
     ∃ enc : K → ℕ, Set.InjOn enc (Set.range f) ∧ (∀ x, enc (f x) < Nat.card X) := by
@@ -211,13 +193,10 @@ private theorem code_two {X Y K : Type} [Finite X] [Finite Y] (f : X → K) (g :
       exact hA _
   · simp [hE]
 
-/-- Equivalence of socket markings. -/
 def SameMatches {X K K' : Type} (s : X → Port → Socket K)
     (t : X → Port → Socket K') : Prop :=
   ∀ {x i y j}, s x i = (s y j).swap ↔ t x i = (t y j).swap
 
-/-- Recode sockets as number pairs. Sockets appearing on records
-satisfying predicate `P` are allocated codes first. -/
 theorem Socket.recode {X K : Type} [Finite X] (s : X → Port → Socket K) (P : X → Prop) :
     ∃ t : X → Port → Socket ℕ, SameMatches s t ∧
       (∀ x i, max (t x i).1 (t x i).2 < Nat.card X * 16) ∧
@@ -251,7 +230,6 @@ theorem SameMatches.match_iff {X K K' V : Type} {s : X → Port → Socket K}
 
 namespace Kit
 
-/-- Trim the alphabet to keys used on some record. -/
 def trim (U : Kit b D) : Kit b D := by
   let key (z : U.R × Port × Bool) :=
     if z.2.2 then (U.sock z.1 z.2.1).1 else (U.sock z.1 z.2.1).2
@@ -292,7 +270,6 @@ def trimRefines (U : Kit b D) : U.trim.Refines U where
     exact funext hg.1
 
 end Kit
-/-! ## Numerical layers -/
 
 def Socket.pair {K L : Type} (s : Socket K) (t : Socket L) : Socket (K × L) :=
   ((s.1, t.1), (s.2, t.2))
@@ -302,8 +279,6 @@ theorem Socket.pair_swap {K L : Type} {a c : Socket K} {b d : Socket L} :
   simp [pair, Prod.ext_iff]
   tauto
 
-/-- A two-layer kit. Bottom layer is the structure; the remaining
-freedom is the choice of local states on that structure. -/
 structure Deck (b : ℕ) (D : Type) extends Knit b D where
   rule : R → LocalRule
   cheap (r : R) (s : (rule r).state) : |(rule r).wt s| ≤ 1
@@ -352,7 +327,6 @@ theorem match_full {G : Map V} {f : V → L.full.R} :
 
 variable {x : Fin b → Bool}
 
-/-- Aggregate weight at a structural configuration. -/
 def weight (c : L.Cfg x) : ℤ :=
   ∑ᶠ u : {u // L.proj.cfg u = c}, L.full.weight u.1.rows
 
@@ -406,8 +380,6 @@ theorem weight_eq [Finite V] (c : L.Cfg x) {f : V → L.R}
 
 end Deck
 
-/-! ## Disintegration over projected configurations -/
-
 open Classical
 
 variable {I : Type} [Fintype I]
@@ -431,7 +403,6 @@ theorem Grammar.sum_pi_fiber {R : Type*} [AddCommMonoid R]
 def CostGate.coeff (C : CostGate D) (j : ℤ) (q : D → ℤ) : ℝ :=
   if C.Accept j q then 2 ^ (C.exponent j q) else 0
 
-/-- Regroup the bundle value by structural configurations. -/
 theorem Deck.bundle_eq {b : I → ℕ} (L : ∀ i, Deck (b i) D) (C : CostGate D)
     (x : ∀ i, Fin (b i) → Bool) (j : ℤ) :
     bundleValue (fun i => (L i).full) C x j =

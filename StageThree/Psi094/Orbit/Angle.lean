@@ -1,8 +1,6 @@
 import Psi094.Orbit.Window
 import Psi094.Orbit.Anchor
 
-/-! For a dyadic time lattice and dyadic ordinates, the phase argument
-to the Q96 trigonometric kernel is exact. -/
 namespace Psi094.Orbit
 open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge
 noncomputable section

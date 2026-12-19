@@ -5,14 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Fan.Basic
 import OAI.NumberTheory.Transcendence.Arith.Scl
 import Mathlib.Topology.UnitInterval
 
-/-!
-# Clock grid
-
-We use a fan in the coordinate system (`ell`, `s`), cutting the half-plane
-`ell > 0` into bins by time `s / ell`. The *end bins* cover the output sector;
-a closed bin can only meet the sector interior if it's an end bin.
--/
-
 @[expose] public noncomputable section
 
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
@@ -22,7 +14,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Geometry
 
 variable {p : Params}
 
-/-- Grid of time cuts including both boundaries of the output sector. -/
 structure Grid (c : Frame p) where
   n : ℕ
   size : (n : ℝ) + 3 ≤ Real.exp ((p.B : ℝ) ^ 4)
@@ -61,7 +52,6 @@ private lemma interpolate {l a b h : ℝ} (hla : l ≤ a) (hab : a ≤ b) (hbh :
       mul_le_mul_of_nonneg_left (ramp_bound (sub_le_sub_right hxy 1)) (sub_nonneg.mpr hab),
       mul_le_mul_of_nonneg_left (ramp_bound (sub_le_sub_right hxy 2)) (sub_nonneg.mpr hbh)]
 
-/-- Subdivide the three intervals determined by the two output times. -/
 lemma Frame.exists_grid (c : Frame p) : Nonempty (Grid c) := by
   have hL : L p ≤ c.openTime := by linarith only [rates p, c.output_times]
   have hH : c.closeTime ≤ H p := by linarith only [rates p, c.output_times]
@@ -89,7 +79,6 @@ namespace Grid
 
 variable {c : Frame p} (g : Grid c)
 
-/-- Fan in clock coordinates, with the grid cuts. -/
 def fan : Fan g.n where
   x := c.normal
   y := axis
@@ -98,13 +87,11 @@ def fan : Fan g.n where
   cut := g.cut
   mono := g.mono
 
-/-- Indices of bins on the clock fan. -/
 abbrev Bin := Fan.Bin g.n
 
 lemma card_le : (Fintype.card g.Bin : ℝ) ≤ Real.exp ((p.B : ℝ) ^ 4) := by
   simpa [Bin] using g.size
 
-/-- Bin time: lower endpoint for finite bins, edge of grid for tails. -/
 def time : g.Bin → ℝ
   | .back | .low => L p
   | .mid i => g.cut i.castSucc
@@ -122,13 +109,11 @@ lemma span (i j : g.Bin) : g.time i - g.time j ≤ 4 / p.q := by
   have h : H p - L p = 4 / p.q := by unfold H L ρ; ring
   exact (sub_le_sub (g.time_bounds i).2 (g.time_bounds j).1).trans_eq h
 
-/-- End bins, assigned to the output time window. -/
 def IsEnd : g.Bin → Prop
   | .mid i => c.openTime ≤ g.cut i.castSucc ∧ g.cut i.succ ≤ c.closeTime
   | _ => False
 
 open scoped Classical in
-/-- Set of indices satisfying `IsEnd`. -/
 def ends : Finset g.Bin := Finset.univ.filter g.IsEnd
 
 lemma mem_ends {i : g.Bin} : i ∈ g.ends ↔ g.IsEnd i := by
@@ -140,7 +125,6 @@ lemma end_time_ge {i : g.Bin} (h : i ∈ g.ends) : 1 + ρ p / 2 ≤ g.time i := 
   | mid i => exact c.output_times.1.trans h.1
   | _ => exact h.elim
 
-/-- Open output sector meets only closed bins assigned to that sector. -/
 lemma end_of_cover {i : g.Bin} {P : Plane} (h : P ∈ g.fan.cover i)
     (hw : c.Iw.interior P) : i ∈ g.ends := by
   have he : 0 < c.ell P :=
@@ -179,7 +163,6 @@ lemma end_of_cover {i : g.Bin} {P : Plane} (h : P ∈ g.fan.cover i)
       have := g.mono.reflect_lt hlt
       exact g.mono this
 
-/-- Open bins at the end lie inside the open output sector. -/
 lemma end_inside {i : g.Bin} {P : Plane} (hi : i ∈ g.ends)
     (h : P ∈ g.fan.inside i) : c.Iw.interior P := by
   replace hi := g.mem_ends.mp hi
@@ -194,7 +177,6 @@ lemma end_inside {i : g.Bin} {P : Plane} (hi : i ∈ g.ends)
     exact (mul_pos (by linarith only [c.output_times, rates p]) he).trans hb.1
   | _ => exact hi.elim
 
-/-- Timestamp test on a closed bin, with the obvious exceptions for tails. -/
 lemma stamp {P : Plane} {i : g.Bin} (he : 0 < c.ell P)
     (h : P ∈ g.fan.cover i) :
     (g.time i = L p ∨ g.time i * c.ell P ≤ P 0) ∧

@@ -3,9 +3,6 @@ import Buthe.StageTwo.Ordinate
 
 namespace Buthe.StageTwo
 
-/-- The occurrence list in the conclusion is the difference of the two
-    cumulative zero populations. Analytic obligations are indexed by the very
-    brackets and heights that passed the integer check. -/
 theorem certify_window_from_prefixes {Point : Type u}
     (ordinate : Point → Ordinate) (onLine : Point → Prop)
     (leftClosed rightClosed : Point → Bool) (zeros : List Point)

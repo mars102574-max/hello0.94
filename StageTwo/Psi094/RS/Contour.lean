@@ -8,9 +8,6 @@ module
 public import Psi094.RS.Integral
 import all Zeta.RiemannSiegel.FirstOrder
 
-/-! Contour algebra adapted from FirstOrder. The inner integral costs 0.36,
-the two remaining integrals cost 0.005 and 0.05. -/
-
 public section
 open Complex MeasureTheory
 open scoped Real
@@ -33,7 +30,6 @@ theorem contour {t : ℝ} (ht : 10000 ≤ t / (2 * π))
       ≤ 83 / 200 * (t / (2 * π)) ^ (-(5 / 4) : ℝ) := by
   have hT0 : (0 : ℝ) < t / (2 * π) := lt_of_lt_of_le (by norm_num) ht
   have ht0 : 0 < t := (div_pos_iff_of_pos_right (by positivity : (0 : ℝ) < 2 * π)).mp hT0
-  -- the three regional estimates, the exact factorisation and the two integrands
   have hinner := inner ht hν hν'
   have h16 : 16 ≤ t / (2 * π) := by linarith
   have hlin := norm_integral_linear_add_iteratedDeriv_three_modelIntegral_le h16 hν hν'
@@ -42,18 +38,15 @@ theorem contour {t : ℝ} (ht : 10000 ≤ t / (2 * π))
   have hFint := integrable_modelIntegrand_mul_exp_saddleDiscrepancy_sub_one ht0 ν
   have hLint := integrable_modelIntegrand_mul_saddleLinear_div
     ((Real.sqrt (t / (2 * π)) - ν : ℝ) : ℂ) ((Real.sqrt (t / (2 * π)) : ℝ) : ℂ)
-  -- abbreviations for the saddle `√T`, the fractional part `p` and the splitting radius
   set S : ℝ := Real.sqrt (t / (2 * π))
   set p : ℝ := S - (ν : ℝ)
   set W : ℝ := sharpSplitRadius t
   set D : ℂ := iteratedDeriv 3 (fun q : ℂ ↦ modelIntegral q (1 / 2)) (p : ℂ) / (96 * (π : ℂ) ^ 2)
     / (S : ℂ)
-  -- the inner estimate is stated for the difference of the two integrands; split it
   rw [funext fun w : ℝ ↦ mul_sub (modelIntegrand (p : ℂ) (1 / 2) w)
       (exp (saddleDiscrepancy t (line ((ν : ℝ) + 1 / 2) w)) - 1)
       (saddleLinear (line (1 / 2) w - (p : ℂ)) / (S : ℂ)),
     integral_sub hFint.integrableOn hLint.integrableOn] at hinner
-  -- the whole line is the inner region, the linear term and the outer region
   have hkey : (1 + I) * (∫ w : ℝ, modelIntegrand (p : ℂ) (1 / 2) w
         * (exp (saddleDiscrepancy t (line ((ν : ℝ) + 1 / 2) w)) - 1)) + D
       = (1 + I) * ((∫ w in Set.Icc (-W) W, modelIntegrand (p : ℂ) (1 / 2) w
@@ -88,4 +81,3 @@ end Narrow
 
 end
 end Zeta.RiemannSiegel
-

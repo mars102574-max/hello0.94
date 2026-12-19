@@ -11,7 +11,6 @@ open OAI.NumberTheory.Transcendence.Tensor Filter Topology
 
 variable {A : Type} [Field A] {I : Type*} {F : I → Type} [∀ i, Field (F i)]
 
-/-- The ring laws hold eventually for each pair of elements. -/
 structure Model (l : Filter I) (φ : ∀ i, A → F i) : Prop where
   zero : ∀ᶠ i in l, φ i 0 = 0
   one : ∀ᶠ i in l, φ i 1 = 1
@@ -75,7 +74,6 @@ lemma transfer [Fintype X] [Finite Y] {T : X → A} {U : Y → A} {f : X × Y �
 
 end Model
 
-/-- The limiting absolute value is correct eventually, on each element. -/
 def Tracks (l : Filter I) (φ : ∀ i, A → F i)
     (w : ∀ i, AbsoluteValue (F i) ℝ) (v : AbsoluteValue A ℝ) : Prop :=
   ∀ x, ∀ᶠ i in l, w i (φ i x) = v x
@@ -119,7 +117,6 @@ lemma track_of_stable [l.NeBot] (m : Model l φ)
     rw [← hxy, ← hx, ← hy, e]
     exact (w i).add_le _ _
 
-/-- Flex prices are closed under pointwise limits along a model. -/
 def flexPrice [l.NeBot] (m : Model l φ) (tr : Tracks l φ w v)
     (P : ∀ i, FlexPrice S (w i))
     (p : ∀ {X : Type} [Finite X], Layout S X → (X → A) → WithBot ℝ)
@@ -164,7 +161,6 @@ def flexPrice [l.NeBot] (m : Model l φ) (tr : Tracks l φ w v)
 
 end Model
 
-/-- Pointwise convergence of prices, via a family of coefficient maps. -/
 def Converges (l : Filter I) (φ : ∀ i, A → F i)
     (P : ∀ i, FlexPrice S (w i)) (Q : FlexPrice S v) : Prop :=
   ∀ {X : Type} [Finite X] (L : Layout S X) (T : X → A),
@@ -184,7 +180,6 @@ lemma Converges.real {P : ∀ i, FlexPrice S (w i)} {Q : FlexPrice S v}
 
 namespace Model
 
-/-- Pointwise compactness (for nonempty site space). -/
 theorem price_limit [Nonempty S] {u : Ultrafilter I} (m : Model u φ)
     (tr : Tracks u φ w v) (P : ∀ i, Price W (w i)) :
     ∃ Q : Price W v, Converges u φ (fun i => (P i).toFlexPrice) Q.toFlexPrice := by

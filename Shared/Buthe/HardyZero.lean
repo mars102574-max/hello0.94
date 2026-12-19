@@ -7,23 +7,6 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.Complex.ExponentialBounds
 
-/-!
-# 在 Lean 中证明临界线上存在一个 ζ 零点
-
-`exists_critical_zero` 是无条件定理。两个输入高度是围绕 π/log 2 选取的
-有理采样点，用来简化积分右端的相位。它们不取自零点表。
-
-推导顺序：
-* 将完备 ζ 写成两个 θ 积分之和并扣除极点项。
-* 截断 θ 的高斯级数和积分区间，将首项中的指数用 200 项多项式逼近。
-* 对单项式精确积分，作有理运算，并在误差预算内判定两个 Hardy Z 值的符号。
-* 由介值定理得到临界线上真实 ζ 零点的存在性。
-
-换搜索高度时需要重新选择采样点，重证相位误差和端点符号。
-若要细化到更窄的区间，需要相应收紧截断与求值误差，直至能区分两端的符号。
-构造 `ValidZeroList` 另外需要唯一性、重数和全频带的覆盖证明。
--/
-
 @[expose] public section
 
 namespace Buthe.HardyZero
@@ -32,7 +15,6 @@ open Complex HurwitzZeta Set MeasureTheory
 open scoped Real
 noncomputable section
 
-/-- The positive-frequency Jacobi theta series at the imaginary argument i u. -/
 def theta (u : ℝ) : ℝ := (cosKernel 0 u - 1) / 2
 
 def term (u : ℝ) (n : ℕ) : ℝ := Real.exp (-Real.pi * ((n : ℝ) + 1)^2 * u)
@@ -42,7 +24,6 @@ theorem hasSum_theta {u : ℝ} (hu : 0 < u) : HasSum (term u) (theta u) := by
   intro n
   simp [term]
 
-/-- Dropping terms n ≥ N costs at most twice the first omitted term, uniformly for u ≥ 1. -/
 theorem theta_truncation (N : ℕ) {u : ℝ} (hu : 1 ≤ u) :
     0 ≤ theta u - ∑ n ∈ Finset.range N, term u n ∧
     theta u - ∑ n ∈ Finset.range N, term u n ≤ 2 * term u N := by
@@ -121,7 +102,6 @@ private theorem split_mellin (s : ℂ) :
   · simp [upper, lower, WeakFEPair.f_modif]
   · simp [upper, lower, Set.indicator, h, not_lt_of_gt h]
 
-/-- Upper-half theta integral for evaluating the completed zeta without its Gamma factor. -/
 def thetaMoment (s : ℂ) : ℂ :=
   ∫ u : ℝ in Ioi 1, (u : ℂ) ^ (s / 2 - 1) * (theta u : ℂ)
 
@@ -146,7 +126,6 @@ theorem completed_eq_thetaMoments (s : ℂ) :
   change mellin pair.f_modif (s/2) / 2 - _ - _ = _
   rw [split_mellin, upper_eq, show (1/2 : ℂ) - s/2 = (1-s)/2 by ring, upper_eq]
   ring
-
 
 def line (t : ℝ) : ℂ := 1 / 2 + (t : ℂ) * I
 def weight (t u : ℝ) : ℂ := (u : ℂ) ^ (line t / 2 - 1)
@@ -340,7 +319,6 @@ private theorem integrated_exact (t : ℝ) :
   dsimp [w]
   ring
 
-/-- Rational sample heights used for the sign test. -/
 def height (j : ℕ) : ℚ := j * (31415926536 : ℚ) / (2 * 6931471806)
 private def realPart (L r : ℚ) : ℚ :=
   ∑ k ∈ Finset.range 200, let a : ℚ := k + 1/4
@@ -360,7 +338,6 @@ private theorem primitive_parts (L r : ℚ) :
       zero_mul, add_zero, zero_div, zero_sub, Complex.normSq_apply] <;>
     simp [line, Complex.div_ofNat_re, Complex.div_ofNat_im, Complex.mul_re, Complex.mul_im] <;> ring
 
-/-- Rational approximation to the real completed-zeta value at a sample. -/
 private def qheightBound (j : ℕ) : ℚ :=
   let r := height j
   2 * (((-1 : ℚ)^j) * 2 * realPart (16*p) r - realPart p r) - 1/(r^2+1/4)
@@ -468,8 +445,6 @@ private theorem endpoint_error (j : ℕ) (hj : j = 6 ∨ j = 7) :
   apply abs_le.mpr
   constructor <;> linarith
 
-/-- Heights are computed from rational constants; the signs of the actual Hardy Z values
-    follow from the theta integral and its proved error budget. -/
 theorem bracket_signs :
     hardyZ ((height 6 : ℚ) : ℝ) < 0 ∧ 0 < hardyZ ((height 7 : ℚ) : ℝ) := by
   have h6 : (qheightBound 6 : ℝ) < -1/100000 := by exact_mod_cast endpoint_arithmetic.1
@@ -485,8 +460,6 @@ theorem bracket_signs :
   · change 0 < (completedRiemannZeta (line _)).re / _
     exact div_pos (by linarith) (hden _)
 
-/-- Opposite strict signs certify the existence of a genuine zeta zero in the open
-    bracket. Uniqueness, multiplicity and completeness are separate obligations. -/
 theorem exists_zero_of_signs {a b : ℚ} (hab : a < b) (ha : 0 ≤ a)
     (h : (hardyZ a < 0 ∧ 0 < hardyZ b) ∨ (hardyZ b < 0 ∧ 0 < hardyZ a)) :
     ∃ z : ℂ, z.re = 1 / 2 ∧ (a : ℝ) < z.im ∧ z.im < (b : ℝ) ∧
@@ -500,8 +473,6 @@ theorem exists_zero_of_signs {a b : ℚ} (hab : a < b) (ha : 0 ≤ a)
   refine ⟨1 / 2 + (t : ℂ) * I, ?_, ?_, ?_, ?_, (hardyZ_eq_zero_iff t).mp hzt⟩ <;>
     simp [ht.1, ht.2, lt_of_le_of_lt ha' ht.1]
 
-/-- A nontrivial zero inside a rational bracket in the band (13,16], with real part 1/2.
-    This certifies existence and does not count the other zeros of the band. -/
 theorem exists_critical_zero :
     ∃ z : ℂ, IsZeroInBand 13 16 z ∧ z.re = 1/2 ∧
       (height 6 : ℝ) < z.im ∧ z.im < (height 7 : ℝ) := by
@@ -556,7 +527,6 @@ private theorem strip_norm_bound {s : ℂ} (hlo : 0 ≤ s.re) (hhi : s.re ≤ 1)
   rw [Complex.normSq_apply] at h
   nlinarith [mul_nonneg hlo (sub_nonneg.mpr hhi), mul_nonneg (by linarith : 0 ≤ s.im + 5) (sub_nonneg.mpr hiu), norm_nonneg s]
 
-/-- In the entire critical strip up to height five the pole term dominates both theta moments. -/
 theorem no_zero_up_to_five {s : ℂ} : ¬ IsZeroInBand 0 5 s := by
   rintro ⟨hr, hr', hi, hi', hz⟩
   norm_num at hi hi'
@@ -587,7 +557,6 @@ theorem valid_empty_up_to_five : ValidZeroList 0 5 [] := by
   · simp
   · intro s h
     exact (no_zero_up_to_five h).elim
-/-- The certified empty prefix lets a zero enumerator start its search above five. -/
 theorem valid_from_five {H : ℕ} {boxes : List ZeroBox} (h : ValidZeroList 5 H boxes) :
     ValidZeroList 0 H boxes := by
   have same : IsZeroInBand 0 H = IsZeroInBand 5 H := by

@@ -5,7 +5,6 @@ namespace Buthe.StageTwo.DirichletInterpolation
 
 open Complex Finset
 
-/-- Coefficient k serves every evaluation height near c. -/
 noncomputable def moment (c : ℝ) (terms : Finset ℕ) (k : ℕ) : ℂ :=
   ∑ n ∈ terms, (n : ℂ) ^ (-(1/2 + I*c)) * (-I * (Real.log n : ℂ))^k
 
@@ -26,8 +25,6 @@ theorem exp_tail (z : ℂ) (u : ℝ) (K : ℕ) (bound : ‖z‖ ≤ u) (small : 
   have hy : 0 < (K:ℝ)+1-‖z‖ := by linarith
   gcongr
 
-/-- A single set of moment enclosures can be shared by the two endpoints of every
-    candidate in a height band. Every frequency in the band is bounded by u. -/
 theorem head_error (c delta u : ℝ) (terms : Finset ℕ) (K : ℕ)
     (positive : ∀ n ∈ terms, 0 < n)
     (width : ∀ n ∈ terms, |delta| * Real.log n ≤ u) (small : u < K+1) :
@@ -104,7 +101,6 @@ private theorem derivativeTerm_sound {Q : ℕ} (hQ : 0 < Q) {L : Native.Fx} {l :
       And.intro (Native.Fx.mul_encloses hQ ih.2 hl)
         (Native.Fx.neg_encloses (Native.Fx.mul_encloses hQ ih.1 hl))
 
-/-- Evaluate a moment term at an exact rational center on a common integer grid. -/
 def momentTerm (tn td W n k : ℕ) : Option (Native.Fx × Native.Fx) := do
   let Q := Native.dyadic W
   let H ← (Native.Fx.ofEncl Q Native.piEncl).map (Native.Fx.divNat 2)
@@ -133,7 +129,6 @@ theorem momentTerm_sound {tn td W n k : ℕ} (hd : 0 < td) (hn : 0 < n)
     simpa [Enclosure.sfrac_false_div, mul_comm] using
       Native.Fx.neg_encloses (Native.Fx.mul_encloses q hs inv)
 
-/-- A contiguous frequency block for one shared coefficient. -/
 def momentBlock (tn td W start k : ℕ) : ℕ → Option (Native.Fx × Native.Fx)
   | 0 => some (Native.Fx.zero, Native.Fx.zero)
   | len+1 => do
@@ -162,7 +157,6 @@ theorem momentBlock_append (c : ℝ) (start len more k : ℕ) :
       moment c (Ico start (start+len)) k + moment c (Ico (start+len) (start+len+more)) k :=
   (sum_Ico_consecutive _ (Nat.le_add_right start len) (Nat.le_add_right (start+len) more)).symm
 
-/-- Small, exact rational rectangles for publishing a block of Taylor coefficients. -/
 def momentRectangle (tn td W start k len : ℕ) : Option (Native.Encl × Native.Encl) := do
   let p ← momentBlock tn td W start k len
   return (Native.Fx.toEncl (Native.dyadic W) p.1, Native.Fx.toEncl (Native.dyadic W) p.2)
@@ -177,8 +171,6 @@ theorem momentRectangle_sound {tn td W start k len : ℕ} (hd : 0 < td) (hs : 0 
   obtain ⟨pr,pi⟩ := momentBlock_sound hd hs len p hp
   exact ⟨Native.Fx.toEncl_encloses pr, Native.Fx.toEncl_encloses pi⟩
 
-/-- A packet can bound a whole band of heights using only integer dimensions,
-    without evaluating logarithms separately at every endpoint. -/
 theorem first_head_tail {center delta : ℝ} {start stop : ℕ}
     (positive : 1 ≤ start) (bound : stop ≤ 16000) (width : |delta| ≤ 1/20) :
     ‖(∑ n ∈ Ico start stop, (n:ℂ)^(-(1/2+I*(center+delta)))) -
@@ -205,9 +197,6 @@ theorem first_head_tail {center delta : ℝ} {start stop : ℕ}
          mul_le_mul_of_nonneg_right hc (by norm_num [radius, Nat.factorial])
     _ ≤ _ := by norm_num [radius, Nat.factorial]
 
-/-- Use externally proposed complex coefficients only after each coefficient's
-    distance from its actual moment has been proved. Errors accumulate with the
-    actual displacement from the common center. -/
 theorem head_error_of_coefficients (c delta u : ℝ) (terms : Finset ℕ) (K : ℕ)
     (values : ℕ → ℂ) (errors : ℕ → ℝ)
     (positive : ∀ n ∈ terms, 0 < n)

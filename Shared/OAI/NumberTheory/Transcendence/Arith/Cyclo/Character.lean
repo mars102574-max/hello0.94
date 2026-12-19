@@ -6,15 +6,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Place.BaseField
 import OAI.NumberTheory.Transcendence.Arith.Cyclo.Rat
 import OAI.NumberTheory.Transcendence.Arith.Adele.Global
 
-/-!
-# Cyclotomic idèle character
-
-Defined on ℚ then pulled back by norm. On finite units × arch at
-base ℚ, take sign at ∞ divided by p-component, then extend
-trivially on principal idèles. Arithmetic convention:
-uniformizers at v not dividing p map to N(v).
--/
-
 public section
 noncomputable section
 
@@ -144,7 +135,6 @@ private def unitVal : Idele K →* ℤ_[p] where
   map_one' := Subtype.ext (congrArg Units.val (map_one (atRat p (K := K))))
   map_mul' x y := Subtype.ext (congrArg Units.val (map_mul (atRat p) x y))
 
-/-- Cyclotomic idèle character, arithmetic convention. -/
 def cyclo : Idele K →* ℤ_[p]ˣ := (unitVal p).toHomUnits
 
 private lemma cyclo_eq (x : Idele K) :

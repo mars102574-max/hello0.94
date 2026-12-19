@@ -1,8 +1,6 @@
 import Psi094.Range32.Bank
 import Psi094.Range34.Stitch
 
-/-! Same mask and state update as the 32-bit checker. Split only the long
-kernel reductions, so independent full replays fit in a single cgroup. -/
 namespace Psi094.Range32.Parallel
 open Psi094.Range34
 open Buthe.Opt.Stage3MidRangeKernel

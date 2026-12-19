@@ -6,10 +6,6 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.RingTheory.PowerSeries.Substitution
 public import Mathlib.RingTheory.MvPowerSeries.Rename
 
-/-!
-# Integral series for an absolute value
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -18,7 +14,6 @@ open MvPowerSeries
 
 variable {K σ : Type*} [Field K]
 
-/-- Coefficients integral for `v`. -/
 def IntegralSeries (v : AbsoluteValue K ℝ) (x : MvPowerSeries σ K) : Prop :=
   ∀ d, v (coeff d x) ≤ 1
 

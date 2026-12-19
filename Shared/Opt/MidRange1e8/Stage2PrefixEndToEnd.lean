@@ -12,14 +12,6 @@ import Opt.MidRange1e8.Stage2PrefixEM0
 import Opt.MidRange1e8.Stage2PrefixEM1
 import Opt.MidRange1e8.Stage2PrefixTail
 
-/-!
-# Continuous Stage-2 Prefix Extension `ValidWideZeroList 0 2000` (`1,517` Real Zeros)
-
-Closes 8 consecutive Stage-2 windows `W0..W7` across `(1210, 2000]` (`695` real LMFDB zeros)
-with standalone Turing zero-count bounds, `MidErrBand.Good`, `gvMidErrConstWeighted`,
-multi-window `closedTopWindow_append`, and exact seam gluing onto `glued_0_1210_validWideZeroList`!
--/
-
 namespace Buthe.Opt.MidRange1e8.Stage2PrefixEndToEnd
 open Complex Real Buthe Buthe.StageTwo Buthe.StageTwo.ZetaWindow Buthe.StageTwo.Opt Native Enclosure
 open Buthe.StageTwo.Opt.AdjacentOSFFTUnion Buthe.Opt.OneShotZeroBracket
@@ -2316,9 +2308,6 @@ private theorem seam_0_1210_lo_ok : (bands2_1146_1210_Q20.flatMap MidErrBand.row
 private theorem seam_1210_2000_hi_ok : (bands_1210_2000.flatMap MidErrBand.rows).all (fun p => Nat.blt (1210 * den) p.1) = true := by decide +kernel
 private theorem len_1210_2000_eq : (bands_1210_2000.flatMap MidErrBand.rows).length = 695 := by decide +kernel
 
-/-- **Headline Continuous Stage-2 Prefix Extension (`ValidWideZeroList 0 2000`, `1,517` Real Zeros)**:
-    Glues `Stage2ClosedWindowDemo.glued_0_1210_validWideZeroList` (`822` zeros on `(0, 1210]`) with
-    8 consecutive closed Stage-2 windows (`695` zeros on `(1210, 2000]`) across seam `1210`! -/
 theorem glued_0_2000_validWideZeroList :
     ValidWideZeroList 0 2000
       ((boxesThrough 1146 (First800Rows.boxes.map simpleBox) ++

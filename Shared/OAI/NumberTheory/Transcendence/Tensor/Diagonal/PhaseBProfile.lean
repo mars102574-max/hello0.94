@@ -9,30 +9,6 @@ import Mathlib.Data.Finset.Sort
 import Mathlib.Order.Hom.Set
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Bound
 
-/-!
-# Second cut of the tensor diagonal: factoring a soup
-
-For phase B in `Final`. Compare *Exponential approximate stabilizer
-rank and Pauli tests for product states*, "Diagonal assembly" (map
-packing into short programs). Here, the second spatial cut shrinks
-a multiset of rows.
-
-* Group configurations by a profile: distinct keys, each with
-  **net** charges, serialized sparsely. This profile must have
-  small volume by hypothesis and pass the public conditions on the input.
-* At a fixed profile, the sum factors. Each factor will be a small
-  slab with few terminals, exposing just that key and summary.
-* Since the total profile description budget is well below host
-  bandwidth, we'll use slab compression, then repackage the result
-  as the value of a new smaller soup.
-
-Important: We sum over profiles passing only **simple** public checks.
-Thus profiles can represent impossible key groups or even noncanonical
-serializations. Their contributions are exactly zero at this stage.
-Compression later deals with all profiles (not necessarily preserving
-these zeros).
--/
-
 @[expose] public section
 noncomputable section
 
@@ -42,13 +18,10 @@ open Classical
 
 set_option exponentiation.threshold 6000
 
-/-! ## Canonical serialization of sparse vectors -/
-
 namespace Sparse
 
 variable {C : Type} {n b : ℕ}
 
-/-- Summary of a packet list. -/
 def summary (f : Fin n → C × Signed b) : C → ℤ :=
   ∑ i, postAt (f i).1 (f i).2.val
 
@@ -69,7 +42,6 @@ theorem read (hf : Sorted f) (i : Fin n) :
   · rw [ite_eq_left rfl]
   · exact fun j _ hji => ite_eq_right fun e => hji (h e.symm)
 
-/-- The coordinate sequence maps onto the nonzero support. -/
 private def index (hf : Sorted f) (q : C → ℤ) (hq : summary f = q) :
     Fin n ≃o {a // q a ≠ 0} := by
   let g (i : Fin n) : {a // q a ≠ 0} :=
@@ -117,32 +89,23 @@ theorem exists_sorted [Finite C] (q : C → ℤ) (hn : load q = n)
 
 end Sparse
 
-/-! ## Public summary coordinates -/
-
 variable (s : Scale)
 
-/-- Fan-in budget for local recognition before the recut. -/
 abbrev width := s.B 1000
-/-- Cost budget for local recognition before the recut. -/
 abbrev fuel := s.B (10^200)
 
 structure Starter extends Soup s where
   small : toSoup.SmallA
   data : toSoup.FastData (width s) (fuel s)
 
-/-- Group row-count bound. -/
 abbrev block := s.B (10^950)
-/-- Upper bound on packets per group. -/
 abbrev packetLimit := s.B (10^960)
-/-- Bit length budget for packet amounts. -/
 abbrev amountFuel := s.B (10^220)
-/-- Total volume (number of packets) budget. -/
 def quota := 3 * (s.N * s.B (peak-gap))
 
 abbrev Index := Fin (packetLimit s)
 abbrev Slots {s : Scale} (n : Index s) := Fin (n.val+1)
 
-/-- Extra public coordinates: cardinality, exponent, negative exponent. -/
 abbrev Extra := Option Bool
 
 def extra (c e ne : ℤ) : Extra → ℤ
@@ -150,7 +113,6 @@ def extra (c e ne : ℤ) : Extra → ℤ
   | some true => e
   | some false => ne
 
-/-- Supply a fixed charge from one pid. -/
 def once {C : Type} (v : C → ℤ) (p : s.pid) : C → ℤ :=
   if p = (fun _ => false) then v else 0
 
@@ -181,7 +143,6 @@ def publicThreshold : A.Public → Bool :=
 
 def hot : A.Public := .inr (some true)
 
-/-- Test a public summary against the exterior data. -/
 def Admits (x : s.Input) (q : A.Public → ℤ) : Prop :=
   ∀ a, q a + ∑ p, A.publicExt p (x p) a ≤ (A.publicThreshold a).toNat
 
@@ -224,7 +185,6 @@ theorem load_publicSum (m : Multiset A.Row) :
   rw [publicSum_eq, load_sum_elim]
   exact Nat.add_le_add_left ((load_le_card _).trans (by simp [Extra])) _
 
-/-- One small group has a short sequence of packets. -/
 theorem public_bounds (m : Multiset A.Row) (hne : m ≠ 0) (hm : m.card ≤ block s) :
     0 < load (A.publicSum m) ∧
     load (A.publicSum m) ≤ packetLimit s ∧
@@ -241,7 +201,6 @@ theorem public_bounds (m : Multiset A.Row) (hne : m ≠ 0) (hm : m.card ≤ bloc
     · simpa
     · exact h
 
-/-- Total serialized length budget, from **net** charges in each key group. -/
 theorem grouped_bound (x : s.Input) (m : Multiset A.Row) (h : A.Valid x m) :
     ∑ᶠ k, load (A.publicSum (A.group m k)) ≤ quota s := by
   suffices (∑ᶠ k, load (A.publicSum (A.group m k))) ≤ 3 * A.sparsity m from
@@ -255,8 +214,6 @@ theorem grouped_bound (x : s.Input) (m : Multiset A.Row) (h : A.Valid x m) :
   · refine (A.load_publicSum _).trans ?_
     unfold load
     omega
-
-/-! ## Profiles -/
 
 abbrev Packet := A.Public × Signed (amountFuel s)
 abbrev Job := Capsule A.Key A.Packet (packetLimit s)
@@ -280,13 +237,6 @@ abbrev publicCodec : Codec A.Public :=
 
 abbrev packetCodec : Codec A.Packet :=
   A.publicCodec.prod (Codec.signed _)
-
-/-! ## Executions
-
-At each job, a sorted vector of rows with this key, presenting
-exactly this job's summary. The job packets themselves must be canonically
-sorted (and have nonzero amounts). These checks are private to one job.
--/
 
 abbrev Vec := Fin (block s) → Option A.Row
 
@@ -350,7 +300,6 @@ theorem faithful : Jobs.Faithful Capsule.key A.key A.emit where
     letI := A.data.row.option.order
     Subtype.ext (contents_inj v.property.2.1 w.property.2.1 e)
 
-/-- Each nonempty fiber can be decoded separately. -/
 theorem localize (x : s.Input) (m : Multiset A.Row) (h : A.Valid x m)
     (k : A.Key) (hk : Jobs.fiber A.key m k ≠ 0) :
     ∃ j : A.Job, j.key = k ∧ ∃ v, A.emit j v = Jobs.fiber A.key m k := by
@@ -388,8 +337,6 @@ theorem aggregate_valid (x : s.Input) (p : A.Profile)
   have : A.group m (e j) = A.emit _ (v j) := A.faithful.read hd v j
   rw [this, A.load_emit]
 
-/-! ## Factorization of the starting value -/
-
 def factor (j : A.Job) : ℤ :=
   ∑ᶠ v : A.State j, A.weights (A.emit j v)
 
@@ -426,18 +373,12 @@ theorem val_eq (x : s.Input) :
 
 end Starter
 
-/-! ## Encoding budget and profile entropy -/
-
-/-- Bits per packet slot. -/
 abbrev tape := s.B (10^230)
-/-- Compression budget exponent. -/
 def recutIndex := peak - gap / 2
-/-- Total bits budget. -/
 def volume := s.N * s.B recutIndex
 
 variable {s}
 
-/-- Terminals for a job of this length. -/
 def terminals (n : Index s) := (n.val+1) * tape s
 
 theorem terminals_pos (n : Index s) : 0 < terminals n :=
@@ -468,7 +409,6 @@ theorem packet_fast : A.packetCodec.Fast (width s) (s.B (10^225)) :=
 theorem pair_fast : (A.data.key.prod A.packetCodec).Fast (width s) (tape s) :=
   (A.data.key_fast.prod A.packet_fast).mono (by diag_bound s)
 
-/-- Serialize the key again for each packet, padding with zeros. -/
 def word (k : A.Key) (p : A.Packet) : Fin (tape s) → Bool :=
   let c := A.data.key.prod A.packetCodec
   c.patch (c.intoFin A.pair_fast.len_le) (k, p)
@@ -499,7 +439,6 @@ private theorem card_le {C : Type} {c : Codec C} {w k : ℕ} (h : c.Fast w k) :
   rw [Nat.card_fin] at this
   exact this.trans (Nat.pow_le_pow_right (by decide) h.len_le)
 
-/-- The compression error allows paying for all profiles. -/
 theorem profile_card (x : s.Input) :
     Nat.card {p // A.Allowed x p} ≤ 2 ^ volume s := by
   refine (Capsule.profile_bound _ (quota s)

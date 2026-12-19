@@ -13,20 +13,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.CenteredPrice
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.SpectralAlgebra
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Residue
 
-/-!
-# Adding a digit
-
-The main result here is `Attainable.step`. We can update the accumulator by
-multiplying in a digit tensor and adding its `z` signal to `w`.
-
-For the ledger estimate we'd like to profit from the `o` signal, the one
-with standalone saturation. Peel lets us replace `z` with `o` (scaled by
-`β_j`) when estimating the new read cost. Now the short exact sequence
-for a digit lets us split off the shallower read, already accounted for
-at the previous step. And we can afford the interference of that shallower
-read with our new digit, thanks to the triangularity estimate.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum
 
 open NumberField Primes Real
@@ -37,12 +23,10 @@ variable {sa : ScaleParams} {s : Scale Q.q sa}
 variable {H : ColdPrice K} {J : ColdPrice (ZMod Q.q)}
 variable {D : ℕ} {d : Digit s} {r : ReadFrame}
 
-/-- Progress due from a digit's saturation. -/
 private noncomputable def due (Q : DigitPrime K) (D : ℕ)
     {s : Scale Q.q sa} (d : Digit s) : ℝ :=
   apertureMass * log Q.q - d.τ * (D + log Q.q)
 
-/-- We're on schedule if we receive the due amount and pay the birth loss. -/
 private lemma on_schedule (Q : DigitPrime K) (D : ℕ) {s : Scale Q.q sa} (d : Digit s) :
     quota Q s D (d.j + 1) + D / d.R ≤ quota Q s D d.j + due Q D d := by
   have hloss : D / d.R ≤ d.τ * D := by
@@ -63,8 +47,6 @@ variable [ReadKnowledge] [Finite E] [Nonempty E] [Finite F] [Nonempty F]
 variable {W : View Plane F}
 variable {o z : Fin n → F → 𝓞 K}
 
-/-- Standalone saturation is enough to collect the due amount,
-even after perturbing by a carry generated in a separate context. -/
 private lemma collect (hr : r.Good) (hs : Saturation Q J D d r.F W o)
     (V : View Plane E) (u : E → Fin n → ZMod Q.q) :
     n * due Q D d ≤
@@ -79,14 +61,11 @@ private lemma collect (hr : r.Good) (hs : Saturation Q J D d r.F W o)
   apply le_of_mul_le_mul_left _ d.τ_pos
   linear_combination h₁ + n * log Q.q * d.τ ^ 2 * hm
 
-/-- Read with Peel already applied: the top digit in this read is just `o`,
-up to carry. -/
 private lemma collect_layer (hr : r.Good) (hs : Saturation Q J D d r.F W o)
     (V : View Plane E) (w : Fin n → E → 𝓞 K) :
     J.readCost V (residue Q d.j w) r.F + n * due Q D d ≤
       J.readCost (V.prod W)
         (residue Q (d.j + 1) (fun i t => w i t.1 + Q.β d.j * o i t.2)) r.F := by
-  -- Exact sequence on vectors
   let f := (Q.layer d.j).compLeft (Fin n)
   let g := (Q.trunc (Nat.le_succ d.j)).toAddMonoidHom.compLeft (Fin n)
   have hf : Function.Injective f := (Q.layer_injective _).comp_left
@@ -99,7 +78,6 @@ private lemma collect_layer (hr : r.Good) (hs : Saturation Q J D d r.F W o)
       exact ⟨a, funext ha⟩
     · rintro ⟨a, rfl⟩
       exact funext fun i => (Q.layer_exact d.j).apply_apply_eq_zero (a i)
-  -- Express the reads in this language.
   let x := residue Q (d.j + 1) w
   let y t i := Q.res (o i t)
   have shallow : residue Q d.j w = g ∘ x :=
@@ -113,7 +91,6 @@ private lemma collect_layer (hr : r.Good) (hs : Saturation Q J D d r.F W o)
   obtain ⟨u, hu⟩ := exists_carry_readCost_le hf hg hex V W x y r.shares J
   exact le_trans (add_le_add le_rfl (collect hr hs _ u)) hu
 
-/-- Lower bound at the next depth. -/
 private lemma read_step (hr : r.Good) (hs : Saturation Q J D d r.F W o)
     (hp : ∀ i, W.Knows Q.q (fun t => Q.red s.N (z i t - Q.β d.j * o i t)) r.F)
     (V : View Plane E) (w : Fin n → E → 𝓞 K) :
@@ -121,8 +98,6 @@ private lemma read_step (hr : r.Good) (hs : Saturation Q J D d r.F W o)
       J.readCost (V.prod W)
         (residue Q (d.j + 1) (fun i t => w i t.1 + z i t.2)) r.F := by
   refine (collect_layer hr hs V w).trans (J.readCost_eq_of_sub_valid ?_).ge
-  -- Peel projected to our shallower precision and grouped into a vector
-  -- certifies knowledge of the difference of these reads' signals.
   apply View.Knows.valid (q := Q.q)
   apply View.Knows.pi
   intro i
@@ -146,7 +121,6 @@ private lemma charge_sum (a : ι → Low Q E) (b : κ → Low Q E) :
 
 variable {a : ι → Low Q E} {b : κ → Low Q E}
 
-/-- Combining two batches, with added budgets. -/
 private lemma low_sum {V : View Plane E} {M B M' B' : ℝ}
     (ha : LowOK V n a M B) (hb : LowOK V n b M' B')
     (hB : 0 ≤ B) (hB' : 0 ≤ B') :
@@ -164,7 +138,6 @@ private lemma low_sum {V : View Plane E} {M B M' B' : ℝ}
 
 end sum
 
-/-- Multiply in one digit tensor, advancing the ledger. -/
 public lemma Attainable.step [ReadKnowledge]
     [Finite F] [Nonempty F] {W : View Plane F}
     {κ : Type} [Fintype κ] {b : κ → Low Q F} {o z : Fin n → F → 𝓞 K}
@@ -188,14 +161,14 @@ public lemma Attainable.step [ReadKnowledge]
     }⟩
   · rw [Nat.cast_add, Nat.cast_one, add_mul, add_mul, one_mul, one_mul]
     exact low_sum (prog.low.pull hfst) (digit.low.pull hsnd) (by positivity) (by positivity)
-  · -- Tag on `(w+z)-y` by separate tests on the two factors.
+  ·
     intro k _ A t ht i P hP hs
     change A.Pass _ (t.eval (w i ∘ Prod.fst + z i ∘ Prod.snd - _)) _
     rw [add_sub_right_comm, map_add]
     apply SpectralAlgebra.Pass.add
     · exact prog.tag (t.project _) (ht.project_of_mem hfst fun j => ⟨.inl j, rfl⟩) i P hP hs
     · exact digit.tag (t.project _) (ht.project_of_mem hsnd fun j => ⟨.inr j, rfl⟩) i P hP hs
-  · -- The context with all final copies is a product by design.
+  ·
     have hp :
         (V.prod W).withFinal lows (fun i => y i ∘ Prod.fst) =
         (V.withFinal a y).prod (W.withLows b) := by

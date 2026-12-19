@@ -2,14 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Local.Place
 
-/-!
-# Local Galois data in the global group
-
-Images of local decomposition and inertia groups for a pointed prime,
-and a choice of point over each finite place. Also choice of an arithmetic
-Frobenius, once shown to exist in another file.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -30,7 +22,6 @@ theorem inertiaAt_le_decompAt : inertiaAt K ι ≤ decompAt K ι := by
   rintro _ ⟨g,_,rfl⟩
   exact ⟨_,rfl⟩
 
-/-- An arithmetic Frobenius, once existence of Frobenius is proved. -/
 def arithFrobAt : GK K :=
   resK K ι ((Classical.epsilon (fun g : localGal K ι =>
     IsGeoFrob (g : GQp p) (resCard K ι)))⁻¹)
@@ -59,7 +50,6 @@ instance : CompactSpace (inertiaAt K ι) :=
 
 variable {K} [NumberField K] (v : FinPlace K)
 
-/-- Fix a point over v. -/
 def pointAt : qbar →+* Qpbar v.resPrime := (exists_finPlace K v).choose
 
 @[simp] theorem finPlace_pointAt : finPlace K (pointAt v) = v :=

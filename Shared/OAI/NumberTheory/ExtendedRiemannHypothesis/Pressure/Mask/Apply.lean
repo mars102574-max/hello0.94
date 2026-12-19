@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Basic
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Defs
 
-/-!
-# Applying masks
-
-Adding one mask or a finite family to a Bose system. When adding
-a family, the inputs of the masks must all be signals of the original
-system (hence no input depends on the new rows of another mask).
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -21,8 +13,6 @@ namespace Mask
 
 variable (M : Mask)
 
-/-- The summands of a masked decomposition, in any ambient system. Here
-`j` specifies the row indices of the mask. -/
 def share (j : M.Y → X) (z : Signal R L X) :
     Option M.Y → Signal R L X :=
   fun c => c.elim (z - ∑ y, Signal.var (j y)) (fun y => Signal.var (j y))
@@ -40,7 +30,6 @@ lemma sum_share (j : M.Y → X) (z : Signal R L X) :
   rw [Fintype.sum_option]
   simp
 
-/-- Signals of the new taps. -/
 def tapSig (j : M.Y → X) (z : Signal R L X) :
     M.Tap → Signal R L X :=
   Sum.elim (fun _ => M.share j z none) (fun p => Signal.var (j p.1))
@@ -51,12 +40,10 @@ namespace Bose
 
 variable (T : Bose R L X)
 
-/-- Apply one mask to `z`, adding new rows and taps. -/
 def mask (M : Mask) (z : Signal R L X) : Bose R L (X ⊕ M.Y) :=
   (T.addRows M.row).addTaps M.tapLoc
     (M.tapSig Sum.inr (Signal.rename Sum.inl z))
 
-/-- Apply a family of masks in parallel, adding new rows and taps. -/
 def masks [Finite α] (M : α → Mask) (z : α → Signal R L X) :
     Bose R L (X ⊕ (Σ i, (M i).Y)) :=
   (T.addRows (fun y => (M y.1).row y.2)).addTaps

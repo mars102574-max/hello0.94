@@ -2,9 +2,6 @@ import Psi094.Tail.Grouped
 import Psi094.Tail.Top375
 import Psi094.Tail.Top350
 
-/-! Top decade: explicit, rigorous tradeoff between the largest listed ordinate A
-    and the remaining budget B. A list up to A, a grouped midpoint certificate,
-    and the two pointwise sums are still required. -/
 namespace Psi094.Tail
 open Buthe Buthe.Opt.OneShotZeroBracket Buthe.Opt.Stage3ExplicitFormula
 open Buthe.Opt.Stage3Bandlimited Buthe.Opt.Stage3BandlimitedFormula
@@ -15,8 +12,6 @@ noncomputable section
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 
-/-- A conditional reduction. B is what remains after both the contour and
-    the unlisted end of the spectrum have been charged. -/
 def Reduction (H A : ℕ) (B : ℝ) : Prop :=
   ∀ {den limQ30 : ℕ}, 0 < den → ∀ {bs : List MidErrBand},
     (∀ b ∈ bs, b.Good den) →

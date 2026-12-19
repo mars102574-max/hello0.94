@@ -3,12 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Defs
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Basic
 
-/-!
-# Basic properties of tag certificates
-
-Lowering, functoriality, linear operations.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Bose
@@ -17,7 +11,6 @@ variable {R S L L' X Y : Type} [CommRing R] [CommRing S]
   {T : Bose R L X} {U : Bose R L Y} {V : Bose S L' Y}
   {x y : Signal R L X} {p n : ℕ} {f g : PL}
 
-/-- Decrease tag. -/
 lemma Tag.lower (hx : T.Tag p n x f) {m : ℕ} (h : m ≤ n) : T.Tag p m x f := by
   induction hx generalizing m with
   | bottom => obtain rfl : m = 0 := Nat.eq_zero_of_le_zero h; exact .bottom
@@ -37,7 +30,6 @@ lemma Tag.lower (hx : T.Tag p n x f) {m : ℕ} (h : m ≤ n) : T.Tag p m x f := 
     rw [← Nat.add_sub_of_le (min_le_left m a)]
     exact .mul_add (ix (min_le_right _ _)) (iy (by omega)) xt yt hc hx0 hu huc
 
-/-- Transport a certificate. -/
 lemma Tag.transport (hx : T.Tag p n x f) (F : Signal R L X →+* Signal S L' Y) (φ : R → S)
     (ht : ∀ {x a}, T.Taps x a → V.Taps (F x) a)
     (hs : ∀ r x, F (r • x) = φ r • F x)

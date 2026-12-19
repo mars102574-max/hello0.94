@@ -5,12 +5,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.HeightProfile
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Height.Obstruction
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.TensorHeight
 
-/-!
-# Height input (unconditional)
-
-Apply the height obstruction to obtain a cold price satisfying the height inequality.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Height
 
 open OAI.NumberTheory.Transcendence.Schanuel

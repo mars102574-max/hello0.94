@@ -2,89 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Scl.Rules
 
-/-!
-# Search backend for `scl`
-
-Input: guarded linear equalities and inequalities among real
-quantities. Guards are also linear inequalities on those quantities.
-Goal: derive a contradiction. We also add rules dynamically based on
-the meaning of quantities (e.g., one is the log of another).
-
-Algorithm overview:
-
-* DPLL-style search, with a heuristic preference for saturating
-  (finding consequences *without* case-splitting).
-  The procedure is incomplete; it may not find the right cuts or
-  may run out of resources.
-* All the actual logical steps build (lazy) proofs. At a node, we want
-  to prove False assuming all current branch literals. A new assumption
-  may already give a conflict; there are also other possibilities, e.g.,
-  no immediate effect, or triggering a wave of new inferences.
-* `State.lp`: linear relaxation. We push unconditional facts (within
-  the current branch) into the simplex engine; not the guarded clauses.
-  We can check feasibility and get conflict proofs or a satisfying model
-  (rational assignment). In particular this suffices for all the linear
-  reasoning when there's no other structure.
-* `infer`: exploit a rule for a new linear fact, forward when the guards
-  are known, or backward when we can prove the negation of the conclusion
-  and all guards but one. This uses an oracle (`prove?`: lookup, bounds,
-  optionally LP entailment). Assertions to LP are implied by our problem
-  and branch literals — *not* necessarily LP consequences of previous
-  assertions.
-* `State.known` / bounds: knowledge that should also hold in every model
-  of the linear relaxation. We try to keep many guards resolved there
-  because it's easier on the search. Much cheaper than making an LP query
-  per guard, and more useful than just waiting for the model to suggest
-  a cut on that guard. Interval propagation (`Bounds` below) is a
-  workhorse.
-* `Aliases`: direct equalities, also deriving equalities between
-  logarithms by congruence.
-* `lift`: when asserting a simple inequality, add a rule to lift it
-  to logs (on the positive side). New assertions may in turn be lifted.
-  E.g., an inequality on products of positives turns into an inequality
-  on sums of logs; simplifying and lifting again might turn it into an
-  inequality between logs-of-logs.
-* `level`:
-  1. Saturation loop (`State.step`) on interval bounds and deterministic
-     rule propagation (watches for variables whose intervals/signs have
-     changed). This doesn't call LP, so is fast and often incomplete.
-  2. LP feasibility check. Try more deterministic inference (`eager`
-     plugin and low-priority rules).
-  3. The current model looks good so far. Find violated rules
-     (`RuleViolated`) and run plugin producing suggested cuts by
-     additional rules. Attempt deterministic propagation (`infer`)
-     using LP queries as well, on a few high-priority cuts. Any new
-     fact from such a propagation will cut off the model.
-  4. Still stuck? Propose a case split on an unproved guard.
-* `solve`: split and recurse if necessary. Conflict proofs come back
-  with dependency information. If a branch wasn't used, we can prune.
-
-Search parameters such as priorities and budget charges are heuristics
-tuned to inequality problems from the project. Rank field on facts/rules:
-
-* 0: primary; important also to lift. Through 3: used for cut generation,
-  e.g., consider cancellations after lifting.
-* 10: less useful for cuts; watch heuristic puts less emphasis on
-  backward propagation.
-* ≥100: don't watch.
-* 200: flag to try after saturation (stored in `State.weak`).
-
-The guardrails against excessive resource use are also heuristics.
--/
-
-/-!
-# Interval propagation
-
-A fast but incomplete consequence procedure for the linear part.
-We have hundreds of terms, and would like to know not just a feasible
-assignment but the implied signs, to enable guarded rules. We propagate
-explicit bounds on single variables (relative to our unit variable);
-these are less sensitive to the choice of simplex basis.
-
-This is a *finite* saturation: we limit the number of changes to
-each endpoint. Sign improvements are prioritized.
--/
-
 namespace OAI.NumberTheory.Transcendence.Arith.Scl
 
 public theorem chainWW (a b c : ℝ) (x : a ≤ b) (y : b ≤ c) : a ≤ c := x.trans y
@@ -94,16 +11,14 @@ public theorem chainSW (a b c : ℝ) (x : a < b) (y : b ≤ c) : a < c := x.tran
 public meta section
 open Lean
 
-/-- Fact concludes a lower bound: `num / den ≤ ±x`. -/
 structure Bound where
   num : Int
   den : Nat
   strict : Bool
-  pf : Pf -- unused at unit (trivial identity)
+  pf : Pf
   updates : Nat
   deriving Inhabited
 
-/-- Index of a simple sign comparison. -/
 def si (x : Nat) (neg strict : Bool) : Nat := 4 * x + 2 * neg.toNat + strict.toNat
 
 @[inline] def Lit.sign? (l : Lit) : Option Nat :=
@@ -116,7 +31,6 @@ def si (x : Nat) (neg strict : Bool) : Nat := 4 * x + 2 * neg.toNat + strict.toN
 structure Bounds where
   u : Nat
   unitPos : Fact
-  /-- index 2x = lower bound on x; 2x+1 on -x -/
   arr : Array (Option Bound)
   dirty : Nat := 0
   signs : Array (Option Pf)
@@ -150,7 +64,6 @@ def literal (u x : Nat) (neg : Bool) (num : Int) (den : Nat) (strict : Bool) : L
 def fact (u x : Nat) (neg : Bool) (e : Bound) : Fact :=
   ⟨literal u x neg e.num e.den e.strict, e.pf, 0⟩
 
-/-- Interval upper bound has numerator -num, denominator den. -/
 private structure Sum where
   num : Int := 0
   den : Nat := 1
@@ -171,8 +84,6 @@ where
 
 private abbrev Cert := Array (Fact × Int)
 
-/-- Combination of endpoint facts used for elimination. Its linear form is
-`-D * (sum of terms except skip) - n * unit`. -/
 private def endpoints (b : Bounds) (f : Simplex.Form) (skip d : Nat) : Cert := Id.run do
   let mut cert := #[]
   let mut i := 0
@@ -184,7 +95,6 @@ private def endpoints (b : Bounds) (f : Simplex.Form) (skip d : Nat) : Cert := I
     i := i + 1
   return cert
 
-/-- Contradiction with form assigned nonnegative. -/
 private def cut? (b : Bounds) (f : Simplex.Form) (strict : Bool) : Option (Nat × Cert) :=
   let end_ := f.length
   match accumulate b f end_ with
@@ -223,7 +133,6 @@ private def proveCert (v : Array Expr) (cert : Cert) (target : Option (Lit × Na
     | some p => p
     | none => Farkas.fromFacts v cert target⟩
 
-/-- Try proving an inequality. -/
 def prove? (b : Bounds) (v : Array Expr) (l : Lit) : Option Pf :=
   match cut? b l.opp.form (!l.strict) with
   | none => none
@@ -239,8 +148,6 @@ private def better (n : Int) (d : Nat) (s : Bool) (old : Bound) : Bool :=
     let y := old.num * d
     x > y || (x == y && s && !old.strict)
 
-/-- Try the same single-row inference with just signs of the
-other terms; the certificate tends to be much shorter. -/
 private def record (v : Array Expr) (b : Bounds) (p : Fact) (flip : Bool) (f : Simplex.Form)
     (skip x d : Nat) (neg : Bool) (e : Bound) : Bounds :=
   if e.num < 0 then b else
@@ -326,13 +233,6 @@ end Bounds
 end
 end OAI.NumberTheory.Transcendence.Arith.Scl
 
-/-!
-# Sparse echelon normal form
-
-Used heuristically to select pairs of terms to relate, particularly
-when they only come together after cancellation.
--/
-
 public meta section
 namespace OAI.NumberTheory.Transcendence.Arith.Scl.Span
 
@@ -344,7 +244,7 @@ abbrev NF := Array Row
 
 structure State where
   rows : NF
-  watchers : Array Nat -- Conservative bitset of rows containing variable.
+  watchers : Array Nat
   fuel : Nat := 30000
   deriving Inhabited
 
@@ -355,8 +255,6 @@ def init (n : Nat) : State :=
 def cheap (r : Row) : Bool :=
   r.d.log2 <= 1024 && r.form.length <= 24 && r.form.all (fun p => p.2.natAbs.log2 <= 1024)
 
-/-- Eliminate x from the rows using the vanishing of r. If a row
-gets too expensive, drop it (bring the variable back as independent). -/
 partial def pivot (x : Nat) (c : Int) (r : Row) (s : State) : State :=
   let bs := s.watchers[x]!
   let (changed, rows, fuel) := go bs 0 s.rows s.fuel
@@ -394,7 +292,6 @@ def close (s : State) : NF := s.rows
 def NF.reduce (a : NF) (f : Form) : Row :=
   Table.reduce a f
 
-/-- Row x − nf(x), up to sign and positive scale. -/
 def NF.diff (a : NF) (x : Nat) : Form :=
   let r := a[x]!
   if coeff x r.form != 0 then [] else (x, -Int.ofNat r.d) :: r.form
@@ -402,18 +299,9 @@ def NF.diff (a : NF) (x : Nat) : Form :=
 end OAI.NumberTheory.Transcendence.Arith.Scl.Span
 end
 
-/-!
-# Search
-
-A small search engine combining sparse linear real arithmetic with
-guards and dynamic cut generation. All "known" facts carry proofs,
-possibly depending on current case-split hypotheses.
--/
-
 namespace OAI.NumberTheory.Transcendence.Arith.Scl
 
 public section
-/-- Under a hypothetical guard. -/
 theorem skipGuard (P A B : Prop) (f : P → A → B) (x : A) (p : P) : B := f p x
 
 section
@@ -444,15 +332,11 @@ open Lean
 namespace Search
 
 structure Cfg where
-  /-- Number of stages of increasing eagerness -/
   maxPhase : Nat := 3
-  /-- Bound on case splits attempted -/
   splits : Nat := 12
   fuel : Nat := 12000
   deriving Inhabited
 
-/-- Congruence closure for direct aliases, respecting log edges.
-Roots prefer variables that have a logarithm. -/
 structure Aliases where
   root : Array Nat
   toRoot : Array Pf
@@ -477,7 +361,6 @@ def Aliases.attach (v : Array Expr) (a : Aliases) (x y : Nat) (p : Pf) : Aliases
   let toRoot := xs.foldl (fun r i => r.modify i (fun e => comp v i x y e p)) a.toRoot
   {root, toRoot, members}
 
-/-- Merge classes. If both roots have a log edge, return one more equality. -/
 def Aliases.merge (v : Array Expr) (g : Edges) (a : Aliases)
     (x y : Nat) (pf : Pf) : Aliases × Option Fact :=
   let i := a.root[x]!
@@ -511,12 +394,12 @@ structure State where
   known : Std.HashMap Lit Pf := ∅
   bounds : Bounds
   delta : Nat := 0
-  last : Nat := 0 -- LP constraints
-  todo : Nat := 0            -- assumption indices (shifted) to transfer
+  last : Nat := 0
+  todo : Nat := 0
 
   weak : List Rule := []
   rules : Array Rule := #[]
-  watch : Array Nat            -- map variable to rule indices for fast forward
+  watch : Array Nat
   live : Nat := 0
   wake : Nat := 0
 
@@ -559,7 +442,6 @@ def addRule (s : State) (r : Rule) : State :=
 def liftPf (b : Bool) (x y : Expr) (strict : Bool) (pf : Pf) : Pf :=
   pf.map (mkApp4 (mkConst (if strict then ``liftLt else ``liftLe)) (toExpr b) x y)
 
-/-- Add a direct lift rule for an asserted binary comparison. -/
 def lift (s : State) (f : Fact) : State := Id.run do
   if f.lit.r == .eq then return s
   let .var x := f.lit.lhs | return s
@@ -599,7 +481,6 @@ partial def push (s : State) (f : Fact) : State :=
   match f.lit with
   | ⟨.eq, .var x, .var y⟩ =>
     if s.aliases.root[x]! == s.aliases.root[y]! then
-      -- Redundant, do not burden LP
       s.remember f
     else
       let (a, next) := s.aliases.merge s.v s.g x y f.pf
@@ -609,14 +490,6 @@ partial def push (s : State) (f : Fact) : State :=
       | some e => push s e
   | _ => barePush s f
 
-/-- Warm start: fix a large scale for the unit term.
-In the homogeneous encoding the strict-slack nominal value (1)
-is arbitrary. We can actually set *different* positive nominal
-values for nonbasic slacks here. If the unit slack later enters
-the basis, its previous nominal value is forgotten (a basic slack's
-nominal value does not participate in the row identities).
-This heuristic tends to avoid expensive pivots affecting the unit.
--/
 def lp₀ (v : Array Expr) (pos : Fact) (u : Nat) : LP :=
   let lp := (LP.init v).push pos
   let t := lp.t
@@ -635,8 +508,6 @@ def init (v : Array Expr) (g : Edges) (input : Array Rule) : State :=
 
 def retire (s : State) (i : Nat) : State := { s with live := s.live ^^^ (1 <<< i) }
 
-/-- Try proving an inequality. With budget, simplex is allowed too
-(requires feasible). Cache the answer. -/
 def prove? (s : State) (l : Lit) (budget : Option Nat) : Option Pf × State :=
 
   let (p, simple) := match l.sign? with
@@ -679,9 +550,6 @@ def supply (v : Array Expr) (result : Lit) (missing : Option Lit) (fn : Pf)
       let body := ls.foldr (fun q b => .forallE `h (q.real v) b .default) (result.real v)
       mkApp5 (mkConst ``skipGuard) (g.real v) (l.real v) body f x
 
-/-- Try forward or backward propagation. Returns `none` if the rule
-may be retired (fired, result known or guard dead), otherwise an
-unproved guard. With budget, called only on violated rules. -/
 def infer (s : State) (r : Rule) (budget : Option Nat) : Option Lit × State :=
   go s none r.pf r.guards
 where
@@ -747,7 +615,6 @@ inductive Stop where
   | conflict (proof : Pf)
   | stuck (reason : String) (state : State)
 
-/-- Search-local effort counter, charged across branches. -/
 abbrev CounterM := StateRefT Nat MetaM
 
 abbrev M := ExceptT Stop CounterM
@@ -785,11 +652,9 @@ partial def repair (ctx : Cfg) (s : State) : M State :=
 def RuleViolated (lp : LP) (r : Rule) : Bool :=
   !lp.test r.result && r.guards.all lp.test
 
-/-- Candidate rule with priority (high first). -/
 structure Cut where
   rule : Rule
   priority : Nat
-  /-- If not already in the rule set -/
   new : Bool := true
   deriving Inhabited
 
@@ -821,11 +686,6 @@ structure Split where
   cut : Cut
   lit : Lit
 
-/-- Try a few high-priority rules on which the putative model
-fails. We prefer deterministic progress if possible: using
-some simplex pivots we might prove the guards and propagate.
-
-Returns a split suggestion when we didn't make progress. -/
 def attempt (ctx : Cfg) (s : State) (cuts : Array Cut) : M (Option Split × State) := do
   let mut progressed := false
   let mut split := none
@@ -861,7 +721,6 @@ def eager (plugin : Plugin) (s : State) : State :=
   let new := (1 <<< end_) - (1 <<< start)
   plugin.eager s.delta new {s with delta := 0, last := end_}
 
-/-- Saturation and cuts between branches. -/
 partial def level (ctx : Cfg) (plugin : Plugin) (s : State) : M (Split × State) := do
   spend ctx s (2 + s.lp.t.n / 32)
   if !s.stable then
@@ -889,7 +748,6 @@ def combine (v : Array Expr) (l : Lit) (hyp : Expr) (mask : Nat) (p q : Pf) : Pf
       (.lam `h (l.opp.real v) (y.abstract #[hyp]) .default)
   {pf with deps := pf.deps ^^^ mask}
 
-/-- Search tree, tracking proof dependencies so we can backjump. -/
 partial def solve (ctx : Cfg) (plugin : Plugin)
     (s : State) (depth := 0) (used := 0) : M (Pf × Nat) := do
   match ← liftM (m := CounterM) <| (level ctx plugin s).run with

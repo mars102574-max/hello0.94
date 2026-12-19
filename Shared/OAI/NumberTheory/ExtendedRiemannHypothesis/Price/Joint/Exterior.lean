@@ -4,14 +4,6 @@ public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
-/-!
-# Exterior apparatus
-
-Matrices of creation and contraction, with their signed commutation
-identity. We also choose an exterior degree by optimizing log dimension
-minus a linear functional.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint
@@ -19,7 +11,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint
 section Signs
 variable (K : Type*) [CommRing K] {Q : ℕ}
 
-/-- Sign for inserting or removing an index in the ordered exterior monomial. -/
 def sign (i : Fin Q) (S : Finset (Fin Q)) : K :=
   (-1) ^ (S.filter (· < i)).card
 
@@ -39,8 +30,6 @@ theorem sign_insert (i j : Fin Q) (S : Finset (Fin Q)) (hi : i ∉ S) :
     sign K j (insert i S) = if i < j then -sign K j S else sign K j S := by
   by_cases h : i < j <;> simp [sign, Finset.filter_insert, h, hi, pow_succ]
 
-/-- The two orders of creation at one index and contraction at another
-give opposite coefficients, including in characteristic two. -/
 theorem sign_cancel {i j : Fin Q} {S : Finset (Fin Q)} (hij : i ≠ j)
     (hi : i ∉ S) (hj : j ∈ S) :
     sign K i S * sign K j (insert i S) + sign K j S * sign K i (S.erase j) = 0 := by
@@ -58,7 +47,6 @@ end Signs
 
 open scoped BigOperators
 
-/-- Ordered exterior basis of degree `b` on `Q` generators. -/
 abbrev Level (Q b : ℕ) := {S : Finset (Fin Q) // S.card = b}
 
 theorem card_level (Q b : ℕ) : Fintype.card (Level Q b) = Q.choose b := by
@@ -66,11 +54,9 @@ theorem card_level (Q b : ℕ) : Fintype.card (Level Q b) = Q.choose b := by
 
 variable (K : Type*) [CommRing K] {Q b : ℕ}
 
-/-- Matrix of left exterior multiplication by the `i`th coordinate vector. -/
 def create (i : Fin Q) : Matrix (Level Q (b + 1)) (Level Q b) K :=
   fun U S => if i ∉ S.val ∧ U.val = insert i S.val then sign K i S.val else 0
 
-/-- Matrix of contraction with the `j`th dual coordinate vector. -/
 def contract (j : Fin Q) : Matrix (Level Q b) (Level Q (b + 1)) K :=
   fun R S => if j ∈ S.val ∧ R.val = S.val.erase j then sign K j S.val else 0
 
@@ -106,8 +92,6 @@ private theorem create_contract_entry (i j : Fin Q) (R S : Level Q (b + 1)) :
     · simp
   · simp [contract, hj]
 
-/-- The creation/contraction anticommutator on degree `b + 1`. Its two
-summands factor through degrees `b + 2` and `b` respectively. -/
 theorem anticommutator (i j : Fin Q) :
     contract K j * create K i + create K i * contract K j =
       (if i = j then 1 else 0 : Matrix (Level Q (b + 1)) (Level Q (b + 1)) K) := by
@@ -127,18 +111,10 @@ theorem anticommutator (i j : Fin Q) :
     · simpa [he] using sign_cancel K hij hi hj
     · simp [he]
 
-
 lemma nonempty_Level (h : b ≤ Q) : Nonempty (Level Q b) :=
   Fintype.card_pos_iff.mp (by rw [card_level]; exact Nat.choose_pos h)
 
 open Real in
-/-- Choose exterior degree `b + 1` so the two adjacent log dimensions have the
-given supporting slope. This is the exact one-sided form of the asymptotic
-`r:exteriorlevel` (both upper bounds needed, neither lower bound needed).
-Compare `relocation_level_bounds` in
-`OAI/LinearAlgebra/SpectralBooks/Levels.lean`, also with exact upper bounds;
-since here we only need these one-sided bounds with an interior shift, we
-give a shorter proof via finite maximization rather than explicit floors. -/
 lemma exists_level (Q : ℕ) (hq : 0 < Q) {d c : ℝ}
     (h : |c| < d * log Q) :
     ∃ b, b + 2 ≤ Q ∧

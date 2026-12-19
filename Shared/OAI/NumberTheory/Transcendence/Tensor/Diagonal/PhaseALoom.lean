@@ -4,28 +4,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.MesoSpec
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SocketCharge
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Bound
 
-/-!
-# From map sums to a multiset format
-
-We use an intermediate between the host evaluated by compressed slabs
-and the phase-A sparse soup to which we'll reduce it. It keeps the
-structure of the maps but is still evaluated entirely on multisets. It
-will let us handle all of the mechanics around mesoscopic separators
-and certifying them independently of the host.
-
-* A loom specifies a sum over multisets of vertex labels which *can be*
-  woven into a map passing radius-one checks. There are some additional
-  additive constraints: in particular some of the vertices are marked
-  to represent inputs and all inputs must be represented once.
-* Regularity condition: each valid multiset can in fact be woven uniquely,
-  all vertex labels distinct and a minor sparsity bound holds on the map.
-* Then we can add partition certificates (labeling each vertex also with
-  peer environment), and re-express in soup format. This file handles
-  semantics, using essential uniqueness to preserve the sum exactly.
-  We also deduce sparsity; complexity is handled separately.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -36,13 +14,11 @@ open Classical
 abbrev Scale.loomCap (s : Scale) := s.N * s.B (peak + 10^20)
 
 structure Loom (s : Scale) where
-  /-- Vertex label alphabet. -/
   R : Type
   [finite : Finite R]
   test : Env R → Prop
   mark : R → Bool
   label : R → s.pid × Bool
-  /-- Charge dimensions (a small type). -/
   D : Type
   [finiteD : Finite D]
   charge : R → D → ℤ
@@ -98,11 +74,6 @@ def Regular : Prop :=
     ∃ (V : Type) (_ : Finite V) (f : V → L.R) (G : Map V),
       Multiset.tab f = m ∧ L.Neat G f
 
-/-! ## The corresponding soup
-
-This soup is parameterized by the specific separator scheme and
-the encoding of vertex labels as bounded names. -/
-
 structure CutParams where
   sep : MesoScheme s
   name : L.R ↪ Fin s.mesoNames
@@ -131,7 +102,6 @@ def sock (r : P.Row) := r.val.sock
 end CutParams
 abbrev Receipt (s : Scale) := Bool × (s.pid × Bool)
 
-/-- One charge in each direction to enforce equality. -/
 def ticket (j : ℤ) (a : s.pid × Bool) : Receipt s → ℤ :=
   postAt (true,a) j + postAt (false,a) (-j)
 
@@ -156,8 +126,6 @@ abbrev soup : Soup s where
   key := P.key
 
 end CutParams
-
-/-! ## Charges -/
 
 theorem sum_money (m : Multiset L.R) :
     (m.map L.money).sum = ((((m.filter fun r => L.mark r).map L.label).map (ticket 1)).sum) := by
@@ -240,8 +208,6 @@ theorem soup_valid_iff (x : s.Input) (m : Multiset P.Row) :
     rw [← P.soup_exponent] at lo hi
     exact ⟨size, lo, hi, c.mpr ⟨i,u,b⟩⟩
 
-/-! ## Correspondence of configurations -/
-
 def label (r : P.Row) : P.Alphabet := r.val.self.2
 
 def Certified (G : Map V) (f : V → L.R) (c : V → P.Alphabet) : Prop :=
@@ -317,8 +283,6 @@ theorem soup_val (hL : L.Regular) (x : s.Input) :
     (f := fun m => L.term m.val)
 
 end CutParams
-
-/-! ## Sparsity -/
 
 theorem sum_key_load_le {Y K C : Type} [Finite C] [Fintype K] (m : Multiset Y)
     (key : Y → K) (q : Y → C → ℤ) :

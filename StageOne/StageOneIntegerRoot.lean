@@ -78,7 +78,6 @@ theorem joined : Goal 11 10000001 ⟨2204515736289791, 2204516388160375⟩ ⟨28
   Hello094.JoinBatchA23001A24000.joined
   Hello094.JoinBatchA24001A25000.joined)))))
 
-/-- Final prefix and both fixed-point endpoint tests at every owned integer. -/
 theorem integerEndpoints :
     prefixSum 10000000 = ⟨2814338220195111398636, 2814338821725118741851⟩ ∧
     ∀ n : Nat, 10 < n → n ≤ 10000000 →

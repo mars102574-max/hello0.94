@@ -2,8 +2,6 @@ import Init
 
 namespace Buthe.StageTwo
 
-/-- `roots` enumerates the zeros in the window with each occurrence repeated
-    by its order of vanishing. The application must establish this interpretation. -/
 structure Isolated (inside : Box → Point → Prop) (onLine : Point → Prop)
     (boxes : List Box) (roots : List Point) : Prop where
   simple : roots.Nodup
@@ -12,8 +10,6 @@ structure Isolated (inside : Box → Point → Prop) (onLine : Point → Prop)
   unique : ∀ b ∈ boxes, ∃ z, z ∈ roots ∧ inside b z ∧
     ∀ w ∈ roots, inside b w → w = z
 
-/-- Specialized constructive transports keep the counting proof free of axioms,
-    including when the point type has no decidable equality. -/
 private theorem memCases {x a : α} {xs : List α} (h : x ∈ a :: xs) : x = a ∨ x ∈ xs := by
   cases h with
   | head => exact .inl rfl
@@ -67,8 +63,6 @@ private theorem moveNodup {xs ys : List α} (p : xs.Perm ys) : xs.Nodup → ys.N
         · exact .cons (fun z hz => hb z (.tail _ hz)) hxs
   | trans _ _ ih₁ ih₂ => exact fun h => ih₂ (ih₁ h)
 
-/-- A zero in every disjoint bracket and an upper bound on the count with
-    multiplicity exhaust all available occurrences. This also proves simplicity. -/
 theorem isolate_of_upper_bound {inside : Box → Point → Prop} {onLine : Point → Prop}
     {boxes : List Box} {roots : List Point}
     (separate : boxes.Pairwise fun b c => ∀ z, inside b z → inside c z → False)

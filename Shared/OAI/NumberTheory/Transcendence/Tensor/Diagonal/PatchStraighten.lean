@@ -5,21 +5,9 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Order.Filter.AtTopBot.Archimedean
 
-/-!
-# Straightening
-
-Induct on energy / strand chunk size. Each uncrossing step
-calls the crossing rule at a prescribed precision, then applies the
-induction at higher precision chosen to absorb both term count and
-height. This yields the pre-clipping approximation by narrow pieces,
-without exponent bounds.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch
-
-/-! ## Precision calculus -/
 
 def Below (k : ℤ) (x : ℝ) := |x| ≤ (2:ℝ)^k
 def Above (k : ℤ) (x : ℝ) := ∃ z : ℤ, x = (2:ℝ)^k * z
@@ -200,7 +188,6 @@ theorem Approx.of_thin {n d : ℕ} (h : Thin P.eval (100*w) (List.ofFn id))
   exact ⟨_, inferInstance, t, by simpa, fun i => (ht i).mono (by omega),
     fun x => by rw [← eq]; exact Almost.refl ..⟩
 
-/-- Combining weighted approximations. -/
 theorem Approx.combine {n m d d₁ d₂ r cap : ℕ}
     (e : Fin r → ℤ) (he : ∀ i, |e i| ≤ cap)
     (Q : Fin r → Polygon N w s) (ha : ∀ i, (Q i).Approx m d₂)

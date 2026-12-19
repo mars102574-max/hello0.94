@@ -1,17 +1,13 @@
 import Opt.OSFFTKernel
 
-/-! A real Fourier sweep in packed binary arithmetic. Each 128-bit
-slot holds one offset Q48 sample. The upper and lower halves of a
-window are extended simultaneously by the cosine addition identity.
-No supplied table of trigonometric values, FFT or periodicity is assumed. -/
 namespace Psi094.Orbit
 open Buthe.StageTwo.Opt.OSKernel
 set_option autoImplicit false
 
 structure Mode where
-  d : Nat       -- ordinates are in units of 1/2^(d+1)
-  k : Nat       -- time is in units of 1/2^k
-  pivot : Nat   -- left centre sample index
+  d : Nat
+  k : Nat
+  pivot : Nat
   deriving Repr
 
 abbrev slot : Nat := 128

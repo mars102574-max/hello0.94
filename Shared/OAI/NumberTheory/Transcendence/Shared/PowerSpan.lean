@@ -5,25 +5,12 @@ public import OAI.NumberTheory.Transcendence.Tensor.Layout
 import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.LinearAlgebra.Pi
 
-/-! # Powers of tensors in an affine Zariski closure
-
-A linear functional of the coefficients of an `n`th tensor power is a
-polynomial in the original coefficients. The powers of points of a Zariski
-closure therefore lie in the span of the powers of the original points.
-
-Port of `OAI/LinearAlgebra/SpectralBooks/PowerSpan.lean` (November
-release of OpenAI; Apache License 2.0; see LICENSE). Changed for this
-library including module mode, names and use of `Tensor.tpow`.
--/
-
 public section
 namespace OAI.NumberTheory.Transcendence
 
 section
 variable {K : Type*} [Field K]
 
-/-- Every linear subspace of a finite-dimensional coordinate space is affine
-Zariski closed. -/
 theorem zcl_submodule {κ : Type*} [Fintype κ] (U : Submodule K (κ → K)) :
     zcl (U : Set (κ → K)) = U := by
   classical
@@ -50,8 +37,6 @@ namespace Tensor
 
 variable {ι K : Type} [Field K]
 
-/-- Membership in the affine Zariski closure preserves linear-span constraints
-on the coordinates of each tensor power. -/
 theorem tpow_mem_span_of_zcl [Fintype ι] {S : Set (ι → K)}
     {x : ι → K} (hx : x ∈ zcl S) (n : ℕ) :
     tpow x n ∈ Submodule.span K ((fun y => tpow y n) '' S) := by

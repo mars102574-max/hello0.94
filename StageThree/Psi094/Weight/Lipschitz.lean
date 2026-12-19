@@ -1,7 +1,5 @@
 import Psi094.Weight.Series
 
-/-! Lipschitz bound on the entire disk used to move from the critical
-line to real coefficients. No differentiation under a sum is needed. -/
 namespace Psi094.Weight
 noncomputable section
 set_option autoImplicit false

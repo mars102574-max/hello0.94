@@ -7,22 +7,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.MaskConvexity
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.Reveal
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Birth.Ops
 
-/-!
-# The binary split
-
-As in the exact split lemma. Fix a lattice pad with efficient alphabets.
-Against any context, copy the two pieces out to `A` and `B` (the old holding
-cell augmented with a wall on each side).
-
-* Lower bound via the two-share read in the pad group. One direction of the
-  binary baseline formula suffices, from the diagonal.
-* Upper bound by starting with a diagonal on `A` and revealing the second
-  piece, which is already available on the old cell.
-
-This gives a birth by the fresh criterion. All estimates are uniform in
-the old cell and in the context.
--/
-
 noncomputable section
 
 open NumberField Real
@@ -35,10 +19,6 @@ open Birth
 variable {K : Type} [Field K] {Q h : ℝ} (P : Pad K Q h)
 variable {E : Type} (x : E → 𝓞 K) (A B : Cell)
 
-/-! ## The gadget -/
-
-/-- First piece: copy the fresh label itself.
-Second piece: use the efficient alphabet. -/
 private def gadget : View Plane (E × P.G) :=
   View.copies A.vertices Prod.snd ⊔
     View.copies B.vertices (fun z => P.tag (x z.1 - P.rep z.2))
@@ -48,10 +28,6 @@ private lemma gadget_has (wx : ∀ e, WidthLE (x e) h)
     (gadget P x A B).Has b (fun z => x z.1 - P.rep z.2) :=
   fun _ _ he => P.tag_inj (wx _) (wx _) (he.2 hb)
 
-/-! ## The lower bound -/
-
-/-- To see that gadget price dominates read price, map each read label to
-a gadget label. The reduced second piece is forced by the first share. -/
 private lemma read_le_gadget (V : View Plane E) (wx : ∀ e, WidthLE (x e) h) :
     V.read (fun e => P.red (x e)) ![A.vertices, B.vertices] ≤
       ((V.comap Prod.fst ⊔ gadget P x A B).comap (fun z => (z.base, z.part 0))).center := by
@@ -68,7 +44,6 @@ private lemma read_le_gadget (V : View Plane E) (wx : ∀ e, WidthLE (x e) h) :
     rw [second, second]
     exact congrArg P.red (gadget_has P x A B wx ha he.1.2)
 
-/-- Diagonal labels inside the read giving the baseline. -/
 private def zeroShares {G : Type} [AddCommGroup G] (g : G) :
     Shares (Fin 2) (fun _ : Unit => (0 : G)) where
   base := ()
@@ -85,10 +60,6 @@ private lemma diagonal_le_read (G : Type) [AddCommGroup G] :
   · exact he.2.2 0 h
   · exact neg_injective (show -g = -g' from he.2.2 1 h)
 
-/-! ## Numerics -/
-
-/-- Total width error times log alphabets, charging log alphabet slack
-only on the width difference from the old cell. -/
 private lemma combine (q : 10000 ≤ Q)
     (u a b j : ℝ) (hub : u ≤ b)
     (cost : b - u ≤ 8 * Q ^ 210)
@@ -114,14 +85,11 @@ private lemma combine (q : 10000 ≤ Q)
       field_simp
       linarith
 
-/-! ## Price estimates -/
-
 section Price
 
 variable {F : Type} [Field F] [Finite E] [Nonempty E]
   (p : ColdPrice F) (V : View Plane E)
 
-/-- Lower bound by nominal price, via the read cost inequality. -/
 private lemma lower (wx : ∀ e, WidthLE (x e) h) :
     (A ⊔ B).width * log (Nat.card P.G) ≤
       p.center (V.comap Prod.fst ⊔ gadget P x A B) - p.center V := by
@@ -140,7 +108,6 @@ private lemma lower (wx : ∀ e, WidthLE (x e) h) :
       rw [p.center_center]
       exact p.center_comap_le ..
 
-/-- The diagonal and reveal upper bound. -/
 private lemma upper (U : Cell) (ha : U ≤ A) (hb : U ≤ B)
     (hx : V.center.HoldsOn U x) :
     p.center (V.comap Prod.fst ⊔ gadget P x A B) - p.center V ≤
@@ -163,10 +130,6 @@ private lemma upper (U : Cell) (ha : U ≤ A) (hb : U ≤ B)
 
 end Price
 
-/-! ## Birth -/
-
-/-- Uniform availability of binary splits beyond a constant depending on
-the number field. -/
 public theorem binary (K : Type) [Field K] [NumberField K] :
     ∃ C : ℝ, ∀ Q ≥ C, ∀ v : Plane, v ≠ 0 →
       Binary K Q (wall Q v) (wall Q (-v)) := by
@@ -182,7 +145,6 @@ public theorem binary (K : Type) [Field K] [NumberField K] :
       (1 / Q ^ 160) := by
     apply Nominal.fresh
     intro T f F _ p
-    -- Same gadget, now on top of the context T.
     constructor
     · exact lower P (x ∘ f) A B p T.view (fun _ => wx _)
     · apply (upper P (x ∘ f) A B p T.view U le_sup_left le_sup_left

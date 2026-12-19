@@ -2,25 +2,12 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Statement
 
-/-!
-# Thermal-vs-cold step: interface in the proof of activation
-
-We isolate this statement to keep the differentiation argument independent
-of the virtual-path and local comparison machinery.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain
 
 open NumberField OAI.NumberTheory.Transcendence Tensor Arith Primes Filter
 
-/-- A cover of the strict loss by virtual tags.
-
-The choices are a finite family, each promising a tag profile satisfying a
-requirement. At each point of strict loss there must be a choice whose profile
-will cover the plus profile with a positive margin, and whose tag pays for the
-loss at the `c` in question. -/
 def Covered {K L : Type} [Field K] [NumberField K] (S : Sensors (𝓞 K) L)
     (V : View Plane L) (v : FinPlace K) (c : ℝ)
     (z : L → 𝓞 K) (plus minus : Tent) : Prop :=
@@ -32,8 +19,6 @@ def Covered {K L : Type} [Field K] [NumberField K] (S : Sensors (𝓞 K) L)
         plus.W (P 0) ≤ max 0 (minus.W (P 0)) + c * (n a * dLog v.resPrime) ∧
         ∀ g, req a g → plus.W (P 0) + δ ≤ g P
 
-/-- If changes in all new sensors can be funded, compare thermal cost of the
-originals to cold cost of the modified family, including previous sensors `S`. -/
 def Thermal : Prop :=
   ∀ {K A L : Type} [Field K] [NumberField K] [Field A] [IsAlgClosed A]
     [Finite L] [Nonempty L] (H : ColdPrice A) (i : K →+* A) (V : View Plane L)

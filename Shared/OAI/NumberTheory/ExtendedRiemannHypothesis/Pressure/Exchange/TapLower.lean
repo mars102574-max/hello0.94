@@ -5,14 +5,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Measure.Radial
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Radial
 
-/-!
-# Cost of perturbing a tap
-
-A consequence of the single tap upper bound: lowering a tap by h
-changes pressure by at most O(h) if an existing read has a strict
-intercept gap there. We need a uniform continuity statement.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Bose
 
 open OAI.NumberTheory.Transcendence.Tensor MeasureTheory Filter Topology
@@ -41,8 +33,6 @@ private lemma small_integral {f g : PL} (hfg : f 0 < g 0) {ε : ℝ} (he : 0 < �
   · intro x hx
     exact posPart_eq_zero.mpr (sub_nonpos.mpr ((not_le.mp hx).le.trans (hgk x)))
 
-/-- Lower a tap's intercept by `h`, with pressure change bounded by
-ε uniformly in prices, scale and weight. -/
 public lemma press_addTap_lower [Mask.Law] {R K L X : Type} [CommRing R] [Field K]
     [Finite L] [Finite X] {T : Bose R L X}
     {a : Pair} {z : Signal R L X} {g : PL}

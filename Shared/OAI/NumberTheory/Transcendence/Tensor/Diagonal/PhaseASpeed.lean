@@ -4,16 +4,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PhaseALoom
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLArithmetic
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Bound
 
-/-!
-# Local descriptions through mesoscopic certification
-
-A fast loom with small vertex labels and a cheap local test gives a
-locally describable soup. The only changes are the separator certificate,
-the peer environment, and socket charges. This is a bit-level check of
-the costs.
-
--/
-
 @[expose] public section
 noncomputable section
 

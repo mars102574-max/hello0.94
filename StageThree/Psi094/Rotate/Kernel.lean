@@ -1,8 +1,5 @@
 import Psi094.Q40.Kernel
 
-/-! Certify the rounded rotation at a grid point using natural numbers.
-Any approximant s must agree with the rotated raw sum to the stated accuracy.
-Positive and negative terms of complex multiplication are kept separate. -/
 namespace Psi094.Rotate
 open Buthe.StageTwo.Opt.OSKernel
 set_option autoImplicit false
@@ -25,9 +22,6 @@ def fits (c r s : CN48) (cost cap : Nat) : Bool :=
   Nat.ble (Nat.add (Nat.add (reErr c r s) (imErr c r s))
     (Nat.add (Nat.mul 450 (magnitude r)) (Nat.mul cost Q48))) (Nat.mul cap Q48)
 
-/-- t = tn / 2^ts, grid spacing h = hn / 2^ts, frequency step d = dn / 2^ds.
-With ts+ds≤95 the middle term is exact at Q96. The last term uses the
-rounded halfAlpha96 that the convolution actually used. -/
 def early (lc tn ts : Nat) :=
   Nat.shiftRight (Nat.mul lc tn) (Nat.add ts 33)
 def middle (hn ts dn ds a : Nat) :=

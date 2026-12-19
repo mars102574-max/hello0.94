@@ -2,9 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.Nonvanishing
 
-/-! # Hecke L-functions at nonpositive integers; LTheory
--/
-
 @[expose] public section
 noncomputable section
 

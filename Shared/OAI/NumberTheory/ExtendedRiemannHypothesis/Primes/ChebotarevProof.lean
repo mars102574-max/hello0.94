@@ -4,15 +4,6 @@ import all OAI.NumberTheory.Transcendence.Arith.Prime.Tauberian
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Chebotarev
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobAPI
 
-/-!
-# Chebotarev lower bound from the prime-weight analytic input
-
-Use the Wiener–Ikehara style theorem already in `OAI.NumberTheory.Transcendence` to get
-the asymptotic for partial sums with weight `p * w p`. We need only the
-lower-bound consequence of partial summation, so we subdivide into
-short logarithmic intervals and estimate the factor `1 / p` from below.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes
@@ -57,7 +48,6 @@ lemma DensityOne.of_boundary (nn : ∀ p, 0 ≤ w p)
       segment, mul_assoc, eq, ← Finset.mul_sum]
     field_simp
 
-/-- On a short interval, use `sp ≤ b` to pass to the logarithmic weight. -/
 lemma DensityOne.short (hw : DensityOne w) (ha : 0 < a) (hab : a < b) (ht : b * t ≤ a) :
     ∀ᶠ s in 𝓝[>] (0 : ℝ), t * (log b - log a) ≤
       ∑ p ∈ segment s b, w p - ∑ p ∈ segment s a, w p := by
@@ -77,7 +67,6 @@ lemma DensityOne.short (hw : DensityOne w) (ha : 0 < a) (hab : a < b) (ht : b * 
   exact Finset.sum_le_sum fun p hp ↦ mul_le_mul_of_nonneg_right
     ((mem_segment hs).mp (Finset.mem_sdiff.mp hp).1) (hw.nn p)
 
-/-- Subdivide into short intervals with endpoint ratio `≤ 1/t` (for positive `t`). -/
 lemma DensityOne.interval (hw : DensityOne w) (ha : 0 < a) (hab : a < b) (ht : t < 1) :
     ∀ᶠ s in 𝓝[>] (0 : ℝ), t * (log b - log a) ≤
       ∑ p ∈ segment s b, w p - ∑ p ∈ segment s a, w p := by
@@ -95,8 +84,6 @@ lemma DensityOne.interval (hw : DensityOne w) (ha : 0 < a) (hab : a < b) (ht : t
 
 variable {d : ℕ} {r : ℂ → ℂ}
 
-/-- Put the residue-one boundary hypothesis of `Tauberian` in the weight
-convention of this proof. Our `w` includes the `log p / p` scale. -/
 lemma densityOne (hd : 0 < d) (hw : PrimeAnalytic w r d) :
     DensityOne (fun p ↦ d * w p) := by
   have dp : (0 : ℝ) < d := Nat.cast_pos.mpr hd
@@ -198,7 +185,6 @@ lemma band (hd : 0 < d) (hw : PrimeAnalytic w r d) (B : Band)
 
 end ChebAux
 
-/-- Chebotarev input for activation. -/
 public theorem chebotarev (K : Type*) [Field K] [NumberField K] [IsGalois ℚ K]
     (h : FrobAnalytic K) : Chebotarev K where
   band g B := by

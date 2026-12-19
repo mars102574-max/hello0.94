@@ -7,12 +7,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.CopyCost
 import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.MeanWidth
 import OAI.LinearAlgebra.SpectralBooks.FlatLaw
 
-/-!
-# Flat diagonal theorem
-
-Supply the inputs for the SpectralBooks proof.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -27,7 +21,6 @@ namespace Rates
 
 variable {K S I E : Type} [Field K]
 
-/-- Evaluate via a map f (fixed through the application of flatDiagonalLaw). -/
 def wid (p : Rates K S) (f : E → S) (s : Finset E) : ℝ :=
   p.width (fun i : s => f i)
 
@@ -45,9 +38,6 @@ lemma wid_mono (p : Rates K S) (f : E → S) :
     Monotone (p.wid f) := fun _ _ h =>
   (rates_rules p).width_mono _ _ (by rintro _ ⟨x,rfl⟩; exact ⟨⟨_,h x.property⟩,rfl⟩)
 
-/-- Copy a bit from sites A, charging the price increment from A∩B to B.
-`Reads` calculation via TensorClass.diag; cf. also Raw.label_pow.
--/
 lemma wid_submodular [LabelCopyBound] (p : Rates K S) (f : E → S) :
     IntersectingSubmodular (p.wid f) := by
   intro A B hn

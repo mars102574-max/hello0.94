@@ -3,13 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Layout
 public import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
 
-/-!
-# Layout dictionary checked
-
-We use the leg, support, locality and restriction calculus of the
-tensor library throughout.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -167,7 +160,6 @@ theorem layout_on (L : Layout S X) (D : Set S) (hd : D.Nonempty) (h : L.supp ⊆
   intro s hs
   simp [g, h hs]
 
-/-- Array dictionary, unconditional. -/
 theorem arrayLaws : ArrayLaws where
   cartesian := Frame.cartesian
   available := Frame.available

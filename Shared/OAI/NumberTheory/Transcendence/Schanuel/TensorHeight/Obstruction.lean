@@ -9,7 +9,6 @@ namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
 
 open Tensor Tensor.Flat
 
-/-- A tight conic profile with the height obstruction. -/
 def HeightObstruction : Prop :=
   ∀ (K : Subfield ℂ) [NumberField K], Complex.I ∈ K →
     ∃ v : Profile, v.Tight ∧ PeriodRelations.Score.Conic v ∧ ThermalPrice.Height K v

@@ -8,20 +8,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.LFunction.Galois
 import OAI.NumberTheory.Transcendence.Arith.Local.FiniteLevel
 import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 
-/-! # Transport for Artin L-functions
-
-Identify Euler factors of an external finite-Galois representation
-with those in `OAI.NumberTheory.Transcendence.Artin`. We pass to an algebraic model
-(`ArtinScalars`) and transport the Galois extension to subfields of ℂ
-(`LFunction.Galois`). We match *all* finite primes and choices of
-arithmetic Frobenius by choosing appropriate absolute Frobenius lifts
-(`finiteLevelAt`) and checking the Euler polynomials. Thus the
-meromorphic continuation and strip-divisor assertion carry over.
-
-The inflation argument follows OpenAI's proof of `eulerWith_comp`
-for Artin representations over ℚ.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
 open NumberField
@@ -48,7 +34,6 @@ private lemma eulerWith_comp {G H : Type} [Group G] [TopologicalSpace G]
   rw [← (LinearEquiv.ofEq _ _ he).charpoly_conj]
   rfl
 
-/-- Transport to the absolute representation framework, preserving Euler polynomials. -/
 private theorem exists_abs [ComplexTheory] (A : Artin qbar Gal(L/K)) :
     ∃ (k : IntermediateField ℚ ℂ) (_ : NumberField k) (B : Artin qbar (GK k))
         (t : FinPlace K ≃ FinPlace k),
@@ -65,20 +50,17 @@ private theorem exists_abs [ComplexTheory] (A : Artin qbar Gal(L/K)) :
     (continuous_of_discreteTopology : Continuous e.gal).comp (continuous_restrictRel h)
   refine ⟨k, inferInstance, A.comp f hf, finPlaceEquiv e.bot, absNorm_finPlaceEquiv _, ?_⟩
   intro v w hw g hg
-  -- Match both primes by a single p-adic embedding.
   obtain ⟨p, hp, ι, hl⟩ : ∃ (p : ℕ) (_ : Fact p.Prime) (ι : qbar →+* Qpbar p),
       finPlace l ι = finPlaceEquiv e.top w := ⟨_, _, exists_finPlace _ _⟩
   have hk : finPlaceEquiv e.bot v = finPlace k ι := by
     rw [← FinPlace.liesOver_iff.mp hw, ← e.below, ← hl]
     exact comap_finPlace ι h
-  -- Lift the Frobenius element.
   have hi : (inertiaAt k ι).map f = w.asIdeal.inertia Gal(L/K) := by
     unfold f
     rw [← Subgroup.map_map, (finiteLevelAt h ι).inertia, hl, e.inertia]
   obtain ⟨g', rfl⟩ := e.gal.surjective g
   rw [← e.frob, ← hl, ← (finiteLevelAt h ι).frobenius] at hg
   obtain ⟨σ, hσ, rfl⟩ := hg
-  -- Poly under inflation.
   obtain ⟨hn, heq⟩ := (ComplexTheory.atField k).poly (A.comp f hf) ι σ hσ
   rw [hk, heq]
   exact eulerWith_comp A f hf _ _ hi σ hn
@@ -112,14 +94,12 @@ private theorem match_euler [ComplexTheory] (V : Artin ℂ Gal(L/K)) :
   intro v w hw g hg
   obtain ⟨hg', he⟩ := hp v w hw g hg
   let T := V.onInvariants _ g hg'
-  -- Read off the inclusion needed to restrict V.ρ g.
   refine ⟨fun x hx => (T ⟨x, hx⟩).prop, fun s => ?_⟩
   change ((B.localPoly (t v)).eval₂ (algebraMap qbar ℂ)
       (((t v).asIdeal.absNorm : ℂ) ^ (-s))) = _
   rw [hn, he, ← Polynomial.eval_map, map_eulerWith h, eulerWith, eval_reverse_charpoly]
   rfl
 
-/-- Corollary 1.2 (Artin): external transport. -/
 public theorem artinCriticalStrip_of_nonvanishing [ComplexTheory]
     (h : ArtinNonvanishing) : ArtinCriticalStrip := by
   intro K L _ _ _ _ _ _ V _ _ _ ρ

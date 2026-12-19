@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Copy.Basic
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
-/-!
-# Price bounds for sums and products
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Copy
@@ -53,8 +49,6 @@ lemma pull_extend {i : S → T} (hi : Function.Injective i) [Nonempty S]
   ext
   rw [←Price.pull_comp, h.comp_eq_id, Price.pull_apply, Obj.map_id]
 
-/-! ## Width and distance -/
-
 lemma wid_nonneg (p : Price K S) (s : Finset S) : 0 ≤ wid p s := p.width_nonneg _
 
 lemma wid_mono (p : Price K S) (hs : s ⊆ u) : wid p s ≤ wid p u := by
@@ -84,8 +78,6 @@ lemma wid_empty (p : Price K S) : wid p ∅ = 0 := by
     obtain ⟨a⟩ := h
     exact (wid_nonneg p ∅).antisymm' <| (wid_mono p (Finset.empty_subset _)).trans
       (wid_single p a).le
-
-/-! ## Sums and products -/
 
 lemma fits_self (p : Price K S) (x : Obj K S) : Fits p x (p x) := fun _ => le_rfl
 lemma fits_zero (p : Price K S) (c : ℝ) : Fits p 0 c := fun h => (h rfl).elim

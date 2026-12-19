@@ -25,8 +25,6 @@ import Opt.MidRange1e8.SieveChunk21
 import Opt.MidRange1e8.SieveChunk22
 import Opt.MidRange1e8.SieveChunk23
 
-/-! The interval state at the previous endpoint.
-    Reuses the original proofs for chunks 00..23 and their composition. -/
 namespace Psi094.Billion.Checkpoint
 open Buthe.Opt.MidRange1e8
 
@@ -517,7 +515,6 @@ private theorem hChunk_23 :
   have h := checkSieveChunk1e8_sound (startSeg := 368) (numSegs := 16) (by decide) hSt hOps hPP SieveChunk23.chunk_ok
   rw [show (368 + 16) * SEG_W_1E8 = 100663296 by decide, show max CHECK_FROM_1E8 (368 * SEG_W_1E8) = 96468992 by decide, show max CHECK_FROM_1E8 100663296 = 100663296 by decide] at h
   exact h
-
 
 theorem atStart :
     ChunkStateGood 100663296 SieveChunk23.psiLoOut SieveChunk23.psiHiOut

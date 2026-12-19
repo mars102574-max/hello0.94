@@ -10,17 +10,6 @@ public import PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.Calculus.LogDerivUniformlyOn
 public import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
 
-
-/-!
-# Convergence and holomorphy of divisor-indexed canonical products
-
-This file proves uniform convergence on compacts, locally uniform convergence, holomorphy, and the
-genus-one logarithmic-derivative identity for the divisor-indexed canonical product
-`Complex.Hadamard.divisorCanonicalProduct`, under the standard summability hypothesis.
-
-It also provides finiteness lemmas for subsets of the divisor index type cut out by a norm bound.
--/
-
 @[expose] public section
 
 open Filter Function Complex Finset Topology
@@ -28,10 +17,6 @@ open scoped Topology BigOperators
 open Set
 
 namespace Complex.Hadamard
-
-/-!
-## Finiteness of “small” divisor indices
--/
 
 lemma finite_divisorZeroIndex₀_subtype_norm_le {f : ℂ → ℂ} {U : Set ℂ} (B : ℝ)
     (hBU : Metric.closedBall (0 : ℂ) B ⊆ U) :
@@ -86,10 +71,6 @@ lemma divisorZeroIndex₀_norm_le_finite {f : ℂ → ℂ} {U : Set ℂ} (B : �
     finite_divisorZeroIndex₀_subtype_norm_le (f := f) (U := U) B hBU
   exact Set.toFinite s
 
-/-!
-## Uniform convergence on compact sets
--/
-
 lemma norm_div_le_half_of_norm_le_of_two_mul_lt {z a : ℂ} {R : ℝ}
     (hR : 0 < R) (hz : ‖z‖ ≤ R) (ha : (2 * R : ℝ) < ‖a‖) :
     ‖z / a‖ ≤ (1 / 2 : ℝ) := by
@@ -113,8 +94,6 @@ lemma norm_div_le_half_of_norm_le_of_two_mul_lt {z a : ℂ} {R : ℝ}
       _ < R * (2 * R)⁻¹ := hmul_lt
       _ = (1 / 2 : ℝ) := hRhalf
 
-/-- The genus-one logarithmic-derivative zero terms are summable away from the zero set whenever
-the genus-one divisor product is summable. -/
 theorem summable_logDerivTerms_divisorZeroIndex₀_of_summable_inv_sq
     {f : ℂ → ℂ} {z : ℂ}
     (h_sum : Summable (fun p : divisorZeroIndex₀ f (Set.univ : Set ℂ) =>
@@ -247,10 +226,6 @@ theorem hasProdUniformlyOn_divisorCanonicalProduct_univ
   simpa [g, divisorCanonicalProduct, sub_eq_add_neg, add_assoc, add_left_comm, add_comm]
     using! hprod
 
-/-!
-## Entire-ness (holomorphy) of the divisor-indexed canonical product
--/
-
 theorem hasProdLocallyUniformlyOn_divisorCanonicalProduct_univ
     (m : ℕ) (f : ℂ → ℂ)
     (h_sum : Summable (fun p : divisorZeroIndex₀ f (Set.univ : Set ℂ) =>
@@ -307,8 +282,6 @@ theorem differentiableOn_divisorCanonicalProduct_univ
     Filter.atTop_neBot
   exact hloc.differentiableOn hF isOpen_univ
 
-/-- Pointwise differentiability of the divisor-indexed canonical product under the standard
-summability hypothesis. -/
 theorem differentiableAt_divisorCanonicalProduct_univ
     (m : ℕ) (f : ℂ → ℂ)
     (h_sum : Summable (fun p : divisorZeroIndex₀ f (Set.univ : Set ℂ) =>
@@ -317,13 +290,6 @@ theorem differentiableAt_divisorCanonicalProduct_univ
   ((differentiableOn_divisorCanonicalProduct_univ m f h_sum) z (by simp)).differentiableAt
     (by simp)
 
-/-!
-## Logarithmic derivative of the genus-one divisor product
--/
-
-/-- The logarithmic derivative of a genus-one divisor canonical product is the expected sum of
-zero terms.  The logarithmic-derivative term summability is derived from the genus-one divisor
-summability and the assumption that the evaluation point is not one of the indexed zeros. -/
 theorem logDeriv_divisorCanonicalProduct_one_eq_tsum
     {f : ℂ → ℂ} {z : ℂ}
     (h_sum : Summable (fun p : divisorZeroIndex₀ f (Set.univ : Set ℂ) =>

@@ -8,12 +8,6 @@ open Complex Finset MeasureTheory Set
 open Buthe.HardyZero ThetaConstants
 open scoped Real
 
-/-!
-The four Gaussian modes below suffice for Q80 certificates near the first
-zero. The analytic error is uniform in height, and the remaining numerical
-guards are rational inequalities checked separately for each endpoint.
--/
-
 private def termCount : ℕ := 400
 private def frequency (j : Fin 4) : ℕ := (j.val + 1)^2
 
@@ -271,8 +265,6 @@ private theorem integrated_exact (t : ℝ) (j : Fin 4) :
     show -((B:ℂ)*(K:ℂ)*(piApprox:ℂ)) = B*(-((K:ℂ)*(piApprox:ℂ))) by ring, mul_pow]
   ring
 
-/-- Round each term separately to a common dyadic grid. This keeps the
-    exact sum from accumulating distinct rational denominators. -/
 private def gridScale : ℚ := 2^192
 private def rounded (q : ℚ) : ℚ := (⌊q*gridScale⌋ : ℚ) / gridScale
 
@@ -396,7 +388,6 @@ private theorem phase_error (q : ℚ) (hq : |(q : ℝ)| ≤ 27) :
       (rounded_sum_error phaseLength (phaseImTerm q))).trans (by norm_num [gridScale, phaseLength]))
   exact (norm_sub_triangle _ seriesSum _).trans ((add_le_add taylor roundBound).trans (by norm_num))
 
-/-- Polar form of the endpoint factor when the integration limit is (2^e). -/
 private theorem dyadic_power (e : ℕ) (t : ℝ) :
     ((2 : ℂ)^e)^(line t/2) =
       (((2 : ℝ)^(1/4 : ℝ))^e : ℝ) * wave ((e : ℝ)/2*t*Real.log 2) := by
@@ -485,12 +476,9 @@ private def blockEstimate (r : ℚ) (j : Fin 4) : ℚ :=
   approxRe (cutExponent j) r * primitiveRe (upperInput j) r -
     approxIm (cutExponent j) r * primitiveIm (upperInput j) r - primitiveRe (primitiveInput j) r
 
-/-- The rational approximation to the real part of the completed zeta function. -/
 def estimate (r : ℚ) : ℚ :=
   2*(∑ j : Fin 4, blockEstimate r j) - 1/(r^2+1/4)
 
-/-- A guard for the modulus of the computed primitive at the upper limit.
-    It is checked on the same exact rational input as the endpoint estimate. -/
 def primitiveSizeOK (r : ℚ) : Prop :=
   ∀ j : Fin 4, |primitiveRe (upperInput j) r| + |primitiveIm (upperInput j) r| ≤ 1
 deriving Decidable
@@ -550,8 +538,6 @@ private theorem block_estimate_error (r : ℚ) (r0 : (0 : ℝ) ≤ r) (r15 : (r 
   have left := (norm_add_le (Q*(V-V')) ((Q-P)*V')).trans (add_le_add leftA leftB)
   exact (norm_sub_le _ _).trans ((add_le_add left ae).trans (by norm_num))
 
-/-- The checked rational value isolates the sign of the completed zeta
-    at any supplied rational height in the supported range. -/
 theorem estimate_error (r : ℚ) (r0 : (0 : ℝ) ≤ r) (r15 : (r : ℝ) ≤ 15)
     (size : primitiveSizeOK r) :
     |(completedRiemannZeta (line (r:ℝ))).re - (estimate r : ℝ)| ≤ 1/10^32 := by

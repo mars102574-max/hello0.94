@@ -1,31 +1,6 @@
 import Opt.Stage2TopWindowGlue
 import Opt.OSFFTV53Bridge
 
-/-!
-# Ultra-Fast Pre-Verified Q48 Tabulated Gaussian-Sinc & Window-Amortized Verifier (`OSFFTSincTabQ48`)
-
-Eliminates the `2,733 ms/zero` `F128` sinc kernel bottleneck in `Stage2TopWindowGlue.checkSincBracketCert128`
-via four complementary compile-time / window-amortized optimizations:
-
-1. **Compile-Time Verified `13 × 64` Cubic Q48 Lookup Table (`tabBlk0 .. tabBlk12`)**:
-   Pre-tabulates `g(x) = gaussSinc (212/100) x` on `[0, 13]` in `13` integer-unit blocks of `64` cells
-   (`h = 1/64`, `|δ| ≤ 1/128`), packing `(c0, c1, c2, c3)` as four 64-bit `B48`-biased Q48 integers
-   per cell. Analytic Leibniz bound `|g⁽⁴⁾(x)| ≤ 40` proves Taylor-3 error `≤ 6.21 × 10⁻⁹` everywhere,
-   yielding `epsWeight ≤ 2,815,000 / 2⁴⁸ ≈ 1.0 × 10⁻⁸` (`1,100×` below the 26-pt truncation budget).
-   All `832` cells are verified ONCE at library compile time in `F128` (zero per-zero `F128` weight cost!).
-2. **Window-Amortized `SincWindowAnchor` (`checkSincWindowAnchor`)**:
-   Verifies `Nyq`, `t/(2π) ≥ 16`, `ν = ⌊√(t/(2π))⌋`, `t⁻¹/⁴`, `errRS₀`, quadratic turns96 `θ(t) - (log ν / 2) t`
-   Taylor coefficients, and linear `p(t) = √(t/(2π)) - ν` Taylor coefficients ONCE per window in `F128`.
-   Per-endpoint rotation (`cosSinTurns48`) and RS correction (`correctionN48`) run in pure `Nat` (`< 0.1 ms`).
-3. **Fast Deduplicated Pure-`Nat` Grid-Sample Extractor (`checkGridSamplesTabQ48`)**:
-   Extracts unique grid indices `(m, sVal)` using quadratic turns96 + `cosSinTurns48` instead of per-sample `cosSin128`.
-4. **Zero-Sinc Touching-Grid Nudge Eliminator (`checkTouchNudgeBracket`)**:
-   Resolves touching coarse brackets `(m-1, m)` / `(m, m+1)` via the `15`-line `centeredMainPoly` Lipschitz
-   bound `‖S_c(t + δ) - S_c(t)‖ ≤ √ν · log ν · |δ|` (`~0.0056` for `δ = 2⁻²⁰`), requiring **0** sinc calls!
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.Opt.OSFFTSincTabQ48
 
 open Complex Real Finset MeasureTheory Filter Set Topology Native Enclosure Zeta.RiemannSiegel
@@ -40,11 +15,8 @@ open scoped Real
 
 set_option maxHeartbeats 400000
 
-/-! ### 1. Analytic 4th-Derivative Bound `|g⁽⁴⁾(x)| ≤ 40` & Cubic Taylor Remainder -/
-
 section Analytic
 
-/-- Exact Gaussian decay constant `a = 1 / (2 · (212/100)²) = 625 / 5618`. -/
 noncomputable def gAlpha : ℝ := 625 / 5618
 
 lemma gAlpha_eq : gAlpha = 1 / (2 * ((212 : ℝ) / 100) ^ 2) := by
@@ -52,13 +24,11 @@ lemma gAlpha_eq : gAlpha = 1 / (2 * ((212 : ℝ) / 100) ^ 2) := by
 
 lemma gAlpha_pos : 0 < gAlpha := by unfold gAlpha; positivity
 
-/-- Complex `k`-th derivative of `sinc(π x)` via `∫_{-1/2}^{1/2} (2π i s)^k exp(2π i s x) ds`. -/
 noncomputable def sincDerivC (k : ℕ) (x : ℝ) : ℂ :=
   ∫ s in (-1 / 2 : ℝ)..(1 / 2 : ℝ),
     (2 * (Real.pi : ℂ) * I * (s : ℂ)) ^ k *
       Complex.exp (2 * (Real.pi : ℂ) * I * (s : ℂ) * (x : ℂ))
 
-/-- Real `k`-th derivative of `sinc(π x)`. -/
 noncomputable def sincDerivR (k : ℕ) (x : ℝ) : ℝ := (sincDerivC k x).re
 
 lemma sincDerivR_zero (x : ℝ) : sincDerivR 0 x = sincPi x := by
@@ -465,7 +435,6 @@ lemma abs_gSinc4_le (x : ℝ) : |gSinc4 x| ≤ 40 := by
     mul_le_mul hf0 he4 (abs_nonneg _) (by norm_num)
   linarith
 
-/-- Elementary cubic Taylor remainder via 4-step monotonicity on `t ≥ 0`. -/
 private lemma taylor3_nonneg {f0 f1 f2 f3 f4 : ℝ → ℝ} {M : ℝ}
     (hd0 : ∀ x, HasDerivAt f0 (f1 x) x) (hd1 : ∀ x, HasDerivAt f1 (f2 x) x)
     (hd2 : ∀ x, HasDerivAt f2 (f3 x) x) (hd3 : ∀ x, HasDerivAt f3 (f4 x) x)
@@ -601,8 +570,6 @@ lemma gSinc_taylor3_err (x0 d : ℝ) :
 
 end Taylor3
 
-/-! ### 2. Packed `13 × 64` Cubic Q48 Lookup Table (`tabBlk0 .. tabBlk12`) -/
-
 section PackedTab
 def tabBlk0 : Nat := 0x10007afca563fb7210011533dde567960fff16997423efa8100001ce747d2e4b100087c1dd6d7e2610010f234e3934090fff0e07b148b43810000585425e8bee1000946ab6f6457f1001087a229ce0880fff05a8d63d8ea51000095df312af821000a0efab2928e510010139dca7d5150ffefd81a217d99c10000d57b17829bb1000ad49360207901000f964583774130ffef596c677061d10001171958b30f91000b96fdb34222a1000f0fbcb2feeba0ffeedece4b3411c100015aaa4a11c4b1000c55c2b159c5d1000e802c5022ae20ffee6888b0efe1d10001a01d1af1eb21000d106c78ca9041000de7c2df691400ffedf6e31ed3ee710001e75fd9c33541000dc6868fadbe51000d46b463cc5280ffed8a2390e713510002305f79e24121000e779e32316cc1000c9d3a4c071480ffed228e4d5ba7f100027b07da18c551000f2342a06855b1000beb935c37f5f0ffecc065b9887f810002c743cbcb2cf1000fc9056b51b501000b320393e3b920ffec63ea2fa35821000314fd1ad0d6310010687ac0e0c2a1000a70d41060e720ffec0d59d5599b010003641c95f3b3d100110139b6cb8d310009a852ebba3210ffebbcf07363ee210003b48a18139fb1001192dc93e98d610008d8d318178ff0ffeb72e74e30a3810004062c91e93ae100121d0117eafdb1000802ac37c09b10ffeb2f74ffc08801000458ea1463c78100129f48c132e7f10007263a71cd54a0ffeaf2cd52d0f4210004aca7db9cfe8100131959109ee671000643de439ce820ffeabd211f6d4f910005014a5a5d766100138adbcb08cfb100055bfc4f2c82e0ffea8e9e29017061000556b5462bcac10013f37f384fe77100046efd266ab900ffea676efe0565110005accba3e04f71001452f65fb8bb3100037d4d13a643b0ffea47bad95a4b810006036fd4b6ba410014a8f9417485b10002875bdf392630ffea2fa5856ed6b100065a83a3d6d0f10014f5450d22cf2100018d9c92937000ffea1f4f414115710006b1e8544cd2410015379c552202510000908538cae7b0ffea16d4a751e8f10007097eaf69fa5100156fc73e85d370ffff908e9cd6e3f0ffea164e969d67b1000761271385368100159d93ad8c9de0fffe8e3405a17830ffea1dd21daa28c10007b8c18313cec10015c0d56e6f4790fffd89f2f018de70ffea2d7067c021910008102db41188510015d9665a69c0c0fffc844ac76dae70ffea4536ac5663e10008674b1faf84910015e72678dcdd60fffb7dbc9babf860ffea652e20c59cd10008bdf91240e2c10015e9fc1c6d0670fffa76cad6dec1f0ffea8d5bec4bc2e100091416bb5bfa510015e1d3fc041c60fff96ff8f0eea710ffeabdc11e6bdaf1000969833e26d1010015cea1479fd450fff869cb226d8420ffeaf65aa7b337010009be1dc1c54a110015b05db8d8e290fff764c616820d50ffeb372154ebf971000a11c581df6841001587099f125bd0fff6616e9c270ed0ffeb8009ccc30f91000a6459df35e0a1001552abe743e040fff5604956f2c8b0ffebd1048fe63551000ab5ba703b26b1001513521f545ad0fff461da6f9b6460ffec29fdfb9cecf1000b05c711a70b110014c91074fe5fc0fff366a5446de9d0ffec8ade4eddacb1000b545ff6fafe3100147401b03a8010fff26f2c19ed5b40ffecf389b1ded811000ba165baed066100141447292f37f0fff17befcbcfb3b0ffed63e040216cb1000becb96faf7d110013aa08b9a97010fff08d6f7e8e7880ffeddbbe14f19c51000c363caf0bb50100133574aa23de80ffefa42851c052d0ffee5afb5a57e1f1000c7dd1aa45b9d10012b6bf9a66e4f0ffeec0951370c900ffeee16c5a7374e1000cc35b39bf768100122e2465cdd730ffede32df4aaa810ffef6ee1933555e1000d06bcec51add100119be40341d890ffed0c683f68fdd0fff00327cc719151000d47db165155f10011004560fdbc20ffec3cb60e21af70fff09e08303ab4b1000d869ae03816a100105b953c318000ffeb7486051bbc50fff13f486579e1d1000dc2e254e6db91000fae25f49f1c40ffeab4430dc21a80fff1e6aaacb45d61000dfc986f79a601000ef84f5c4d6a00ffe9fc541422d2d0fff293edfeedf591000e33a528a408c1000e3a6e8370e0f0ffe94d1bc6c89870fff346ce2e9623c1000e67f1838dfef1000d74e580acc9d0ffe8a6f8591b8940fff3ff040a6c61f1000e99679a2918d1000ca81b35d24ff0ffe80a43487412d0fff4bc458246ce41000ec7f2a8f64be1000bd47b114584b0ffe7775124092870fff57e45cda4e431000ef37f1a350821000afa74cc32fc60ffe6ee7157e10590fff644b593f6d3e1000f1bfa907491a1000a1a7c25c316f0ffe66fedfae9a8f0fff70f431680cc51000f4153f080fc11000935089b7a58f0ffe5fc0ba05c0a20fff7dd9a5bc06d61000f637b6aa58c3100084a951ef86030ffe593092c8ac690fff8af655c398771000f8262833eabc100075b9fc9490710ffe5351fad3aa190fff9844c308e51c1000f9dfc1a960a31000668a98bfd2480ffe4e28235a0c070fffa5bf540c65761000fb63c7403f4f100057235e0420de0ffe49b5dbe1ffbe0fffb360574a68671000fcb193c516841000478ca74308960ffe45fd907dc0520fffc122064fc0b41000fdc898f56cfb100037ceed68d3fa0ffe4301484366890fffcefe88dbaf791000fea85fcd3e94100027f2c2135edf0ffe40c2a4046bab0fffdceff80d11fd1000ff5088c7dba910001800ca277a020ffe3f42dd45c6d70fffeaf06198d18b1000ffc0cc14008310000801b858b1000ffe3e82c5795f300ffff8f9cb078d7e1000fff8f9bb03e5
 def tabBlk1 : Nat := 0xfff9b59b2c89d0f0fffb4cdde700d751000533803a61aeb0fffff5abfdf7b340fff9473cf79a1a20fffb9af21736ba11000557e46d64b560ffffe0946471a560fff8da4655405e60fffbee2a91940b01000579c36280ee90ffffcaf036e514c0fff86f04a2e90cc0fffc4674ab85e2f1000598f43fa47840ffffb4c9dc2f8700fff805c5a11b0440fffca3ba17925e810005b54ece9a8aa0ffff9e2c5d58c190fff79ed73fa3d740fffd05e0e1e945010005ceab9a320c10ffff872362c91150fff73a8768c2f580fffd6ccb6f68c5910005e4e40b75d750ffff6fbb310acdd0fff6d923cb770da0fffdd8587f2184610005f7d286e2e5c0ffff5800a516f960fff67af9a51228b0fffe48632e6384a10006075289883b80ffff4001302d2db0fff620558a3a1f80fffebcc2ff5bbd1100061340c5fc2e20ffff27cad3375790fff5c9832f7c0940ffff354be2485c1100061b7b41126740ffff0f6c19ba1520fff576cd319a2a30ffffb1ce4147ebf100061fe16e3ddc00fffef6f41452dd00fff5287cddbcb241000032170ec5a711000620544b89d740fffede7252c568a0fff4ded9f9ae47410000b5efd68366a100061cb67d152a80fffec5f6dd9a2f20fff49a2a8c4de63100013d1ed13fa391000614ec67fa9d70fffead922f5011f0fff45ab2a66012710001c766faf41041000608dc4c91c7e0fffe95552d23afe0fff420b42be99cf1000254882ba753f10005f86e5ff3a670fffe7d511f6f2680fff3ec6e9e3e76d10002e43f32ca77a10005e38ce4ae6c80fffe6597a9a55c30fff3be1ee6ef138100037645f51894310005ca2442945b40fffe4e3ac1ec3d90fff395ff23bec74100040a538ced54010005ac231d91b750fffe374ca859ab70fff3744673cd59310004a01c6d04df310005897a6b765b60fffe20dfddd722b0fff35928c61da5f1000537528595d0910005621d889fd840fffe0b071ab076f0fff344d6a9a2b5610005cfa56bb3dca1000536024b719620fffdf5d544d24240fff3377d1efc05f1000668c282e7e9a1000505211688fda0fffde15d65bcf6c0fff331456c0911610007025528e86f610004cf74e99c5030fffdcdb2a031c400fff33254f17b2a8100079c06e35b1e41000494fb70f38880fffdbae8259ec810fff33acd028bce910008357f8f86fa01000455b5136b5a30fffda9112b504380fff34acabefc60910008ce6593dc5521000411a4fef337e0fffd9840df6cc610fff36266ef82fad10009665e133663510003c8d133781ea0fffd888a5dc285a0fff381b5e4c69dd10009fd0d21b8785100037b428c2ed250fffd7a00a46c46b0fff3a8c7590b7b61000a9215fb2772c100032904c7312970fffd6cb688547150fff3d7a654ae77c1000b251b3a9e57810002d2268b630a80fffd60bea99d1ed0fff40e59158d3711000bb5bf137bb361000276b96c94ca50fffd562b67f414a0fff44ce0f9762e51000c43a38b6406d1000216d1edd9b220fffd4d0ed6d9cb00fff4933a6bba32b1000cce6ab53440b10001b287820a99f0fffd457ab1e2be80fff4e15cd5f6ef41000d55b6ecbe2671000149f48a6dacf0fffd3f8050fa6b60fff5373a942f7961000dd92b13277f110000dd36537da570fffd3b309caf6870fff594c0ec45f901000e586acbc3e1a100006c6d0fcc09c0fffd389c02902e50fff5f9d808e6ff81000ed31ab94035d0fffff7bbd0fb3850fffd37d269a024c0fff66662f7f4ba81000f48e0baf639f0ffff7f487ece5bd0fffd38e326ec9c20fff6da3fac7db001000fb9642a3dc7a0ffff033bcc4eaf90fffd3bdcf2495bd0fff75547044821310010244e17911400fffe83c12b06d1a0fffd40cddb3c70c0fff7d74cd0f894c1001089498758c8f0fffe0106bc5635c0fffd47c33e20de50fff8601fe4d75d310010e803ae3498e0fffd7b3d40e029f0fffd50c9b987cc90fff8ef8a23363e910011402c2c94cf40fffcf298061b3450fffd5bed23dfbae0fff985509474973100119175497962e0fffc674cd206f1d0fffd693881692b00fffa21337d9dafb10011db942c2b3420fffbd993cd0ff780fffd78b5fa801ac0fffac2ee7b9a107100121e4114c46460fffb49a76a2a8f90fffd8a6ed24183d0fffb6a38a1e9f19100125937935d1bd0fffab7c44d2e8720fffd9e6b5d93f290fffc16c49cdc171100128c36bdb298f0fffa24292f7f8f70fffdb4b2fa9a17b0fffcc840d731a4d10012b701631f0fe0fff98f16c30f0900fffdcd4c08960ae0fffd7e57a31cb9b10012d95e3eb9a6a0fff8f8cf93c553b0fffde83be043bb80fffe38af6684eb010012f3182776c940fff86197e7620400fffe0586ccb0d3f0fffef6eaca7a0b91001303fe3e221940fff7c9b59be39530fffe2530049812c0ffffb8a8edbb0b0100130be4190c6770fff73170048863d0fffe4739a445d8c100007d859a34284100130aa1ed497200fff6990fc57be110fffe6ba4a80b60f1000145197d552ef100130014b55a8660fff600deae440e30fffe9270e745ca2100020efa631e0c710012ec1e5524b080fff5692793045ef0fffebb9d0ffdc7310002dabb73bdacb10012cea5bb12bf20fff4d23624ac2680fffee726a32473a10003a7ed739ccfb10012a796fe452720fff43c56c827a980ffff1509f17172110004761f05ac5c51001276e379b3a660fff3a7d66cabd7b0ffff454218e61831000544dcefcca9d100123c81e4267910fff31502613589e0ffff77c902f90db1000613b2612146310011f86e64eeff90fff284282955e860ffffac97636d5ce10006e2293a22ee010011aaaaa549d280fff1f59551665930ffffe3a4b7d78ae
@@ -627,7 +594,6 @@ def tabBlk12 : Nat := 0xffffffffffa114e100000000006d8700ffffffffffda2ca100000000
 def TAB_MASK64 : Nat := (1 <<< 64) - 1
 def MASK256 : Nat := (1 <<< 256) - 1
 
-/-- Evaluate one `256`-bit packed cubic Q48 cell at biased Q48 offset `dN48` (`|d| ≤ 1/128`). -/
 @[inline] def evalTabEntryQ48 (entry dN48 : Nat) : Nat :=
   let c0 := Nat.land entry TAB_MASK64
   let c1 := Nat.land (Nat.shiftRight entry 64) TAB_MASK64
@@ -637,14 +603,9 @@ def MASK256 : Nat := (1 <<< 256) - 1
   let h1 := n48Add c1 (n48Mul dN48 h2)
   n48Add c0 (n48Mul dN48 h1)
 
-/-- Evaluate `gaussSinc (212/100)` at `x = k + (subIdx + 1/2)/64 + d` via `tabBlk_k`. -/
 @[inline] def evalGaussSincCellQ48 (k subIdx dN48 : Nat) : Nat :=
   evalTabEntryQ48 (Nat.land (Nat.shiftRight (getTabBlk k) (Nat.mul subIdx 256)) MASK256) dN48
 
-/-- Fast on-the-fly 26-point (`R_s = 13`) Gaussian-sinc weight vector at fractional offset
-    `uFrac48 ∈ [0, 2^48)`. Computes `subIdx` and `dN48` ONCE for the 13 positive taps
-    (`j = 0..12`, `x = (12 - j) + uFrac`) and ONCE for the 13 negative taps
-    (`j = 13..25`, `|x| = (j - 13) + (1 - uFrac)`). -/
 def evalWeights26Q48 (uFrac48 : Nat) : List Nat :=
   let subPos := Nat.shiftRight uFrac48 42
   let remPos := Nat.land uFrac48 ((1 <<< 42) - 1)
@@ -682,8 +643,6 @@ def evalWeights26Q48 (uFrac48 : Nat) : List Nat :=
   posW ++ negW
 
 end PackedTab
-
-/-! ### 3. Compile-Time `F128` Verification of All `832` Cells (`13 × 64` Blocks) -/
 
 section TabVerify
 
@@ -740,9 +699,6 @@ def stepExpChirp (qExp : F128) : Nat → F128 → F128 → F128 × F128
   | 0, e, r => (e, r)
   | t + 1, e, r => stepExpChirp qExp t (e.mul r) (r.mul qExp)
 
-/-- Fast single-pass 64-cell verifier using 1 `cosSin128` + 3 `expNeg128` + 0 `F128.invPos`!
-    `cs` is refreshed every 16 cells from a pre-squared `step16` (depth 16 → `≤ 8` bits growth);
-    `eVal`/`rVal` has additive error growth (`≤ 12` bits across 64 cells) since `0 < e, r ≤ 1`. -/
 def checkTabBlkQuads (k : Nat) (step1 step16 : F128 × F128) (qExp : F128) :
     Nat → Nat → Nat → F128 × F128 → F128 → F128 → Bool
   | 0, _, _, _, _, _ => true
@@ -1204,7 +1160,6 @@ private theorem getTabBlk_cell_spec {k i : Nat} (hk : k < 13) (hi : i < 64) :
   | 11, _ => exact checkTabBlk_sound tabBlk11_ok i hi
   | 12, _ => exact checkTabBlk_sound tabBlk12_ok i hi
 
-/-- Provable weight accuracy cap for `evalGaussSincCellQ48`: `2,815,000 / 2^48 ≈ 1.0001 × 10⁻⁸`. -/
 def EPS_WEIGHT_TAB48 : Nat := 2815000
 
 private theorem n48Add_val_of_le {x y : Nat} {A B : ℝ}
@@ -1279,7 +1234,6 @@ theorem evalGaussSincCellQ48_spec {k subIdx dN48 : Nat} {x : ℝ}
   have hh0V : n48Val (evalGaussSincCellQ48 k subIdx dN48) = n48Val c0 + n48Val (n48Mul dN48 h1) := by
     unfold evalGaussSincCellQ48 evalTabEntryQ48
     exact n48Add_val_of_le hc0A hm1A (by norm_num)
-  -- Compare Horner polynomial `P(dQ)` vs exact Taylor-3 polynomial `T(d)`
   have hHornErr : |n48Val (evalGaussSincCellQ48 k subIdx dN48) -
       (n48Val c0 + n48Val c1 * dQ + n48Val c2 * dQ ^ 2 + n48Val c3 * dQ ^ 3)| ≤ 2 / Q48R := by
     rw [hh0V]
@@ -1390,9 +1344,6 @@ lemma evalWeights26Q48_len (uFrac48 : Nat) : (evalWeights26Q48 uFrac48).length =
   unfold evalWeights26Q48
   split_ifs <;> rfl
 
-/-- Exact soundness of `evalWeights26Q48`: for ANY `u : ℝ` whose fractional part `u - ⌊u⌋`
-    is approximated by `uFrac48 / 2^48` within `1 / Q48R` (`uFrac48 < 2^48`), ALL 26 taps
-    `j < 26` match `gaussSinc (212/100) (u - stencilIdx 13 u j)` within `EPS_WEIGHT_TAB48 / Q48R`! -/
 theorem evalWeights26Q48_spec {u : ℝ} {uFrac48 : Nat}
     (huLt : uFrac48 < Q48)
     (huErr : |(uFrac48 : ℝ) / Q48R - (u - (⌊u⌋ : ℝ))| ≤ 1 / Q48R) :
@@ -1551,8 +1502,6 @@ theorem evalWeights26Q48_spec {u : ℝ} {uFrac48 : Nat}
     | _ + 26, hj => exact absurd hj (by omega)
 
 end TabVerify
-
-/-! ### 4. Window-Amortized `SincWindowAnchor` (Verified ONCE per Window in `F128`) -/
 
 section WindowAnchor
 
@@ -1847,8 +1796,6 @@ private lemma constTailTab_lip {t0 t Δ : ℝ} (ht0 : 100 ≤ t0) (ht : t0 ≤ t
     linarith
   linarith
 
-/-- Window-amortized pure-`Nat` anchor verified ONCE per window in `F128`, eliminating ALL
-    per-zero `thetaApprox128`, `computeRSGeom`, `correction128`, and `checkNyq128` calls! -/
 structure SincWindowAnchor where
   ν : Nat
   t0Num : Nat
@@ -1871,14 +1818,11 @@ structure SincWindowAnchor where
   lipSlope48 : Nat
   deriving Inhabited
 
-/-- Pure-`Nat` turns96 evaluation of `sincTargetPhase wa.ν (pNum / wa.den) / (2π) mod 1`
-    at offset `dp = pNum - wa.pLoWin ≥ 0` (2 integer multiplies, `< 0.02 ms`!). -/
 @[inline] def evalTurns96 (wa : SincWindowAnchor) (dp : Nat) : Nat :=
   let t1 := Nat.div (Nat.mul wa.phi1T96 dp) wa.den
   let t2 := Nat.div (Nat.shiftRight (Nat.mul (Nat.mul wa.phi2T128 dp) dp) 32) (Nat.mul wa.den wa.den)
   Nat.land (Nat.add (Nat.add wa.phi0T96 t1) t2) MASK96
 
-/-- Pure-`Nat` Q96 evaluation of `p(t) = √(t / (2π)) - ν` at offset `dp = pNum - wa.pLoWin ≥ 0`. -/
 @[inline] def evalP96 (wa : SincWindowAnchor) (dp : Nat) : Nat :=
   let l1 := Nat.div (Nat.mul wa.p1_96 dp) wa.den
   let q2 := Nat.div (Nat.shiftRight (Nat.mul (Nat.mul wa.p2_128 dp) dp) 32) (Nat.mul wa.den wa.den)
@@ -1900,7 +1844,6 @@ structure SincWindowAnchor where
   | some a, some b, some c => f a b c
   | _, _, _ => false
 
-/-- Pure-`Nat` `F128` verifier for `SincWindowAnchor` — runs ONCE per window (`~0.1 s`)! -/
 def checkSincWindowAnchor (a : ThetaAnchor) (logNu : F128) (wa : SincWindowAnchor) : Bool :=
   (Nat.ble 1 wa.ν && Nat.ble wa.ν 70805 &&
    Nat.ble 1 wa.hNum && Nat.ble 1 wa.den && Nat.ble wa.tShift 80 &&
@@ -1963,7 +1906,6 @@ end WindowAnchorDef
 
 section WindowAnchorSound
 
-/-- Semantic validity of a window-amortized `SincWindowAnchor` across `[pLoWin/den, pHiWin/den]`. -/
 structure SincWindowAnchor.Valid (wa : SincWindowAnchor) : Prop where
   hν1 : 1 ≤ wa.ν
   hνMax : wa.ν ≤ 70805
@@ -2639,10 +2581,6 @@ private lemma anchor_hP96 {wa : SincWindowAnchor} {p0F p1F p2F : F128}
       (((3 <<< 32 : Nat) : ℝ)) / (Q : Nat) + (pTayErr128 : ℝ) / (Q : Nat) := by push_cast; ring
   linarith only [hP0, hm1, hm2, hPDiv1, hPDiv2, hPTay, h3q, hPLe, hsplit]
 
-/-- Soundness of `checkSincWindowAnchor`: ONCE verified in `F128` (`~0.1 s` per window),
-    discharges EVERY analytic invariant (`Nyq`, `hT16`, `hFloor`, `errRS0`, `t^{-1/4}`,
-    quadratic turns96 phase `rot`, quadratic `p96`, and nudge Lipschitz slope) across
-    ALL endpoints in `[wa.pLoWin/wa.den, wa.pHiWin/wa.den]`! -/
 theorem checkSincWindowAnchor_sound {a : ThetaAnchor} {logNu : F128} {wa : SincWindowAnchor}
     (ha : a.Valid) (hlogNu : logNu.Encloses (Real.log (wa.ν : ℝ)))
     (hok : checkSincWindowAnchor a logNu wa = true) :
@@ -2759,13 +2697,8 @@ theorem checkSincWindowAnchor_sound {a : ThetaAnchor} {logNu : F128} {wa : SincW
 
 end WindowAnchorProof
 
-/-! ### 5. Pure-`Nat` Per-Endpoint & Per-Bracket Tabulated Sinc Verifiers (`< 10 ms/zero`!) -/
-
 section TabSincVerifier
 
-/-- Compact pure-`Nat` certificate for ONE tabulated 26-pt Gaussian-sinc zero bracket!
-    Notice ZERO weights (`wLo`/`wHi`), ZERO rotations (`rotLo`/`rotHi`), and ZERO RS corrections
-    (`corrLo`/`corrHi`) need to be stored: all are computed on the fly in pure `Nat` (`~3–8 ms/zero`)! -/
 structure SincTabBracket where
   pLo : Nat
   pHi : Nat
@@ -2779,11 +2712,9 @@ structure SincTabBracket where
   initNeg : Bool
   deriving Inhabited
 
-/-- Pure-`Nat` helper: `|n48Val x| * Q48` in `Nat`. -/
 @[inline] def n48Abs48 (x : Nat) : Nat :=
   if Nat.blt x B48 then Nat.sub B48 x else Nat.sub x B48
 
-/-- Pure-`Nat` upper bound `∑ (|s.re| + |s.im|)` in Q48 units, plus `∑ |w|`, plus `∑ (|s.re|+|s.im|) * |w|`. -/
 def sumNormStats48 : List CN48 → List Nat → Nat → Nat → Nat → Nat × Nat × Nat
   | [], _, sumS, sumW, sumProd => (sumS, sumW, sumProd)
   | s :: ss, w :: ws, sumS, sumW, sumProd =>
@@ -2793,8 +2724,6 @@ def sumNormStats48 : List CN48 → List Nat → Nat → Nat → Nat → Nat × N
     sumNormStats48 ss ws (Nat.add sumS sAbs) (Nat.add sumW wAbs) (Nat.add sumProd prod)
   | _, _, sumS, sumW, sumProd => (sumS, sumW, sumProd)
 
-/-- Ultra-fast pure-`Nat` 26-pt Gaussian-sinc endpoint verifier driven by a pre-verified
-    `SincWindowAnchor`: ZERO `F128` calls, ZERO `cosSin128`, ZERO `expNeg128`, ZERO `thetaApprox128`! -/
 def checkSincTabQ48Endpoint (wa : SincWindowAnchor) (pNum uFloor mStart : Nat)
     (sGrid : List CN48) (errBound48 : Nat) (wantNeg : Bool) : Bool :=
   (Nat.ble wa.pLoWin pNum && Nat.ble pNum wa.pHiWin &&
@@ -2846,7 +2775,6 @@ def checkSincTabQ48Endpoint (wa : SincWindowAnchor) (pNum uFloor mStart : Nat)
     Nat.ble totErr errBound48 &&
       checkSincEndpoint48 sGrid wGrid rot corrTerm errBound48 wantNeg
 
-/-- Ultra-fast pure-`Nat` 26-pt Gaussian-sinc bracket verifier (`checkSincTabQ48Endpoint` × 2)! -/
 def checkSincTabQ48Bracket (wa : SincWindowAnchor) (b : SincTabBracket) : Bool :=
   Nat.ble b.pLo b.pHi &&
     checkSincTabQ48Endpoint wa b.pLo b.uFloorLo b.mStartLo b.sGridLo b.errBound48 b.initNeg &&
@@ -2952,8 +2880,6 @@ private lemma n48Val_signedTnq {ν tnq48 : Nat} (hle : tnq48 ≤ Q48) :
     simp only [hbeq, Bool.false_eq_true, ↓reduceIte, hod.neg_one_pow]
     unfold n48Val B48R; rw [nat_add_eq, Nat.cast_add]; ring
 
-/-- **Soundness of `checkSincTabQ48Endpoint`**: discharges `SincEndpointCert` and certifies the
-    strict sign of `Zeta.hardyZ (pNum / wa.den)` using ONLY pure-`Nat` arithmetic + `wa.Valid`! -/
 theorem checkSincTabQ48Endpoint_sound {wa : SincWindowAnchor}
     {pNum uFloor mStart errBound48 : Nat} {sGrid : List CN48} {wantNeg : Bool}
     (hwa : wa.Valid)
@@ -2994,7 +2920,6 @@ theorem checkSincTabQ48Endpoint_sound {wa : SincWindowAnchor}
   simp only [Bool.and_eq_true] at hGuards hok
   obtain ⟨⟨⟨⟨hProdB, hsHatB⟩, hRotB⟩, hCorrB⟩, hCorrRawB⟩ := hGuards
   obtain ⟨hBudB, hEndOk⟩ := hok
-  -- Set up `t0R`, `hR`, `tR`, `uR`, `⌊uR⌋ = uFloor`, and `uFrac48` error ≤ `1 / Q48R`
   set t0R : ℝ := (wa.t0Num : ℝ) / ((2 ^ wa.tShift : Nat) : ℝ)
   set hR : ℝ := (wa.hNum : ℝ) / ((2 ^ wa.tShift : Nat) : ℝ)
   set tR : ℝ := (pNum : ℝ) / (wa.den : ℝ)
@@ -3044,7 +2969,6 @@ theorem checkSincTabQ48Endpoint_sound {wa : SincWindowAnchor}
       rw [nat_shiftLeft_mul, Nat.cast_mul, show ((2 ^ 48 : Nat) : ℝ) = Q48R from rfl]
       field_simp [Q48R_pos.ne', (Nat.cast_pos.mpr hhDenPos).ne']
     rw [hsp, abs_div, abs_of_pos Q48R_pos]; exact div_le_div_of_nonneg_right hdiv Q48R_pos.le
-  -- Discharge `SincEndpointCert` cleanly using `evalWeights26Q48_spec`, `hwa`, `correctionN48_spec`!
   have hLenW : wGrid.length = 26 := evalWeights26Q48_len uFrac48
   have hIdxEq : ∀ j : Nat, ((mStart + j : Nat) : ℝ) = (stencilIdx 13 uR j : ℝ) := by
     intro j; simp only [stencilIdx, huFloorEq]
@@ -3054,7 +2978,6 @@ theorem checkSincTabQ48Endpoint_sound {wa : SincWindowAnchor}
   have hWAcc := evalWeights26Q48_spec huFracLt huFracErr
   have hStats := sumNormStats48_spec sGrid wGrid 0 0 0 (by rw [hLenS, hLenW])
   simp only [Nat.cast_zero, zero_div, zero_add] at hStats
-  -- Correction error bound via `correctionN48_spec` + `n48Mul_approx` + `hwa.hTnq`
   have hpRng : 0 ≤ Real.sqrt (tR / (2 * Real.pi)) - (wa.ν : ℝ) ∧
       Real.sqrt (tR / (2 * Real.pi)) - (wa.ν : ℝ) ≤ 1 := by
     have hfl := hwa.hFloor tR htLoLe htHiLe
@@ -3127,7 +3050,6 @@ theorem checkSincTabQ48Endpoint_sound {wa : SincWindowAnchor}
     have hesp : ((Nat.add (Nat.add e1 e2) 1 : Nat) : ℝ) / Q48R = (e1 : ℝ) / Q48R + (e2 : ℝ) / Q48R + 1 / Q48R := by
       simp only [nat_add_eq, Nat.cast_add, Nat.cast_one, add_div]
     linarith only [htri, hmulCorr, hm1, hm2, hesp]
-  -- Assemble `SincEndpointCert` and conclude via `checkSincEndpoint48_sound`!
   set stats := sumNormStats48 sGrid wGrid 0 0 0
   have hProdBd : listProdNorm sGrid wGrid + ((2 * 13 : Nat) : ℝ) / Q48R ≤ 2000 := by
     rw [listProdNorm_eq_sum sGrid wGrid (by rw [hLenS, hLenW])]
@@ -3303,8 +3225,6 @@ theorem checkSincTabQ48Endpoint_sound {wa : SincWindowAnchor}
   have hs := checkSincEndpoint48_sound hCert hEndOk
   rwa [htEq] at hs
 
-/-- **Soundness of `checkSincTabQ48Bracket`**: yields a genuine critical-line zero inside
-    `(b.pLo / wa.den, b.pHi / wa.den)` using ONLY pure-`Nat` TabQ48 verification! -/
 theorem checkSincTabQ48Bracket_zero {wa : SincWindowAnchor} {b : SincTabBracket}
     (hwa : wa.Valid)
     (hGridLo : ∀ (j : Nat) (hj : j < b.sGridLo.length),
@@ -3328,7 +3248,6 @@ theorem checkSincTabQ48Bracket_zero {wa : SincWindowAnchor} {b : SincTabBracket}
   have hdenR : (0 : ℝ) < (wa.den : ℝ) := Nat.cast_pos.mpr hwa.hdenPos
   have hle : (b.pLo : ℝ) / (wa.den : ℝ) ≤ (b.pHi : ℝ) / (wa.den : ℝ) :=
     div_le_div_of_nonneg_right (Nat.cast_le.mpr hleN) hdenR.le
-  -- `b.pLo / wa.den > 0` from `wa.pLoWin ≤ b.pLo` and `hwa.hT16`
   have hpLoWin : wa.pLoWin ≤ b.pLo := by
     have h1 := hok.1.2
     unfold checkSincTabQ48Endpoint at h1
@@ -3360,12 +3279,8 @@ theorem checkSincTabQ48Bracket_zero {wa : SincWindowAnchor} {b : SincTabBracket}
 
 end TabSincSound
 
-/-! ### 6. Zero-Sinc Touching-Grid Nudge Eliminator & Top-Window Glue Theorem -/
-
 section TouchNudgeAndGlue
 
-/-- Elementary Lipschitz bound on `centeredMainPoly ν t`:
-    `‖centeredMainPoly ν t' - centeredMainPoly ν t‖ ≤ √ν · log ν · |t' - t|` (for `ν ≥ 1`). -/
 theorem centeredMainPoly_lip {ν : ℕ} (hν : 1 ≤ ν) (t t' : ℝ) :
     ‖centeredMainPoly ν t' - centeredMainPoly ν t‖ ≤
       Real.sqrt (ν : ℝ) * Real.log (ν : ℝ) * |t' - t| := by
@@ -3406,9 +3321,6 @@ theorem centeredMainPoly_lip {ν : ℕ} (hν : 1 ≤ ν) (t t' : ℝ) :
         mul_le_mul_of_nonneg_right (sum_inv_sqrt_le_two_sqrt ν) (by positivity)
     _ = Real.sqrt (ν : ℝ) * Real.log (ν : ℝ) * |t' - t| := by ring
 
-/-- Zero-sinc touching-grid nudge certificate: resolves a touching grid bracket `(mLo, mHi)`
-    (nudging `mLo` by `dUlpLo` ULPs of `1/den`, e.g. `1`, and `mHi` by `dUlpHi = 0`) using ONLY
-    1 grid sample per endpoint (`< 0.1 ms`!) and ZERO sinc stencils/interpolations! -/
 structure TouchNudgeBracket where
   mLo : Nat
   mHi : Nat
@@ -3421,7 +3333,6 @@ structure TouchNudgeBracket where
   errBound48 : Nat
   initNeg : Bool
 
-/-- Pure-`Nat` single-sample Lipschitz-nudged sign verifier (`ZERO` sinc sum!). -/
 def checkTouchNudgeEndpoint (wa : SincWindowAnchor) (m pNum dUlp : Nat)
     (sVal : CN48) (errBound48 : Nat) (wantNeg : Bool) : Bool :=
   (Nat.ble wa.pLoWin pNum && Nat.ble pNum wa.pHiWin) &&
@@ -3465,8 +3376,6 @@ def checkTouchNudgeBracket (wa : SincWindowAnchor) (b : TouchNudgeBracket) : Boo
     checkTouchNudgeEndpoint wa b.mLo b.pLo b.dUlpLo b.sLo b.errBound48 b.initNeg &&
     checkTouchNudgeEndpoint wa b.mHi b.pHi b.dUlpHi b.sHi b.errBound48 (!b.initNeg)
 
-/-- Soundness of `checkTouchNudgeEndpoint`: certifies the strict sign of `Zeta.hardyZ (pNum / wa.den)`
-    from a single grid sample `sVal` at `t_m` + `centeredMainPoly_lip` (ZERO sinc sum!). -/
 theorem checkTouchNudgeEndpoint_sound {wa : SincWindowAnchor}
     {m pNum dUlp errBound48 : Nat} {sVal : CN48} {wantNeg : Bool}
     (hwa : wa.Valid)
@@ -3544,7 +3453,6 @@ theorem checkTouchNudgeEndpoint_sound {wa : SincWindowAnchor}
     rw [norm_sub_rev (centeredMainPoly wa.ν tmR)] at htri
     rw [nat_add_eq, nat_mul_eq, Nat.cast_add, Nat.cast_mul, add_div, mul_div_assoc]
     linarith
-  -- Identical 4-step Q48 arithmetic + Riemann-Siegel error triangle inequality as `checkSincEndpoint48_val_error`!
   have htLoLe : (wa.pLoWin : ℝ) / (wa.den : ℝ) ≤ tR := div_le_div_of_nonneg_right (Nat.cast_le.mpr hpLo) hdenR.le
   have htHiLe : tR ≤ (wa.pHiWin : ℝ) / (wa.den : ℝ) := div_le_div_of_nonneg_right (Nat.cast_le.mpr hpHi) hdenR.le
   have hsBd : ‖cn48Val sVal‖ ≤ 1000 := by
@@ -3643,7 +3551,6 @@ theorem checkTouchNudgeEndpoint_sound {wa : SincWindowAnchor}
     have hesp : ((Nat.add (Nat.add e1 e2) 1 : Nat) : ℝ) / Q48R = (e1 : ℝ) / Q48R + (e2 : ℝ) / Q48R + 1 / Q48R := by
       simp only [nat_add_eq, Nat.cast_add, Nat.cast_one, add_div]
     linarith only [htri, hmulCorr, hm1, hm2, hesp]
-  -- Q48 arithmetic for `zVal = 2 * re1 + corrTerm`
   set m1 := n48Mul rot.re sVal.re
   set m2 := n48Mul rot.im sVal.im
   set re1 := n48Sub m1 m2
@@ -3693,7 +3600,6 @@ theorem checkTouchNudgeEndpoint_sound {wa : SincWindowAnchor}
     rw [hzV, hmsV, show n48Val re1 + n48Val re1 + n48Val corrTerm - (2 * (cn48Val rot * cn48Val sVal).re + n48Val corrTerm) =
       2 * (n48Val re1 - (cn48Val rot * cn48Val sVal).re) by ring, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
     linarith
-  -- Combine with `hardyZApproximantRS₀_eq_centered` + `abs_hardyZRemainderRS₀_le`:
   have hZDiff : |Zeta.hardyZ tR - (2 * (expI (sincTargetPhase wa.ν tR) * centeredMainPoly wa.ν tR).re + rsCorrTerm wa.ν tR)| ≤
       hardyZErrorBoundRS₀ tR := by
     rw [← hardyZApproximantRS₀_eq_centered (hwa.hFloor tR htLoLe htHiLe)]
@@ -3757,7 +3663,6 @@ theorem checkTouchNudgeEndpoint_sound {wa : SincWindowAnchor}
     rw [abs_sub_comm (2 * (cn48Val rot * cn48Val sVal).re + n48Val corrTerm)] at h2
     have h5 := hwa.hErrRS0 tR htLoLe htHiLe
     linarith only [h1, h2, h3, h5, hZDiff, hArith, hCross, hRotTerm, hcorrErr, hBudR, hBudSp, htPolyEq]
-  -- Sign extraction from `Nat.blt errBound48 zAbs && (zNeg == wantNeg) = true`
   simp only [Bool.and_eq_true, beq_iff_eq] at hok
   have hltR : (errBound48 : ℝ) / Q48R <
       ((if Nat.blt zVal B48 then Nat.sub B48 zVal else Nat.sub zVal B48 : Nat) : ℝ) / Q48R :=
@@ -3778,8 +3683,6 @@ theorem checkTouchNudgeEndpoint_sound {wa : SincWindowAnchor}
       unfold n48Val B48R; rw [nat_sub_eq, Nat.cast_sub hltB.le]; ring
     rw [hval] at hltR; linarith [(abs_le.mp hTotalErr).2]
 
-/-- **Soundness of `checkTouchNudgeBracket`**: resolves a touching grid pair `(mLo, mHi)`
-    with ZERO sinc evaluations, certifying a genuine critical-line zero inside `(pLo/den, pHi/den)`! -/
 theorem checkTouchNudgeBracket_zero {wa : SincWindowAnchor} {b : TouchNudgeBracket}
     (hwa : wa.Valid)
     (hGridLo : ‖cn48Val b.sLo - centeredMainPoly wa.ν
@@ -3827,10 +3730,6 @@ theorem checkTouchNudgeBracket_zero {wa : SincWindowAnchor} {b : TouchNudgeBrack
      lt_of_le_of_ne ht.2 (fun heq => right_ne_zero_of_mul hne (heq ▸ hzero))⟩
   exact ⟨t, htIoo, (hardyZ_eq_zero_iff_riemannZeta (hloPos.le.trans htIoo.1.le)).mp hzero⟩
 
-/-- **Top-Level Closed Window Glue (`closedTopWindow_of_v53_and_tabQ48Fallback`)**:
-    Combines `v5.3` coarse OS-FFT brackets with `TabQ48` close-pair brackets AND zero-sinc
-    touching-grid nudge brackets into a complete `ValidWideZeroList` + Turing count +
-    `MidErrBand.Good` + grouped `gvMidErrConstWeighted` + OAI Family 384 `CriticalLineOn` theorem! -/
 theorem closedTopWindow_of_v53_and_tabQ48Fallback
     {lo hi sh H tMaxNum limQ30 tailHeight : ℕ} {Tmax : ℝ}
     {cert : OSWindowCert} {core : BluesteinCore} {pb : PackBundle}

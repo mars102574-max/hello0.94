@@ -1,7 +1,5 @@
 import Psi094.Interp.Coeff
 
-/-! Integer dot products with a common bias. Normalized weights guarantee
-that subtracting the bias before or after interpolation gives the same value. -/
 namespace Psi094.Interp
 open Finset Buthe.StageTwo.Opt.OSBridge Buthe.StageTwo.Opt.OSKernel
 noncomputable section

@@ -6,14 +6,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Arch.Summabl
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Arch.ProductFormula
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Coeff
 
-/-!
-# Product formula on a Bose system with budgets for the rows and taps
-
-As an archimedean growth hypothesis we use weighted ℓ¹ bounds just on the
-finitely many tap polynomials. The absolute summability lemma then lets us
-use the product formula at pressure level.
--/
-
 public section
 noncomputable section
 
@@ -23,14 +15,12 @@ open Graded NumberField OAI.NumberTheory.Transcendence Arith
 
 variable {K A L X : Type} [Field K] [Field A]
 
-/-- Absolute value on integral coefficients. -/
 @[expose] def normIntegral (v : InfinitePlace K) : MulRingNorm (𝓞 K) :=
   MulRingNorm.mulRingNormEquivAbsoluteValue.symm
     (v.val.comp RingOfIntegers.coe_injective)
 
 variable (T : Bose (𝓞 K) L X) (a : X → ℝ) (b : T.I → ℝ)
 
-/-- Dampen intercepts proportionally to budgets. -/
 @[expose] def damp (c : ℝ) : Bose (𝓞 K) L X :=
   T.place (fun x => ⟨(T.row x).site, (T.row x).b - c * a x⟩)
     (fun i => ⟨(T.loc i).site, (T.loc i).b - c * b i⟩)
@@ -76,15 +66,6 @@ private theorem summable
 
 variable [NumberField K]
 
-/-- Product formula estimate for a Bose system over algebraic integers satisfying weighted ℓ¹ budgets.
-
-Here `M` is total weight of `s`, `c` the damping factor, `t` the scale converting
-displayed intercepts to score units (by division), and `τ = M * c / t` the
-thermal parameter. `r` and `q` should be (real) pressure in each case.
-
-The conclusion is at the level of raw pressure: in the sensors application
-this still includes the dummy terms. We will subtract these using that they
-are insensitive to the common shift within a sensor. -/
 theorem pf_bose
     (h : ∀ v j l, MvPolynomial.l1 (normIntegral v) (radius ∘ a) (T.tap j l) < Real.exp (b j))
     {H : ColdPrice A} {i : K →+* A} (pf : H.ProductFormulaAt i) :

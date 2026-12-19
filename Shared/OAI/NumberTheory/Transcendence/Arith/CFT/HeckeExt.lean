@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.CFT.Hecke
 public import OAI.NumberTheory.Transcendence.Arith.Adele.Ray
 
-/-!
-# Uniqueness by almost-all Euler data
--/
-
 @[expose] public section
 noncomputable section
 

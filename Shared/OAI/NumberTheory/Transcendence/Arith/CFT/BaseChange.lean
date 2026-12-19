@@ -4,10 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.CFT.FrobMatch
 public import OAI.NumberTheory.Transcendence.Arith.CFT.HeckeNorm
 public import OAI.NumberTheory.Transcendence.Arith.Local.GalLift
 
-/-!
-# Match is stable under base change
--/
-
 @[expose] public section
 noncomputable section
 
@@ -33,7 +29,6 @@ lemma FrobMatch.pull {p : ℕ} [Fact p.Prime] (hi : GalLift σ i) (ι : qbar →
     exact FinPlace.absNorm_relF hv
   rw [hc] at hs
   exact h.at_frob_pow' (g := Subgroup.inclusion (hi.localGal_le ι) s) (n := (finPlace L ι).relF i)
-    -- explicit rewrite: avoid expensive kernel comparison of localGal groups
     (by rw [Subgroup.coe_inclusion]; exact hs)
     (by rw [FinPlace.ord_normMap, hx, mul_one])
 

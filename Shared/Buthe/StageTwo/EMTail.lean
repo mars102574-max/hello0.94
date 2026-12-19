@@ -6,7 +6,6 @@ namespace Buthe.StageTwo.HighEndpoint.EMTail
 
 open Complex Native Enclosure
 
-/-- The Bernoulli entries depend only on the expansion order. -/
 structure Entry where
   neg : Bool
   num : Nat
@@ -74,8 +73,6 @@ private noncomputable def term (s : ℂ) (N k : Nat) : ℂ :=
 private noncomputable def partialSum (s : ℂ) (N m : Nat) : ℂ :=
   ∑ k ∈ Finset.Icc 1 m, term s N k
 
-/-- Carry the normalized rising factorial across successive terms. All inner
-    loop operations are rational arithmetic; no tactic builds a proof per term. -/
 private def sumFrom (t : ℚ) (N : Nat) (k : Nat) (p : Pair) : List Entry → Pair
   | [] => (0,0)
   | b :: bs =>
@@ -118,7 +115,6 @@ private theorem sumFrom_sound (t : ℚ) (N : Nat) {bs : List Entry} {k : Nat} {p
     ring
 
 open Lean Elab Term Meta in
-/-- Read the positive even indices from the exact Bernoulli theorems of the locked library. -/
 elab "em_tail_bern_entries%" : term => do
   let mut values := #[]
   for k in [1:49] do
@@ -140,7 +136,6 @@ elab "em_tail_bern_table_proof" : tactic => do
 
 theorem table_good : GoodFrom 1 table := by em_tail_bern_table_proof
 
-/-- Exact rational expression for the full multiplier of N^(-s) in the folded EM sum. -/
 def value (tn td N M : Nat) : Pair :=
   let t : ℚ := (tn : ℚ) / td
   let d := td*td+4*(tn*tn)

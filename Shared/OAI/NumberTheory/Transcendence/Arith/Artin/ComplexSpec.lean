@@ -59,8 +59,6 @@ structure ComplexMoreAt (K : IntermediateField ℚ ℂ) [NumberField K] : Prop w
 
 variable {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
 
-/-- If an induced character is a sum of characters then L(0) is a product;
-also split-place counts sum correctly. -/
 structure IndCharConsequences
     (h : K ≤ L) {ι : Type} [Fintype ι] (χ : ι → GalChar K) (θ : GalChar L) : Prop where
   card (S : Finset (FinPlace K)) :
@@ -71,7 +69,6 @@ structure IndCharConsequences
 
 class ComplexSpec : Prop extends ComplexTheory where
   more (K : IntermediateField ℚ ℂ) [NumberField K] : ComplexMoreAt K
-  /-- Making a character identity. -/
   character_ind_sum
     {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
     (h : K ≤ L) {ι : Type} [Fintype ι] (χ : ι → GalChar K) (θ : GalChar L) :
@@ -79,7 +76,6 @@ class ComplexSpec : Prop extends ComplexTheory where
     Function.Injective χ →
     (letI := incAlg h; Fintype.card ι = Module.finrank K L) →
     (θ.toArtin.ind h).character = ∑ i, (χ i : GK K → qbar)
-  /-- Using a character identity. -/
   ind_summary
     {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
     [IsTotallyReal K] [IsTotallyReal L]

@@ -3,23 +3,11 @@ module
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 import Mathlib.LinearAlgebra.Lagrange
 
-/-!
-# Polynomial degeneration for TensorRate prices
-
-Given a polynomial curve of tensors, if the tensors away from 0 come from
-one tensor by local maps, the tensor at 0 also cannot cost more. This is
-the special case of Zariski degeneration needed for `t:margdeg`. Interpolate
-the nth tensor power from a polynomial number of nodes. The ordinary sum
-inequality charges for the number of nodes logarithmically, hence costing
-only o(n).
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.SpectralPrice
 open OAI.NumberTheory.Transcendence Tensor Schanuel.TensorPrice Filter
 
 variable {K S X : Type} [Field K]
 
-/-- Tensor power interpolation identity. -/
 private theorem interpolate {I : Type} [Fintype I] [DecidableEq I]
     (v : I → K) (hv : Function.Injective v)
     (f : X → Polynomial K)
@@ -43,7 +31,6 @@ private theorem interpolate {I : Type} [Fintype I] [DecidableEq I]
   simpa only [p, Lagrange.interpolate_apply, Polynomial.eval_finsetSum, Polynomial.eval_mul,
     Polynomial.eval_C, Polynomial.eval_prod, tpow_apply, Finset.sum_apply] using e
 
-/-- Polynomial degeneration cannot increase price. -/
 public theorem polynomial_curve [Finite X]
     (p : Price K S) (u : Obj K S) (M : Layout S X) (f : X → Polynomial K)
     (hf : {t | u.Res (Raw.of M (fun x => (f x).eval t)).obj}.Infinite)

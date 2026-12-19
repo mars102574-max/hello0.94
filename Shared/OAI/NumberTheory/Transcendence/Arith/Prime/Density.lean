@@ -7,21 +7,6 @@ import Mathlib.Topology.Separation.Lemmas
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 
-/-!
-# Dirichlet density for finite families of Hecke characters
-
-Using `Thesis.LTheory` (meromorphic continuation; order at 1), we compute
-Dirichlet densities of primes (= finite places) with prescribed values of
-a finite subgroup of Hecke characters. Used for the upper bound on norm
-index (CFT) and topological density of Frobenius elements.
-
-* `HasMean`: Dirichlet mean over primes of a number field.
-* `hasMean_euler`: the mean of a Hecke character is zero unless trivial.
-* `orthogonality`: the density theorem.
-* One can freely delete the primes of absolute local degree > 1
-  (`HasMean.degreeOne`).
--/
-
 @[expose] public section
 noncomputable section
 
@@ -35,11 +20,9 @@ open CFT
 universe u
 variable {K : Type u} [Field K] [NumberField K]
 
-/-- Weight in Dirichlet sums. -/
 def weight (s : ℝ) (v : FinPlace K) : ℝ :=
   (v.asIdeal.absNorm : ℝ) ^ (-s)
 
-/-- Dirichlet mean value over primes. -/
 structure HasMean (f : FinPlace K → ℂ) (x : ℂ) : Prop where
   summable {s : ℝ} : 1 < s → Summable (fun v => f v * weight s v)
   tendsto : Tendsto (fun s => (∑' v, f v * weight s v) / ↑(- Real.log (s - 1))) (𝓝[>] 1) (𝓝 x)
@@ -128,7 +111,6 @@ private lemma weight_bound (z : ℂ) (v : FinPlace K) {s t : ℝ} (h : t ≤ s) 
   simp only [norm_mul, Complex.norm_real, Real.norm_of_nonneg (weight_pos _ v).le]
   exact mul_le_mul_of_nonneg_left (weight_anti _ h) (norm_nonneg _)
 
-/-- No mean contribution from a series absolutely convergent at 1. -/
 lemma hasMean_zero {f : FinPlace K → ℂ}
     (h : Summable (fun v => f v * weight 1 v)) :
     HasMean f 0 := by
@@ -159,10 +141,6 @@ lemma HasMean.frequently {f : FinPlace K → ℂ} {x : ℂ} (h : HasMean f x) (h
   by_contra! hf
   exact hx ((h.congr hf).unique HasMean.zero)
 
-
-/-! ### Passing up an extension; primes of higher degree -/
-
-/-- Pullback increases the sum of a nonnegative function on primes by at most the field degree. -/
 lemma pullback_bound (L : Type*) [Field L] [NumberField L] [Algebra K L]
     {f : FinPlace K → ℝ} (hn : ∀ v, 0 ≤ f v) (hf : Summable f) :
     let g := f ∘ FinPlace.comap (algebraMap K L)
@@ -187,8 +165,6 @@ lemma pullback_bound (L : Type*) [Field L] [NumberField L] [Algebra K L]
   rw [← e.tsum_eq g, hg.tsum_sigma, ← tsum_mul_left]
   exact hs.tsum_le_tsum h (hf.mul_left _)
 
-/-- One can omit primes of absolute local degree > 1 when taking
-Dirichlet means of bounded (here by 1) functions. -/
 lemma HasMean.degreeOne {f : FinPlace K → ℂ} {x : ℂ}
     (h : HasMean f x) (hb : ∀ w, ‖f w‖ ≤ 1) :
     HasMean (fun w => if w.deg = 1 then f w else 0) x := by
@@ -215,12 +191,7 @@ lemma HasMean.degreeOne {f : FinPlace K → ℂ} {x : ℂ}
   exact Real.rpow_le_rpow_of_exponent_le (le_trans (by norm_num) (q_ge v))
     (neg_le_neg (by exact_mod_cast hl))
 
-
-/-! ### The analytic input -/
-
 open Complex in
-/-- A continuous logarithm converges at an endpoint if its exponential has
-a nonzero limit there. -/
 private lemma log_limit {F : ℝ → ℂ} {a : ℝ} (hc : ContinuousOn F (Ioi a)) {z : ℂ}
     (hz : z ≠ 0) (h : Tendsto (fun s => exp (F s)) (𝓝[>] a) (𝓝 z)) :
     ∃ c, Tendsto F (𝓝[>] a) (𝓝 c) := by
@@ -246,8 +217,6 @@ private lemma log_limit {F : ℝ → ℂ} {a : ℝ} (hc : ContinuousOn F (Ioi a)
   simp [g]
 
 open Complex in
-/-- Extract the limit of a (continuous) logarithm divided by the negative
-log-scale from meromorphic order; `E` is an allowed correction. -/
 private lemma log_order_limit {F E : ℝ → ℂ} (hc : ContinuousOn F (Ioi 1))
     {c : ℂ} (he : Tendsto E (𝓝[>] 1) (𝓝 c)) {L : ℂ → ℂ} (hL : MeromorphicAt L 1)
     {m : ℤ} (hm : meromorphicOrderAt L 1 = ↑(-m))
@@ -346,7 +315,6 @@ private lemma sum_error_tendsto :
 
 variable [Thesis.LTheory.{u}]
 
-/-- Dirichlet mean value of a Hecke character (Euler values). -/
 lemma hasMean_euler :
     HasMean (fun v => (ψ.euler v : ℂ)) (if ψ = 1 then 1 else 0) := by
   have ht {s : ℝ} (hs : 1 < s) : Summable (term ψ s) :=
@@ -375,9 +343,6 @@ lemma hasMean_euler :
 
 end
 
-
-/-! ### Orthogonality -/
-
 private lemma avg_char {A : Type*} [Group A] [Fintype A] (t u : A →* qbar) :
     (Fintype.card A : qbar)⁻¹ * ∑ a, (t a)⁻¹ * u a =
       if ∀ a, u a = t a then 1 else 0 := by
@@ -395,7 +360,6 @@ private lemma avg_char {A : Type*} [Group A] [Fintype A] (t u : A →* qbar) :
     ring
   exact hb ((inv_mul_eq_one₀ (hn b)).mp eq).symm
 
-/-- A uniformizer, viewed as an idèle. -/
 def varpi (v : FinPlace K) : Idele K :=
   Idele.single (Place.fin v) v.uniformizer
 
@@ -411,8 +375,6 @@ lemma hasMean_varpi (ψ : Hecke K) :
   rw [hv.euler_eq]
   rfl
 
-/-- If `A` injects into the group of Hecke characters, primes inducing any
-given character of `A` have Dirichlet density `1/#A`. -/
 theorem orthogonality {A : Type*} [Group A] [Finite A] (ψ : A →* Hecke K)
     (hinj : Function.Injective ψ) (t : A →* qbar) :
     HasMean (fun v => if ∀ a, ψ a (varpi v) = t a then 1 else 0)

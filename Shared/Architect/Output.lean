@@ -12,33 +12,9 @@ namespace Architect
 
 section ToLatex
 
-/-!
-Conversion from Lean nodes to LaTeX.
--/
-
 abbrev Latex := String
 
-/-!
-We convert nodes to LaTeX.
-
-The output provides the following macros:
-- `\inputleannode{name}`: Inputs the theorem or definition with label `name`.
-- `\inputleanmodule{Module}`: Inputs the entire module (containing nodes and blueprint module docstrings in it) with module name `Module`.
-
-The structure of the output of a module `A` with nodes `b` and `c` is:
-```
-A.tex
-A/b.tex
-A/c.tex
-```
-
-The first is a header file that defines the macro `\inputleannode{name}`, which simply inputs `A/name.tex`.
-The rest are artifact files that contain the LaTeX of each node.
--/
-
 def Latex.input (file : System.FilePath) : Latex :=
-  -- Windows prints filepaths using backslashes (\) instead of forward slashes (/).
-  -- LaTeX interprets these as control sequences, so we replace backslashes with forward slashes.
   "\\input{" ++ "/".intercalate file.components ++ "}"
 
 variable {m} [Monad m] [MonadEnv m] [MonadError m]
@@ -64,7 +40,6 @@ def NodePart.inferUses (part : NodePart) (latexLabel : String) (used : NameSet) 
   usesLabels := part.usesLabels.foldl (·.insert ·) usesLabels |>.filter (· ∉ part.excludesLabels)
   return { uses := usesLabels.toArray, leanOk := !uses.contains ``sorryAx }
 
-/-- Infer the used constants of a node as (statement uses, proof uses). -/
 def Node.inferUses (node : Node) : m (InferredUses × InferredUses) := do
   let (statementUsed, proofUsed) ← collectUsed node.name
   if let some proof := node.proof then
@@ -78,7 +53,6 @@ def Node.inferUses (node : Node) : m (InferredUses × InferredUses) := do
       InferredUses.empty
     )
 
-/-- Merges and converts an array of `NodePart` to LaTeX. It is assumed that `part ∈ allParts`. -/
 def NodePart.toLatex (part : NodePart) (allParts : Array NodePart := #[part]) (inferredUses : InferredUses)
     (title : Option String := none) (additionalContent : String := "") (defaultText : String := "") : m Latex := do
   let mut out := ""
@@ -87,17 +61,14 @@ def NodePart.toLatex (part : NodePart) (allParts : Array NodePart := #[part]) (i
     out := out ++ s!"[{preprocessLatex title}]"
   out := out ++ "\n"
 
-  -- Take union of uses
   unless inferredUses.uses.isEmpty do
     out := out ++ "\\uses{" ++ ",".intercalate inferredUses.uses.toList ++ "}\n"
 
   out := out ++ additionalContent
 
-  -- \leanok only if all parts are leanOk
   if inferredUses.leanOk then
     out := out ++ "\\leanok\n"
 
-  -- If not specified, the main text defaults to the first non-empty text in the parts
   let text := if !part.text.isEmpty then part.text else
     allParts.findSome? (fun p => if !p.text.isEmpty then p.text else none) |>.getD defaultText
   let textLatex := (preprocessLatex text).trimAscii
@@ -113,7 +84,6 @@ private def isMathlibOk (name : Name) : m Bool := do
   return [`Init, `Lean, `Std, `Batteries, `Mathlib].any fun pre => pre.isPrefixOf module
 
 def NodeWithPos.toLatex (node : NodeWithPos) : m Latex := do
-  -- In the output, we merge the Lean nodes corresponding to the same LaTeX label.
   let env ← getEnv
   let allLeanNames := getLeanNamesOfLatexLabel env node.latexLabel
   let allNodes := allLeanNames.filterMap fun name => blueprintExt.find? env name
@@ -129,7 +99,6 @@ def NodeWithPos.toLatex (node : NodeWithPos) : m Latex := do
   if ← allNodes.allM (isMathlibOk ·.name) then
     addLatex := addLatex ++ "\\mathlibok\n"
 
-  -- position string as annotation
   let posStr := match node.file, node.location with
     | some file, some location => s!"{file}:{location.range.pos.line}.{location.range.pos.column}-{location.range.endPos.line}.{location.range.endPos.column}"
     | _, _ => ""
@@ -147,15 +116,11 @@ def NodeWithPos.toLatex (node : NodeWithPos) : m Latex := do
     let proofLatex ← proof.toLatex (allNodes.filterMap (·.proof)) proofUses (defaultText := proofDocString)
     return statementLatex ++ proofLatex
 
-/-- `LatexArtifact` represents an auxiliary output file for a single node,
-containing its label (which is its filename) and content. -/
 structure LatexArtifact where
   id : String
   content : Latex
 
-/-- `LatexOutput` represents the extracted LaTeX from a module, consisting of a header file and auxiliary files. -/
 structure LatexOutput where
-  /-- The header file requires the path to the artifacts directory. -/
   header : System.FilePath → Latex
   artifacts : Array LatexArtifact
 
@@ -205,15 +170,11 @@ private def dedupContentsByLatexLabel (contents : Array BlueprintContent) : Arra
       result := result.push content
   return result
 
-/-- Convert a module to a header file and artifacts. The header file requires the path to the artifacts directory. -/
 private def moduleToLatexOutputAux (module : Name) (contents : Array BlueprintContent) : m LatexOutput := do
-  -- First deduplicate contents by LaTeX label
   let contents' := dedupContentsByLatexLabel contents
-  -- Artifact files
   let artifacts : Array LatexArtifact := ← contents'.filterMapM fun
     | .node n => n.toLatexArtifact
     | _ => pure none
-  -- Header file
   let preamble ← latexPreamble
   let headerModuleLatex ← contents'.mapM BlueprintContent.toLatex
   let header (artifactsDir : System.FilePath) : Latex :=
@@ -222,18 +183,14 @@ private def moduleToLatexOutputAux (module : Name) (contents : Array BlueprintCo
       "\\newleanmodule{" ++ module.toString ++ "}{\n" ++ "\n\n".intercalate headerModuleLatex.toList ++ "\n}"
   return { header, artifacts }
 
-/-- Convert imported module to LaTeX (header file, artifact files). -/
 def moduleToLatexOutput (module : Name) : CoreM LatexOutput := do
   let contents ← getBlueprintContents module
   moduleToLatexOutputAux module contents
 
-/-- Convert current module to LaTeX (header file, artifact files). -/
 def mainModuleToLatexOutput : CoreM LatexOutput := do
   let contents ← getMainModuleBlueprintContents
   moduleToLatexOutputAux (← getMainModule) contents
 
-/-- Shows the blueprint LaTeX of the current module (`#show_blueprint`) or
-a blueprint node (`#show_blueprint lean_name` or `#show_blueprint "latex_label"`). -/
 syntax (name := show_blueprint) "#show_blueprint" (ppSpace (ident <|> str))? : command
 
 open Elab Command in
@@ -297,8 +254,6 @@ def mainModuleToJson : CoreM Json := do
   return Json.arr <|
     (← getMainModuleBlueprintContents).map BlueprintContent.toJson
 
-/-- Shows the blueprint JSON of the current module (`#show_blueprint_json`) or
-a single Lean declaration (`#show_blueprint_json name`). -/
 syntax (name := show_blueprint_json) "#show_blueprint_json" (ppSpace (ident <|> str))? : command
 
 open Elab Command in
@@ -329,7 +284,6 @@ def moduleToRelPath (module : Name) (ext : String) : System.FilePath :=
 def libraryToRelPath (library : Name) (ext : String) : System.FilePath :=
   System.mkFilePath ["library", library.toString (escape := false)] |>.addExtension ext
 
-/-- Write `latex` to the appropriate blueprint tex file. Returns the list of paths to auxiliary output files (note: the returned paths are currently discarded). -/
 def outputLatexResults (basePath : System.FilePath) (module : Name) (latex : LatexOutput) : IO (Array System.FilePath) := do
   let filePath := basePath / moduleToRelPath module "tex"
   let artifactsDir := basePath / moduleToRelPath module "artifacts"
@@ -342,13 +296,11 @@ def outputLatexResults (basePath : System.FilePath) (module : Name) (latex : Lat
     FS.writeFile path art.content
     return path
 
-/-- Write `json` to the appropriate blueprint json file. -/
 def outputJsonResults (basePath : System.FilePath) (module : Name) (json : Json) : IO Unit := do
   let filePath := basePath / moduleToRelPath module "json"
   if let some d := filePath.parent then FS.createDirAll d
   FS.writeFile filePath json.pretty
 
-/-- Write to an appropriate index tex file that \inputs all modules in a library. -/
 def outputLibraryLatex (basePath : System.FilePath) (library : Name) (modules : Array Name) : IO Unit := do
   FS.createDirAll basePath
   let latex : Latex := "\n\n".intercalate
@@ -357,7 +309,6 @@ def outputLibraryLatex (basePath : System.FilePath) (library : Name) (modules : 
   if let some d := filePath.parent then FS.createDirAll d
   FS.writeFile filePath latex
 
-/-- Write to an appropriate index json file containing paths to json files of all modules in a library. -/
 def outputLibraryJson (basePath : System.FilePath) (library : Name) (modules : Array Name) : IO Unit := do
   FS.createDirAll basePath
   let json : Json := Json.mkObj [("modules", toJson (modules.map fun mod => moduleToRelPath mod "json"))]

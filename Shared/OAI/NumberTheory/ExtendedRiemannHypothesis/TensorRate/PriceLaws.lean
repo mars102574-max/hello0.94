@@ -4,31 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Basic
 public import OAI.NumberTheory.Transcendence.Schanuel.CAT.Basic
 public import OAI.NumberTheory.Transcendence.PeriodRelations.Score.Sectors
 
-/-!
-# Interfaces for rates
-
-* `PriceCorrespondence` ordinary spectra identification. In particular
-  outside number fields: the dual ticket formalism of TensorPrice gives
-  exactly rates.
-* `PriceHull` joint convexity & CAT hull on TensorPrice prices.
-* `LabelCopyBound` copying on TensorPrice prices (infinite fields).
-* `Recession` dilation limits on a flat.
-* `RankLine` existence of the line for TensorPrice prices.
-
-These don't depend on knowing existence of flat prices above dimension 1.
-(This matters for one application.)
-
-Also:
-
-* `ProfileSpan` identifies with an earlier plane convention.
-* `Planar` existence of floor price.
-
-For more API on TensorPrice prices also try TensorPrice.Labels onwards. In
-particular, if trying *not* to invoke existence of the plane, don't
-use TensorPrice.Laws (which includes the plane);
-e.g., TensorPrice.AsymptoticOrder.of_prices instead of Laws.compare.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -62,7 +37,6 @@ class PriceCorrespondence : Prop where
     (read : ∀ i, Reads L t (g i)) :
     SoftEq (p.width g) (p.ρ (Raw.of L (∑ j, t j)).obj) (fun j => p.ρ (Raw.of L (t j)).obj)
 
-/-- CAT(0) geometry. -/
 class PriceHull : Prop where
   hull {K S : Type} [Field K] (p : Price K S) :
     ∃ (T : Type) (_ : MetricSpace T) (_ : CompleteSpace T)
@@ -75,7 +49,6 @@ class PriceHull : Prop where
     (hg : ∀ i, p.d (h i) (g i) ≤ (1 - t) * p.d (f i) (g i)) :
     p (Obj.map h x) ≤ (1 - t) * p (Obj.map f x) + t * p (Obj.map g x)
 
-/-- Copy cost. -/
 class LabelCopyBound : Prop where
   copy {K S X J A B : Type} [Field K] [Infinite K]
     [Finite X] [Fintype J] [Nonempty J] [Finite A] [Finite B] [Nonempty A]
@@ -87,7 +60,6 @@ class LabelCopyBound : Prop where
 
 open Filter Topology
 
-/-- Translation and dilation. -/
 class Recession : Prop where
   translate {K E : Type} [Field K] [NormedAddCommGroup E] [NormedSpace ℝ E]
     (p : Price K E) (hp : p.d = dist) (v : E) (x : Obj K E) :
@@ -109,7 +81,6 @@ class Recession : Prop where
 class RankLine : Prop where
   line (K : Type) [Field K] : ∃ p : Price K ℝ, p.d = dist
 
-/-- Plane calibration. -/
 class ProfileSpan : Prop where
   price (v : Flat.Profile) (hv : v.Tight) :
     ∃ p : Price ℂ Plane, p.d = dist ∧

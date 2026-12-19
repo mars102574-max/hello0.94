@@ -4,47 +4,6 @@ public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.FitFinite
 import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Restriction
 
-/-!
-# Fitting price bounds
-
-This is a specialization and simplification of the separation argument in the ERH
-manuscript, `t:fit`, `t:proportional` and the associated selections of a spectral point.
-Our main lemma `fit_prices` directly finds a single price (not a measure) simultaneously
-achieving certain exact prescriptions, plus **one** possibly-slack upper bound. This on
-an arbitrary type of sites — the finite-subset reductions are internal.
-
-Here are the inputs:
-* Systems of lower and upper bounds on tensor prices. They must be consistent: no
-  ordinary restriction on *products* immediately contradicts the bounds.
-* An anchor tensor `A` with strictly positive lower bound `R`; we will fit prices charging
-  it exactly `R`. Also a target tensor with an upper bound we want to enforce.
-* *Pages* in the system are site maps from some other priced space. They come with exact
-  bounds for every mapped tensor. Each page must see the anchor (exactly priced at `R`).
-  Every edge of a spanning star must be on some page (or be the target itself).
-
-We fit all page prices and enforce the target's upper bound. We can also require sharpness in
-the cases of already matched upper and lower bounds on a pair related by restriction.
-
-Proof strategy:
-* Consistency extends to all pointwise price comparisons, by the comparison lemma and
-  using star edges to pay the bounded overhead.
-* Consider nonnegative "penalties": functions on prices bounded by the price differences
-  (upper-bounded tensor's actual price minus lower-bounded tensor's actual price),
-  even after arbitrary amplification, at *bounded difference between prescribed bounds*.
-  For each such penalty, look at prices respecting the anchor and meeting the target
-  upper bound, up to some tolerance, even with the penalty added to the target price.
-  These sets are nonempty (or a single comparison contradicts consistency). They are
-  directed since penalties can be combined by addition. So we get a filter respecting
-  the target asymptotically and with every penalty converging to zero.
-* By the max-probe lemma, on each page we have penalties for detecting any reversal
-  of comparisons of page tensor prices. These force convergence to all given page
-  prices (compare powers against powers of the anchor). The spanning star then gives
-  eventual distance bounds, so taking an ultralimit suffices.
-
-Cf. also for related problems: `SpectralBooks` files on spectral extension (different
-tensor library); TensorPrice `Stretch` (price extension).
--/
-
 open OAI.NumberTheory.Transcendence Tensor Schanuel TensorPrice
 open Filter Topology
 
@@ -54,7 +13,6 @@ variable {K S : Type} [Field K]
 
 @[expose] public section
 
-/-- A system of upper or lower price bounds, closed under products. -/
 structure Bounds (K S : Type) [Field K] where
   rel : Obj K S → ℝ → Prop
   ne {x r} : rel x r → x ≠ 0
@@ -63,12 +21,9 @@ structure Bounds (K S : Type) [Field K] where
 
 instance : CoeFun (Bounds K S) (fun _ => Obj K S → ℝ → Prop) := ⟨Bounds.rel⟩
 
-/-- Consistency under ordinary tensor restriction. -/
 def Consistent (L U : Bounds K S) : Prop :=
   ∀ ⦃x y : Obj K S⦄ ⦃r u : ℝ⦄, L x r → U y u → y.Res x → r ≤ u
 
-/-- An exact page. Both systems specify the price of every mapped nonzero tensor.
-`A` of price `R` is a common anchor. -/
 structure Page (L U : Bounds K S) (A : Obj K S) (R : ℝ) where
   space : Type
   nonempty : Nonempty space
@@ -98,8 +53,6 @@ private lemma Bounds.prod (B : Bounds K S) {ι : Type} (s : Finset ι)
     rw [Finset.prod_insert hi, Finset.sum_insert hi]
     exact B.mul (h i) ih
 
-/-! ## Consistency for comparison -/
-
 private def Stronger (L U : Bounds K S) : Prop :=
   ∀ ⦃x y : Obj K S⦄ ⦃r u : ℝ⦄, L x r → U y u →
     (∀ q : Price K S, q x ≤ q y) → r ≤ u
@@ -110,14 +63,12 @@ private lemma stronger (nf : ¬ NumberField K) (hc : Consistent L U)
   intro x y r u hx hy cmp
   have : Nonempty S := ⟨o⟩
   obtain ⟨s, hs⟩ := compare nf (L.ne hx) (U.ne hy) cmp
-  -- Pay for the overhead of the comparison
   choose c edge using edges
   let C := ∑ i : s, c i
   let z := ∏ i : s, (Raw.edge K i.val o (Fin 2)).obj
   have hz : U z C := U.prod _ _ _ fun i => edge i
   have rz := OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.wiring (K := K) (S := S) |>.tree (Subtype.val : s → S)
     Subtype.val (fun _ : s => o) (fun _ h i j => (h i).trans (h j).symm) (Fin 2)
-  -- Choose the powering so that this fixed overhead is affordable
   by_contra! he
   obtain ⟨m, hm⟩ := exists_nat_gt (C / (r - u))
   obtain ⟨n, hn, h⟩ := hs m
@@ -126,10 +77,6 @@ private lemma stronger (nf : ¬ NumberField K) (hc : Consistent L U)
   rw [mul_le_mul_iff_right₀ (by positivity : (0 : ℝ) < n)] at hp
   linarith only [hp, (div_lt_iff₀ (sub_pos.mpr he)).mp hm]
 
-/-! ## Penalties and the filter -/
-
-/-- A nonnegative function on prices which, after arbitrary amplification, can still
-be charged to price differences with bounded difference of prescribed bounds. -/
 private def Penalty (L U : Bounds K S) (f : Price K S → ℝ) : Prop :=
   (∀ q, 0 ≤ f q) ∧ ∃ B, ∀ n : ℕ,
     ∃ x y r u, L x r ∧ U y u ∧ u - r ≤ B ∧ ∀ q : Price K S, n * f q ≤ q y - q x
@@ -157,7 +104,6 @@ private lemma Penalty.nsmul {f} (hf : Penalty L U f) (n : ℕ) :
   | zero => simpa using penalty_zero
   | succ n ih => rw [succ_nsmul]; exact ih.add hf
 
--- A fraction in the gap, with some room for overhead.
 private lemma gap {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) (hR : 0 < R) (B : ℝ) :
     ∃ n m : ℕ, 0 < (n : ℝ) ∧ n * a + B < m * R ∧ m * R < n * b := by
   obtain ⟨n, hn⟩ := exists_nat_gt ((|B| + R) / (b - a))
@@ -172,7 +118,6 @@ private lemma gap {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) (hR : 0 < R) (B : ℝ
     linarith only [(le_div_iff₀ hR).mp (Nat.floor_le hx),
       (div_lt_iff₀ (sub_pos.mpr hab)).mp hn]
 
-/-- Approximate target condition, even paying the penalty. -/
 private lemma approx (hc : Stronger L U)
     (hA : L A R) (hR : 0 < R) (hT : U T M)
     {f} (hf : Penalty L U f) {ε} (hε : 0 < ε) :
@@ -181,20 +126,16 @@ private lemma approx (hc : Stronger L U)
   have hM : 0 ≤ M := hc L.one hT (fun q => by simpa using q.nonneg T)
   obtain ⟨n, m, hn, hm, hm'⟩ := gap hM (lt_add_of_pos_right M hε) hR B
   obtain ⟨x, y, r, u, hx, hy, bound, hf⟩ := cert n
-  -- Lower-bounded product would beat the upper-bounded one, so
-  -- witness a strict comparison at some price.
   have hb : u + n * M < r + m * R := by linarith only [hm, bound]
   have := mt (hc (L.mul hx (L.pow hA m)) (U.mul hy (U.pow hT n))) hb.not_ge
   push Not at this
   obtain ⟨p, hp⟩ := this
-  -- Read off the inequality in terms of anchor, target, and penalty
   have split (q : Price K S)
       (h : q (y * T ^ n) < q (x * A ^ m)) :
       n * (q T + f q) < m * q A := by
     rw [q.mul (U.ne hy) (U.ne (U.pow hT n)),
       q.mul (L.ne hx) (L.ne (L.pow hA m)), q.pow, q.pow] at h
     linarith only [h, hf q]
-  -- Normalize at the anchor.
   have ha : 0 < p A := pos_of_mul_pos_right
     (lt_of_le_of_lt (mul_nonneg hn.le (add_nonneg (p.nonneg T) (hf0 p))) (split p hp))
     (Nat.cast_nonneg _)
@@ -240,8 +181,6 @@ private lemma selecting (hc : Stronger L U)
     _ = (n • f) q := by simp
     _ ≤ _ := (le_add_of_nonneg_left (q.nonneg T)).trans hq.2
   exact this.not_gt ((div_lt_iff₀ hb).mp hn)
-
-/-! ## Forcing convergence to page prices -/
 
 private lemma Page.penalty (p : Page L U A R)
     {x y : Obj K p.space} (hy : y ≠ 0) (h : p.price x ≤ p.price y) :
@@ -302,7 +241,6 @@ private lemma penalty_tight {x y : Obj K S} {r : ℝ} (hx : L x r) (hy : U y r)
     ⟨_, _, _, _, L.pow hx n, U.pow hy n, (sub_self _).le, fun q => ?_⟩⟩
   exact le_of_eq (by rw [q.pow, q.pow, mul_sub])
 
-/-- Main fitting lemma. See the module docstring. -/
 public theorem fit_prices (nf : ¬ NumberField K) (L U : Bounds K S)
     (hc : Consistent L U)
     (hA : L A R) (hR : 0 < R)
@@ -322,7 +260,6 @@ public theorem fit_prices (nf : ¬ NumberField K) (L U : Bounds K S)
       rw [← Raw.map_obj, Raw.map_edge, hb] at this
       exact ⟨_, this⟩
   obtain ⟨l, ha, ht, hp⟩ := selecting (stronger nf hc o edges) hA hR hT
-  -- The star bounds distances along the filter; hence we can take the limit.
   have radial (s : S) : ∃ r, ∀ᶠ q in (l : Filter (Price K S)), q.d s o ≤ r := by
     rcases star s with h | ⟨p, ⟨s, rfl⟩, ⟨b, hb⟩⟩
     · simp only [Price.d, h]
@@ -337,7 +274,6 @@ public theorem fit_prices (nf : ¬ NumberField K) (L U : Bounds K S)
     have tri : v.d x y ≤ v.d x o + v.d o y :=
       (v.res (OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.wiring.join x o y (Fin 2))).trans (v.mul_le _ _)
     exact tri.trans (add_le_add hx ((v.d_symm o y).le.trans hy))
-  -- Interpretation at the limiting price
   have at_obj (x : Obj K S) : Tendsto (fun p : Price K S => p x) (l : Filter (Price K S))
       (𝓝 (q x)) :=
     ((Price.continuous_eval x).tendsto q).comp hq
@@ -349,13 +285,10 @@ public theorem fit_prices (nf : ¬ NumberField K) (L U : Bounds K S)
     exact sub_eq_zero.mp (tendsto_nhds_unique ((at_obj y).sub (at_obj x))
       (hp _ (penalty_tight hx hy h)))
 
-/-! ## Building systems of bounds -/
-
 namespace Bounds
 
 @[expose] public section
 
-/-- Generate from two systems. -/
 def join (B C : Bounds K S) : Bounds K S where
   rel z s := ∃ x y r u, B x r ∧ C y u ∧ x * y = z ∧ r + u = s
   ne := by
@@ -372,7 +305,6 @@ lemma left {B C : Bounds K S} {x r} (hx : B x r) : B.join C x r :=
 lemma right {B C : Bounds K S} {x r} (hx : C x r) : B.join C x r :=
   ⟨_, _, _, _, B.one, hx, one_mul _, zero_add _⟩
 
-/-- Generate from a single bound. -/
 def single {x : Obj K S} (hx : x ≠ 0) (r : ℝ) : Bounds K S where
   rel y u := ∃ n : ℕ, x ^ n = y ∧ n * r = u
   ne := by rintro _ _ ⟨n, rfl, rfl⟩; exact pow_ne_zero n hx
@@ -384,7 +316,6 @@ def single {x : Obj K S} (hx : x ≠ 0) (r : ℝ) : Bounds K S where
 lemma has_single {x : Obj K S} {hx : x ≠ 0} {r : ℝ} : single hx r x r :=
   ⟨1, pow_one _, by simp⟩
 
-/-- Bounds prescribed by prices on a page. -/
 def priced {X : Type} (p : Price K X) (f : X → S) : Bounds K S where
   rel y r := ∃ x, x ≠ 0 ∧ Obj.map f x = y ∧ p x = r
   ne := by rintro _ _ ⟨x, hx, rfl, rfl⟩; simpa using hx

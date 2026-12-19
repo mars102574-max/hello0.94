@@ -3,8 +3,6 @@ import Mathlib.Analysis.Normed.Module.Normalize
 import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 
-/-! # Support functions of Minkowski sums and continuity of Gaussian mean width -/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -15,7 +13,6 @@ open scoped RealInnerProductSpace Pointwise Classical
 noncomputable section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- Support functions add under Minkowski addition of finite configurations. -/
 theorem support_add (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty) (u : E) :
     support (S + T) (hS.add hT) u = support S hS u + support T hT u := by
   unfold support
@@ -30,13 +27,11 @@ theorem support_add (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty) (u : E)
     rw [ex, ey, ← inner_add_right]
     exact (S + T).le_sup' (fun v ↦ ⟪u, v⟫) (Finset.add_mem_add hx hy)
 
-/-- Support function restricted to the unit sphere, with its uniform topology. -/
 def sphereSupport (S : Finset E) (hS : S.Nonempty) : C(sphere (0 : E) 1, ℝ) where
   toFun u := support S hS u
   continuous_toFun := Continuous.finset_sup'_apply hS (fun _ _ ↦
     continuous_subtype_val.inner continuous_const)
 
-/-- The continuous functions generating the triangle approximation space. -/
 def triangleSupports (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     Set C(sphere (0 : E) 1, ℝ) :=
   {f | ∃ a b c : E, f = sphereSupport {a, b, c} (Finset.insert_nonempty _ _)}
@@ -57,7 +52,6 @@ theorem support_smul_direction (S : Finset E) (hS : S.Nonempty) (u : E) {a : ℝ
     (Finset.apply_sup'_eq_sup'_comp hS (a * ·)
       (fun b c ↦ mul_max_of_nonneg b c ha) (f := fun x ↦ ⟪u, x⟫)).symm
 
-/-- Adjoining sites in the convex hull preserves the support function. -/
 theorem support_union_of_subset_convexHull {S T : Finset E} (hS : S.Nonempty)
     (hT : (T : Set E) ⊆ convexHull ℝ (S : Set E)) (u : E) :
     support (S ∪ T) (hS.mono Finset.subset_union_left) u = support S hS u := by
@@ -78,7 +72,6 @@ theorem support_union_of_subset_convexHull {S T : Finset E} (hS : S.Nonempty)
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
 omit [BorelSpace E] in
-/-- Adjoining finitely many points in the convex hull preserves mean width. -/
 theorem meanWidth_union_of_subset_convexHull {S T : Finset E} (hS : S.Nonempty)
     (hT : (T : Set E) ⊆ convexHull ℝ (S : Set E)) :
     meanWidth (S ∪ T) (hS.mono Finset.subset_union_left) = meanWidth S hS := by
@@ -89,7 +82,6 @@ theorem meanWidth_add (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty) :
   simp only [meanWidth, support_add S T hS hT, integral_add (integrable_support S hS) (integrable_support T hT),
     mul_add]
 
-/-- Uniform error on unit directions bounds the error in Gaussian mean width. -/
 theorem abs_meanWidth_sub_le (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty) {ε : ℝ}
     (hclose : ∀ u ∈ sphere (0 : E) 1, |support S hS u - support T hT u| ≤ ε) :
     |meanWidth S hS - meanWidth T hT| ≤

@@ -5,14 +5,6 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 public import Mathlib.NumberTheory.Cyclotomic.CyclotomicCharacter
 public import Mathlib.Topology.LocallyConstant.Basic
 
-/-!
-# Finite cyclotomic characters
-
-We package standard roots of unity `tateRoot n` and additive characters `tateChar n` in
-the field `qbar`, and the finite cyclotomic character `modCyc n` of `GQ`.
-At n=0 the definitions give the trivial roots and characters.
--/
-
 @[expose] public section
 noncomputable section
 set_option autoImplicit false
@@ -22,7 +14,6 @@ namespace OAI.NumberTheory.Transcendence
 open Complex
 open scoped Real
 
-/-- The standard additive character modulo n in the field of algebraic numbers. -/
 def tateChar (n : ℕ) : AddChar (ZMod n) qbar :=
   if h : n = 0 then 1 else
     have : NeZero n := ⟨h⟩
@@ -34,7 +25,6 @@ def tateChar (n : ℕ) : AddChar (ZMod n) qbar :=
       map_zero_eq_one' := Subtype.ext ZMod.stdAddChar.map_zero_eq_one
       map_add_eq_mul' := fun a b => Subtype.ext (ZMod.stdAddChar.map_add_eq_mul a b) }
 
-/-- Our primitive root of unity. -/
 def tateRoot (n : ℕ) : qbar := tateChar n 1
 
 @[simp] theorem tateChar_one (n : ℕ) : tateChar n 1 = tateRoot n := rfl
@@ -108,7 +98,6 @@ theorem tateChar_pow_div {n m : ℕ} [NeZero n] (h : m ∣ n) (a : ZMod n) :
   rw [← ZMod.natCast_zmod_val a, ZMod.cast_natCast h,
     tateChar_natCast, pow_right_comm, tateRoot_pow_div h, tateChar_natCast]
 
-/-- The cyclotomic character of the absolute Galois group, finite level. -/
 def modCyc (n : ℕ) : GQ →* (ZMod n)ˣ :=
   if h : n = 0 then 1 else
     have : NeZero n := ⟨h⟩

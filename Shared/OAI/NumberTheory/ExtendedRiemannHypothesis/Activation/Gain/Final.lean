@@ -10,25 +10,12 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.MaskPrice.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.MaskPrice.Change
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Reindex
 
-/-!
-# Thermal comparison and conclusion of activation
-
-Given the local cover condition on sensors, price them in two ways: at a
-thermal sample and at the cold price in the same field. Concatenate the cheap
-auxiliary programs realizing all required virtual tags; apply the local envelope
-law, then return along the program path. As the program cost can be made
-arbitrarily small this yields the required asymptotic inequality, uniform in
-the choice of thermal sample.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain
 
 open NumberField OAI.NumberTheory.Transcendence Tensor Arith Primes Filter
 
-/-- Applying new sensors to the old system, after any coefficient-ring map:
-this normalizes only the new ones, so collect dummies of old sensors. -/
 private lemma balance [Mask.Law]
     {R R' A L : Type} [CommRing R] [CommRing R'] [Field A] [Finite L] [Nonempty L]
     (S T : Sensors R L) (V : View Plane L) (φ : R →+* R') (P : Pricing R' A)
@@ -52,7 +39,6 @@ private lemma balance [Mask.Law]
 
 variable {K A : Type} [Field K] [NumberField K] [Field A]
 
-/-- Fixed roots and pricing data for a place and thermal coefficient. -/
 private lemma datum [IsAlgClosed A] (H : ColdPrice A) (i : K →+* A)
     (v : FinPlace K) {c : ℝ} (hc : 0 < c) :
     ∃ D : LocalData v.whole A v.resPrime.val,
@@ -74,7 +60,6 @@ private lemma datum [IsAlgClosed A] (H : ColdPrice A) (i : K →+* A)
   rw [h, Real.log_rpow (inv_pos.mpr (by exact_mod_cast hp.pos)), Real.log_inv]
   ring
 
-/-- Virtual covers suffice in the envelope comparison. -/
 private lemma comparison [Mask.Law] [LocalData.EnvelopeLaw]
     [CharZero A] {L : Type} [Finite L]
     (V : View Plane L) (S T : Sensors (𝓞 K) L)
@@ -112,7 +97,6 @@ private lemma comparison [Mask.Law] [LocalData.EnvelopeLaw]
   apply Bose.Path.compare path hadm.pos
   simpa using h P Q hadm
 
-/-- Thermal comparison via virtual covers and the local envelope law. -/
 public theorem thermal [Sensors.Law] [Mask.Law] [LocalData.EnvelopeLaw] : Thermal := by
   intro K A L _ _ _ _ _ _ H i V S T minus v c hpos cover ε hε
   let T' := { T with tent := minus }
@@ -133,7 +117,6 @@ public theorem thermal [Sensors.Law] [Mask.Law] [LocalData.EnvelopeLaw] : Therma
   change _ ≤ (S ++ T').bar V (H.global i) + ε
   linarith only [h, hlim]
 
-/-- Activation inequality, given the sensor, mask, and local comparison laws. -/
 public theorem law [Sensors.Law] [Mask.Law] [LocalData.EnvelopeLaw] : Law :=
   law_of_thermal thermal
 

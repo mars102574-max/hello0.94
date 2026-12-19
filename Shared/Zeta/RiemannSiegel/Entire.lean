@@ -9,24 +9,7 @@ public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Zeta.Analysis.SpecialFunctions.Gaussian
 public import Zeta.RiemannSiegel.Integral
 
-/-!
-# The Riemann–Siegel contour integral is entire
-
-The contour integral `I(s, a) = ∫_{L(a)} x^{-s} G(x) dx` of `Zeta/RiemannSiegel/Integral.lean` is
-an entire function of `s` (`riemann_siegel_zero.tex`, `lem:rsz_entire`). This is differentiation
-under the integral sign: the integrand is `e^{-s Log x} G(x)` in the branch
-`Zeta.RiemannSiegel.slantLog`, so its `s`-derivative is `-Log x` times itself, and the Gaussian
-majorant `Zeta.RiemannSiegel.norm_contourIntegrand_le_exp` (uniform for `s` in a box)
-survives multiplication by `‖Log L(a)(w)‖ = O(|w|)`.
-
-## Main results
-
-* `Zeta.RiemannSiegel.hasDerivAt_contourIntegrand`: the `s`-derivative of the integrand;
-* `Zeta.RiemannSiegel.differentiable_contourIntegral`,
-  `Zeta.RiemannSiegel.differentiable_contourIntegral_of_le_half`: `s ↦ I(s, a)` is entire.
--/
 @[expose] public section
-
 
 open Complex MeasureTheory
 
@@ -34,11 +17,9 @@ open scoped Real
 
 namespace Zeta.RiemannSiegel
 
-/-- The `s`-derivative of the Riemann–Siegel integrand. -/
 theorem hasDerivAt_contourIntegrand {a : ℝ} (ha0 : 0 < a) (s : ℂ) (w : ℝ) :
     HasDerivAt (fun u ↦ contourIntegrand u a w)
       (-slantLog (line a w) * contourIntegrand s a w) s := by
-  -- the branch cut is invisible to `slantCpow_eq_exp_mul_slantLog`, so this is `d/ds e^{-s Log x}`
   have hexp : ∀ u : ℂ, contourIntegrand u a w
       = exp (-u * slantLog (line a w)) * kernel (line a w) := fun u ↦ by
     rw [contourIntegrand, integrand, slantCpow_eq_exp_mul_slantLog (line_ne_zero ha0.ne' w)]
@@ -46,9 +27,6 @@ theorem hasDerivAt_contourIntegrand {a : ℝ} (ha0 : 0 < a) (s : ℂ) (w : ℝ) 
   exact (((hasDerivAt_neg' (𝕜 := ℂ) s).mul_const (slantLog (line a w))).cexp.mul_const
     (kernel (line a w))).congr_deriv (by ring)
 
-/-- The Riemann–Siegel contour integral is an entire function of `s`
-(`riemann_siegel_zero.tex`, `lem:rsz_entire`), along any contour whose kernel denominator is
-bounded below. -/
 theorem differentiable_contourIntegral {a c : ℝ} (ha0 : 0 < a) (hc : 0 < c)
     (hsin : ∀ w : ℝ, c ≤ ‖sin (π * line a w)‖) :
     Differentiable ℂ fun s ↦ contourIntegral s a := by
@@ -56,11 +34,9 @@ theorem differentiable_contourIntegral {a c : ℝ} (ha0 : 0 < a) (hc : 0 < c)
     norm_pos_iff.1 (lt_of_lt_of_le hc (hsin w))
   intro s₀
   simp only [contourIntegral]
-  -- the Gaussian majorant, uniform on the unit ball about `s₀` …
   obtain ⟨M, hMle⟩ : ∃ M : ℝ, ∀ s : ℂ, |s.re| ≤ |s₀.re| + 1 → |s.im| ≤ |s₀.im| + 1 →
       ∀ w : ℝ, ‖contourIntegrand s a w‖ ≤ M * Real.exp (-(π / 2) * w ^ 2) :=
     ⟨_, fun _ ↦ norm_contourIntegrand_le_exp ha0 hc hsin⟩
-  -- … and the at most linear growth of the logarithmic factor the derivative contributes
   obtain ⟨N, hN0, hNle⟩ : ∃ N : ℝ, 0 < N ∧ ∀ w : ℝ, ‖slantLog (line a w)‖ ≤ N + 2 * |w| :=
     ⟨_, by positivity, norm_slantLog_line_le ha0⟩
   have hint : Integrable fun w : ℝ ↦ Real.exp (-(π / 2) * w ^ 2) * (M * N + 2 * M * |w|) := by
@@ -96,7 +72,6 @@ theorem differentiable_contourIntegral {a c : ℝ} (ha0 : 0 < a) (hc : 0 < c)
     (Filter.Eventually.of_forall fun w s _ ↦
       hasDerivAt_contourIntegrand ha0 s w)).2.differentiableAt.const_mul (1 + I)
 
-/-- The contour integral is entire along a contour crossing the real axis inside `(0, ½]`. -/
 theorem differentiable_contourIntegral_of_le_half {a : ℝ} (ha0 : 0 < a) (ha : a ≤ 1 / 2) :
     Differentiable ℂ fun s ↦ contourIntegral s a :=
   differentiable_contourIntegral ha0 (c := min (1 / 2) (a / Real.sqrt 2))

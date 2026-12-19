@@ -18,7 +18,6 @@ structure Factors (K : Type) (L : Layout S X) where
 
 variable {L : Layout S X} {M : Layout S Y}
 
-/-- Their product. -/
 def Factors.val [Fintype S] [CommMonoid K] (f : Factors K L) (x : X) : K :=
   ∏ s, f.entry s x
 
@@ -26,20 +25,16 @@ def Factors.map {K' : Type} (f : Factors K L) (g : K → K') : Factors K' L wher
   entry s x := g (f.entry s x)
   at_leg s := (f.at_leg s).then_apply g
 
-/-- One matrix per site. -/
 abbrev LegMaps (K : Type) (L : Layout S X) (M : Layout S Y) :=
   Factors K (L.prod M)
 
-/-- Applying matrices: restriction X→Y. -/
 def send [Fintype S] [Fintype X] [CommSemiring K]
     (f : LegMaps K L M) (t : X → K) (y : Y) :=
   ∑ x, t x * f.val (x,y)
 
-/-- Giving the coordinate presentation. -/
 def Frame (L : Layout S X) {A : S → Type} (e : X → ∀ s, A s) : Prop :=
   Function.Bijective e ∧ ∀ s x x', L.rel s x x' ↔ e x s = e x' s
 
-/-- One leg at each site. -/
 abbrev cart (A : S → Type) := Layout.pi (fun s => Layout.atom s (A s))
 
 class ArrayLaws : Prop where
@@ -61,14 +56,11 @@ class ArrayLaws : Prop where
     (he : Frame L e) (f : S → T) :
     Frame (L.map f) (fun x t (s : {s // f s = t}) => e x s.val)
 
-  /-- Relabeling, when the alphabets are determined. -/
   relabel {S X Y : Type} [Nonempty X] {L : Layout S X} {M : Layout S Y}
     {A B : S → Type} {e : X → ∀ s, A s} {f : Y → ∀ s, B s}
     (he : Frame L e) (hf : Frame M f) (g : X ≃ Y) :
     L.Local M g ↔ ∀ s, ∃ h : A s ≃ B s, ∀ x, h (e x s) = f (g x) s
 
-  /-- Local factors = matrices (or vectors).
-  Can even control a predicate on all entries (including over empty joint formats). -/
   entry {S X K : Type} {L : Layout S X} {A : S → Type} {e : X → ∀ s, A s}
     (he : Frame L e) (z : K) (s : S) (P : K → Prop) (hz : P z)
     (u : X → K) :
@@ -85,14 +77,12 @@ class ArrayLaws : Prop where
     (L : Layout S X) (M : Layout S Y) (t : X → K) (u : Y → K) :
     L.Res t M u ↔ ∃ f : LegMaps K L M, u = send f t
 
-  /-- Support = nontrivial sites, when alphabets are determined. -/
   supp {S X : Type} [Nonempty X] {L : Layout S X}
     {A : S → Type} {e : X → ∀ s, A s}
     (he : Frame L e) (s : S) :
     s ∈ L.supp ↔ Nontrivial (A s)
   finite {S X : Type} [Finite X] (L : Layout S X) : L.supp.Finite
 
-  /-- Crossing to specified site subset; map back to insert unit legs. -/
   onSet {S X : Type} (L : Layout S X) (D : Set S) (hd : D.Nonempty)
     (h : L.supp ⊆ D) :
     ∃ L' : Layout D X, L = L'.map Subtype.val

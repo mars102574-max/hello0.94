@@ -2,18 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.ProofRegular
 
-/-!
-# Extrusion
-
-We prove an extrusion formula for regular linear models, directly
-for the given price (also in thermal applications). This is
-`r:extrusion`, replacing the use of homogeneity with a midpoint
-argument. Duplicating a complete family of taps with placements
-shifted by a pair with negative intercept, the increase in pressure
-is the number of rows times the Bose integral of the associated
-hinge.
--/
-
 open OAI.NumberTheory.ExtendedRiemannHypothesis.Bose MeasureTheory
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.BoseInsertion
@@ -22,12 +10,9 @@ variable {R K Y I : Type} [CommRing R] [Field K]
 
 @[expose] public noncomputable section
 
-/-- A complete tap family includes the coordinate forms at
-their row pairs. -/
 def Full (r : Y → Pair) (a : I → Pair) (A : I → Y → R) : Prop :=
   ∀ y, ∃ i, a i = r y ∧ A i = coord y
 
-/-- Duplicate placements with the second copy translated by `d`. -/
 def extrude (a : I → Pair) (d : Pair) : I ⊕ I → Pair :=
   Sum.elim a (fun i => a i + d)
 
@@ -78,7 +63,6 @@ private lemma E_zero : S.E r a A 0 = S.cost r a A := by
     · exact ⟨i, (add_zero _).symm, rfl⟩
   · exact S.cost_mono_reindex fun i => ⟨.inl i, rfl, rfl⟩
 
--- Lower bound by keeping the shifted coordinate taps.
 private lemma H_le (h : Full r a A) {d : Pair} (hd : d.b < 0) :
     (↑(S.H Y d) : EReal) ≤ S.E r a A d := by
   rw [S.H_wires r hd]
@@ -86,8 +70,6 @@ private lemma H_le (h : Full r a A) {d : Pair} (hd : d.b < 0) :
   obtain ⟨i, hi, hi'⟩ := h p.1
   exact ⟨.inr i, congrArg (· + d) hi, hi'⟩
 
--- At zero base placements, this is also an upper bound:
--- all other taps are redundant.
 private lemma E_collapsed {d : Pair} (hd : d.b < 0) :
     S.E 0 0 A d ≤ (↑(S.H Y d) : EReal) := by
   rw [S.H_wires 0 hd]
@@ -133,9 +115,6 @@ private lemma E_midpoint (d : Pair)
   rw [add_add_add_comm, eq, eq] at h'
   exact h'
 
--- At the placements midway between doubled base (with shift zero)
--- and zero base with doubled shift, we get an upper bound
--- of H plus a constant.
 private lemma E_bound {d : Pair} (hd : d.b < 0) :
     S.E r a A d + S.E r a A d ≤
       S.cost (r + r) (a + a) A + (↑(S.H Y d + S.H Y d) : EReal) := by
@@ -152,9 +131,7 @@ private lemma cost_translate (d : Pair) :
 private lemma E_double (h : Full r a A) (d : Pair) :
     S.E r a A (d + d) + S.cost r a A = S.E r a A d + S.E r a A d := by
   apply le_antisymm
-  · -- Add the second layer. Since the first layer is a translated
-    -- copy of the complete initial list, the increment is bounded
-    -- by the cost of adding the first layer.
+  ·
     have inc := S.increment (fun y => r y + d) (fun i => a i + d) A
       (fun i => a i + d + d) A (model r (extrude a d) (Sum.elim A A)) Signal.var 1
       (fun y => by
@@ -190,8 +167,6 @@ private lemma bounded_doubles {α : Type} (f : α → ℝ) (b c : ℝ)
     linarith [ciInf_le hl j]
   linarith [le_ciSup hu x, ciInf_le hl x]
 
-/-- Extrusion: a shift with negative intercept increases the
-cost by the hinge integral times the number of rows. -/
 public lemma cost_extrude (hreg : Regular r a A) (h : Full r a A)
     {d : Pair} (hd : d.b < 0) :
     S.cost r (extrude a d) (Sum.elim A A) =

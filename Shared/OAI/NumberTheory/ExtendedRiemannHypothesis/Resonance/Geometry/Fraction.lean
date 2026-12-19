@@ -3,18 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.BinGeometry
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Tactic
 
-/-!
-# Geometry of the horizontal fraction test
-
-For separated bins the ratio used in Definition t:retention is stable:
-if some triple in the bins is good, every other triple satisfies the
-same estimate with twice the tolerance. As a consequence, when two
-input momenta in those sectors (also allowing very small inputs) sum to a
-momentum in the retained output sector, each factor receives nearly the
-desired horizontal momentum. We give an absolute error estimate when the
-total horizontal momentum is bounded.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Params.Bin
@@ -29,14 +17,12 @@ theorem Retain.regX (h : x.Retain y w n) : x.reg := h.1.1
 theorem Retain.regY (h : x.Retain y w n) : y.reg := h.2.1.1
 theorem Retain.regW (h : x.Retain y w n) : w.reg := h.2.2.1
 
-/-- Stability over a triple of slope bins. -/
 theorem Retain.stable (h : x.Retain y w n)
     (ha : a ∈ x.I) (hb : b ∈ y.I) (hc : c ∈ w.I) :
     |(b - c) / (b - a) - 1 / n| ≤ 2 * p.chi := by
   obtain ⟨a', ha', b', hb', c', hc', hfrac⟩ := h.2.2.2
   have hab := gap h.1 h.2.1 ha hb
   have hab_pos := lt_of_lt_of_le p.g_pos hab
-  -- The witnessed ratio is bounded.
   let r := (b' - c') / (b' - a')
   change |r - 1 / n| ≤ _ at hfrac
   have hr : |r| ≤ 2 := by
@@ -51,7 +37,6 @@ theorem Retain.stable (h : x.Retain y w n)
     linarith only [this, hfrac, hn, show p.chi ≤ 1 by pulse_bound p]
   have hr_eq : r * (b' - a') = b' - c' :=
     div_mul_cancel₀ _ (lt_of_lt_of_le p.g_pos (gap h.1 h.2.1 ha' hb')).ne'
-  -- Perturbation moves three slopes by at most the mesh width.
   have hm : |(b - c) / (b - a) - r| ≤ p.chi := by
     rw [div_sub' hab_pos.ne',
       show b - c - (b - a) * r = (b - b') - (c - c') - r * ((b - b') - (a - a')) by
@@ -73,8 +58,6 @@ open OAI.NumberTheory.Transcendence.Tensor (Plane)
 
 variable {P X Y : Plane}
 
-/-- Approximate a momentum either in the sector of a regular bin, or very
-small, by a multiple of a vector in the closed sector, controlling vertical error. -/
 private theorem near_sector (hx : x.reg)
     (hX : X ∈ x.sector ∨ p.W * ‖X‖ ≤ p.B ^ 4) :
     ∃ a ∈ x.I, |X 1 - a * X 0| ≤ (p.B ^ 300)⁻¹ := by
@@ -97,8 +80,6 @@ private theorem near_sector (hx : x.reg)
         · exact PiLp.norm_apply_le X 0
       _ ≤ _ := by pulse_bound p [norm_nonneg X, h]
 
-/-- The first factor's horizontal momentum is pinned near one nth of
-the total. See (t:pin). -/
 private theorem Retain.near_horizontal (h : x.Retain y w n)
     (hX : X ∈ x.sector ∨ p.W * ‖X‖ ≤ p.B ^ 4)
     (hY : Y ∈ y.sector ∨ p.W * ‖Y‖ ≤ p.B ^ 4)
@@ -109,8 +90,6 @@ private theorem Retain.near_horizontal (h : x.Retain y w n)
   obtain ⟨b, hb, hbY⟩ := near_sector h.regY hY
   have hg := gap h.1 h.2.1 ha hb
   have hab := lt_of_lt_of_le p.g_pos hg
-  -- Solve for X's contribution. First term: exact weighted average
-  -- formula using the bin slopes. Second: vertical errors divided by gap.
   have eqn :
       X 0 - P 0 / n =
       ((b - slope P) / (b - a) - 1 / n) * P 0 +
@@ -151,9 +130,6 @@ theorem Retain.pin_of_near {d : ℕ} (h : x.Retain y w (d + 1)) (hd : 0 < d)
   have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast (show 1 ≤ d from hd)
   exact (div_le_self (abs_nonneg _) hd1).trans hx
 
-/-- Conversely, for a momentum sum in the prescribed bins, a horizontal
-fraction within the tolerance suffices for retention. The momentum slopes
-themselves are witnesses. -/
 theorem retain (hx : x.AcceptX) (hy : y.AcceptY) (hw : w.reg)
     (hX : 0 < X 0) (hY : 0 < Y 0) (e : X + Y = P)
     (hX' : slope X ∈ x.I) (hY' : slope Y ∈ y.I) (hs : slope P ∈ w.I)

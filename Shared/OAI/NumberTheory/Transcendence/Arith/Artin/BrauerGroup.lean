@@ -2,11 +2,6 @@ module
 
 public import Mathlib.GroupTheory.Nilpotent
 
-/-!
-# Group lemmas for Brauer induction
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -15,7 +10,6 @@ namespace OAI.NumberTheory.Transcendence
 namespace Artin.Brauer
 
 variable {G : Type} [Group G]
-
 
 open scoped IsMulCommutative in
 lemma nil_of_comm [IsMulCommutative G] : Group.IsNilpotent G :=
@@ -41,7 +35,6 @@ lemma nil_sup_center (H : Subgroup G) [Group.IsNilpotent H] :
 
 variable [Finite G]
 
-/-- High p-power projection. -/
 lemma exists_projection (p : ℕ) :
     ∃ k : ℕ, (∀ g : G, (g ^ (p^k)) ^ (p^k) = g ^ (p^k)) ∧
       (∀ g : G, (∃ i : ℕ, g ^ (p^i) = 1) → g ^ (p^k) = 1) := by

@@ -7,23 +7,12 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensor.Law
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Chebotarev
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Excess
 
-/-!
-# High sensor theorem: statement
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High
 
 open Real NumberField Primes OAI.NumberTheory.Transcendence.Tensor
 
-/-- Given an initial sensor family `S` satisfying an archimedean budget bound
-and supplying the required certificates for signals `z` at the core band,
-extend it cheaply to cover those signals at the auxiliary prime.
-
-For all sufficiently large scales with prime excess; uniform in labels, lane
-count, signals satisfying the width bound, and choice of auxiliary prime
-(really any integer > 1 and not too large). -/
 def Law : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (_ : Chebotarev K)
     (q : ℕ) (P : ScaleParams) (C : ℝ),

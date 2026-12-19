@@ -1,28 +1,10 @@
 import Opt.OSFFTChunkedKernel
 
-/-!
-# Pure-`Init` v4 High-Speed OS-FFT Kernel (`fastSqrtNext` + Unrolled `log1pInv96` + Shared `BluesteinCore` + Pre-Shifted `decodeSlot`)
-
-Achieves **2.5×–4× single-window speedup** and **~1.1 GiB lower peak RSS** at `T = 3.15 × 10^{10}`
-while producing **bit-for-bit identical** results to `OSChunked` (`sieveDirectSteps` & `checkOSWindowFromPB`):
-1. `fastSqrtNext`: 2-step Newton `isqrt` seeded from `prevSqrt` + exact square-bracket check
-   `s^2 ≤ x < (s+1)^2` (`83×` faster than `Nat.sqrt`, `-1.05 GiB` RAM, proven `= Nat.sqrt x`).
-2. `log1pInv96Fast`: unrolled 8-term series for `m ≥ 4096` (proven `= log1pInv96 m`).
-3. `checkBluesteinCore` + `checkOSWindowWithCore`: builds/verifies `BluesteinCore` **ONCE** per
-   window (or ONCE per `B`-window MegaLeaf!), eliminating `4×` redundant `27s` chirp builds,
-   and uses power-of-2 bit-shifts (`<<< 31`, `<<< 36`) in `decodeSlotV4` (proven `= decodeSlotCN48`).
-
-ZERO Mathlib imports, ZERO `sorry`, ZERO `native_decide`.
--/
-
 namespace Buthe.StageTwo.Opt.OSV4
 
 open Buthe.StageTwo.Opt.OSKernel
 open Buthe.StageTwo.Opt.OSChunked
 
-/-! ### 1. Exact Unrolled `log1pInv96Fast` (`= log1pInv96`) & 2-Step Newton `fastSqrtNext` (`= Nat.sqrt`) -/
-
-/-- Exact unrolled 8-term `log(1 + 1/m)` in `Q96` for `m ≥ 4096` (bit-for-bit equal to `log1pInv96 m`). -/
 @[inline] def log1pInv96Fast (m : Nat) : Nat :=
   if Nat.ble 4096 m then
     let p1 := Nat.div (Nat.shiftLeft 1 96) m
@@ -48,9 +30,6 @@ open Buthe.StageTwo.Opt.OSChunked
       (Nat.div p8 8)
   else log1pInv96 m
 
-/-- 2-step Newton `isqrt` seeded from `prevS` with exact bracket check `s^2 ≤ x < (s+1)^2`
-    (`83×` faster than `Nat.sqrt`, `-1.05 GiB` RAM, proven unconditionally `= Nat.sqrt x`).
-    Falls back to a 3rd Newton step (for `60 ≤ n ≤ 3400`) or `Nat.sqrt x` (for tiny `n < 60`). -/
 @[inline] def fastSqrtNext (x prevS : Nat) : Option Nat :=
   if Nat.beq prevS 0 then some (Nat.sqrt x)
   else
@@ -75,7 +54,6 @@ open Buthe.StageTwo.Opt.OSChunked
           some s5
         else some (Nat.sqrt x)
 
-/-- Fast direct frequency entry carrying `prevSqrt` (bit-for-bit identical `FreqEntry` to `directFreqEntry`). -/
 @[inline] def directFreqEntryV4 (tcNum tShift n prevLg prevSqrt : Nat) : Option (FreqEntry × Nat) :=
   if Nat.beq n 1 then some (⟨0, CN48.one⟩, Nat.shiftLeft 1 48)
   else
@@ -87,7 +65,6 @@ open Buthe.StageTwo.Opt.OSChunked
       let ang96 := Nat.shiftRight (Nat.mul tcNum lg) tShift
       some (⟨lg, scaleCN48 (cosSinNeg48 ang96) invSq48⟩, s)
 
-/-- Fast chunked sieve stepping `count` terms while threading `prevSqrt` (`2×–3×` faster, `-1.1 GiB` RAM). -/
 def sieveDirectStepsV4 (tcNum tShift R beta96 : Nat) (step2Neg : CN48)
     (du96 maxGap96 invHalfDu48 : Nat) : Nat → SieveState → Nat → Option (SieveState × Nat)
   | 0, st, prevS => some (st, prevS)
@@ -109,14 +86,11 @@ def sieveDirectStepsV4 (tcNum tShift R beta96 : Nat) (step2Neg : CN48)
             nonempty := true, cur := cur2, pb := pb1 }
         sieveDirectStepsV4 tcNum tShift R beta96 step2Neg du96 maxGap96 invHalfDu48 count st1 sNew
 
-/-- Pure-`Init` `v4` sieve chunk checker (seed `prevSqrt` is an untrusted hint verified by `fastSqrtNext`). -/
 def checkSieveChunkV4 (tcNum tShift R beta96 : Nat) (step2Neg : CN48)
     (du96 maxGap96 invHalfDu48 count prevSqrtHint : Nat) (stIn stOut : SieveState) : Bool :=
   match sieveDirectStepsV4 tcNum tShift R beta96 step2Neg du96 maxGap96 invHalfDu48 count stIn prevSqrtHint with
   | none => false
   | some (st, _) => sieveStateBeq st stOut
-
-/-! ### 2. Shared `BluesteinCore` + Shift-Based `decodeSlotV4` Phase-3 Verifier -/
 
 def bluesteinCoreBeq (a b : BluesteinCore) : Bool :=
   Nat.beq a.K b.K &&
@@ -132,7 +106,6 @@ def checkBluesteinCore (alpha96 K M cIdx : Nat) (coreOut : BluesteinCore) : Bool
   | none => false
   | some core => bluesteinCoreBeq core coreOut
 
-/-- Pre-shifted `decodeSlotCN48` using bit-shifts (`KRON_BC = 2^31`, `KRON_BA = 2^36`, ZERO `Nat.mul`!) -/
 @[inline] def decodeSlotV4 (kBaBc2 sR31 sI31 wRe36 wIm36 raw264 : Nat) : CN48 :=
   let rr := Nat.land raw264 KRON_MASK88
   let ri := Nat.land (Nat.shiftRight raw264 KRON_SUB) KRON_MASK88
@@ -270,8 +243,6 @@ def shiftSums31 : List (Nat × Nat) → List (Nat × Nat)
   | [] => []
   | (sR, sI) :: rest => (Nat.shiftLeft sR 31, Nat.shiftLeft sI 31) :: shiftSums31 rest
 
-/-- Phase-3 verifier taking a pre-verified `BluesteinCore` (shared across slices AND across
-    `B` consecutive windows in a MegaLeaf — ZERO redundant `buildBluesteinCore`!). -/
 def checkOSWindowWithCore (cert : OSWindowCert) (core : BluesteinCore) (pb : PackBundle) : Bool :=
   if !(Nat.ble cert.tShift BITS80 && Nat.ble cert.duShift BITS80 &&
        Nat.ble 1 cert.R && Nat.ble cert.R 8 &&
@@ -322,8 +293,6 @@ def checkOSWindowWithCore (cert : OSWindowCert) (core : BluesteinCore) (pb : Pac
             | some _ => true
             | none => false
 
-/-- Standalone single-window `v4` Phase-3 verifier: builds `BluesteinCore` ONCE and checks ALL
-    samples in a single pass using `extAndCheckTreeV4` (`4×` faster than 4-way split `v3`!). -/
 def checkOSWindowFromPBV4 (cert : OSWindowCert) (pb : PackBundle) : Bool :=
   let h96 := Nat.shiftLeft cert.hNum (Nat.sub 96 cert.tShift)
   let du96 := Nat.shiftLeft cert.duNum (Nat.sub 96 cert.duShift)

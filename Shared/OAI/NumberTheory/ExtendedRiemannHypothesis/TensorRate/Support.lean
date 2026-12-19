@@ -3,12 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Tensor
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Coordinates
 
-/-!
-# Support calculus for TensorPrice objects
-
-We use the TensorPrice library and its layout support calculus.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -57,7 +51,6 @@ theorem obj_range (f : S → T) (x : Obj K T) :
     intro y hy
     exact Function.invFun_eq (h hy)
 
-/-- Literal Cartesian representatives including the empty site set. -/
 theorem obj_cart [Finite S] (x : Obj K S) :
     ∃ (A : S → Type) (_ : ∀ s, Finite (A s)) (t : (∀ s, A s) → K),
       x = (Raw.of (cart A) t).obj := by
@@ -75,7 +68,6 @@ theorem obj_finite (x : Obj K S) :
   refine ⟨x.finite_supp.toFinset,(obj_range _ _).mpr ?_⟩
   simp
 
-/-- Compatible values glue (cf. `GlueValues`). -/
 theorem glue_obj {V : Type*} (p : (s : Finset S) → Obj K s → V) :
     (∀ (s t : Finset S) (h : s ⊆ t) x, p t (Obj.map (Set.inclusion h) x) = p s x) ↔
       (∃! q : Obj K S → V, ∀ (s : Finset S) x, q (Obj.map (Subtype.val : s → S) x) = p s x) := by

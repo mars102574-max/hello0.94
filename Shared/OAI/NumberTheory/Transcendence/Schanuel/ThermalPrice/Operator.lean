@@ -3,9 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Schanuel.ThermalPrice.Defs
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 
-/-! Euclidean and operator norm basics.
--/
-
 @[expose] public section
 noncomputable section
 

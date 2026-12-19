@@ -1,20 +1,8 @@
 module
 
 public import OAI.NumberTheory.Transcendence.Arith.Prime.PrimeIdeal
--- Use private lemmas in extending PIT.Analytic.
 import all OAI.NumberTheory.Transcendence.Arith.Prime.PrimeIdeal
 import OAI.NumberTheory.Transcendence.Arith.CFT.HeckeFinite
-
-/-!
-# Character sums at primes
-
-Extends `OAI.NumberTheory.Transcendence.Arith.Prime.PIT.Analytic` from trivial to
-all finite order Hecke characters. We show `Boundary` (of `PIT.Tauberian`)
-for any prime coefficient function built, outside a finite set, as a linear
-combination of character sums with total trivial-character coefficient 1.
-The key of course is that nontrivial characters have nonvanishing L on
-the 1-line. We adapt `Analytic`'s proof code throughout.
--/
 
 noncomputable section
 
@@ -104,8 +92,6 @@ theorem logDerivative [Thesis.LTheory.{u}] {s : ℂ} (hs : 1 < s.re) :
   exact logDeriv_fun_prod (f := d χ) (fun v _ => d_ne χ v hs.le)
     (fun _ _ => by unfold d x; fun_prop)
 
-/-! ### Higher powers -/
-
 def main (v : FinPlace K) (s : ℂ) : ℂ :=
   if v.f = 1 then Real.log (normReal v) * x χ v s else 0
 
@@ -188,8 +174,6 @@ theorem F_sum {s : ℂ} (hs : 1 < s.re) :
   rw [x, norm_eq, mem_pPlaces.mp h1, h2, pow_one]
   ring
 
-/-! ### Residues -/
-
 theorem order_one : meromorphicOrderAt (L χ) 1 =
     if χ = 1 then ((-1 : ℤ) : WithTop ℤ) else 0 := by
   simpa [L] using χ.L_order_one ∅
@@ -245,8 +229,6 @@ theorem limit {s : ℂ} (hs : 1 ≤ s.re) :
   have : (r : ℂ) ≠ 0 := by exact_mod_cast hp.ne'
   field_simp
   ring
-
-/-! ### Nonvanishing -/
 
 omit [Thesis.LTheory.{u}] in
 theorem local_nonneg (v : FinPlace K) {z : ℂ} (hz : ‖z‖ = 1) :
@@ -385,7 +367,6 @@ lemma BoundaryAt.linear {I : Type*} [Fintype I] {w : I → Nat.Primes → ℂ} {
     Finset.sum_div, Finset.sum_mul] using
     hasSum_sum (s := Finset.univ) (fun i _ => (hs i s he).mul_left (c i))
 
-/-- Analytic input for natural Chebotarev. -/
 public theorem weight_boundary {I : Type*} [Fintype I] (ψ : I → CFT.Hecke K) (c : I → ℂ)
     (hc : (∑ i, if ψ i = 1 then c i else 0) = 1)
     (w : Nat.Primes → ℝ)

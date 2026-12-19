@@ -4,25 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round.Mesh
 public import Mathlib.Analysis.Complex.Exponential
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round.Choice
 
-/-!
-Rounding smoothed excess for a finite separated sample. See manuscript lines 920–1011.
-
-* Take a fine mesh on the log circle of circumference `B`, much finer than sample spacing.
-* Choose one lift per mesh cell. Use probabilities suggested by `W`, so that a sample point
-  with shifted log coordinate `y` in an inner window belongs to the chosen cells with
-  probability at least `W y` up to a small Lipschitz error.
-* We actually count membership in the **trimmed** cells. The mesh has been chosen to
-  prevent simultaneous losses to boundary strips (in each period).
-* With a fixed shift, each cell contributes at most the maximum sample weight. Use exponential
-  moments to round the lift choices simultaneously for a net of shifts; this is only a loss
-  logarithmic in the net size in the exponent of the concentration estimate.
-* Transfer to all shifts by relaxing the trim.
-
-The quantitative parameters differ slightly from the manuscript. In particular, our number
-of cells will be closer to the sample size, so the crude score bound per cell already gives
-the needed concentration (no extra argument for independence at spaced sample points).
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round
@@ -44,8 +25,6 @@ public theorem sum_ite_le_unique {I : Finset ι} {p : ι → Prop} [DecidablePre
   · push Not at h
     rw [sum_eq_zero (fun i hi ↦ ite_eq_right (h i hi))]
     exact hM
-
-/-! ## Periods available in the outer window -/
 
 private def periods (B R : ℝ) : Finset ℤ :=
   Icc ⌈-R / B⌉ ⌊(R - B) / B⌋
@@ -75,14 +54,10 @@ private theorem card_periods (hB : 0 < B) (hR : 4 * B ≤ R) :
 
 namespace Mesh
 
-/-! ## Expected score estimate -/
-
-/-- Score in one lifted cell at trim `r` and shift `t`. -/
 @[expose] public def score (g : Mesh B N) (P : Finset ι) (x w : ι → ℝ) (r : ℝ)
     (i : Fin N) (k : ℤ) (t : ℝ) : ℝ :=
   ∑ p ∈ P, if g.left i k + r ≤ x p + t ∧ x p + t ≤ g.right i k - r then w p else 0
 
--- Pointwise expected inclusion score, before multiplying by the sample weight
 private def inclusion (g : Mesh B N) (W : ℝ → ℝ) (R r y : ℝ) : ℝ :=
   ∑ i, ∑ k ∈ periods B R,
     if g.left i k + r ≤ y ∧ y ≤ g.right i k - r then W (g.left i k) else 0
@@ -155,7 +130,6 @@ private theorem expected_bound (g : Mesh B N) (hR : 4 * B ≤ R)
       (∑ i, ∑ k ∈ periods B R, W (g.left i k) * g.score P x w (3 * δ) i k t)
         + (2 * R / B * M + P.card * (M * (2 * (B / N)))) := by
   have hB := g.period_pos
-  -- Sum of pointwise inclusion terms equals expected score.
   have hexp : (∑ p ∈ P, w p * g.inclusion W R (3 * δ) (x p + t)) =
       (∑ i, ∑ k ∈ periods B R, W (g.left i k) * g.score P x w (3 * δ) i k t) := by
     simp only [inclusion, score, mul_sum]
@@ -165,7 +139,6 @@ private theorem expected_bound (g : Mesh B N) (hR : 4 * B ≤ R)
     rw [sum_comm]
     refine sum_congr rfl fun k _ ↦ sum_congr rfl fun p _ ↦ ?_
     split <;> ring
-  -- Each period charged a boundary loss at most M.
   have hbdry : (∑ p ∈ P, w p * g.boundaryCharge R (3 * δ) (x p + t)) ≤ 2 * R / B * M := by
     simp only [boundaryCharge, mul_sum, mul_ite, mul_one, mul_zero]
     rw [sum_comm]
@@ -187,8 +160,6 @@ private theorem expected_bound (g : Mesh B N) (hR : 4 * B ≤ R)
       rw [← nsmul_eq_mul]
       exact sum_le_card_nsmul _ _ _ fun p hp ↦
         mul_le_mul_of_nonneg_right (hw p hp).2 (by positivity)
-
-/-! ## Rounding and transfer from a net -/
 
 private theorem bounded_score (g : Mesh B N)
     (hspace : ∀ p ∈ P, ∀ q ∈ P, p ≠ q → 2 * (B / N) < |x p - x q|)
@@ -235,12 +206,6 @@ private theorem exists_net (hR : 0 ≤ R) (hδ : 0 < δ) :
       rw [abs_le]
       constructor <;> linarith
 
-/-- Main finite sampling assertion. The selected lifts of cells, even trimmed by `δ`,
-capture, simultaneously at every shift `|t| ≤ R`, the mass suggested by `W` on
-an inner window (or more), up to three errors.
-The sources of error are displayed on the right: Hoeffding (`ε`), boundary loss
-(`2 * R / B * M`) and Lipschitz variation within a cell. The lifts lie in the larger
-window `[-R, R]`. -/
 public theorem sample (g : Mesh B N) (hdisp : g.Disperses P x δ)
     (hW : ∀ z, 0 ≤ W z) (hlip : ∀ a b, W a ≤ W b + |a - b|)
     (hprob : ∀ z (s : Finset ℤ), ∑ k ∈ s, W (z + k * B) ≤ 1)
@@ -258,7 +223,6 @@ public theorem sample (g : Mesh B N) (hdisp : g.Disperses P x δ)
   have hw' : ∀ p ∈ P, 0 ≤ w p := fun p hp ↦ (hw p hp).1
   have hW' : ∀ z, W z ≤ 1 := fun z ↦ by simpa using hprob z {0}
   obtain ⟨T, hcard, hnet⟩ := exists_net (show 0 ≤ R by linarith) hδ
-  -- Lift cells with reference subprobabilities, using the scores on the net at trim `2δ`.
   obtain ⟨a, ha, hround⟩ := choose_options (ε := ε) T ⟨0, zero_mem_periods hB hR⟩
     (g.score P x w (2 * δ)) (fun i k ↦ W (g.left i k))
     (fun _ _ _ ↦ hW _) (fun _ ↦ hprob _ _) hM
@@ -274,10 +238,10 @@ public theorem sample (g : Mesh B N) (hdisp : g.Disperses P x δ)
     apply (g.expected_bound hR hW hW' hlip hM hw hdisp t).trans
     refine add_le_add ?_ le_rfl
     refine le_trans ?_ ((hround y hy).trans ?_)
-    · -- trim 3δ at t → trim 2δ at y
+    ·
       refine sum_le_sum fun i _ ↦ sum_le_sum fun k _ ↦
         mul_le_mul_of_nonneg_left (g.score_mono hw' i k (by linarith)) (hW _)
-    · -- trim 2δ at y → trim δ at t
+    ·
       refine add_le_add ?_ le_rfl
       apply sum_le_sum
       intro i _

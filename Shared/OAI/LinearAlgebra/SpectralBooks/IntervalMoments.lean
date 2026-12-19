@@ -1,7 +1,5 @@
 import Mathlib.Probability.Moments.ComplexMGF
 
-/-! # Moment determinacy for measures concentrated on a bounded interval -/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -9,8 +7,6 @@ namespace SpectralBooks
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology
 
-/-- Two finite measures concentrated on a bounded interval and having equal moments
-in every natural degree are equal. -/
 theorem measure_eq_of_moments_of_mem_Icc {μ ν : Measure ℝ} [IsFiniteMeasure μ]
     [IsFiniteMeasure ν] {a b : ℝ} (hμ : ∀ᵐ x ∂μ, x ∈ Icc a b)
     (hν : ∀ᵐ x ∂ν, x ∈ Icc a b)

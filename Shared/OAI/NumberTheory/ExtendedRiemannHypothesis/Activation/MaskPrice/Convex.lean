@@ -5,22 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Law
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Affine
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.MaskPrice.Basic
 
-/-!
-# Mask price convexity
-
-For positive scale `t` and a family of masks over finite labels, consider
-
-* shifting each mask (varying its intercepts by a common additive term);
-* scaling each mask by an arbitrary positive factor.
-
-In each case price is jointly convex in these parameters while each
-profile stays negative at zero. This is because the raw pressure is
-convex, while the dummy pressures are affine along these variations
-(constant in the first case and proportional to scale in the second).
-
-Here we give forms convenient for sensors (shift) and probes (scaling).
--/
-
 open OAI.NumberTheory.Transcendence.Tensor
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -52,8 +36,6 @@ private theorem place_le [Fintype α] {X : Type} [Finite X]
 
 variable [Nonempty L] [Finite α]
 
-/-- Scaling: comparison to two other scales whose convex combination
-gives the original masks. -/
 public theorem Pricing.maskPrice_le_scale
     (P : Pricing R K) {t : ℝ} (ht : 0 < t)
     (V : View Plane L) {m : α → Mask} (hm : ∀ i, (m i).profile 0 < 0)
@@ -90,7 +72,6 @@ public theorem Pricing.maskPrice_le_scale
       MeasureTheory.integral_const_mul]
     rw [← mul_assoc, ← mul_assoc v, ← add_mul, h, one_mul]
 
-/-- Mask price is convex in per-mask intercept shifts. -/
 public theorem Pricing.maskPrice_shift
     (P : Pricing R K) {t : ℝ} (ht : 0 < t)
     (V : View Plane L) (m : α → Mask) (x : α → L → R) :

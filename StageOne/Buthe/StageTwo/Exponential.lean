@@ -3,8 +3,6 @@ import Buthe.StageTwo.ExpTail
 
 namespace Buthe.StageTwo.ExpSeries
 
-/-- Work on [0,1]. After the first term the Taylor terms decrease at least
-    geometrically, so 2^-k encloses the tail after including terms up to k+1. -/
 private def dyadic (k : Nat) : PosRat := ⟨1,2^k,Nat.pow_pos (by decide)⟩
 private def half : PosRat := ⟨1,2,by decide⟩
 
@@ -37,8 +35,6 @@ private theorem pair_dyadic (k : Nat) : ((dyadic (k+1)).add (dyadic (k+1))).Same
     rw [eq]
     exact doubled.2
 
-/-- A convergent remainder for the sum starting at the second Taylor term.
-    At cutoff k the next term is x^(k+2)/(k+2)!. -/
 def majorant (x : PosRat) (small : x ≤ PosRat.one) :
     Geometric.Remainder (fun k => term x (k+2)) where
   bound := dyadic
@@ -51,7 +47,6 @@ def majorant (x : PosRat) (small : x ≤ PosRat.one) :
     rw [Nat.one_mul, Nat.one_mul]
     exact Nat.le_of_lt Nat.lt_two_pow_self
 
-/-- Point embedding for an exact nonnegative rational. -/
 def embed (x : PosRat) : EnclosedReal where
   ball := fun _ => ⟨x,x,PosRat.le_refl _⟩
   nestedLower := fun _ => PosRat.le_refl _
@@ -62,12 +57,9 @@ def embed (x : PosRat) : EnclosedReal where
     rw [Nat.zero_mul]
     exact Nat.zero_le _
 
-/-- The real defined by the complete exponential Taylor series, for a
-    rational argument in [0,1]. Its leading two terms are exactly 1 + x. -/
 def value (x : PosRat) (unit : x ≤ PosRat.one) : EnclosedReal :=
   (embed (PosRat.one.add x)).add (majorant x unit).limit
 
-/-- A named partial sum of the defining Taylor series. -/
 def approximant (x : PosRat) (k : Nat) : PosRat :=
   (PosRat.one.add x).add (Geometric.partialSum (fun j => term x (j+2)) k)
 

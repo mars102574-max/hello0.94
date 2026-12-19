@@ -1,8 +1,6 @@
 import Psi094.Interp.Kernel
 import Psi094.Interp.Signal
 
-/-! Translate the executable conditions to the signed binomial identity,
-its normalization, and quantitative bounds on the two amplification factors. -/
 namespace Psi094.Interp
 open Finset
 noncomputable section

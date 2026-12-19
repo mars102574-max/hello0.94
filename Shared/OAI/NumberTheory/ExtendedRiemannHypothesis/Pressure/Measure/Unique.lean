@@ -5,16 +5,6 @@ import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
-/-!
-# Bose measure uniqueness from hinges
-
-For measures integrating every hinge at a positive threshold with prescribed
-expectation (the Bose formula), we show equality by expressing compensated
-exponentials (Taylor remainder after the affine part) as integrals of hinges.
-This computes a compensated Fourier transform; second differences recover
-ordinary Fourier transforms of the measures times a cosine weight.
--/
-
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.BoseMeasure
 
@@ -185,8 +175,6 @@ private theorem char_weighted (ht : 0 < t) (hμ : Law μ t) (s v : Plane) :
   · exact h.add k
   · exact l.const_mul _
 
-/-- The Bose measure is determined off zero by its integrals of hinges
-`P ↦ (⟪v, P⟫ - a)⁺` for all directions `v` and positive thresholds `a`. -/
 public theorem unique (ht : 0 < t) (h0 : μ {0} = 0)
     (h : ∀ (v : Plane) (a : ℝ), 0 < a →
       Integrable (fun P => (⟪v, P⟫ - a)⁺) μ ∧

@@ -4,13 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Local.Defs
 public import OAI.NumberTheory.Transcendence.Arith.Place.Padic
 import OAI.NumberTheory.Transcendence.Arith.Place.Residue
 
-/-!
-# The place of a p-adic embedding
-
-Relates the completion, degree and residue field. Two embeddings have
-the same place iff they are related by pre- and post-composition with Galois.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -23,10 +16,8 @@ variable (K L : IntermediateField ℚ ℂ) {p : ℕ} [Fact p.Prime]
 section
 variable [NumberField K] (ι ι' : qbar →+* Qpbar p)
 
-/-- Place of a number field at ι. -/
 def pPlace : PPlace K p := PPlace.ofEmb (emb K ι)
 
-/-- Place of a number field at ι. -/
 def finPlace : FinPlace K := (pPlace K ι).val
 
 @[simp]
@@ -71,7 +62,6 @@ theorem comap_finPlace [NumberField L] (h : K ≤ L) :
 theorem ofHom_toLocal : PPlace.ofHom p (toLocal K ι) = pPlace K ι :=
   (PPlace.ofHom_eq_iff ..).mpr fun x => (abv_finPlace K ι x).symm
 
-/-- The completion is the local field. -/
 def completionEquiv : (pPlace K ι).place.Completion ≃ₐ[ℚ_[p]] localField K ι :=
   let f := (pPlace K ι).extension _ (ofHom_toLocal K ι)
   AlgEquiv.ofBijective f ⟨f.injective, fun x =>
@@ -190,8 +180,6 @@ theorem mem_range_resK (σ : GK K) :
   · rintro ⟨g, hg⟩
     exact ⟨⟨g, (mem_localGal K ι).mpr (hg.symm ▸ σ.prop)⟩, Subtype.ext hg⟩
 
-/-! ### Invariance of local fields and groups under change of embedding -/
-
 theorem localField_pre (σ : GK K) :
     localField K (ι.comp (σ : GQ).toRingHom) = localField K ι := by
   apply eq_of_forall_ge_iff
@@ -270,8 +258,6 @@ theorem SamePlace.isGeoFrobK (h : SamePlace K ι ι') :
     ∃ σ : GK K, ∀ τ, IsGeoFrobK K ι' τ ↔ IsGeoFrobK K ι (σ * τ * σ⁻¹) := by
   obtain ⟨_, σ, rfl⟩ := samePlace_iff_orbit.mp h
   exact ⟨σ, fun τ => (isGeoFrobK_post ..).trans (isGeoFrobK_pre ..)⟩
-
-/-! ### Density of algebraic numbers -/
 
 theorem denseRange_qbar_cp (f : qbar →+* ℂ_[p]) : DenseRange f := by
   let S := f.fieldRange

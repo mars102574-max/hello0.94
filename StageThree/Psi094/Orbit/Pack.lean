@@ -1,8 +1,6 @@
 import Psi094.Orbit.Kernel
 import Opt.OSFFTBridgeCore
 
-/-! Linear identities in radix 2^128, independent of any bound on
-intermediate digits. A bound is needed only when extracting bits. -/
 namespace Psi094.Orbit
 open Finset Buthe.StageTwo.Opt.OSBridge
 set_option autoImplicit false

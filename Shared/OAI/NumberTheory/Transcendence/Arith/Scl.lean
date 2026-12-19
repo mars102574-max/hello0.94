@@ -3,294 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Scl.Cuts
 public import OAI.NumberTheory.Transcendence.Shared.GenericPoint
 
-/-!
-# `scl`: scale inequalities by log-linear programming
-
-A tactic for proving **inequalities in the reals**, especially where
-one quantity dominates another or there's slack on orders of magnitude.
-Also handles naturals/integers (and casts), and arguments of the form
-"for all sufficiently large …".
-
-Usage:
-
-* Import this module (`OAI.NumberTheory.Transcendence.Arith.Scl`).
-* `scl`: try to close goal, using available hypotheses.
-* `scl [h₁, …]`: supply additional facts (terms, fully instantiated).
-* `scl only [h₁, …]`: restrict to specified facts (**recommended**).
-  Similarly `scl only` with none. This controls which hypotheses it
-  uses, but it may still intro, specialize to generic points, etc.
-* `scl unfold [f₁, …] only [h₁, …]`: delta-reduce specified (local
-  or global) definitions in inputs.
-* Optional configuration after `scl`; see
-  `OAI.NumberTheory.Transcendence.Arith.Scl.Config`. E.g.
-  `scl (binary := true) +abs unfold [f] only [h]`.
-
-Intended for fairly involved estimates that would take many lines by
-hand. It can also be useful as a sort of global `gcongr`, working
-modulo cancellation. **Incomplete**; no guarantee of success. Can
-be slow on large/difficult problems — see performance notes below.
-
-## Examples
-
-```
-open Filter Real
-
--- finite
-example (B d N : ℝ) :
-    2 ≤ d → 1 ≤ B → B ≤ d → d^100 ≤ N →
-    exp (N/2) * B^d ≤ exp (2*N/3) := by scl
-
--- with naturals
-example (b n : ℕ) (hb : exp 1000 ≤ b)
-    (hn : (b:ℝ)^100 ≤ log n) (hp : 0 < n) :
-    n^b * b^50000 * b^10 ≤ n^(b^5) := by scl only [hb, hn, hp]
-
--- for sufficiently large C (uniform in n and m)
-example (k : ℝ) (hk : 1 ≤ k) :
-    ∀ᶠ C : ℝ in atTop, ∀ n m : ℝ, 2 ≤ n → n^C ≤ m → n^k * log m ≤ m := by scl
-
--- nested; also lets, ceil
-example : ∀ᶠ k : ℕ in atTop, ∀ᶠ t : ℕ in atTop,
-    let n : ℕ := (2^t)^k
-    let chunks := ⌈(n:ℝ) / (2:ℝ)^(t/10:ℝ)⌉₊
-    (chunks:ℝ) * logb 2 n * (t:ℝ)^k ≤ (n:ℝ) / (t:ℝ) := by scl
-
--- power gap
-example (a b : ℝ) (h : a < b) :
-    (fun x : ℝ => x^a) =o[atTop] (fun x => x^b) := by scl
-
--- after opening a generic point, use it throughout a proof
-example {α : Type} (L : Filter α) (x : α → ℝ) (hx : Tendsto x L atTop)
-    (P : ℝ → ℝ → Prop) (h : ∀ u y, 100 ≤ y → y^3 ≤ log u → P u y) :
-    ∀ᶠ i in L, ∃ y, P (x i) y := by
-  generic_point i =>
-    let y := log (log (x i))
-    have hy : 100 ≤ y := by scl unfold [y] only [hx]
-    refine ⟨y, h _ _ hy ?_⟩
-    scl unfold [y] only [hx]
-```
-
-## Language
-
-The solver is based on the **syntax** (in particular it is not
-invariant under definitional equality). To maximize success:
-
-* Write `≤`/`<`/`=`/`≠` comparisons between `ℝ`, `ℕ` or `ℤ` expressions,
-  with ordinary syntax for literals and arithmetic.
-* Use mathlib-standard operations / instances throughout. This is
-  **required** (e.g., no alternate `OfNat`, addition, order, norm or
-  topology instances on ℝ).
-* Use explicit applications. E.g., prefer `fun i => f i * g i`
-  over pointwise multiplication of functions.
-* Write terms consistently, or add explicit equalities to bridge.
-  For opaque expressions the solver has to *match them up*; it tries
-  to do this even with implicit argument differences, but can fail.
-  It doesn't rewrite under arbitrary functions.
-
-Features:
-
-* Real operations: `+`, `-`, `*`, `/`, `⁻¹`, `^` (real/natural/integer
-  exponents); abs, real norm, min/max, `Real.exp`, `Real.log`,
-  `Real.logb`, `Real.sqrt`. For real powers, use nonnegative bases.
-* Some constant evaluation and approximation (e.g., decimals, and logs
-  of positive rationals, with size limits); `2 ≤ Real.pi ≤ 4`.
-  Not a replacement for `norm_num`.
-* ℕ, ℤ: converts to reals. Casts, basic arithmetic and natural powers;
-  also min/max, `Nat.succ`, `/` on ℕ, `Int.toNat`, `Int.natAbs` and
-  abs on ℤ; floor/ceil of reals. Very limited reasoning about discreteness
-  (e.g., not necessarily seeing that there's no integer between 3 and 4).
-* Can pass facts with hypotheses: e.g., `0 ≤ x → x ≤ 1 → y ≤ 3`.
-  Use non-dependent implications with arithmetic guards. Also
-  conjunctions, negated comparisons. Not arbitrary Boolean combinations.
-* Can intro variables, split conjunction goals.
-* Lets: by default treats local definitions **in context** as opaque.
-  But automatically beta- and zeta-reduces **inside** formulas.
-  Use `unfold` or `+zetaDelta` to look through context lets;
-  or add explicit equalities.
-* The `unfold` list is for plain definitions: reduced everywhere as part
-  of the beta/zeta prepass, even if unsaturated. Does *not* do all the
-  things Lean's `unfold` tactic does. For globals, requires sufficiently
-  transparent definition bodies; avoid e.g. recursive defs.
-
-Of course there are many operations without support, e.g., sums in
-big-operator notation. Give explicit bounds or equations.
-
-### Asymptotics
-
-* The form `∀ᶠ i in L, ...` (eventually) opens up a generic point.
-  The solver can also be used inside a `generic_point` block.
-  See that tactic (`OAI.NumberTheory.Transcendence.Shared.GenericPoint`, imported here)
-  for usage and **restrictions**. Inside, the solver can specialize
-  events available in the outer context (before that `generic_point`)
-  to the generic point. Prefer syntactically matching filters.
-* Generic point in `atTop` (ℝ, ℕ, ℤ): gets to assume that it's larger
-  than terms available in the outer context, **also after taking logs**,
-  repeated to configurable depth. Likewise with a function tending
-  to `atTop`. One way to think of this is working with infinitely
-  large quantities. In practice there are quantitative limitations:
-  finite vocabulary generated from syntax, finite-order log information,
-  finite slack factors, etc.
-* Also understands tending to `atBot` or tending to a real.
-  (No special treatment of domain filters in general, but if it's
-  one of those three types of filters it can exploit that, as if
-  `tendsto_id` were given.)
-* Big-O and little-o; also Theta, big-O-with, eventually LE and
-  eventually EQ wrappers by unfolding.
-* Can use on the goal side too (tries sufficient conditions).
-* For these features use plain `Filter.Tendsto`, `atTop`, `atBot`, `nhds`,
-  `Asymptotics.IsLittleO`, etc. For Landau notation, real-valued
-  functions work best; otherwise it can still treat norms as opaque
-  reals (will likely need extra hypotheses; e.g. it may not even
-  know they're nonnegative).
-* Nesting works. But **mind the scope**: e.g., a threshold for a
-  generic point cannot depend on anything introduced inside. The solver
-  has to be able to see that the threshold terms are from outside.
-* For more on how this works see `Input` namespace below.
-
-## How it works; tips
-
-1. Reason by contradiction. Build up a linear programming (LP)
-   problem, with a variable for each quantity. These include real
-   values, **logs** of real values, **logs of logs**, etc.
-2. Linear relations capture addition. Products become **addition at log
-   level**. Powers become products at log level — so we often also get
-   linear relations one level higher! Also reason about signs; many
-   relations are guarded.
-3. Crucially, move comparisons to log level. E.g., for positives,
-   if x ≤ 2y then L(x) ≤ L(y) + L(2). Also, L(x) itself has slow
-   growth. This lets us handle sums, products, etc. all together,
-   even with some cancellation.
-4. Use LP (sparse simplex) for linear arithmetic; interval propagation
-   for speed. Dynamic rules like the above can be applied when
-   violated by a potential solution — look in particular for
-   *dominance* situations: a quantity that looks like it should win,
-   yet is nominally bounded by a combination of much smaller ones.
-5. Also some explicit distributivity, particularly useful to preserve
-   high precision.
-6. Limited case splitting.
-
-If it doesn't work:
-
-* Use **small inputs** (`only`). And check the math!
-* Use **positive** quantities. Include signs or easy ways to see them.
-  Giving a non-strict bound rather than a positive one may cost splits.
-  (Strictness and expression form can matter. E.g., `a < b` in a
-  context outside an asymptotic argument may prompt considering the
-  positive gap `b-a`; a different way of expressing it may not.)
-* Best with **slack** — more than enough growth. E.g., not for delicate
-  inequalities near some constant, high precision, or Taylor expansion.
-  Not for ring normalization (but can do some exact cancellation).
-* Can handle many nested exponential/power scales with parameters, but
-  try to keep relative orders simple. E.g., consider splitting sums
-  manually if one summand is close to the target scale.
-* Can add hints — give an intermediate inequality, or even just
-  `le_refl`/reflexivity to mention a term to take into account. E.g.,
-  an outer-context growth threshold; a product; a difference.
-  Sometimes helpful to change syntax to express relative scale,
-  e.g., exponent `b` as `a + δ` (and give `0 < δ`).
-* Configuration (see also `Config`):
-  * Need more logs? Try `(deepen := 2)`. For deep nesting
-    with asymptotics may also want higher `wide`.
-  * Select **internal** log basis (`binary`). Default heuristic:
-    natural if syntactic `Real.log` or `Real.exp` seen anywhere in the
-    input formulas (even if irrelevant), else binary. Choose to match
-    the most important expressions: binary for `logb 2` or powers of 2,
-    natural (`binary := false`) for `Real.log`/`Real.exp`. Use consistent
-    syntax and bases in a problem if you can.
-  * Many quantities with unknown sign? Try `+abs`. Or increase
-    `splits`.
-  * For asymptotics with large numbers, might want larger `factor`.
-* Debugging (with `set_option`):
-  * `trace.scl` — statistics; also reports local hypotheses occurring
-    in the proof on success. Can help restrict via `only` (though note
-    changing inputs may change solver behavior).
-  * `trace.scl.steps` (splits); `trace.scl.cuts` (more detail).
-  * `trace.scl.model` — on ordinary failure, dump final LP snapshot.
-    The model tries to satisfy known linear relations to date
-    (at least, after finishing a simplex round) and violate the goal,
-    with case assumptions if any. It's probably "fake": e.g., value
-    assigned to `L x` won't in general agree with actual log of value
-    assigned to `x`. Can give clues, e.g., if the solver is trying
-    "negative norm" or seems to be failing to identify terms. `Rules.L`
-    is binary log if first argument true, natural otherwise; `Scale.K`
-    likewise but arguments are numerator/denominator.
-    Output is approximate; unit rescaled to 1 where possible.
-
-## Performance and limitations
-
-* Use moderate-size inputs and be aware of cost. This is substantial
-  automation, and can use substantial resources, especially when
-  failing. In particular, don't leave around failing calls in proofs!
-  A few dozen to a couple hundred LP variables is typical.
-* Some limits are adjustable, e.g., `splits` and `fuel`. There are
-  also guardrails such as maximum number of variables (1024),
-  LP density heuristic, etc. These aren't a substitute for judgment.
-  Avoid huge problems, very deep terms, etc. Only increase limits
-  if the solver has a good chance of solving and you can afford the cost.
-* Avoid definitional equality traps (timeouts, exploding computations,
-  etc.) — as with many tactics, there is both explicit and implicit
-  reliance on definitional equality. In particular, **avoid the
-  possibility of reducing enormous numbers**. Again, use standard
-  operations, instances and numerals. Keep to simple syntax.
-* Should the solver seem to work but then Lean is very slow to finish
-  the declaration:
-  it can generate big proofs — sometimes also proofs with a lot of
-  sharing (as DAGs), where naively traversing as a tree would be
-  extremely expensive. Most Lean procedures are DAG-aware,
-  but if running into issues, try a standalone theorem with no
-  recursion or section variables. In particular,
-  **`linter.unusedSectionVars` can be exponential** (may consider
-  disabling locally). This doesn't require there to actually be
-  unused variables; for example variables only indirectly used
-  through other section variables can still trigger this.
-* Expects simple tactic proofs with no unsolved metavariables in
-  inputs. Constructs proof terms directly; as with many tactics, if
-  there's unsupported usage or a bug, one might get e.g. kernel errors.
-* `generic_point` usages (including when `scl` uses its API): see
-  that module's restrictions. In particular, don't call inside the
-  arguments to another tactic if that tactic might roll back
-  assignments; bind the result with `have` first. If inside a generic
-  scope but prefer to ignore it, can use `-generic`.
-  Finite slot counts: a use of `scl` can take one slot on each
-  point in scope (multiplied by number of branches from splitting
-  conjunction *goals*).
-* Auto-opening of eventual goals introduces generic points with 16
-  slots — again relevant mainly if splitting conjunctions.
-* No guarantee of robustness to changes, even seemingly unrelated ones
-  (e.g., which hypotheses are available if not using `only`, or
-  syntactic differences due to instances).
-
-## File map
-
-* `Scl/Simplex`: sparse linear feasibility, API.
-* `Scl/Pack`: proof checking for linear certificates via Kronecker
-  substitution. Also defines `Lit` (linear comparisons) and `Side`.
-* `Scl/Rules`: rule theorems; proof-producing solver interface
-  (`Rule` etc.).
-* `Scl/Search`: search backend.
-* `Scl/Generate`: diagram builder.
-* `Scl/Cuts`: search plugin for inequalities.
-* Here: frontend (`Input`, `Front`, tactic). Meta-level
-  entry point: `Front.run`.
-
--/
-
-/-!
-# Translate hypotheses, including at generic points
-
-We run the solver on hypothetical facts in addition to actual
-hypotheses. At each generic point, any event provable in the outer
-context can be requested. Each request generates a placeholder
-for the proof of the event *here*. Ultimately the requests used
-in the final proof are fulfilled, batching them to use one slot
-per generic point.
-
-For asymptotics we use an envelope `t` per point, available also
-in requests. It is constrained to beat the outer-context terms.
-Ultimately this envelope is instantiated *in* the outer context,
-satisfying all used constraints simultaneously.
--/
-
 public meta section
 namespace OAI.NumberTheory.Transcendence.Arith.Scl.Input
 open Lean Meta Shared.GenericPoint
@@ -300,7 +12,6 @@ structure Reduction where
   unfoldNames : NameSet := {}
   unfolds : FVarId → Bool := fun _ => false
 
-/-- Cheap no-op test for the common case. -/
 def clean (c : Reduction) (x : Expr) : Bool :=
   !c.zetaDelta && (x.find? fun e => match e with
     | .letE .. | .mdata .. => true
@@ -344,7 +55,6 @@ structure Setup where
   factor : Nat := 65536
   deriving Inhabited
 
-/-- Introduce a temporary envelope term per scope. -/
 def withPoints {α} [Inhabited α] (red : Reduction) (gs : Array Generic)
     (depth factor : Nat) (k : Setup → MetaM α) : MetaM α :=
   withLocalDeclsD (gs.map fun _ => (`threshold, fun _ => pure (mkConst ``Real))) fun ts => do
@@ -355,7 +65,6 @@ def withPoints {α} [Inhabited α] (red : Reduction) (gs : Array Generic)
       ps := ps.push {g, envelope := t, outer := ← g.outerLCtx, normFilter := ← red.run g.filter}
     k {points := ps, envRank := rank, depth, factor}
 
--- Rank 0 means outermost. Point of index i has rank i+1.
 def outer (s : Setup) (i : Nat) (p : Point) (x : Expr) : Bool :=
   !x.hasExprMVar && (x.findExt? fun e =>
     if !e.hasFVar then .done else
@@ -387,7 +96,6 @@ structure Pending where
 
 abbrev M := StateRefT Pending Gen.M
 
-/-- Recognized number types. -/
 inductive Kind
   | real | nat | int
   deriving Inhabited, BEq
@@ -439,7 +147,6 @@ def tendsto (α : Expr) (u : Level) (f l t : Expr) : Parsed :=
   | some (.nhds x) => spec ``Asym.realNhds #[x]
   | _ => .skip
 
--- A small whitelist of definitions to open, both in goals and in hypotheses
 def openable (n : Name) : Bool :=
   n == ``Asymptotics.IsTheta || n == ``Asymptotics.IsBigOWith ||
   n == ``Filter.EventuallyEq || n == ``Filter.EventuallyLE
@@ -449,7 +156,6 @@ def open? (t : Expr) : MetaM (Option Expr) := do
   if openable n then unfoldDefinition? t (ignoreTransparency := true)
   else return none
 
--- Assumes reduction (in particular, metadata has been removed).
 def parse (t : Expr) : MetaM Parsed := do
   let t := t.cleanupAnnotations
   let us : Unit → List Level := fun _ => t.getAppFn.constLevels!
@@ -512,7 +218,6 @@ def Spec.toEvent (s : Setup) (sp : Spec) (p : Point) (pf : Expr) : Gen.M (Expr �
   let head ← if !sp.envelope then pure sp.head else do
     let b := Gen.cfgBin (← readThe Gen.Cfg)
     pure (mkApp3 sp.head b p.envelope (mkRawNatLit s.depth))
-  -- infer event type before passing final proof (may have placeholders)
   let f := mkAppN head sp.args
   let ty := (← inferType f).bindingBody!
   unless ty.isAppOfArity ``Filter.Eventually 3 && !ty.hasLooseBVars do
@@ -525,15 +230,13 @@ def request (idx : Nat) (pred proof : Expr) : M Expr := do
   modify fun st => {st with requests := st.requests.push {id, idx, pred, proof}}
   return .fvar id
 
-/-- Antecedents in an implication. Each placeholder is a fresh fvar
-proof of an inequality, to be abstracted. -/
 structure Antecedent where
   lhs : Expr
   rhs : Expr
   rel : Rel
   placeholder : Expr
 
-abbrev Ante := List Antecedent -- reversed
+abbrev Ante := List Antecedent
 
 def antecedent (acc : Ante) (k : Kind) (r : Rel) (a b : Expr) (neg : Bool) :
     MetaM (Expr × Ante) := do
@@ -650,9 +353,6 @@ def inputs (s : Setup) (hyps : Array Hyp) : M Unit := do
     let localPf ← request i pred proof
     ingest s (i + 1) [] (← Reduction.run {} (mkApp pred p.g.i)) localPf
 
-/-- After closing term graph, add bounds for terms outer at some
-generic point with an active threshold. Bound at the first such
-point; this includes bounds on previous thresholds. -/
 def addBounds (s : Setup) : M Unit := do
   if s.points.isEmpty then return
   let k := mkRawNatLit s.factor
@@ -675,8 +375,6 @@ def addBounds (s : Setup) : M Unit := do
           pf := .pure (.proj ``And 1 both : Expr)
           rank := 10 }
         seen := seen ||| (1 <<< j)
-
--- Resolve envelopes and pending requests.
 
 abbrev Subst := Std.HashMap FVarId Expr
 
@@ -737,7 +435,6 @@ def instantiateEnvelopes (s : Setup) (pending : Pending) (used : CollectFVars.St
     else σ := σ.insert e (mkConst ``RealTerm.one)
   return σ
 
-/-- Call at the point context after leaving any temporary scopes. -/
 def fulfill (s : Setup) (pending : Pending) (pf : Expr) : MetaM Expr := do
   if s.points.isEmpty then return pf
   let used := usedFVars pending pf
@@ -758,40 +455,22 @@ def fulfill (s : Setup) (pending : Pending) (pf : Expr) : MetaM Expr := do
 end OAI.NumberTheory.Transcendence.Arith.Scl.Input
 end
 
-/-!
-# Tactic frontend
--/
-
 public meta section
 namespace OAI.NumberTheory.Transcendence.Arith.Scl
 open Lean Meta Shared.GenericPoint
 
-/-- Options for `scl` (see module doc). -/
 structure Config where
-  /-- Perspective cuts (linear algebra to capture the effect of a common multiplier). -/
   project : Bool := true
-  /-- Distributivity: degree hint (up to 6); 0 disables `Expand`. -/
   products : Nat := 2
-  /-- Add layers of logarithms (beyond those already part of generated rules).
-  The first layer is selective; 2 can give better coverage. -/
   deepen : Nat := 1
-  /-- Asymptotics: how many times to apply the log for "infinitely large". -/
   wide : Nat := 3
-  /-- Search effort limit (per problem; in arbitrary units, see `trace.scl`). -/
   fuel : Nat := 12000
-  /-- Branching budget: number of splits. -/
   splits : Nat := 12
-  /-- Asymptotics: threshold will beat this factor times outer terms. -/
   factor : Nat := 1048576
-  /-- Internal log: binary (true) or natural (false); default heuristic. -/
   binary : Option Bool := none
-  /-- More eager absolute-value reasoning (e.g., nonzeroness). -/
   abs : Bool := false
-  /-- Try to recognize terms as identical up to implicit argument differences. -/
   canon : Bool := true
-  /-- Expand local definitions (handled in tactic elaborator). -/
   zetaDelta : Bool := false
-  /-- Asymptotics and generic-point support. -/
   generic : Bool := true
   deriving Inhabited
 
@@ -836,9 +515,6 @@ def traceModel (p : Gen.Problem) (s : Search.State) : MetaM Unit := do
     for x in p.xs, r in s.lp.t.rows do
       trace[scl.model] "{x} := {approx unit r}"
 
-/-- Solve a numerical problem in the threshold context. Generate
-variables/rules via Input.M, tracking pending requests in this scope.
-Return a proof term of False. -/
 abbrev Backend := Config → Setup → Array Hyp → Input.M Expr
 
 def backend : Backend := fun cfg s hyps => do
@@ -860,7 +536,6 @@ def backend : Backend := fun cfg s hyps => do
     throwError "scl did not solve ({msg})"
   | .error _ => throwError "scl: internal error"
 
-/-- Callback: prove False given hypotheses. -/
 abbrev Refuter := Config → Reduction → Array Hyp → MetaM Expr
 
 def refute (b : Backend) : Refuter := fun cfg red hyps => do
@@ -961,9 +636,6 @@ def runWith (k : Refuter) (g : MVarId) (cfg : Config) (red : Reduction) (onlyMod
     trace[scl] "occurring local hypotheses: {fs}"
   assign g pf
 
-/-- Apply the tactic at a goal. Expects a fresh, assignable goal.
-When calling this directly, use `red` (`Input.Reduction`) instead of config's
-`zetaDelta`. Pass an array of proofs valid at the goal. -/
 def run := runWith (refute backend)
 
 end Front

@@ -1,6 +1,5 @@
 import Opt.MidRange1e8.SieveKernel
 
-/-! Specialization of Opt.MidRange1e8.SieveKernel to leaves of width 1024. -/
 namespace Psi094.Billion
 open Buthe.Opt.Stage3MidRangeKernel Buthe.Opt.MidRange1e8.SieveKernel
 
@@ -17,7 +16,6 @@ def runOneShort (oddPrimes : List Nat) (segIdx : Nat) (st : WalkState) : WalkSta
     walkTree INIT_LIM_1E8 CHECK_FROM_1E8 leafExp depth segStart compMask
       ⟨psiLo, psiHi, lgLo, lgHi, pp, true⟩
 
-/-- Run `rem` consecutive `262,144`-integer segments starting at `segIdx`. -/
 def runShort (oddPrimes : List Nat) : Nat → Nat → WalkState → WalkState
   | 0, _, st => st
   | rem + 1, segIdx, st =>

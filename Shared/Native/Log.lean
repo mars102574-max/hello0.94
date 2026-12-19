@@ -16,16 +16,6 @@ public import Enclosure.BinarySplit.Defs
 public import Enclosure.BinarySplit.Functions.Log
 public import Enclosure.BinarySplit.Reduce.Log
 
-/-!
-# Native `log`
-
-* `logLeaf u v D`: `log((v+u)/(v−u))` to `1/D` by the artanh series (`BSN.log_dyadic_bound`);
-* `logRat a b D`: `log(a/b)` for `a ≥ b ≥ 1`, reducing by `2ᵏ` with `log 2`
-  (`BSN.log_rat_reduce_isNear`); `logRatSigned` also takes `a < b`, through `log(a/b) = −log(b/a)`;
-* `logNat n D`: `log n`;
-* `log X D`: `log x` for a positive enclosure, between the logs of its endpoints
-  (`BSN.isNear_log_image`).
--/
 @[expose] public section
 
 namespace Native

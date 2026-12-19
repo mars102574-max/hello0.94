@@ -8,48 +8,29 @@ open Lean Meta Elab
 
 namespace Architect
 
-/-- `Config` is the type of arguments that can be provided to `blueprint`. -/
 structure Config where
-  /-- The statement of the node in text. -/
   statement : Option String := none
-  /-- By default, only theorems have separate proof parts. This option overrides this behavior. -/
   hasProof : Option Bool := none
-  /-- The proof of the node in text. Uses proof docstrings if not present. -/
   proof : Option String := none
-  /-- The set of nodes that this node depends on. Infers from the constant if not present. -/
   uses : Array Name := #[]
-  /-- The set of nodes to exclude from `uses`. -/
   excludes : Array Name := #[]
-  /-- Additional LaTeX labels of nodes that this node depends on. -/
   usesLabels : Array String := #[]
-  /-- The set of labels to exclude from `usesLabels`. -/
   excludesLabels : Array String := #[]
-  /-- The set of nodes that the proof of this node depends on. Infers from the constant's value if not present. -/
   proofUses : Array Name := #[]
-  /-- The set of nodes to exclude from `proofUses`. -/
   proofExcludes : Array Name := #[]
-  /-- Additional LaTeX labels of nodes that the proof of this node depends on. -/
   proofUsesLabels : Array String := #[]
-  /-- The set of labels to exclude from `proofUsesLabels`. -/
   proofExcludesLabels : Array String := #[]
-  /-- The surrounding environment is not ready to be formalized, typically because it requires more blueprint work. -/
   notReady : Bool := false
-  /-- A GitHub issue number where the surrounding definition or statement is discussed. -/
   discussion : Option Nat := none
-  /-- The short title of the node in LaTeX. -/
   title : Option String := none
-  /-- The LaTeX environment to use for the node. -/
   latexEnv : Option String := none
-  /-- The LaTeX label to use for the node. -/
   latexLabel : Option String := none
-  /-- Enable debugging. -/
   trace : Bool := false
 deriving Repr
 
 syntax blueprintSingleUses := "-"? (ident <|> str)
 syntax blueprintUses := "[" blueprintSingleUses,* "]"
 
-/-- Returns array of (used names, excluded names, used labels, excluded labels). -/
 def elabBlueprintUses : TSyntax ``blueprintUses →
     CoreM (Array Name × Array Name × Array String × Array String)
   | `(blueprintUses| [$[$usesStx:blueprintSingleUses],*]) => do
@@ -112,7 +93,6 @@ syntax (name := blueprint) "blueprint" "?"? blueprintOptions : attr
 @[inherit_doc blueprint]
 macro "blueprint?" opts:blueprintOptions : attr => `(attr| blueprint ? $opts)
 
-/-- Elaborates the configuration options for `blueprint`. -/
 def elabBlueprintConfig : Syntax → CoreM Config
   | `(attr| blueprint%$_tk $[?%$trace?]? $[$label?:str]? $[$opts:blueprintOption]*) => do
     let mut config : Config := { trace := trace?.isSome }
@@ -157,7 +137,6 @@ def elabBlueprintConfig : Syntax → CoreM Config
     return config
   | _ => throwUnsupportedSyntax
 
-/-- Whether a node has a proof part. -/
 def hasProof (name : Name) (cfg : Config) : CoreM Bool := do
   return cfg.hasProof.getD (cfg.proof.isSome || wasOriginallyTheorem (← getEnv) name)
 
@@ -188,34 +167,6 @@ def mkNode (name : Name) (cfg : Config) : CoreM Node := do
     let statement ← mkStatementPart name cfg false
     return { cfg with name, latexLabel, statement, proof := none }
 
--- register_option blueprint.checkCyclicUses : Bool := {
---   defValue := true,
---   descr := "Whether to check for cyclic dependencies in the blueprint."
--- }
-
--- TODO: remove
--- /--
--- Raises an error if `newLabel` occurs in the (irreflexive transitive) dependencies of `label`.
--- If ignored, this would create a cycle and then an error during `leanblueprint web`.
--- -/
--- partial def checkCyclicUses {m} [Monad m] [MonadEnv m] [MonadError m]
---     (newLabel : String) (label : String)
---     (visited : Std.HashSet String := ∅) (path : Array String := #[]) : m Unit := do
---   let path' := path.push label
---   if visited.contains label then
---     if path.contains label then
---       throwError "cyclic dependency in blueprint:\n  {" uses ".intercalate (path'.toList.map toString)}"
---     else
---       return
---   let visited' := visited.insert label
-
---   for name in getLeanNamesOfLatexLabel (← getEnv) label do
---     if let some node := blueprintExt.find? (← getEnv) name then
---       for used in node.statement.uses ++ (node.proof.map (·.uses) |>.getD #[]) do
---         checkCyclicUses newLabel used visited' path'
---     else
---       throwError "unknown constant {name} in blueprint"
-
 initialize registerBuiltinAttribute {
     name := `blueprint
     descr := "Adds a node to the blueprint"
@@ -230,9 +181,6 @@ initialize registerBuiltinAttribute {
       modifyEnv fun env => addLeanNameOfLatexLabel env node.latexLabel name
       trace[blueprint] "Blueprint node added:\n{repr node}"
 
-      -- pushInfoLeaf <| .ofTermInfo {
-      --   elaborator := .anonymous, lctx := {}, expectedType? := none,
-      --   stx, expr := toExpr node }
   }
 
 end Architect

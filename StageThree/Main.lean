@@ -1,8 +1,6 @@
 import FromSlices
 import Grids.All
 
-/-! This entry point requires the compiled zero certificates and the twelve
-exhaustive grid proofs. A failed check prevents the dependent build. -/
 namespace StageThree
 set_option autoImplicit false
 set_option maxRecDepth 524288

@@ -6,24 +6,12 @@ public import OAI.NumberTheory.Transcendence.Arith.Place.RelativeLemmas
 import OAI.NumberTheory.Transcendence.Arith.Place.LocalGlobal
 import OAI.NumberTheory.Transcendence.Arith.Local.Frob
 
-/-!
-# Composition of pointed primes and relative Galois theory
-
-For an inclusion of number fields, relate the finite indices in
-the pointed decomposition/inertia groups to relative local field
-degrees and ramification indices. For Galois inclusions identify
-the image of the decomposition group with the stabilizer.
-
-Apply to kernel fields to compute the split and unramified places.
--/
-
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Arith
 
 open Local
-
 
 variable {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
 variable (h : K ≤ L) {p : ℕ} [Fact p.Prime] (ι : qbar →+* Qpbar p)
@@ -123,7 +111,6 @@ lemma inertiaGroup_le_GKrel_iff (hw : w.comap (inc h) = v) :
 end OAI.NumberTheory.Transcendence.Arith
 
 namespace OAI.NumberTheory.Transcendence.Arith.CFT.Char
-
 
 variable {K : IntermediateField ℚ ℂ} [NumberField K] (χ : GalChar K)
     {v : FinPlace K} {w : FinPlace χ.H}

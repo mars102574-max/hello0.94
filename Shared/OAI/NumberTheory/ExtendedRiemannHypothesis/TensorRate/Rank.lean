@@ -3,12 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Spectrum
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
-/-!
-# Bounding by rank
-
-Uses `Raw.format` of the tensor price shared-label calculus.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate

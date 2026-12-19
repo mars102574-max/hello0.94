@@ -9,7 +9,6 @@ set_option exponentiation.threshold 2048
 set_option maxRecDepth 262144
 set_option maxHeartbeats 0
 
-/-- Exact algebraic + analytic specification of ONE finalized convolution order `finalizeOrder40`! -/
 theorem finalizeOrder_spec40 {tcR halfDuR betaR hR_step : ℝ} {K M cIdx r pConv : Nat}
     {cRe cIm : Nat → Nat} {bins : Nat → Finset Nat} {st : OrderPackState40} {slotInChunk : Nat}
     (hK1 : 1 ≤ K) (hKLe : K ≤ 65536) (hM1 : 1 ≤ M) (hMLe : M ≤ 65536)
@@ -222,7 +221,6 @@ theorem finalizeOrder_spec40 {tcR halfDuR betaR hR_step : ℝ} {K M cIdx r pConv
   have htri1 := norm_sub_le_norm_sub_add_norm_sub (cn48Val dec) exactC midC
   have htri2 := norm_sub_le_norm_sub_add_norm_sub (cn48Val dec) midC target
   linarith
-
 
 #print axioms finalizeOrder_spec40
 

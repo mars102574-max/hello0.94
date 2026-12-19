@@ -8,14 +8,6 @@ module
 public import PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.DivisorQuotientConvergence
 public import Mathlib.Analysis.Complex.RemovableSingularity
 
-
-/-!
-# Removable singularities and multiplicities for divisor-indexed canonical products
-
-Building on quotient convergence and boundedness on punctured balls, this file proves removable
-singularity results and identifies the exact zero multiplicity of `divisorCanonicalProduct`.
--/
-
 @[expose] public section
 
 open Filter Function Complex Finset Topology
@@ -23,12 +15,6 @@ open scoped Topology BigOperators
 open Set
 
 namespace Complex.Hadamard
-
-/-!
-## Differentiability of the quotient on `ℂ \ {z₀}`
-
-The quotient of the infinite product by `(z - z₀)^k` is holomorphic on the punctured plane.
--/
 
 theorem differentiableOn_divisorPartialProduct_div_pow_sub
     (m : ℕ) (f : ℂ → ℂ) (z₀ : ℂ) (k : ℕ)
@@ -71,13 +57,6 @@ theorem differentiableOn_divisorCanonicalProduct_div_pow_sub
   refine Filter.Eventually.of_forall ?_
   intro s
   exact differentiableOn_divisorPartialProduct_div_pow_sub (m := m) (f := f) (z₀ := z₀) (k := k) s
-
-/-!
-## Removable singularity for the quotient at `z₀`
-
-Using punctured-ball boundedness and punctured differentiability, we obtain a holomorphic extension
-of the quotient at `z₀` via `Mathlib.Analysis.Complex.RemovableSingularity`.
--/
 
 theorem differentiableOn_update_limUnder_divisorCanonicalProduct_div_pow
     (m : ℕ) (f : ℂ → ℂ)
@@ -148,9 +127,6 @@ theorem analyticAt_update_limUnder_divisorCanonicalProduct_div_pow
     exact (hdiff z hz).differentiableAt (Metric.isOpen_ball.mem_nhds hz)
   simpa [g] using Complex.analyticAt_of_differentiable_on_punctured_nhds_of_continuousAt hd hcont
 
-/-- A removable analytic quotient for
-`divisorCanonicalProduct m f univ z / (z - z₀)^k`, where `k` is the divisor fiber cardinality at
-`z₀`. -/
 theorem exists_analyticAt_divisorCanonicalProduct_quotient
     (m : ℕ) (f : ℂ → ℂ)
     (h_sum : Summable (fun p : divisorZeroIndex₀ f (Set.univ : Set ℂ) =>
@@ -182,13 +158,6 @@ theorem exists_analyticAt_divisorCanonicalProduct_quotient
   · simp [q]
   · intro z hz
     simp [q, Function.update_of_ne hz]
-
-/-!
-## Exact multiplicity of the divisor canonical product
-
-At each `z₀`, the zero multiplicity of `divisorCanonicalProduct` equals the fiber cardinality
-`card (divisorZeroIndex₀_fiberFinset z₀)`.
--/
 
 theorem analyticOrderNatAt_divisorCanonicalProduct_eq_fiber_card
     (m : ℕ) (f : ℂ → ℂ)
@@ -305,13 +274,6 @@ theorem analyticOrderNatAt_divisorCanonicalProduct_eq_fiber_card
   have hkNat : analyticOrderNatAt F z₀ = k := by
     simp [analyticOrderNatAt, hk']
   simpa [F, k] using hkNat
-
-/-!
-## Canonical product has the same analytic order as `f` away from the origin
-
-Away from `0`, the analytic order of the divisor-indexed canonical product agrees with that of `f`
-(for differentiable `f`), assuming the standard summability hypothesis.
--/
 
 theorem analyticOrderNatAt_divisorCanonicalProduct_eq_analyticOrderNatAt
     (m : ℕ) {f : ℂ → ℂ} (hf : Differentiable ℂ f)

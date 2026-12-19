@@ -16,7 +16,6 @@ class SupDistrib (A : Type*) [CommMonoid A] [SemilatticeSup A] : Prop where
 lemma SupDistrib.mul_sup [SupDistrib A] (a b c : A) : a * (b ⊔ c) = a * b ⊔ a * c := by
   rw [mul_comm, SupDistrib.sup_mul, mul_comm b, mul_comm c]
 
-/-- A compatible preorder extending the order from the join operation, with bottom 1. -/
 structure Compatible (R : A → A → Prop) : Prop where
   of_le {x y} : x ≤ y → R x y
   trans {x y z} : R x y → R y z → R x z
@@ -24,7 +23,6 @@ structure Compatible (R : A → A → Prop) : Prop where
   sup_le {x y z} : R x z → R y z → R (x ⊔ y) z
   one_le (x) : R 1 x
 
-/-- A tropical price. -/
 structure IsPrice (R : A → A → Prop) (v : A → ℝ) : Prop where
   mono {x y} : R x y → v x ≤ v y
   mul (x y) : v (x * y) = v x + v y
@@ -33,7 +31,6 @@ structure IsPrice (R : A → A → Prop) (v : A → ℝ) : Prop where
 def IsPowerUnit (R : A → A → Prop) (u : A) : Prop :=
   ∀ x, ∃ n : ℕ, R x (u ^ n)
 
-/-- Catalytic preorder. -/
 def catalytic (R : A → A → Prop) (x y : A) : Prop :=
   ∃ c, R (x * c) (y * c)
 
@@ -156,8 +153,6 @@ lemma Compatible.isCompact_price (hR : Compatible R) (hu : IsPowerUnit R u) (B :
   rw [hv.pow]
   exact mul_le_mul_of_nonneg_left hB (Nat.cast_nonneg _)
 
-/-! ### Extending to a cancellative total preorder avoiding forbidden comparisons -/
-
 structure CancelOrder (R : A → A → Prop) : Prop extends Compatible R where
   cancel {x y c : A} : R (x * c) (y * c) → R x y
 
@@ -193,7 +188,6 @@ lemma Compatible.catalytic_cancelOrder [SupDistrib A] (hR : Compatible R) :
     · rw [← mul_assoc, ← mul_assoc]; exact hR.mul_right d hc
     · rw [mul_comm c d, ← mul_assoc, ← mul_assoc]; exact hR.mul_right c hd
 
-/-- Impose comparison `a ≤ b`. -/
 def impose (R : A → A → Prop) (a b x y : A) : Prop :=
   ∃ n : ℕ, R (x * b ^ n) (y * (a ⊔ b) ^ n)
 
@@ -254,14 +248,11 @@ lemma Compatible.sup_pow_le (hR : Compatible R) {k : ℕ}
       rw [mul_right_comm x, mul_assoc _ b, ← pow_succ']
       exact h _ _ (by omega)
 
-/-- If a comparison follows from imposing in either direction, then it already holds,
-assuming cancellation. -/
 lemma CancelOrder.of_both (hR : CancelOrder R)
     (h : impose R a b x y) (g : impose R b a x y) : R x y := by
   obtain ⟨n, hn⟩ := h
   obtain ⟨m, hm⟩ := g
   refine hR.cancel (c := (a ⊔ b) ^ (n + m)) ?_
-  -- Expand the join power on the left; each piece uses one or the other comparison.
   refine hR.sup_pow_le fun i j hij => ?_
   by_cases hj : n ≤ j
   · rw [mul_right_comm, ← hij, add_comm, pow_add, ← mul_assoc y]
@@ -273,8 +264,6 @@ lemma CancelOrder.of_both (hR : CancelOrder R)
 
 end Impose
 
-/-- Forbidden comparisons are directed in the following sense: for any two there
-is a third one implied by either, in any compatible preorder. -/
 def BadDirected (bad : A → A → Prop) : Prop :=
   ∀ ⦃x y a b⦄, bad x y → bad a b → ∃ p q, bad p q ∧
     ∀ S, Compatible S → (S x y ∨ S a b) → S p q
@@ -326,9 +315,6 @@ lemma Compatible.exists_total [SupDistrib A] (hR : Compatible R)
   · exact hu _ (hS.imposed a b).toCompatible (.inl f)
   · exact hu _ (hS.imposed b a).toCompatible (.inr g)
 
-/-! ### Normalization in a total preorder -/
-
-/-- Pass Archimedean estimates to a bare inequality. -/
 lemma le_of_amortized {x y : ℝ} (c : ℝ)
     (h : ∀ n : ℕ, 0 < n → n * x ≤ n * y + c) : x ≤ y := by
   by_contra! hy
@@ -426,8 +412,6 @@ lemma normalize : ∃ v, IsPrice R v ∧ v u = 1 := by
 
 end TotalOrder
 
-/-! ### Comparison -/
-
 lemma Compatible.weak_separate [SupDistrib A] (hR : Compatible R) (hu : IsPowerUnit R u)
     (h : ¬ catalytic R x y) : ∃ v, IsPrice R v ∧ v u = 1 ∧ v y ≤ v x := by
   let bad a b := a = x ∧ b = y
@@ -453,7 +437,6 @@ lemma Compatible.catalytic_comparison [SupDistrib A] (hR : Compatible R) (hu : I
   exact not_lt_of_ge hle (lt_add_of_le_of_pos
     (mul_le_mul_of_nonneg_left (h v hv) (Nat.cast_nonneg _)) zero_lt_one)
 
-/-- Tropical comparison principle. -/
 theorem Compatible.iterates [SupDistrib A] (hR : Compatible R) (hu : IsPowerUnit R u)
     (h : ∀ v, IsPrice R v → v x ≤ v y) (m : ℕ) :
     ∃ j : ℕ, 0 < j ∧ R (x ^ (m * j)) (y ^ (m * j) * u ^ j) := by
@@ -462,9 +445,6 @@ theorem Compatible.iterates [SupDistrib A] (hR : Compatible R) (hu : IsPowerUnit
   rw [mul_pow, ← pow_mul, ← pow_mul, mul_assoc m, mul_assoc, ← pow_add] at hi
   exact ⟨2 * (k + 1), by omega, hR.trans hi (hR.mul_left _ (hR.pow_mono _ (by omega)))⟩
 
-/-! ### Price extension -/
-
-/-- Multiplicative closure conditions on assignments `L` and upper bounds `U`. -/
 structure Constraints (L U : A → ℝ → Prop) : Prop where
   one : L 1 0
   upper {x : A} {p} : L x p → U x p
@@ -507,7 +487,6 @@ lemma Compatible.total_consistent [SupDistrib A] (hR : Compatible R)
   exact ⟨S, hs, hRS, fun _ _ _ _ hx hy hxy => le_of_not_gt fun g =>
     hall _ _ ⟨_, _, hx, hy, g⟩ hxy⟩
 
-/-- Tropical price extension principle. -/
 theorem Compatible.extend [SupDistrib A] (hR : Compatible R)
     (hu : IsPowerUnit R u) (hc : U u c) (hC : Constraints L U) (h : Consistent R L U) :
     ∃ v, IsPrice R v ∧ (∀ x p, L x p → v x = p) ∧ (∀ x p, U x p → v x ≤ p) := by
@@ -518,7 +497,6 @@ theorem Compatible.extend [SupDistrib A] (hR : Compatible R)
       (le_of_not_gt fun hp => hex ⟨_, _, hx, hp⟩), fun _ _ => hn⟩
   obtain ⟨w, d, hw, hd⟩ := hex
   obtain ⟨S, hs, hRS, g⟩ := hR.total_consistent hu hc hC h
-  -- w can serve as an order unit; normalize there.
   have hwu : IsPowerUnit S w := by
     obtain ⟨k, hk⟩ := exists_nat_gt (c / d)
     have huv := (hs.total u (w ^ k)).resolve_right fun huv =>
@@ -530,7 +508,6 @@ theorem Compatible.extend [SupDistrib A] (hR : Compatible R)
   obtain ⟨v, hv, hvw⟩ : ∃ v, IsPrice S v ∧ v w = d := by
     obtain ⟨v, hv, hvw⟩ := hs.normalize hwu hpos
     exact ⟨_, hv.scale hd.le, by rw [hvw, mul_one]⟩
-  -- The bounds follow by consistency on powers.
   have upper (x p) (hx : U x p) : v x ≤ p := by
     refine le_of_amortized d fun n _ => ?_
     obtain ⟨m, hl, hr⟩ := hs.bracket hwu (x ^ n)
@@ -546,13 +523,9 @@ theorem Compatible.extend [SupDistrib A] (hR : Compatible R)
   rw [Nat.cast_succ, add_mul, one_mul, ← hvw, ← hv.pow, ← hv.pow]
   exact add_le_add_left (hv.mono hl) _
 
-/-! ### Special cases of extension -/
-
 variable {B : Type*} [CommMonoid B] [SemilatticeSup B]
   {S : B → B → Prop} {v : B → ℝ}
 
-/-- If f preserves product, 1 and join, and reflects preorder, prices extend along f,
-provided the image contains an order unit. -/
 theorem Compatible.extend_image [SupDistrib A] (hR : Compatible R)
     (hv : IsPrice S v) (f : B →* A)
     (hf : ∀ x y, f (x ⊔ y) = f x ⊔ f y)
@@ -573,7 +546,6 @@ theorem Compatible.extend_image [SupDistrib A] (hR : Compatible R)
   obtain ⟨w, hw, he, _⟩ := hR.extend hu ⟨u, rfl, rfl⟩ hc h
   exact ⟨w, hw, fun x => he _ _ ⟨x, rfl, rfl⟩⟩
 
-/-- Close upper bounds under joins. -/
 inductive UpperJoin (r : A → ℝ) : A → ℝ → Prop
   | single (x : A) : UpperJoin r x (r x)
   | join {x y : A} {p q : ℝ} : UpperJoin r x p → UpperJoin r y q →
@@ -588,16 +560,6 @@ lemma UpperJoin.mul [SupDistrib A] {r : A → ℝ} (hr : ∀ x y, r (x * y) = r 
     | join _ _ ih ig => rw [SupDistrib.mul_sup, add_max]; exact .join ih ig
   | join _ _ ih ig => rw [SupDistrib.sup_mul, ← max_add_add_right]; exact .join ih ig
 
-/-- Suppose `r` is multiplicative (but needn't respect joins) and agrees with an old price
-on old resources. We want to extend this price and stay bounded above by `r`. The key
-assumption is "relocation": a way `M` of moving new resources to old ones, closed under
-joins, with
-
-* transfer: if an old resource is dominated by a new one, and the latter is moved to an old
-  resource, it still dominates (for the old preorder);
-* each new resource can be moved cheaply: at old price at most the `r`-value.
-
-We use this for `r` a convex combination of two prices (taking the cheaper of two movements). -/
 theorem Compatible.extend_move [SupDistrib A] (hR : Compatible R) (hu : IsPowerUnit R u)
     (hv : IsPrice S v) (f : B →* A)
     (r : A → ℝ) (hr : ∀ x y, r (x * y) = r x + r y) (he : ∀ b, r (f b) = v b)

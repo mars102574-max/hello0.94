@@ -4,20 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Tangent.Grade
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Bins
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Sig
 
-/-!
-# Local representatives
-
-We use a fixed symbolic split per genuine vector and degree. The local part
-`l.rep` obeys the graded bound when the vector is ready (has depth both
-at the common wall and at the curved profile on the band). More precisely
-it is tight on the zone, by `locate`. The `l.rem` remainder has high depth
-on the wider strip.
-
-Additionally, we arrange that both pieces preserve any bin wall bound
-(of a particular form; there are only finitely many bins). This is used
-in the multiplication argument.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -29,11 +15,9 @@ open Probes (Depth)
 variable {q : ℕ} {p : Params q} {l : Tangent p p.psi} {E : Type} {D : Depth q E}
   {n : ℕ}
 
-/-- Interpret genuine vectors. -/
 def lift (D : Depth q E) : Sig n E (ZMod q) →+* Vec D n :=
   D.ι.toRingHom.compLeft (Fin n)
 
-/-- Degree in range, with wall and band bounds as needed for localization. -/
 structure Ready (p : Params q) (D : Depth q E) (i : ℕ) (x : Sig n E (ZMod q)) : Prop where
   pos : 1 ≤ i
   le : i ≤ p.k
@@ -42,7 +26,6 @@ structure Ready (p : Params q) (D : Depth q E) (i : ℕ) (x : Sig n E (ZMod q)) 
     ∀ P : Plane, P 0 / i ∈ Set.Icc (1 + p.eta / 2) (q - p.eta / 2) →
       i * p.psi (P 0 / i) ≤ f P
 
-/-- Off sector and sufficiently far from zero, the bin wall gives high depth. -/
 def off (b : p.Bin) : Set Plane :=
   {P | P ∉ b.sector ∧ p.B ^ 4 ≤ p.W * ‖P‖}
 
@@ -119,11 +102,9 @@ private theorem exists_rep (D : Depth q E) (i : ℕ) (x : Sig n E (ZMod q)) :
 
 variable (D)
 
-/-- Local representative (term with a star in Lemma t:loc). -/
 @[no_expose] def rep (i : ℕ) (x : Sig n E (ZMod q)) : Vec D n :=
   (exists_rep l D i x).choose
 
-/-- Remainder of a signal at this degree. -/
 def rem (i : ℕ) (x : Sig n E (ZMod q)) : Vec D n :=
   lift D x - l.rep D i x
 
@@ -145,8 +126,6 @@ theorem rem_off (hx : Ready p D i x) {b : p.Bin} (hoff : High p (lift D x) (off 
     High p (l.rem D i x) (off b) :=
   hoff.sub (hx.high_off l hoff)
 
-/-- Tighten possible shallowness using the genuine vector's high depth on
-an exceptional set. Only high depth within the zone matters. -/
 theorem tighten (hx : Ready p D i x) {S : Set Plane}
     (h : High p (lift D x) (l.zone i \ S)) : l.Tight i (l.rep D i x) (l.zone i ∩ S) := by
   have hr := (hx.rem_high l).restrict (show l.zone i \ S ⊆ l.strip i from
@@ -156,12 +135,8 @@ theorem tighten (hx : Ready p D i x) {S : Set Plane}
   exact (hx.tight l).cut hs fun P hP hne =>
     ⟨⟨hP, fun hm => hne ⟨hP, hm⟩⟩, zone_paid hx.pos hx.le hP⟩
 
-/-! ## Linear relations -/
-
 end Ready
 
-/-- Agreement near the tangent. These relations add even if intermediate
-partial sums are not themselves known to be ready. -/
 structure Models (i : ℕ) (x : Sig n E (ZMod q)) (y : Vec D n) : Prop where
   tight : l.Tight i y (l.zone i)
   high : High p (lift D x - y) (l.zone i)
@@ -184,7 +159,6 @@ theorem Models.sum {ι : Type*} {s : Finset ι} {x : ι → Sig n E (ZMod q)}
   rw [map_sum, ← Finset.sum_sub_distrib]
   exact Deep.sum fun a ha => (h a ha).high
 
-/-- In particular, linear relations transfer to congruences on representatives. -/
 theorem Ready.cong (hx : Ready p D i x) (h : l.Models i x y) :
     l.Cong i (l.rep D i x) y := by
   refine (hx.tight l).patch h.tight (fun _ => zone_paid hx.pos hx.le) ?_

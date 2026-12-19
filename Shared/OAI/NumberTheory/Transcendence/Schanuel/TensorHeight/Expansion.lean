@@ -3,17 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Powers
 import OAI.NumberTheory.Transcendence.Tensor.Price.Sums
 
-/-!
-# Tile expansion
-
-A bond criterion by splitting per column with two weights.
-Products give an expansion indexed by words for each power; we
-compress by their histograms, as in `Tensor/Price/Sums` (compare
-also `splitPower` usage in `Tensor/Flat/Laws`).
-Price width and one bit of column bound per factor pay for the
-summation along each fiber; weights are consistent by histogram.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
@@ -76,7 +65,6 @@ lemma LocalBound.pi [CharZero K] [DecidableEq Y] {v : Y → X → K} {a : Y → 
     rw [← Fintype.prod_sum (fun y x => ‖σ (v y x)‖ ^ 2)]
     exact Finset.prod_le_prod₀ (fun _ _ => by positivity) (fun y _ => h y)
 
-/-- Price bound, required only on nonzero tensors. -/
 def AtMost (p : Price K S) (x : Obj K S) (b : ℝ) : Prop :=
   x ≠ 0 → p x ≤ b
 
@@ -136,9 +124,6 @@ private lemma fiber_le {n : ℕ} (a : Bool → Fin (n+1)) :
   · simpa using bits_wordType_fiber f (fun _ => 1)
       (by rw [Fintype.sum_bool, Real.rpow_neg_one]; norm_num)
 
-/-- Criterion for getting a bond from binary splittings. The hypothesis
-budgets for one bit of summation (width on the pricing side, one on the
-size side) per copy. -/
 theorem PowerBound.binary [NumberField K]
     {D : Type*} {P : WeightedPrices K S D} {v : X → K} {u : LocalIndex K → ℝ}
     {a : ℝ} {b : D → ℝ}

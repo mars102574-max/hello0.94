@@ -4,23 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Artin.BrauerGroup
 public import OAI.NumberTheory.Transcendence.Arith.Artin.BrauerPush
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Decompose
 
-/-!
-# A local-prime relation for Brauer induction
-
-Fix g and p. Write g = z*gₚ with z = g^(p^k) using an idempotent
-power map. In the centralizer C of z, consider the permutation
-character ψ on cosets of a Sylow p-subgroup P. Then ψ(gₚ) is
-a natural number prime to p (fixed points modulo p).
-
-The translate x ↦ ψ(z⁻¹*x) can be made as an integral-coefficient
-combination of characters induced from nilpotent subgroups. Indeed,
-induce via P·Z(C) and use the scalar action of z on its irreducibles.
-Coefficients are algebraic integers (roots of unity times natural numbers).
-Induce on to G; the value at g is just ψ(gₚ), since among conjugates
-t⁻¹*g*t, the support needs (t⁻¹*g*t)^(p^k)=z, or t ∈ C.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -35,7 +18,6 @@ variable {k : Type} [Field k]
 def FromNil (A : Artin k G) : Prop :=
   ∃ (H : Subgroup G) (_ : Group.IsNilpotent H) (W : Artin k H),
     A.character = W.pushSub.character
-
 
 omit [IsAlgClosed k] in
 lemma FromNil.push {A : Artin k G} (h : FromNil A)
@@ -125,7 +107,6 @@ private lemma perm_zero {p : ℕ} (P : Sylow p G) (g : G)
     exact congrArg Subtype.val hn
   rw [← map_pow, map_eq_one_iff _ (MulAut.conj _).injective] at h
   exact hg n h
-
 
 variable (k) in
 lemma relation (g : G) (p : ℕ) (hp : p.Prime) :

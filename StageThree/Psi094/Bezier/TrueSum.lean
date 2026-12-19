@@ -1,7 +1,5 @@
 import Psi094.Bezier.Low
 
-/-! Real zeros, including their conjugates. No input about higher zeros
-is needed for the bounds in this file. -/
 namespace Psi094.Bezier
 open Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedWeighted
 open Buthe.Opt.Stage3Bandlimited Buthe.Opt.Stage3BandlimitedFormula

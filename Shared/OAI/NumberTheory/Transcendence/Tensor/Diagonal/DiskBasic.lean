@@ -3,15 +3,9 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Disk
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Ring
 
-/-!
-# Elementary disk calculus and joining port maps
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map
-
-/-! ## Signed area -/
 
 section Area
 
@@ -41,7 +35,6 @@ theorem area_append :
     simp only [List.cons_append, area_cons, ih, List.sum_append, wedge_add,
       List.sum_cons, add_wedge]
     ring
-
 
 theorem area_append_closed (h : a.sum + b.sum = 0) :
     area (a ++ b) = area a + area b := by
@@ -87,8 +80,6 @@ theorem sum_map_neg : (a.map (-·)).sum = -a.sum := by
 
 end Area
 
-/-! ## Flow identities -/
-
 section Flow
 
 variable {V A : Type} [AddCommGroup A] {G : Map V} {b : List (Dart V)} {u : Dart V → A}
@@ -114,7 +105,6 @@ theorem sum_internal_zero [DecidableEq V] [Fintype V]
   · simp only [Finset.mem_compl, List.mem_toFinset]
     intro d hd hm
     exact hd (by rwa [← G.flip_flip d, hs _ hm])
-
 
 theorem sum_boundary_eq [Fintype V] (hb : b.Nodup)
     (hs : ∀ d ∈ b, G.flip d = d)
@@ -151,8 +141,6 @@ theorem Panel.limited {n : ℕ} {terminal : V → Option (Fin n)}
   simp
 
 end Flow
-
-/-! ## Change of names -/
 
 section Rename
 
@@ -215,12 +203,6 @@ theorem Panel.rename {n : ℕ} {terminal : V → Option (Fin n)}
     simpa [List.map_ofFn, Function.comp_def, onDart] using this
 
 end Rename
-
-/-! ## Join
-
-Given a family of maps with marked stubs, and a wiring of those stubs (an
-involution of the combined stub set, again with fixed points allowed), join
-the maps to a single map by connecting as indicated. -/
 
 section Join
 

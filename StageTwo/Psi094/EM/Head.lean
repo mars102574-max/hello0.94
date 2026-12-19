@@ -3,10 +3,6 @@ import Psi094.Interp.Cache
 import Opt.FastEndpoint
 import Opt.OSFFTSincBridge
 
-/-! A single chirp grid can evaluate the Dirichlet head in the
-Euler–Maclaurin formula. It uses ν=N-1, independently of the location
-of the Riemann–Siegel saddle. Neither ν nor the sign is inferred by
-rounding a floating-point approximation. -/
 namespace Psi094.EM
 open Complex Finset Buthe Buthe.StageTwo Buthe.StageTwo.Opt Native Enclosure
 open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge

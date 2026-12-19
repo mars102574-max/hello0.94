@@ -124,7 +124,6 @@ theorem phase_high {x q : ℝ} (hx : 0 ≤ x)
   have h := abs_le.mp (abs_riemannSiegelTheta_sub_stirling_shift_le' (N:=0) (by decide : 1 ≤ 4) hx)
   linarith [h.2]
 
-
 theorem log_budget {b : ℝ} (hb : 0 < b) (hi : b ≤ 40000000000) :
     5 + 0.128 * Real.log (b/(2*π)) ≤ 10 := by
   have hp : 0 < b/(2*π) := by positivity
@@ -149,7 +148,6 @@ theorem clip_right {b : WindowCertificate.Boundary} {a : ℝ} {n : ℕ}
     (hpref : riemannZeta.N a ≤ (n : ℝ)) : ZetaWindow.count 0 b.height ≤ n := by
   exact_mod_cast (ZetaWindow.count_prefix_le_N ((WindowCertificate.Boundary.encloses_height edge).2.trans_lt lt)).trans hpref
 
-
 theorem area_upper_join {a b c p q : ℝ} (ha : 0 < a) (hab : a ≤ b) (hbc : b ≤ c)
     (h : area a b ≤ p) (k : area b c ≤ q) : area a c ≤ p + q := by
   rw [← area_add ha hab hbc]
@@ -160,7 +158,6 @@ theorem area_lower_join {a b c p q : ℝ} (ha : 0 < a) (hab : a ≤ b) (hbc : b 
   rw [← area_add ha hab hbc]
   exact add_le_add h k
 
-/-- Join independently generated row blocks against exactly the frozen coordinate sequence. -/
 theorem row_append {a b : List Bracket}
     (ha : ∀ x ∈ a, ZetaWindow.HasZero x) (hb : ∀ x ∈ b, ZetaWindow.HasZero x) :
     ∀ x ∈ a ++ b, ZetaWindow.HasZero x := by

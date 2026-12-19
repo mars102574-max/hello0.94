@@ -5,10 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Expansion
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 
-/-!
-# Pushforward and expansion identities
--/
-
 @[expose] public section
 
 open OAI.NumberTheory.Transcendence.Tensor
@@ -162,9 +158,6 @@ theorem push_tpi {I : Type} [Fintype I] {A B : I → Type} [∀ i, Finite (A i)]
     exact (Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)).symm
 
 end
-
-
-/-! ## Expansion -/
 
 variable {S : Type}
 

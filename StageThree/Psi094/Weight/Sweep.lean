@@ -1,9 +1,6 @@
 import Psi094.Weight.Freeze
 import Psi094.Tail.Counts
 
-/-! The effective input to a Fourier sweep consists of two fixed
-coefficients per ordinate and their one common phase. Both channels
-are bounded in terms of the true count, including multiplicities. -/
 namespace Psi094.Weight
 open Complex Buthe Buthe.Opt.Stage3Bandlimited Buthe.Opt.Stage3BandlimitedFormula
 open Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedMain

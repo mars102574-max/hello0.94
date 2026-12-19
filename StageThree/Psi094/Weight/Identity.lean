@@ -1,9 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
 import Opt.Stage3BandlimitedWeighted
 
-/-! A common coefficient for the two Graham–Vaaler channels. Split off the
-pole at s=0 before approximating the smooth part. All displayed identities
-are exact, including the dependence on the Bromwich line σ. -/
 namespace Psi094.Weight
 open Complex Buthe.Opt.Stage3Bandlimited Buthe.Opt.Stage3BandlimitedFormula
 open scoped Real

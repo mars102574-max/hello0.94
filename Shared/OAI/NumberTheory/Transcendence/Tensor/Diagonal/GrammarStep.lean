@@ -3,22 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.GrammarExpand
 import Mathlib.Order.Filter.AtTopBot.Basic
 
-/-!
-# A round on a bundle
-
-All slabs use the same public gate and parameters. We analyze the catalog
-outputs jointly; the volume filter in the new gate ensures we come from
-old accepted structural configurations within the volume bound. In going
-forward we can restrict to those inputs because any nonzero contribution
-comes from a lift, on which the old volume bound is assumed. Even at
-zero input weight (e.g. empty numerical lift), the clipped evaluation
-holds for the whole fiber.
-
-This file is also where we pay for unions over all data and configurations.
-Finally we give the schedule for iterating, verify all asymptotic
-inequalities, and assemble the compressor.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -34,14 +18,12 @@ variable {p : Params} {D I : Type} {b : I → ℕ}
     (A : ∀ i, (L i).Catalog (Extended D))
     {x : ∀ i, Fin (b i) → Bool}
 
-/-- The fiber of new configurations over an old tuple. -/
 abbrev Fiber (c : ∀ i, (L i).Cfg (x i)) :=
   (i : I) → {u // (A i).back u = c i}
 
 variable {c : ∀ i, (L i).Cfg (x i)}
   (P : ∀ i, (L i).Exhibit (c i))
 
-/-- Parts across all slabs. -/
 abbrev Parts := (i : I) × (P i).I
 
 abbrev desc (s : Parts P) := (P s.1).d s.2
@@ -56,7 +38,6 @@ def equiv : Choices A P ≃ Fiber A c :=
   (Equiv.piCurry (fun i s => J A P ⟨i,s⟩)).trans
     (Equiv.piCongrRight fun i => (A i).equiv (P i))
 
-/-- The new tuple from choices. -/
 abbrev nextTuple (z : Choices A P) (i : I) :=
   (A i).expand (P i) (fun s => z ⟨i,s⟩)
 
@@ -134,7 +115,6 @@ theorem weight_next (z : Choices A P) :
   rw [Fintype.prod_sigma]
 
 include P in
-/-- Numerical value over an entire fiber. -/
 theorem fiber [SparseGenus] (hw : 0 < w) (hg : GateOK G S)
     (ha : G.Accept j (bill c)) (hv : volume p.q c ≤ N) :
     Near (err (4 * patchBits w * N))
@@ -257,13 +237,10 @@ theorem near {P : ℤ → Prop}
 
 end Step
 
-/-! ## The round schedule -/
-
 namespace Params
 
 variable (p : Params)
 
-/-- Area allowance per slab, after `r` rounds. -/
 def area (m : ℕ) (s : Scale) (r : ℕ) := 12^r * s.B m
 
 def width (t : ℕ) (s : Scale) (r : ℕ) := 4096^r * s.B (t+1)
@@ -277,10 +254,6 @@ def terminals (z : ℕ) (s : Scale) := s.N * s.B z
 def quota (z : ℕ) (s : Scale) (r : ℕ) :=
   p.a^(s.T-r) * (terminals z s * s.B 1)
 
-/-- All fixed-scale conditions we will need, on top of the graphical inputs
-and patch and separator rules. The shrink factor will be `2^(m+1)`.
-Depth, buffer (lower bound on charge cap), overhead of certificates
-are checked at worst parameter settings. -/
 structure Plan (m z t : ℕ) (s : Scale) (e : ℕ) : Prop where
   shrink : p.a = 2^(m+1)
   reserve : 4*p.a*p.K ≤ s.B 1
@@ -383,13 +356,6 @@ theorem depth_ok {r} (hr : r ≤ s.T) :
   · exact p.quota_anti _ _ (Nat.zero_le r)
 
 end Plan
-
-/-! ## Iteration
-
-All schedules depend only on parameters and round. We iterate simultaneously
-over a library of slabs, but require the inequalities for *any* bundle from
-that library.
--/
 
 variable {X : Type} {b : X → ℕ}
   (S : ∀ x, Slab (b x))
@@ -527,7 +493,6 @@ theorem compress [HasPanelCert] [HasOpenLift] [SparseGenus]
       _ ≤ _ := by simpa [area] using area_mono m s (Nat.zero_le r)
 
 end Plan
-/-! ## Comparing costs at large scales -/
 
 open Filter
 
@@ -541,7 +506,6 @@ theorem large_B (i : ℕ) : ∀ᶠ s in large, i ≤ s.B 1 := by
   rw [s.B_one]
   exact h.trans Nat.lt_two_pow_self.le
 
-/-- Large-scale cost bound, exponentially many in a power of T. -/
 def Cost (d : ℕ) (x : Scale → ℕ) : Prop :=
   ∀ᶠ s in large, x s ≤ 2^(s.T^d)
 

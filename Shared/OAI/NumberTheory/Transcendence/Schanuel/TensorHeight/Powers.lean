@@ -4,10 +4,6 @@ public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Span
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Signs
 import OAI.NumberTheory.Transcendence.Tensor.Price.Sums
 
-/-!
-# Span bounds for restrictions of tensor powers
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
@@ -19,7 +15,6 @@ set_option maxHeartbeats 50000
 
 variable {K S X Y : Type} [Field K] [NumberField K] [Fintype X] [Fintype Y]
 
-/-- Overhead for polynomially many terms. -/
 def charge (d n : ℕ) : ℝ :=
   d * bits (Fin (n+1))
 
@@ -168,11 +163,8 @@ private theorem liquid_power [Fintype S] [Nonempty X]
   exact Finset.sum_congr rfl fun _ _ =>
     Finset.sum_congr rfl fun _ _ => mul_left_comm ..
 
-/-! ### Bonds and their liquidity -/
-
 universe u
 
-/-- Prices on the working site set, with slopes. -/
 structure WeightedPrices (K S : Type) [Field K] (I : Type u) where
   price : I → Price K S
   slope : I → ℝ
@@ -180,13 +172,9 @@ structure WeightedPrices (K S : Type) [Field K] (I : Type u) where
 
 variable {I : Type u}
 
-/-- Price cut: allowable given a bill at each price. -/
 def WeightedPrices.within (P : WeightedPrices K S I) (b : I → ℝ) : WeightTest K S :=
   fun x j => ∀ i, P.price i x + P.slope i * j ≤ b i
 
-/-- A bond: if nonzero, comes by restriction from a tensor with vaults
-for its powers, at mass per copy `a`, logarithmic overhead and bill
-per copy `b`. -/
 def PowerBound (P : WeightedPrices K S I) (x : Obj K S) (a : ℝ) (b : I → ℝ) : Prop :=
   x ≠ 0 →
   ∃ (X : Type) (_ : Fintype X) (L : Layout S X) (v : X → K),
@@ -274,7 +262,6 @@ lemma pow (h : PowerBound P x a b) (n : ℕ) :
     simp only [pow_succ, Nat.cast_succ, add_mul, one_mul]
     exact ih.mul h
 
-/-- Crude bound on a fixed object after arbitrary site relabeling. -/
 theorem crude (x : Obj K S) :
     ∃ a, ∀ {T : Type} {J : Type u} (P : WeightedPrices K T J) (f : S → T),
       PowerBound P (Obj.map f x) a (fun i => P.price i (Obj.map f x)) := by

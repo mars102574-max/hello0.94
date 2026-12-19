@@ -1,8 +1,6 @@
 import Psi094.Bezier.Cover
 import Psi094.Midpoint.EndToEnd
 
-/-! Both signed frozen sums, with the moving Graham–Vaaler term,
-on all log x in the top decade. This only covers ordinates up to 2000. -/
 namespace Psi094.Bezier
 open Complex Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedMain
 open Buthe.Opt.Stage3BandlimitedEndToEnd

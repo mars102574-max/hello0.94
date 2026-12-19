@@ -4,12 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.MaskPrice.Ba
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.MaskPrice.Read
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Envelope
 
-/-!
-# Upper bounds for mask price
-
-Specializations of the envelope inequalities for normalized pressure.
--/
-
 public section
 
 open OAI.NumberTheory.Transcendence.Tensor
@@ -33,7 +27,6 @@ lemma maskPrice_le_center_add [Fintype α] :
 
 include hN
 
-/-- Comparison via reads in the reference family. -/
 lemma maskPrice_le_of_read [Finite α]
     (hr : ∀ i, (V.maskBose N y).Read (Signal.C (x i)) (M i).profile) :
     P.maskPrice t V M x ≤ P.maskPrice t V N y := by
@@ -44,7 +37,6 @@ lemma maskPrice_le_of_read [Finite α]
   refine ⟨_, (hr i).sup (Bose.Read.tap (Bose.Taps.center _)), ?_, le_sup_left⟩
   simpa using hM i
 
-/-- Comparison up to a per-mask excess budget. -/
 lemma maskPrice_le_sum [Fintype α] {g : α → PL}
     (hr : ∀ i, (V.maskBose N y).Read (Signal.C (x i)) (g i))
     (hg : ∀ i, (M i).profile 0 < g i 0) :

@@ -4,24 +4,10 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map
 public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
-/-!
-# Local rules and open partition functions
-
-A rule per vertex and port matching by the map specify a summation.
-Each vertex chooses one of finitely many states, which determines
-its weight in the product, as well as its messages. Across each edge
-the two message pairs must match, in opposite order.
-
-An open map has certain designated stubs called legs. Its partition
-function depends on the messages there. On stubs not designated, the
-message must match itself.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 
-/-- Single-vertex rule. -/
 structure LocalRule where
   state : Type
   [finite : Finite state]
@@ -30,8 +16,6 @@ structure LocalRule where
 
 attribute [instance] LocalRule.finite
 
-/-- States encodable in `w` bits, payloads of at most `w` bits in each
-direction, weights in {-1,0,1}. -/
 structure LocalRule.Small (r : LocalRule) (w : ℕ) : Prop where
   card : Nat.card r.state ≤ 2^w
   fst (s : r.state) (p : Port) : (r.msg s p).1 < 2^w
@@ -72,7 +56,6 @@ structure Matched (m : Dart V → ℕ × ℕ) : Prop where
   leg (i : I) : m (leg i) = x i
 
 open Classical in
-/-- Open partition function on a finite map with designated legs. -/
 def partition : ℤ :=
   ∑ᶠ s : ∀ v, (r v).state,
     if G.Matched leg x (LocalRule.messages r s) then ∏ᶠ v, (r v).wt (s v)

@@ -2,21 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Robust.Routes
 
-/-!
-# Books of labels
-
-To build amplifiers we reduce to a convenient normal form of targets.
-We want our input to consist purely of a number of triangle labels,
-each with an additive alphabet. Wire inputs are handled by repeating
-a leg.
-
-We only care about the supports. The key relation is local embedding
-bijective on supports, which lets us pull an amplifier back.
-
-Then we do the packing of amplifiers for many labels together,
-reducing the problem to a single grid routing statement.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -26,8 +11,6 @@ variable {X Y Z : Type}
   {L : Layout Plane X} {M : Layout Plane Y} {N : Layout Plane Z}
   {T : X → ℂ} {U : Y → ℂ} {V : Z → ℂ}
 
-/-- A local embedding, bijective on supports and sending bad indices
-to bad indices. -/
 structure Embedding (L : Layout Plane X) (T : X → ℂ)
     (M : Layout Plane Y) (U : Y → ℂ) where
   f : X → Y
@@ -47,7 +30,6 @@ def Embedding.trans (e : Embedding L T M U) (d : Embedding M U N V) :
     obtain ⟨x, rfl⟩ := e.covers y ((d.good y).mpr hz)
     exact ⟨x, rfl⟩
 
-/-- Pulling an amplifier back. -/
 def Amplifier.pull [Finite Y] {W : Wires Plane} {w ε : ℝ} {R : ℕ}
     {r : Y → Y → Prop}
     (a : Amplifier M U r w W ε R) (e : Embedding L T M U)
@@ -73,7 +55,6 @@ def Amplifier.pull [Finite Y] {W : Wires Plane} {w ε : ℝ} {R : ℕ}
       · exact .inl (congrArg e.f h)
       · exact .inr ⟨(e.good _).mp h, (e.good _).mp h'⟩
 
-/-- A single triangle label. -/
 structure Label where
   A : Type
   [fin : Fintype A]
@@ -97,7 +78,6 @@ def cost : ℝ := perim3 t.x t.y t.z * bits t.A
 
 end Label
 
-/-- Book of triangle labels. -/
 structure Book where
   I : Type
   [fin : Fintype I]
@@ -120,7 +100,6 @@ theorem tensor_ne_zero (x : b.Index) :
     b.tensor x ≠ 0 ↔ ∀ i, (b.lab i).tensor (x i) ≠ 0 :=
   tpi_ne_zero
 
-/-- Representable at cost `w`. -/
 def Representable (L : Layout Plane X) (T : X → ℂ) (w : ℝ) : Prop :=
   ∃ b : Book, w = b.cost ∧ Nonempty (Embedding L T b.layout b.tensor)
 
@@ -233,7 +212,6 @@ theorem of_target {w : ℝ} (h : IsTarget L T w) : Representable L T w := by
 
 end Representable
 
-/-- Support subgroup of a book. -/
 def diag : AddSubgroup b.Index := AddSubgroup.ofSub {x | b.tensor x ≠ 0}
   ⟨0, by
     simp [tensor_ne_zero, Label.tensor, triple]⟩
@@ -244,7 +222,6 @@ def diag : AddSubgroup b.Index := AddSubgroup.ofSub {x | b.tensor x ≠ 0}
 
 theorem mem_diag (x : b.Index) : x ∈ b.diag ↔ b.tensor x ≠ 0 := .rfl
 
-/-- Same syndrome (same coset modulo the support). -/
 def Similar (x y : b.Index) : Prop := x - y ∈ b.diag
 
 theorem similar_of_confusable (x y : b.Index)
@@ -265,16 +242,6 @@ theorem sufficient
 
 end Book
 
-/-! ## Packing grids
-
-We will have a single-label amplifier using an R-by-R grid of inputs,
-and producing R copies of fixed wires. Input placements have offsets
-running through a grid adapted to the label triangle. We arrange a
-product grid over all labels: along each slice we can run the amplifier
-for that label, by taking the offsets from the other grids into account
-as a translation.
--/
-
 abbrev Cell (R : ℕ) := Fin R × Fin R
 
 namespace Label
@@ -284,7 +251,6 @@ variable (t : Label)
 def u : Plane := t.y - t.x
 def v : Plane := t.z - t.y
 
-/-- Lattice offset. -/
 def offset (R : ℕ) (i j : ℕ) : Plane :=
   (R : ℝ)⁻¹ • ((i : ℝ) • t.u + (j : ℝ) • t.v)
 
@@ -297,11 +263,9 @@ theorem norm_offset_le {R i j : ℕ} (hR : 0 < R) (hi : i ≤ R) (hj : j ≤ R) 
     Real.norm_of_nonneg (by positivity)]
   gcongr
 
-/-- Placement in a grid. -/
 def place {R : ℕ} (o : Plane) (c : Cell R) (z : Plane) : Plane :=
   t.offset R c.1 c.2 + o + (R : ℝ)⁻¹ • z
 
-/-- Can extract copies of `W` from an array at placements `f`. -/
 def Extract (W : Wires Plane) (δ : ℝ)
     {U : Type} (f : U → Plane → Plane) (H : Type) [Fintype H] : Prop :=
   CanRoute (Layout.pi fun u => t.layout.map (f u))
@@ -311,7 +275,6 @@ def Extract (W : Wires Plane) (δ : ℝ)
     (fun z => ∀ h, W.tensor ℂ (z h) ≠ 0)
     ((W.cost - t.cost + δ) * Fintype.card H)
 
-/-- Running slices in parallel. -/
 theorem extract_slices {W : Wires Plane} {δ : ℝ}
     {U H S A B : Type} [Fintype H] [Fintype S] [Finite A] [Fintype B]
     (e : S × A ≃ U) (d : S × B ≃ H) {f : U → Plane → Plane}
@@ -332,7 +295,6 @@ theorem extract_slices {W : Wires Plane} {δ : ℝ}
   · intro z
     rw [← d.forall_congr_right, Prod.forall]
 
-/-- What we need of a single grid. -/
 def HasGrid : Prop :=
   ∀ δ : ℝ, 0 < δ → ∀ C : ℝ, 0 ≤ C →
     ∃ W, ∀ᶠ R in Filter.atTop, ∀ o, ‖o‖ ≤ C →
@@ -391,7 +353,6 @@ theorem packed_label [DecidableEq b.I] (i : b.I) (h : (b.lab i).HasGrid)
   exact (norm_sum_le ..).trans (Finset.sum_le_sum fun j _ =>
     Label.norm_offset_le _ hR (s.1 j).1.isLt.le (s.1 j).2.isLt.le)
 
-/-- All the output wires. -/
 def bundle (W : b.I → Wires Plane) : Wires Plane where
   E := Σ i, (W i).E
   src p := (W p.1).src p.2

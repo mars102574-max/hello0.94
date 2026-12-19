@@ -4,13 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Defs
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Embedding
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Yoneda
 
-/-!
-# Reordering mask applications
-
-Equalities on pressure including in the presence of a weight,
-using the Yoneda trick and the universal property of mask application.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Bose
 
 private def sigmaOption {α : Type} (γ : Option α → Type) :
@@ -22,7 +15,6 @@ private def sigmaOption {α : Type} (γ : Option α → Type) :
   left_inv := by rintro ⟨(_|_), _⟩ <;> rfl
   right_inv := by rintro (_|_) <;> rfl
 
-/-- Swap the last two summands of a three-fold sum. -/
 @[expose] public def swapRight (X Y Z : Type) : (X ⊕ Y) ⊕ Z ≃ (X ⊕ Z) ⊕ Y :=
   (Equiv.sumAssoc _ _ _).trans ((Equiv.sumCongr (.refl X) (.sumComm Y Z)).trans
     (.symm (.sumAssoc _ _ _)))
@@ -53,7 +45,6 @@ lemma normPress_empty [IsEmpty α] (M : α → Mask) (x : α → Signal R L X) :
     T.normPress P t M x w = T.press P t w := by
   rw [normPress, finsum_of_isEmpty, EReal.coe_zero, sub_zero, press_masks_empty _ _ ht]
 
-/-- Normalized pressure is invariant under reindexing masks. -/
 lemma normPress_equiv (e : α ≃ β)
     {M : α → Mask} {x : α → Signal R L X} {N : β → Mask} {y : β → Signal R L X}
     (hM : ∀ i, M i = N (e i)) (hx : ∀ i, x i = y (e i)) :
@@ -71,7 +62,6 @@ lemma normPress_equiv (e : α ≃ β)
       rfl
   · exact congrArg _ (finsum_comp_equiv e (f := fun i => (N i).dummy t))
 
-/-- Compute family pressure recursively, peeling off one mask. -/
 lemma normPress_option (M : Option α → Mask) (x : Option α → Signal R L X) :
     T.normPress P t M x w =
       (T.mask (M none) (x none)).normPress P t
@@ -102,8 +92,6 @@ lemma normPress_split (M : α → Mask) (x : α → Signal R L X) (i : α) :
   rw [← T.normPress_equiv P ht w e (M := M ∘ e) (x := x ∘ e) (fun _ => rfl) (fun _ => rfl)]
   exact T.normPress_option P ht w (M ∘ e) (x ∘ e)
 
-/-- Two families can be applied in either order (all inputs
-signals in the original system). -/
 lemma press_masks_masks_comm
     (M : α → Mask) (x : α → Signal R L X) (N : β → Mask) (y : β → Signal R L X) :
     ((T.masks M x).masks N (fun j => Signal.rename Sum.inl (y j))).press P t
@@ -138,7 +126,6 @@ lemma press_masks_mask_comm
     simp only [Signal.rename_rename, and_assoc]
     exact and_congr_right' and_comm
 
-/-- Split off an arbitrary mask to be applied last. -/
 lemma press_masks_split (M : α → Mask) (x : α → Signal R L X) (i : α) :
     (T.masks M x).press P t (BoseWeight.rename Sum.inl w) =
       ((T.masks (fun j : {j // j ≠ i} => M j) (fun j => x j)).mask (M i)
@@ -153,7 +140,6 @@ lemma press_masks_split (M : α → Mask) (x : α → Signal R L X) (i : α) :
   simpa only [EReal.sub_add_cancel] using
     congrArg (· + (↑(∑ j, (M j).dummy t) : EReal)) h
 
-/-- Concatenation has the effect of applying first one family and then the other. -/
 lemma normPress_sum
     (M : α → Mask) (x : α → Signal R L X) (N : β → Mask) (y : β → Signal R L X) :
     T.normPress P t (Sum.elim M N) (Sum.elim x y) w =

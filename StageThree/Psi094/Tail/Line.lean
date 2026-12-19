@@ -12,9 +12,6 @@ open Buthe.Opt.Stage3BandlimitedWeighted
 set_option maxHeartbeats 0
 noncomputable section
 
-
-/-! Shift the line of integration independently of the cutoff. The
-approximation hypothesis already quantifies over the entire strip. -/
 theorem approx_line {σ : ℝ} (hσ1 : 1 < σ) (hσ2 : σ ≤ 2)
     {H lo hi : ℕ} {f g : ℝ → ℝ → ℝ} {D : ℝ} (hH : 200 ≤ (H : ℝ))
     (ha : Approx H H f g (Real.log (hi:ℝ)) D)
@@ -101,4 +98,3 @@ theorem approx_line {σ : ℝ} (hσ1 : 1 < σ) (hσ2 : σ ≤ 2)
 #print axioms approx_line
 end
 end Psi094.Tail
-

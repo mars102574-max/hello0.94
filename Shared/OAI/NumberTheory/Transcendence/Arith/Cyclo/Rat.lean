@@ -3,8 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Adele.Ray
 import OAI.NumberTheory.Transcendence.Arith.Place.Product
 
-/-! # Rational ideles -/
-
 @[expose] public section
 noncomputable section
 

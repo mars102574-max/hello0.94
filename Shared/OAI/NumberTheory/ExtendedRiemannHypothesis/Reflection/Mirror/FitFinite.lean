@@ -10,7 +10,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Fit
 
 variable {K S : Type} [Field K] [Nonempty S]
 
-/-- Support two objects on a common finite nonempty subset. -/
 private lemma finite_pair (x y : Obj K S) :
     ∃ s : Finset S, Nonempty s ∧
       x ∈ Set.range (Obj.map (Subtype.val : s → S)) ∧
@@ -20,8 +19,6 @@ private lemma finite_pair (x y : Obj K S) :
   let s := insert e (x.finite_supp.toFinset ∪ y.finite_supp.toFinset)
   refine ⟨s, ⟨e, Finset.mem_insert_self ..⟩, (obj_range ..).mpr ?_, (obj_range ..).mpr ?_⟩ <;>
     intro i hi <;> exact ⟨⟨i, by simp [s, hi]⟩, rfl⟩
-
-/-! ## Comparison with overhead -/
 
 private lemma compare_finite [Finite S] (nf : ¬ NumberField K) {x y : Obj K S}
     (hx : x ≠ 0) (hy : y ≠ 0) (h : ∀ q : Price K S, q x ≤ q y) :
@@ -45,9 +42,6 @@ private lemma compare_finite [Finite S] (nf : ¬ NumberField K) {x y : Obj K S}
   rw [← nsmul_eq_mul, ← nsmul_eq_mul]
   exact nsmul_le_nsmul_left (TensorClass.nonneg _) hm'
 
-/-- Comparison with overhead. First specify a finite set on which to share an auxiliary
-binary label. Then take `m` arbitrarily large. After further powering, produce the target
-from the source at the expense of one label per `m` copies. -/
 public lemma compare (nf : ¬ NumberField K) {x y : Obj K S}
     (hx : x ≠ 0) (hy : y ≠ 0) (h : ∀ q : Price K S, q x ≤ q y) :
     ∃ s : Finset S, ∀ m : ℕ, ∃ n : ℕ, 0 < n ∧
@@ -69,8 +63,6 @@ public lemma compare (nf : ¬ NumberField K) {x y : Obj K S}
     (Raw.map_obj ..).symm.trans (congrArg Raw.obj (Raw.map_label ..))
   simpa only [map_pow, map_mul, eq, Function.comp_id] using r.map Subtype.val
 
-/-! ## Approximate max -/
-
 private lemma max_finite [Finite S] (p : Price K S) (x y : Obj K S) :
     ∃ z, z.Res x ∧ z.Res y ∧ p z ≤ max (p x) (p y) + p.width id * bits Bool := by
   obtain ⟨_, _, L, t, hr, ht⟩ := (readingRules K S).exists_rep (cond · (tensorClass x) (tensorClass y))
@@ -86,7 +78,6 @@ private lemma max_finite [Finite S] (p : Price K S) (x y : Obj K S) :
     · exact (p.res (tensorClass_le.mp (ht false).le)).trans (le_max_right _ _)
     · exact (p.res (tensorClass_le.mp (ht true).le)).trans (le_max_left _ _)
 
-/-- A max probe on arbitrary powers, bounded price overhead. -/
 public lemma max_probe (p : Price K S) (x y : Obj K S) :
     ∃ B, ∀ n : ℕ, ∃ z, z.Res (x ^ n) ∧ z.Res (y ^ n) ∧
       p z ≤ n * max (p x) (p y) + B := by

@@ -1,8 +1,5 @@
 import Psi094.Range32.Result
 
-/-! Small pure Nat identities for memory-bounded replay. Each checkpoint
-is reified as an untrusted literal and checked against the preceding
-checkpoint before the resulting bitmap can be used by the walk. -/
 namespace Psi094.Range34
 open Psi094.Range32
 open Buthe.Opt.Stage3MidRangeKernel Buthe.Opt.MidRange1e8.SieveKernel

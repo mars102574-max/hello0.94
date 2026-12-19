@@ -2,16 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Additive
 
-/-!
-# Decomposition by irreducible constituents
-
-Over algebraically closed characteristic-zero coefficients.
-An actual isomorphism is available by applying `isoOfCharacter` to
-any of the character formulas and using `directSum`,
-`sumOver`, `copies` and their character lemmas.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -25,7 +15,6 @@ variable {k G : Type} [Field k] [Group G] [TopologicalSpace G]
 
 variable [IsTopologicalGroup G] [CompactSpace G] [CharZero k] [IsAlgClosed k]
 
-/-- Character decomposition, for any finite set covering the constituents. -/
 theorem character_decomp (s : Finset (Irr k G)) (h : A.constituents ⊆ s) :
     A.character = ∑ i ∈ s, A.mult i • i.character := by
   classical
@@ -39,7 +28,6 @@ theorem character_decomp (s : Finset (Irr k G)) (h : A.constituents ⊆ s) :
   · rfl
   next hn =>
     exact Nat.eq_zero_of_not_pos fun hp => hn (h ((A.mem_constituents _).mpr hp))
-
 
 theorem character_decomp_of_family {ι : Type} [Fintype ι] (R : ι → Artin k G)
     (hr : ∀ i, (R i).Irred) (hi : Function.Injective (fun i => (R i).character))
@@ -57,7 +45,6 @@ theorem character_decomp_of_family {ι : Type} [Fintype ι] (R : ι → Artin k 
 
 variable {M : Type*} [CommMonoid M] {f : Artin k G → M} {P : Artin k G → Prop}
 
-
 section
 omit [IsAlgClosed k]
 
@@ -68,7 +55,6 @@ theorem mulSupport_pow_mult (x : Irr k G → M) :
   rw [Finset.mem_coe, mem_constituents]
   exact Nat.pos_of_ne_zero fun e => hi (by simp only [e,pow_zero])
 
-/-- Extend values on irreducibles by multiplicity. -/
 @[to_additive (dont_translate := k G) extendAdditive]
 def extendMultiplicative (x : Irr k G → M) (A : Artin k G) : M :=
   ∏ᶠ i, x i ^ A.mult i
@@ -92,7 +78,6 @@ theorem isMultiplicative_extend (x : Irr k G → M) :
     simp only [mult_prod, pow_add, Finset.prod_mul_distrib]
 
 end
-
 
 @[to_additive (dont_translate := k G) (attr := simp) extendAdditive_rep]
 theorem extendMultiplicative_rep (x : Irr k G → M) (i : Irr k G) :
@@ -136,7 +121,6 @@ theorem decomp_subtype (ha : P A) (p : Irr k G → Prop)
 
 end IsMultiplicativeOn
 
-
 namespace IsMultiplicative
 
 variable (hf : IsMultiplicative f)
@@ -169,8 +153,6 @@ theorem dim_decomp (s : Finset (Irr k G)) (h : A.constituents ⊆ s) :
     A.dim = ∑ i ∈ s, A.mult i * i.rep.dim :=
   isAdditive_dim.decomp A s h
 
-
-/-- Recognize an exact sum by lower bounds on distinct constituents. -/
 theorem character_eq_sum_nsmul_of_le {ι : Type} [Fintype ι] (R : ι → Artin k G)
     (hr : ∀ i, (R i).Irred) (hi : Function.Injective (fun i => (R i).character))
     (n : ι → ℕ) (hm : ∀ i, n i ≤ (R i).pair A)
@@ -194,7 +176,6 @@ theorem character_eq_sum_nsmul_of_le {ι : Type} [Fintype ι] (R : ι → Artin 
     simp only [he, ↓reduceIte, mul_zero, Finset.sum_const_zero]
     exact Nat.zero_le _
 
-
 theorem character_eq_sum_of_pair_pos {ι : Type} [Fintype ι] (R : ι → Artin k G)
     (hr : ∀ i, (R i).Irred) (hi : Function.Injective (fun i => (R i).character))
     (hm : ∀ i, 0 < (R i).pair A)
@@ -202,7 +183,6 @@ theorem character_eq_sum_of_pair_pos {ι : Type} [Fintype ι] (R : ι → Artin 
     A.character = ∑ i, (R i).character := by
   simpa only [one_smul] using A.character_eq_sum_nsmul_of_le
     R hr hi (fun _ => 1) hm (by simpa only [one_mul] using hd)
-
 
 end Artin
 

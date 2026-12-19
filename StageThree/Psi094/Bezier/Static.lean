@@ -1,9 +1,6 @@
 import Psi094.Bezier.Kernel
 import Psi094.Continuous.Pair
 
-/-! An integer-computable, increasing upper bound for exp(t/2) π₀/H.
-We use 22 as the comparison point and the 64th power of the tangent
-bound for the exponential over one sixty-fourth of the distance. -/
 namespace Psi094.Bezier
 open Buthe.StageTwo.Opt.OSBridge Psi094.Weight Psi094.Continuous
 noncomputable section

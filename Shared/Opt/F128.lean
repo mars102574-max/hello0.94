@@ -6,17 +6,6 @@ namespace Buthe.StageTwo.Opt
 open Native Enclosure Finset FastStage2 Filter
 open scoped Topology
 
-/-! # Fast 128-bit Shift Fixed-Point Engine (`F128`)
-
-Two-field fixed-point intervals (`c / 2^128 ± r / 2^128`) with:
-- shift-based multiplication (`>>> 128`) instead of division,
-- exact zero-radius conversion from Q80 coordinates (`n <<< 48`),
-- depth-7 balanced binary tree trig lookup (7 kernel steps vs O(n) `Array` list scan),
-- shift-based 7-term Taylor `cosSin128` and 2-term `deltaRotate128`,
-- fast local `log1p128` and `arctanSmall128` (no binary-splitting per endpoint),
-- 128-bit Kronecker packed dot product (`kronDot128`).
--/
-
 abbrev BITS : Nat := 128
 abbrev Q : Nat := 2 ^ BITS
 
@@ -80,8 +69,6 @@ def Encloses (a : F128) (x : ℝ) : Prop :=
 
 @[inline] def sqrt (X : F128) : F128 :=
   ofBounds (Nat.sqrt ((X.c - X.r).toNat <<< BITS)) (Nat.sqrt ((X.c + X.r).toNat <<< BITS) + 1)
-
-/-! ### Soundness lemmas for `F128` -/
 
 theorem zero_encloses : zero.Encloses 0 := by
   simp [Encloses, zero]
@@ -332,8 +319,6 @@ theorem sqrt_encloses {X : F128} {x : ℝ} (hX : X.Encloses x) :
 
 end F128
 
-/-! ### Complex 128-bit Fixed-Point `C128` -/
-
 abbrev C128 := F128 × F128
 
 namespace C128
@@ -383,8 +368,6 @@ theorem rotate_encloses {a b : F128 × F128} {x y : ℝ}
 
 end C128
 
-/-! ### Precomputed Constants and Depth-7 Balanced Binary Tree Trig Table -/
-
 def halfPiF : F128 := F128.ofFx128 FastStage2.halfPi128
 def logPiF : F128 := F128.ofFx128 FastStage2.logPi128
 
@@ -394,7 +377,6 @@ theorem halfPiF_encloses : halfPiF.Encloses (Real.pi / 2) :=
 theorem logPiF_encloses : logPiF.Encloses (Real.log Real.pi) :=
   F128.ofFx128_encloses FastStage2.logPi128_encloses
 
-/-- Perfect binary tree for O(log N) kernel-time table lookup (7 steps for 128 entries). -/
 inductive TrigTree where
   | leaf (v : Option (F128 × F128))
   | node (l r : TrigTree)
@@ -448,7 +430,6 @@ private theorem trigTree_build_get (arr : Array (Option (Fx × Fx))) :
       simp only [hcond, Bool.false_eq_true, ite_false]
       have hsub : idx - 2 ^ d < 2 ^ d := by omega
       have heqIdx : (idx >>> d) &&& 1 = 1 := by rw [hbit, hdiv1]
-      -- Note: `r.get d idx` only reads the low `d` bits of `idx`, matching `idx - 2^d`!
       have hlowbits : ∀ k (t : TrigTree) (a b : Nat), a % 2 ^ k = b % 2 ^ k → t.get k a = t.get k b := by
         intro k
         induction k with
@@ -540,8 +521,6 @@ theorem trigTree128_spec {j : Int} {cs : F128 × F128}
         rw [hjR]
         exact ⟨F128.ofFx128_encloses hv.1, F128.ofFx128_encloses hv.2⟩
 
-/-! ### Shift-Based 7-Term `cosSin128` and 2-Term `deltaRotate128` -/
-
 private def cosSeries128 (X2 : F128) : Nat → F128 × F128
   | 0 => (F128.ofInt 1, F128.zero)
   | k + 1 =>
@@ -601,7 +580,6 @@ private theorem sinSeries128_encloses {X X2 : F128} {x : ℝ}
     · rw [Finset.sum_range_succ]
       exact F128.add_encloses hs ht
 
-/-- `|cos x - ∑_{j<N} (-1)^j x^{2j}/(2j)!| ≤ 2 / (D^{2N} (2N)!)` for `|x| ≤ 1/D` (`D ≥ 1`, `N ≥ 1`). -/
 private theorem cos_taylor_err {x : ℝ} {D N : Nat} (hD : 1 ≤ D) (hN : 1 ≤ N)
     (hx : |x| ≤ 1 / (D : ℝ)) :
     |Real.cos x - ∑ j ∈ range N, (-1 : ℝ) ^ j * x ^ (2 * j) / ((2 * j).factorial : ℝ)| ≤
@@ -630,7 +608,6 @@ private theorem sin_taylor_err {x : ℝ} {D N : Nat} (hD : 1 ≤ D) (hN : 1 ≤ 
   refine hsin.trans_eq ?_
   rw [one_div_pow]; field_simp
 
-/-- Fast 7-term Taylor pair on `|x| ≤ 1/128`: `(1/128)^14 / 14! < 2^-133 << 2^-128` → 1 ULP remainder! -/
 @[inline] def taylorPairSmall7 (X : F128) : Option (F128 × F128) :=
   if Nat.ble (128 * X.absBound) Q then
     let X2 := X.mul X
@@ -667,7 +644,6 @@ theorem taylorPairSmall7_encloses {X : F128} {x : ℝ} {cs : F128 × F128}
         (sin_taylor_err (D := 128) (N := 7) (by omega) (by omega) hx) (by simpa using small7_sin_rem)⟩
   · cases h
 
-/-- Fast 2-term tiny-angle Taylor pair on `|x| ≤ 2^-48`: `(2^-48)^4 / 4! < 2^-196 << 2^-128`. -/
 @[inline] def taylorPairTiny2 (X : F128) : Option (F128 × F128) :=
   if Nat.ble (X.absBound <<< 48) Q then
     let X2 := X.mul X
@@ -714,7 +690,6 @@ theorem taylorPairTiny2_encloses {X : F128} {x : ℝ} {cs : F128 × F128}
         (sin_taylor_err (D := 2 ^ 48) (N := 1) (by decide) (by omega) hx) (by simpa using tiny2_sin_rem)⟩
   · cases h
 
-/-- Fast linear-plus-quadratic tiny rotation `|δ| ≤ 2^-48` without calling `cosSin128`. -/
 @[inline] def deltaRotate128 (cs : F128 × F128) (d : F128) : Option (F128 × F128) :=
   (taylorPairTiny2 d).map (C128.rotate cs)
 
@@ -725,7 +700,6 @@ theorem deltaRotate128_encloses {cs res : F128 × F128} {d : F128} {a δ : ℝ}
   obtain ⟨t, ht, rfl⟩ := Option.map_eq_some_iff.mp h
   exact C128.rotate_encloses hcs (taylorPairTiny2_encloses hd ht)
 
-/-- Quadrant reduction + depth-7 tree lookup + 7-term shift Taylor `cosSin128`. -/
 @[inline] def quadrantCos128 (j : Nat) (C S : F128) : F128 :=
   match j % 4 with
   | 0 => C
@@ -819,9 +793,6 @@ theorem cosSin128_encloses {X : F128} {x : ℝ} {cs : F128 × F128}
         rwa [sub_add_cancel] at hq
   · cases h
 
-/-! ### Fast Local `log1p128` and `arctanSmall128` (No Binary Splitting) -/
-
-/-- Partial sum `∑_{k=1}^{n} (-1)^{k-1} x^k / k` with running power `p = (-1)^{k-1} x^k`. -/
 private def log1pAux (X : F128) : Nat → Nat → F128 → F128 → F128
   | 0, _, _, acc => acc
   | n + 1, k, p, acc =>
@@ -855,7 +826,6 @@ private theorem log1pAux_encloses {X : F128} {x : ℝ} (hX : X.Encloses x) :
     have hrec := log1pAux_encloses hX n (k + 1) _ _ (by omega) hp' hacc'
     simpa only [show (k + 1) - 1 + n = k - 1 + (n + 1) by omega] using hrec
 
-/-- `log(1 + x)` for `|x| ≤ 1/D` (`D ≥ 2`) with `N` terms and geometric remainder `≤ Q / ((N+1) D^N (D-1))`. -/
 def log1p128 (D N : Nat) (X : F128) : Option F128 :=
   if Nat.ble 2 D && Nat.ble (D * X.absBound) Q then
     let s := log1pAux X N 1 X F128.zero
@@ -952,7 +922,6 @@ theorem log1p128_encloses {D N : Nat} {X Y : F128} {x : ℝ}
     exact F128.encloses_of_abs_le hpoly' herr hrem
   · cases h
 
-/-- Partial sum `∑_{j=0}^{n-1} (-1)^j y^{2j+1}/(2j+1)`. -/
 private def arctanAux (Y2 : F128) : Nat → Nat → F128 → F128 → F128
   | 0, _, _, acc => acc
   | n + 1, j, p, acc =>
@@ -983,7 +952,6 @@ private theorem arctanAux_encloses {Y2 : F128} {y : ℝ} (hY2 : Y2.Encloses (y ^
     have hrec := arctanAux_encloses hY2 n (j + 1) _ _ hp' hacc'
     simpa only [show j + 1 + n = j + (n + 1) by omega] using hrec
 
-/-- `arctan(y)` for `|y| ≤ 1/D` (`D ≥ 2`) with `N` terms and remainder `≤ 1 / ((2N+1) D^(2N-1) (D^2-1))`. -/
 def arctanSmall128 (D N : Nat) (Y : F128) : Option F128 :=
   if Nat.ble 2 D && Nat.ble (D * Y.absBound) Q then
     let s := arctanAux (Y.mul Y) N 0 Y F128.zero
@@ -1085,8 +1053,6 @@ theorem arctanSmall128_encloses {D N : Nat} (hN : 1 ≤ N) {Y Z : F128} {y : ℝ
       exact_mod_cast Fx.le_ceilDiv_mul Q hdenomPos
     exact F128.encloses_of_abs_le hpoly herr hrem
   · cases h
-
-/-! ### 128-bit Packed Kronecker Dot Product (`kronDot128`) -/
 
 def listSumInt128 : List Int → Int
   | [] => 0

@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Coind
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Additive
 
-/-!
-# Induction of Artin characters
-
-Coset sum formula (also with arbitrary representatives).
-Projection formula, transitivity, etc.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -50,15 +42,12 @@ theorem character_coind_of_reps {ι : Type} [Fintype ι] (r : ι → H)
   · rw [Function.extend_apply' _ _ _ e, Function.extend_apply' _ _ _ e]
     simp
 
-
 include hi in
 theorem character_coind [Fintype (H ⧸ f.range)] (h : H) :
     (A.coind f ho).character h =
       ∑ t : H ⧸ f.range, Function.extend f A.character 0 (t.out⁻¹ * h * t.out) :=
   character_coind_of_reps _ _ _ hi _ (bijective_out f) h
 
-/-- Induced character as linear operation (on general functions,
-use the fixed representatives). -/
 def induce (ho : IsOpenMap f) : (G → k) →ₗ[k] (H → k) :=
   have := finite_quotient_range f ho
   letI := Fintype.ofFinite (H ⧸ f.range)
@@ -83,12 +72,10 @@ theorem character_coind_eq :
   let := Fintype.ofFinite (H ⧸ f.range)
   exact funext (character_coind _ _ _ hi)
 
-
 section Compact
 
 variable [IsTopologicalGroup G] [CompactSpace G] [CharZero k]
 
-/-- Left reciprocity on characters does not need injectivity. -/
 theorem pair_coind : (A.coind f ho).pair B = A.pair (B.comp f hc) := by
   rw [pair_comm, pair_coind_right _ _ _ _ hc, pair_comm]
 
@@ -117,7 +104,6 @@ theorem isAdditive_character_coind :
     simp [mult, pair_coind_right _ _ _ _ hc]
   congr := character_coind_congr f ho hc
   prod _ _ := character_prod_coind _ f ho hc _
-
 
 theorem character_dual_coind :
     (A.dual.coind f ho).character = (A.coind f ho).dual.character := by
@@ -150,14 +136,12 @@ theorem character_coind_trans (g : H →* I) (hgo : IsOpenMap g) (hgc : Continuo
 
 omit hc
 
-
 theorem character_coind_id :
     (A.coind (MonoidHom.id G) IsOpenMap.id).character = A.character := by
   rw [character_eq_iff]
   intro i
   rw [mult, pair_coind_right _ _ _ _ (show Continuous (MonoidHom.id G) from continuous_id)]
   rfl
-
 
 include hc in
 omit [IsTopologicalGroup G] [CompactSpace G] in
@@ -167,7 +151,6 @@ theorem character_coind_comp_of_surjective (h : Function.Surjective f) :
   intro i
   rw [mult, pair_coind_right _ _ _ _ hc, pair_comp _ _ _ _ h]
   rfl
-
 
 omit [IsTopologicalGroup G] [CompactSpace G] in
 include hc in
@@ -181,7 +164,6 @@ theorem character_comp_coind_of_bijective (h : Function.Bijective f) :
 
 end Compact
 
-/-- If a normal subgroup already acts trivially, so too after induction. -/
 theorem le_ker_coind (N : Subgroup H) [hn : N.Normal]
     (h : N ≤ A.ρ.ker.map f) :
     N ≤ (A.coind f ho).ρ.ker := by
@@ -192,7 +174,6 @@ theorem le_ker_coind (N : Subgroup H) [hn : N.Normal]
   change A.ρ g = 1 at hg
   rw [eval_rho, show t*n = f g * t by rw [e,inv_mul_cancel_right], eval_mul,hg]
   rfl
-
 
 end Artin
 

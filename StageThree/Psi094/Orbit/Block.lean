@@ -1,7 +1,5 @@
 import Psi094.Orbit.Propagate
 
-/-! A packed block of m consecutive samples, starting at position b.
-All positions are expressed in units of one time step. -/
 namespace Psi094.Orbit
 open Buthe.StageTwo.Opt.OSBridge
 noncomputable section

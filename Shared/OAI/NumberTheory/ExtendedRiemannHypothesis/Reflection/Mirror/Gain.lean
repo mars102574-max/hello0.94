@@ -5,14 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Defs
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Width
 import OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry
 
-/-!
-# Gain from the mixed increment
-
-We obtain the truncated-cone integral bound of the manuscript (`t:mirrorgain`).
-To compare this with the integral over the full cone, we bypass the exact integral
-evaluation: bound the relevant tail by the angular measure in a vertical strip.
--/
-
 noncomputable section
 
 open OAI.NumberTheory.Transcendence.Tensor Flat.Cap MeasureTheory
@@ -39,14 +31,9 @@ lemma meas_cut (T : ℝ) : MeasurableSet (cut T) :=
 lemma int_gain : Integrable gain angular :=
   Continuous.integrable_angular (by unfold gain; fun_prop)
 
-/-- Support difference at `reflY P` from adding `axisSite T`. -/
 def inc (T : ℝ) (K : Finset Plane) (P : Plane) :=
   support (insert (axisSite T) K) (reflY P) - support K (reflY P)
 
-/-- The pointwise inequality. Here `s=P₀`, `r=P₁`, and `a` and `b` are the supports of
-`K₀` and `K₁` at `reflY P`. On the retained arc (`0 < s < r ≤ T*s`), both
-supports are at most zero; above the arc, the reflected reveal site already dominates
-the added axis site, hence vanishing second increment. -/
 lemma pointwise {s r a b : ℝ} (ha : 0 ≤ a)
     (hs : 0 < s → r ≤ T * s → b ≤ a)
     (hz : 0 < s → s < r → a ≤ 0) (hT : 1 ≤ T) :
@@ -102,7 +89,6 @@ lemma increment (T : ℝ) {K : Finset Plane} (hne : K.Nonempty) :
   exact ⟨(integral_sub (hi (Finset.insert_nonempty ..)) (hi hne)).symm,
     (hi (Finset.insert_nonempty ..)).sub (hi hne)⟩
 
-/-- The truncated integral is bounded by the mixed increment. -/
 public theorem truncated_le_mixed (h : MirrorData T K₀ K₁ S) :
     (∫ P in {P : Plane | (0 < P 0 ∧ P 0 < P 1) ∧ P 1 ≤ T * P 0}, (P 1 - P 0) ∂angular)
       ≤ mixed T K₀ K₁ := by
@@ -112,7 +98,6 @@ public theorem truncated_le_mixed (h : MirrorData T K₀ K₁ S) :
   rw [mixed, w, w', ← integral_sub i i', ← integral_indicator (meas_cut T)]
   exact integral_mono (int_gain.indicator (meas_cut _)) (i.sub i') (integrand h)
 
-/-- Compare the full and truncated integrals, via a vertical strip bound. -/
 public theorem full_le_truncated (hT : 0 < T) :
     (∫ P in {P : Plane | 0 < P 0 ∧ P 0 < P 1}, (P 1 - P 0) ∂angular) - 4 / T ≤
       ∫ P in {P : Plane | (0 < P 0 ∧ P 0 < P 1) ∧ P 1 ≤ T * P 0}, (P 1 - P 0) ∂angular := by

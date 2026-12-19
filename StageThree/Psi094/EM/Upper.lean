@@ -1,7 +1,5 @@
 import Psi094.EM.Bracket
 
-/-! Preserve the same 1023-term complex grid above height 2,000.
-Only the length of the Euler–Maclaurin correction changes. -/
 namespace Psi094.EM.Upper
 open Complex Finset Buthe Buthe.StageTwo Buthe.StageTwo.Opt Native Enclosure ZetaWindow HighEndpoint
 open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge

@@ -3,15 +3,12 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Place.Defs
 import OAI.NumberTheory.Transcendence.Arith.Place.Value
 
-/-! Places over a set of primes. -/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.Transcendence.Arith
 
 variable (K : Type*) [Field K] [NumberField K] {L : Type*} [Field L] [NumberField L]
 
-/-- Places over S and infinity. -/
 def places (S : Set Nat.Primes) : Set (Place K) :=
   {v | v.base.elim True (· ∈ S)}
 

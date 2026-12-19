@@ -6,24 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Fraction
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Fan.Tree
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Tactic
 
-/-!
-# The filtered multiplication identity
-
-For a fixed pair of input bins the product of the representatives is
-congruent to the sum of representatives over retained packets (the heart
-of Lemma t:transfer).
-
-We include even the pairs with an unaccepted input bin. The localization
-argument handles all pairs uniformly; a pair of possible shallow points
-automatically qualifies for acceptance, and moreover retention of an
-output bin at their sum, by the zone fraction geometry.
-
-This gives localization to a region where we can patch in an argument
-using the exact genuine-vector identity. There we reason by high depth
-rather than just affine depth plus precision. In particular we take
-advantage of the wider strips for remainders.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -35,14 +17,10 @@ open Probes (Depth)
 variable {q : ℕ} {p : Params q} {l : Tangent p p.psi} {E : Type} {D : Depth q E}
   {n : ℕ}
 
-/-- Downward slope set for possible shallowness in the first factor. -/
 def down (p : Params q) : Set Plane := {P | slope P ≤ -(2 * p.g)}
 
-/-- Upward slope set for possible shallowness in the second factor. -/
 def up (p : Params q) : Set Plane := {P | 2 * p.g ≤ slope P}
 
-/-- Region for patching: in the degree i+1 zone, with slope in at least
-one retained closed bin. -/
 def routed (l : Tangent p p.psi) (i : ℕ) (b c : p.Bin) : Set Plane :=
   {P ∈ l.zone (i + 1) | ∃ w, b.Retain c w (i + 1) ∧ slope P ∈ w.I}
 
@@ -101,9 +79,6 @@ private theorem pin (hi : 1 ≤ i) (hik : i + 1 ≤ p.k)
 
 variable {x y : Sig n E (ZMod q)} {z : p.Bin → Sig n E (ZMod q)} {s : Finset p.Bin}
 
-/-- On the routed region, the product of representatives agrees to high
-depth with the genuine product. Here the split pieces need off-sector
-depth globally (not just within the zone), so we can apply the pin. -/
 private theorem product_high
     (hik : i + 1 ≤ p.k) (hx : Ready p D 1 x) (hy : Ready p D i y)
     (hb : High p (lift D x) (off b)) (hc : High p (lift D y) (off c)) :
@@ -125,9 +100,6 @@ private theorem product_high
     · exact Or.inr (Or.inl hq)
     exact Or.inr (Or.inr (pin hy.pos hik h hp hq).2)
 
-/-- Also on the routed region, retained representatives agree with the
-full genuine sum. Discarded packets need no localization, only the
-genuine wall and exclusion even at a common boundary. -/
 private theorem sum_high
     (hs : ∀ w, w ∈ s ↔ b.Retain c w (i + 1))
     (hz : ∀ w ∈ s, Ready p D (i + 1) (z w))
@@ -141,7 +113,6 @@ private theorem sum_high
       (Finset.mem_sdiff.mp h).2 ((hs w).mpr hr)))
     (Deep.sum fun w h => ((hz w h).rem_high l).restrict fun _ hp => zone_strip hp.1)
 
-/-- **Filtered multiplication** (t:multiplication). -/
 theorem multiply
     (hik : i + 1 ≤ p.k) (hx : Ready p D 1 x) (hy : Ready p D i y)
     (hb : High p (lift D x) (off b)) (hc : High p (lift D y) (off c))

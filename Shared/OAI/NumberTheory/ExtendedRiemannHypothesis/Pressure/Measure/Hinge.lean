@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Measure.Projection
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Basic
 
-/-!
-# Hinge sums and Bose integrability
-
-For a hinge `P ↦ (p P)⁺` vanishing near zero (`p.b < 0`),
-`integral_pair_bose` gives the explicit Bose integral (hinge formula).
-Finite sums of such hinges are likewise integrable, and can serve as
-majorants for other functions of linear growth vanishing near zero.
--/
-
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
@@ -24,24 +15,20 @@ public section
 
 variable {p : Pair} {t : ℝ}
 
-/-- A hinge with negative intercept vanishes near zero. -/
 theorem eventually_hinge_eq_zero (hb : p.b < 0) : ∀ᶠ P in 𝓝 0, (p P)⁺ = 0 :=
   (p.lipschitz.continuous.continuousAt.eventually
     (gt_mem_nhds (by simpa using hb))).mono fun _ h => posPart_eq_zero.mpr (le_of_lt h)
 
-/-- A hinge with negative intercept is integrable for the Bose measure. -/
 theorem integrable_pair_bose (t : ℝ) (hb : p.b < 0) :
     Integrable (fun P => (p P)⁺) (bose t) := by
   simpa only [Pair.apply_def, sub_neg_eq_add] using
     integrable_hinge t p.site (neg_pos.mpr hb)
 
-/-- The Bose hinge formula (including site zero, where both sides vanish). -/
 theorem integral_pair_bose (ht : 0 < t) (hb : p.b < 0) :
     ∫ P, (p P)⁺ ∂(bose t) = ‖p.site‖ * log (1 / (1 - exp (p.b / t / ‖p.site‖))) := by
   simpa only [Pair.apply_def, sub_neg_eq_add, potential, neg_div, neg_neg, one_div, log_inv,
     div_right_comm p.b t] using integral_hinge ht p.site (neg_pos.mpr hb)
 
-/-- The sum of hinges for a list. -/
 def hinges (s : List Pair) : PL := (s.map fun p => p.pl⁺).sum
 
 @[simp] theorem hinges_nil : hinges [] = 0 := by simp [hinges]
@@ -54,7 +41,6 @@ def hinges (s : List Pair) : PL := (s.map fun p => p.pl⁺).sum
 
 namespace BoseMeasure
 
-/-- A finite sum of hinges with negative intercepts. -/
 inductive IsSum : PL → Prop
 | zero : IsSum 0
 | hinge {p : Pair} : p.b < 0 → IsSum p.pl⁺
@@ -115,11 +101,8 @@ theorem integrable (hf : IsSum f) (t : ℝ) : Integrable f (bose t) := by
 
 end IsSum
 
-/-! ### Four-hinge buffer -/
-
 local notation "e" => EuclideanSpace.basisFun (Fin 2) ℝ
 
-/-- Four hinges in coordinate directions at threshold `a`. -/
 def buffer (a : ℝ) : PL := ∑ i, ((Pair.mk (e i) (-a)).pl⁺ + (Pair.mk (-e i) (-a)).pl⁺)
 
 private theorem buffer_apply (a : ℝ) (P : Plane) :
@@ -146,7 +129,6 @@ theorem buffer_zero (h : ‖P‖ ≤ a) : buffer a P = 0 := by
   refine Finset.sum_eq_zero fun i _ => ?_
   rw [key _ ((e).norm_eq_one i), key _ (by rw [norm_neg, (e).norm_eq_one]), add_zero]
 
-/-- Buffer pays at least half the norm past radius `4*a`. -/
 theorem buffer_bound (h : 4 * a ≤ ‖P‖) : ‖P‖ ≤ 2 * buffer a P := by
   have : ‖P‖ ≤ buffer a P + 2 * a := by
     nth_rw 1 [← (e).sum_repr' P]
@@ -172,8 +154,6 @@ theorem integral_buffer (ht : 0 < t) (ha : 0 < a) :
         integral_hinge ht _ ha, integral_hinge ht _ ha, norm_neg, (e).norm_eq_one, one_mul, div_one]
     _ = _ := by rw [Fin.sum_univ_two]; ring
 
-/-- Any function vanishing near the origin, of at most linear growth, can be
-majorized by a scaled four-hinge buffer. -/
 theorem exists_buffer {f : Plane → ℝ}
     (hz : ∀ᶠ P in 𝓝 0, f P = 0) (hg : ∃ C, ∀ P, f P ≤ C * (1 + ‖P‖)) :
     ∃ a > 0, ∃ c ≥ 0, ∀ P, f P ≤ c * buffer a P := by
@@ -214,7 +194,6 @@ theorem linear_growth (f : PL) (hz : f 0 = 0) :
 
 end BoseMeasure
 
-/-- Bose integrability from vanishing near zero and at-most-linear growth. -/
 theorem integrable_bose_of_le {f : Plane → ℝ} (hm : Measurable f)
     (hz : ∀ᶠ P in 𝓝 0, f P = 0) (hg : ∃ C, ∀ P, ‖f P‖ ≤ C * (1 + ‖P‖)) (t : ℝ) :
     Integrable f (bose t) := by
@@ -222,7 +201,6 @@ theorem integrable_bose_of_le {f : Plane → ℝ} (hm : Measurable f)
     (hz.mono fun _ h => norm_eq_zero.mpr h) hg
   exact (hs.integrable t).mono' hm.aestronglyMeasurable (Eventually.of_forall h)
 
-/-- A PL function vanishing near zero is Bose integrable. -/
 theorem PL.integrable_bose (h : PL) (h0 : ∀ᶠ P in 𝓝 0, h P = 0) (t : ℝ) :
     Integrable h (bose t) :=
   integrable_bose_of_le h.continuous.measurable h0 (linear_growth h h0.self_of_nhds) t

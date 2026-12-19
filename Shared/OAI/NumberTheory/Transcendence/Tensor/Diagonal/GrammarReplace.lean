@@ -3,37 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.GrammarZipper
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DiskSpec
 
-/-!
-# Factorization of configurations through windows
-
-A `CutDeck` is a deck (two-layer grammar) where local labels have already set up
-a good partition into small parts. We want to perform surgery on whole parts,
-modifying the numerical layer. Here we give the structural setup:
-
-* A **descriptor** of one part is just a multiset of at most `cap` records.
-  We require that these records can be laid out in a window: connected;
-  `OpenLift` for the later surgery; boundary recognizable from socket keys;
-  common part name realized at a leader vertex. Make fixed, arbitrary layout
-  choices.
-* Every structural configuration expands uniquely as a multiset of
-  descriptors (and these are distinct).
-* One can study such a configuration using an **exhibit**, where the parts
-  are indexed and we have a wiring of their boundaries. The graph assembled
-  from the chosen windows is a genuine realization of the configuration.
-  In particular we get both quantitative bounds and a factorization of
-  its numerical value.
-
-The partitioning certificates are not external global choices. Any putative
-assembly of part descriptions, as long as the outer sockets balance and the root
-count is right, will already correspond to a genuine configuration, and will
-already be its partition. No multiplicity or consistency correction is needed.
-
-We then formalize the replacement step. A `Catalog` gives a finite list
-of alternative windows per descriptor. We show how to build a new deck
-representing all assemblies of the alternatives. Each new configuration
-is uniquely an old configuration with one choice per part.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -42,7 +11,6 @@ namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Grammar
 
 open Function Window
 
-/-- Deck decorated with a good partition. -/
 structure CutDeck (b : ℕ) (D : Type) (rate cap : ℕ) extends Deck b D where
   Id : Type
   name : R → Id
@@ -68,7 +36,6 @@ theorem outer_iff {V : Type} {G : Map V} {f : V → L.R} (hm : G.Match (onPorts 
     congrArg Prod.fst (hm d).symm
   rw [outer, this, onPorts, onPorts, L.own, L.own]
 
-/-- Layout of a part as a window. -/
 structure Layout where
   k : ℕ
   W : Window b k
@@ -101,7 +68,6 @@ abbrev row (v : d.W.V) : L.R := d.layout.row v
 
 theorem tab_row : Multiset.tab d.row = d.rows := d.spec.choose_spec
 
-/-- Boundary sockets. -/
 def edge (s : Fin d.k) := onPorts L.sock d.row (d.W.stub s)
 
 abbrev rule (v : d.W.V) : LocalRule := L.rule (d.row v)
@@ -137,9 +103,6 @@ theorem card_desc : Nat.card L.Desc ≤ (Nat.card L.R + 1)^cap :=
 
 instance : Finite L.Desc := (finite_card_soup (fun _ _ => Desc.ext) Desc.small).1
 
-/-! ### Existence of decomposition -/
-
-/-- Realize a single part as a descriptor. -/
 theorem realize [HasOpenLift] {V : Type} [Finite V] {f : V → L.R}
     (hv : L.Valid x (Multiset.tab f)) (i : L.Id)
     (hi : ∃ v, L.part (f v) = i) :
@@ -212,7 +175,6 @@ theorem realize [HasOpenLift] {V : Type} [Finite V] {f : V → L.R}
     obtain ⟨w,hw,_⟩ := hp.each ⟨0,L.pos⟩
     cases hw.symm.trans (he ⟨w,all w⟩)
 
-/-- Flatten a multiset of descriptors. -/
 def flat (p : Multiset L.Desc) := p.bind Desc.rows
 
 theorem cover [HasOpenLift] (c : L.Cfg x) :
@@ -238,8 +200,6 @@ theorem cover [HasOpenLift] (c : L.Cfg x) :
   rw [flat, Multiset.bind, Multiset.map_tab, funext hd, ← Multiset.tab_reindex e f,
     Multiset.tab_sigma (fun a => f (e a))]
   rfl
-
-/-! ### Presenting an assembly -/
 
 section
 
@@ -286,8 +246,6 @@ theorem bal_flat :
   · intro h
     obtain ⟨φ,hinv,hφ⟩ := (inBal_tab _).mp h
     exact bal_tab.mpr ⟨_,glue_match d hinv hφ⟩
-
-/-! ### Uniqueness of decomposition -/
 
 theorem id_injective (hv : L.Valid x (flat (Multiset.tab d))) :
     Injective (fun i => (d i).layout.id) := by
@@ -347,9 +305,6 @@ theorem unique {p q : Multiset L.Desc} (hv : L.Valid x (flat p))
   intro r
   rw [mem_flat hv, mem_flat hq, he]
 
-/-! ### Exhibits -/
-
-/-- A presentation by descriptors, together with wiring. -/
 structure Exhibit (L : CutDeck b D rate cap) (c : L.Cfg x) where
   I : Type
   [finite : Fintype I]
@@ -443,19 +398,6 @@ theorem Exhibit.weight {c : L.Cfg x} (P : L.Exhibit c) {l : ℕ}
     L.weight c = ∑ y : P.Data l, ∏ i, (P.d i).value (y.get i) :=
   deck_factor (windows P.d) L.toDeck P.inv c P.tab P.realized (fun v => hs (present P.d v))
 
-/-! ## The catalog and its expansion in a new deck
-
-A catalog lists alternative windows per descriptor, suitably decorated
-(new local rules, new temperature, pay a charge once per window). All
-alternatives are allowed independently.
-
-The key result is `Catalog.equiv`: the configurations of our new deck
-project onto a subset of old configurations; the fiber over *every*
-old configuration, given an exhibit, is just the product of the alternative
-lists. The weight of each new configuration factors over the same wiring.
--/
-
-/-- A single alternative. -/
 structure Alt (d : L.Desc) where
   W : Window b d.k
   subs : d.W.Subs W
@@ -504,13 +446,10 @@ def terminal (r : C.R) := (C.win r.1).terminal r.2
 
 abbrev sock := Zipper.sock C.win C.edge
 
-/-- Input expansion of a multiset of tags. -/
 def before (p : Multiset C.Tag) := flat (p.map Sigma.fst)
 
-/-- Output expansion. -/
 def after (p : Multiset C.Tag) := p.bind (Zipper.rows C.win)
 
-/-- Repackaging map (inverse of `after` on balanced records). -/
 abbrev pack := Zipper.pack C.win
 
 theorem bal_after (p : Multiset C.Tag) :
@@ -534,8 +473,6 @@ theorem after_pack {m : Multiset C.R} (h : Bal C.sock m) :
     C.after (C.pack m) = m :=
   Zipper.flat_pack _ _ h
 
-/-- Soundness after expansion, reduced to the case where the input
-expansion is already known valid. -/
 private theorem sound_valid {V : Type} [Finite V] {G : Map V} {g : V → C.R}
     (hm : G.Match (onPorts C.sock g))
     {I : Type} [Fintype I] (f : I → C.Tag)
@@ -581,7 +518,6 @@ theorem sound {V : Type} [Finite V] (hne : Nonempty V) (G : Map V) (g : V → C.
   exact C.sound_valid hm f hp hv
 
 open Classical in
-/-- The expanded deck. A record is a vertex of a tagged window. -/
 def output : Deck b E where
   R := C.R
   terminal := C.terminal
@@ -604,7 +540,6 @@ theorem valid_after (p : Multiset C.Tag) :
   refine hout.trans (Iff.trans ?_ hin.symm)
   exact and_congr (C.bal_after p) (he ▸ Iff.rfl)
 
-/-- Send a new configuration to the old. -/
 def back (u : C.output.Cfg x) : L.Cfg x :=
   ⟨C.before (C.pack u.rows), (C.valid_after _).mp ((C.after_pack u.valid.bal).symm ▸ u.valid)⟩
 
@@ -622,7 +557,6 @@ theorem before_tags (j : C.Choices P) : C.before (C.tags P j) = c.rows := by
   rw [before, tags, Multiset.map_tab]
   exact P.rows
 
-/-- Expand an exhibit with a tuple of choices. -/
 def expand (j : C.Choices P) : C.output.Cfg x :=
   ⟨C.after (C.tags P j), by
     rw [C.valid_after, C.before_tags]
@@ -656,7 +590,6 @@ theorem injective : Injective (C.expand P) := by
     Multiset.tab_ext P.inj (p := Sigma.fst) (fun _ => rfl) (fun _ => rfl) he
   exact funext fun i => eq_of_heq (Sigma.mk.inj (congrFun ht i)).2
 
-/-- No overcount, no undercount. -/
 def equiv : C.Choices P ≃ {u // C.back u = c} :=
   Equiv.ofBijective (fun j => ⟨C.expand P j,C.back_expand P j⟩) ⟨
     fun _ _ h => C.injective P (congrArg Subtype.val h),
@@ -665,8 +598,6 @@ def equiv : C.Choices P ≃ {u // C.back u = c} :=
 theorem equiv_apply (j : C.Choices P) : (C.equiv P j).1 = C.expand P j := rfl
 
 end
-
-/-! ### Accounting identities -/
 
 theorem charge_cases (t : C.Tag) (v : (C.win t).V) :
     C.output.charge ⟨t,v⟩ = C.charge t.1 t.2 ∨ C.output.charge ⟨t,v⟩ = 0 := by
@@ -683,7 +614,6 @@ theorem cost_tag (t : C.Tag) :
   rw [Fintype.sum_eq_single Classical.ofNonempty]
   · rw [ite_eq_left rfl]
   · exact fun _ h => ite_eq_right h
-
 
 variable {c : L.Cfg x} (P : L.Exhibit c)
 

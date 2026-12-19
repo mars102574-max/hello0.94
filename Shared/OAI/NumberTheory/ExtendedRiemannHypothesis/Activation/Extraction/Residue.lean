@@ -9,19 +9,12 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.TapPL
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.FrobRead.MaskPrice
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Dominance
 
-/-!
-# Residue extraction costs
-
-Combine reads at a collection of masks and use Frobenius after reduction.
--/
-
 open OAI.NumberTheory.Transcendence.Tensor Filter
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction
 
 variable {R L α K : Type} [CommRing R] [Finite α] [Field K]
 
-/-- Specialization decreases mask price. -/
 public lemma IsReduction.maskPrice [Mask.Law] [Finite L] [Nonempty L]
     {P : Pricing R K} {k : Type} [Field k]
     {ρ : R →+* k} {J : ColdPrice k} (h : IsReduction P ρ J)
@@ -33,8 +26,6 @@ public lemma IsReduction.maskPrice [Mask.Law] [Finite L] [Nonempty L]
   rwa [Pricing.press_maskBose _ ht V hM, P.press_maskBose ht V hM,
     EReal.coe_le_coe_iff, add_le_add_iff_right] at h'
 
-/-- Mask profiles at a label signal cover all sufficiently large
-horizontal momenta up to contraction by a power. -/
 @[expose] public def Reach {R L α : Type} (q : ℕ) (v : ℝ)
     (M : α → Mask) (x : α → L → R) (z : L → R) : Prop :=
   ∀ᶠ s : ℝ in atTop, ∃ (n : ℕ) (i : α), x i = z ∧
@@ -63,7 +54,6 @@ private lemma reach_read (h : Reach q v M x z) (hv : 0 < v)
     simp [div_eq_inv_mul]
   · simpa only [i.property] using V.read_maskBose M (fun j => ρ ∘ x j) i
 
-/-- Residue copy at cost inverse in the scale. -/
 public lemma Reach.copy [Mask.Law] [Finite L] [Nonempty L] [Fact q.Prime]
     (h : Reach q v M x z) (hv : 0 < v)
     (ρ : R →+* ZMod q) (J : ColdPrice (ZMod q))

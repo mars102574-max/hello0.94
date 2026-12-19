@@ -1,7 +1,6 @@
 import Opt.MidRange1e8.SieveSound
 import Psi094.Billion.Narrow
 
-/-! Reuse the walk invariants from Opt.MidRange1e8.SieveSound with shortExp. -/
 namespace Psi094.Billion
 
 open Buthe ArithmeticFunction
@@ -110,9 +109,6 @@ private theorem psi_Ioc_split {B B' : ℕ} (hBB' : B ≤ B') :
   rw [← Finset.sum_sdiff (Finset.Ioc_subset_Ioc_right hBB'), add_comm]
   congr 1; refine Finset.sum_congr ?_ (fun _ _ => rfl); ext m; simp only [Finset.mem_sdiff, Finset.mem_Ioc]; omega
 
-/-- Chunk-local invariant at position `B ∈ [startB, endB]`:
-    tracks `(psiLo, psiHi, lgLo, lgHi)` at `effB = max INIT_LIM_1E8 B`, remaining higher
-    prime powers in `(effB, endB]`, and `PsiBoundOn (max CHECK_FROM_1E8 startB) (max CHECK_FROM_1E8 effB)`. -/
 def ShortInv (startB endB B : ℕ) (st : WalkState) : Prop :=
   st.ok = true →
     let effB := max INIT_LIM_1E8 B
@@ -431,12 +427,6 @@ private theorem runShort_sound {oddPrimes : List ℕ} {startB endB : ℕ}
       (hStartLe.trans (Nat.mul_le_mul_right SEG_W_1E8 (by omega))) (by rw [hidx]; exact hLe) h1
     rwa [hidx] at h2
 
-/-- **Master Chunked Soundness Theorem (`checkShort_sound`)**:
-    Given verified input state at `effStart = max INIT_LIM_1E8 (startSeg * SEG_W_1E8)`,
-    verified chunk primes `OddPrimesGood endB oddPrimes`, and verified chunk higher prime powers
-    `PPValidRange effStart endB ppIn`, a single `decide +kernel` call `checkShort ... = true`
-    certifies the output state at `endB = (startSeg + numSegs) * SEG_W_1E8` AND unconditionally proves
-    `Buthe.PsiBoundOn (max CHECK_FROM_1E8 (startSeg * SEG_W_1E8)) (max CHECK_FROM_1E8 endB)`! -/
 theorem checkShort_sound
     {oddPrimes : List ℕ} {startSeg numSegs : ℕ}
     {psiLoIn psiHiIn lgLoIn lgHiIn psiLoOut psiHiOut lgLoOut lgHiOut : ℕ}
@@ -474,7 +464,6 @@ theorem checkShort_sound
     dsimp only at hFinal
     rw [max_eq_right hEndGeInit] at hFinal
     exact ⟨hFinal.1, hFinal.2.2⟩
-
 
 #print axioms checkShort_sound
 end Psi094.Billion

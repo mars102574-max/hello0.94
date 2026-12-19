@@ -28,11 +28,8 @@ def Cut.eval [Fintype R] (f : Cut X Y R) (q : Quad X Y) : ℂ :=
 def Works [Fintype R] [Fintype R'] (f : Cut X Y R) (g : Cut X Y R') :=
   tmul (W X) (W Y) = f.eval + g.eval ∘ rev
 
-/-! ## The shifted decomposition -/
-
 open OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Fermion
 
-/-- Predicate on dimension rates and scale, with all the types existential. -/
 def CutSizes (x y r r' : ℝ) (n : ℕ) :=
   ∃ (X Y R R' : Type) (_ : Fintype X) (_ : Fintype Y) (_ : Fintype R) (_ : Fintype R')
     (f : Cut X Y R) (g : Cut X Y R'),
@@ -83,9 +80,6 @@ theorem Works.sub {X' : Type} [Fintype R] [Fintype R'] {f : Cut X Y R} {g : Cut 
   rw [tmul_apply, he]
   exact congrFun h ((i a, i b), q)
 
-/-- A very unbalanced crossing. With prescribed first wire X, we can
-shift the cut sizes by any rate c with arbitrarily small error, relative
-to the size of the (large) auxiliary wire Y. -/
 theorem unbalanced (X : Type) [Fintype X] (c : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in atTop,
       ∃ (Y R R' : Type) (_ : Fintype Y) (_ : Fintype R) (_ : Fintype R')
@@ -127,8 +121,6 @@ theorem unbalanced (X : Type) [Fintype X] (c : ℝ) {ε : ℝ} (hε : 0 < ε) :
   · rw [hY,hR, ← add_mul]; exact mul_le_mul_of_nonneg_right hrn.le (by positivity)
   · rw [hY,hR', ← add_mul]; exact mul_le_mul_of_nonneg_right hr'n.le (by positivity)
 
-/-! ## A charge calculus (compare TP) -/
-
 theorem w_ne (X : Type) [Nonempty X] : W X ≠ 0 := by
   intro h
   let x : X := Classical.ofNonempty
@@ -152,7 +144,6 @@ variable {L : Layout S X} {T : X → ℂ} {M : Layout S Y} {U : Y → ℂ} {p q 
 
 theorem bound (L : Layout S X) (T : X → ℂ) : P.Charge L T (P.val L T) := fun _ => le_rfl
 
-/-- Pick a valuable summand. -/
 theorem winner (L : Layout S X) {T' : X → ℂ} (h : T + T' ≠ 0) :
     (T ≠ 0 ∧ P.val L (T+T') ≤ P.val L T + P.penalty) ∨
     (T' ≠ 0 ∧ P.val L (T+T') ≤ P.val L T' + P.penalty) := by
@@ -204,7 +195,6 @@ theorem Charge.add {T' : X → ℂ} (h : P.Charge L T p) (k : P.Charge L T' q) :
 
 variable (P)
 
-/-- Reindexing. Returns nonvanishing too. -/
 theorem equiv [Finite Y] {e : Y ≃ X} (he : M.Local L e) (hne : T ≠ 0)
     (h : ∀ y, U y = T (e y)) :
     U ≠ 0 ∧ P.val M U = P.val L T := by
@@ -224,7 +214,6 @@ theorem at_charge {a : S} (h : L.At a T) : P.Charge L T 0 := by
 
 variable {P}
 
-/-- Send an argument. -/
 theorem Charge.send [Fintype Y] [Nonempty Y] {a b : S} {T : X × Y → ℂ}
     (h : P.Charge (L.prod (.atom b Y)) T p) {f : X → Y} (hf : L.At a f) :
     P.Charge L (fun x => T (x,f x)) (p + P.d a b * bits Y) := by
@@ -344,36 +333,10 @@ theorem crossing (x y z w : S) (t u δ : ℝ)
   · ring
   · unfold cost; ring_nf
 
-/-! ## Splitting a moving leg
-
-We now aim at joint convexity. Given a tensor with two movable legs,
-we use the unbalanced decomposition to split the first one, relative
-to a chosen pair of sites a,b. Specifically, we view that leg as
-attached to an output leg by an identity wire, take a power, add a large
-auxiliary wire between a and b, and apply the decomposition to this
-pair of wires.
-
-A summand has high price (for any chosen target placement). Each
-summand has upper bounds when placing the output along [a,b]. After
-accounting for auxiliary wire cost:
-
-* It costs no more than the parent at the same position, since the
-  replacement can be done right there.
-* The plus summand costs at most the parent's cost with first leg at
-  b, plus cut size excess (over the auxiliary wire size) times distance
-  from b. Indeed the cut separates output (and auxiliary a) from input
-  (and auxiliary b). The other summand satisfies the bound with a,b
-  reversed.
-
-Thus we get a new landscape of two-leg placement costs with **one**
-of two shifted bounds. We allow affine rescaling throughout.
--/
-
 variable {Z I : Type}
 abbrev placed (X Z : Type) (L : Layout S I) (x y : S) :=
   (Layout.atom x X).prod ((Layout.atom y Z).prod L)
 
-/-- f is an affine rescaling of a two-leg cost. -/
 def Landscape (f : S → S → ℝ) : Prop :=
   ∃ (X Z I : Type) (_ : Fintype X) (_ : Fintype Z) (_ : Fintype I)
     (L : Layout S I) (T : X × Z × I → ℂ) (k b : ℝ),
@@ -412,8 +375,6 @@ theorem Landscape.swap [Nonempty S] (h : P.Landscape f) :
 
 variable (P)
 
-/-- Bounds for the new cost g, comparing back to f.
-c is the shift, including error. -/
 def PullTo (a b : S) (f g : S → S → ℝ) (c : ℝ) : Prop :=
   ∀ {x : S} {t : ℝ}, t ∈ Set.Icc (0:ℝ) 1 → Between P.d a b x t → ∀ y,
     g x y ≤ f x y ∧ g x y ≤ f b y + (1-t)*c
@@ -428,9 +389,6 @@ theorem null_pull (h : P.Landscape f) {a b : S} (he : P.d a b = 0) {c : ℝ} (hc
   unfold placed at h
   rwa [h,h,hx.2,he,mul_zero,zero_mul,add_zero, add_le_add_iff_right, mul_le_mul_iff_right₀ hk] at hv
 
-/-- Sufficient estimates for a new landscape. Here we take the centers
-at the old (input-leg) and new (output-leg) positions. We can set
-the old position arbitrarily. -/
 theorem pull_of_routes {a b : S} {g : S → S → ℝ} {k u v c : ℝ}
     (hk : 0 < k) (hv : (v-u)*P.d a b ≤ k*c)
     (hr : ∀ x y z, k * g x y + P.d a b * u ≤
@@ -447,7 +405,6 @@ theorem pull_of_routes {a b : S} {g : S → S → ℝ} {k u v c : ℝ}
     apply le_of_mul_le_mul_left _ hk
     linarith only [h, mul_le_mul_of_nonneg_left hv (sub_nonneg.mpr ht.2)]
 
-/-- Goal of splitting, with chosen target placement x,y. -/
 def SplitGoal (f : S → S → ℝ) (a b x y : S) (c ε : ℝ) : Prop :=
   ∃ g, P.Landscape g ∧ f x y ≤ g x y + ε ∧
     (P.PullTo a b f g (c+ε) ∨ P.PullTo b a f g (-c+ε))
@@ -456,8 +413,6 @@ section Split
 
 variable [Fintype X]
 
-/-- Tensor term after inserting four-point tensor V into the first leg.
-The exposed pair of auxiliary legs is appended to I. -/
 def insertCut (T : X × Z × I → ℂ) (V : Quad X Y → ℂ)
     (w : X × Z × I × (Y × Y)) :=
   ∑ j, T (j,w.2.1,w.2.2.1) * V ((w.1,j),w.2.2.2)
@@ -573,7 +528,6 @@ theorem Landscape.split (hf : P.Landscape f) (a b x y : S) (c : ℝ)
   obtain ⟨n,hn,hpen,Y,R,R',_,_,_,_,_,_,F,G,hw,hp,hm⟩ := (eventually_gt_atTop (0:ℕ)).and
     ((tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (P.penalty/(k*ε)))).and
       (unbalanced X (s*c) (mul_pos hs hε))) |>.exists
-  -- Power landscape
   let e : ((Fin n → X) × (Fin n → Z) × (Fin n → I)) ≃ (Fin n → X × Z × I) :=
     ⟨fun w i => (w.1 i,w.2.1 i,w.2.2 i),
      fun w => (fun i => (w i).1, fun i => (w i).2.1, fun i => (w i).2.2),
@@ -599,18 +553,6 @@ theorem Landscape.split (hf : P.Landscape f) (a b x y : S) (c : ℝ)
     ring
   · rw [mul_assoc]
     exact (div_le_iff₀ (mul_pos hk hε)).mp hpen
-
-/-! ## Coupling two moves
-
-First split to interpolate one leg by balancing both outcomes at the
-usual interpolated value. Then we start with the bound obtained by
-independent moves and bootstrap it to synchronized moves. This avoids
-compactness/exposure arguments about low-discrepancy tensors. In fact
-any universal coupling bound bootstraps to one with both off-diagonal
-masses halved: apply the bound to the landscape from another split. One
-of the off-diagonal outcomes can be charged to a diagonal one (plus the
-shift), and we can set the shift to equalize.
--/
 
 open Set
 

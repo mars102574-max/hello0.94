@@ -1,9 +1,6 @@
 import Psi094.RS.Jet
 import Zeta.RiemannSiegel.Linear
 
-/-! Both quarters give the same regularized product. The dense-set
-argument proves the identity at the two removable singularities as
-well, before differentiating the identity three times. -/
 namespace Psi094.RS
 open Real Zeta.RiemannSiegel
 noncomputable section
@@ -74,4 +71,3 @@ theorem locate {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) :
 #print axioms locate
 end
 end Psi094.RS
-

@@ -2,8 +2,6 @@ import Direct300.Kernel.Dirichlet
 import Buthe.StageTwo.EMTail
 import Buthe.StageTwo.HighEndpoint
 
-/-! Independent enclosure for a point where the first-order Riemann–Siegel
-remainder does not certify a sign. All 48 Bernoulli terms are checked. -/
 namespace Direct300.Kernel
 open Native Enclosure Buthe.StageTwo.HighEndpoint
 set_option autoImplicit false

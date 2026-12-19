@@ -2,13 +2,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorDecision
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorBlock
 
-/-!
-# Local certificate for a separator round
-
-We instantiate the block-aggregate compiler for the bounded-arity decision
-rule.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
@@ -18,7 +11,6 @@ open Function Finset
 
 variable {M : ℕ}
 
-/-- Next key, volume, degree and quantiles. -/
 abbrev Header (M : ℕ) := Fin M × Fin (M+1) × Fin (4*M+1) × (Trial → Fin M)
 
 def volOf (a : Header M) : ℕ := a.2.1.val
@@ -26,11 +18,8 @@ def degOf (a : Header M) : ℕ := a.2.2.1.val
 def targetsOf (a : Header M) := a.2.2.2
 def loadOf (Q : ℕ) (a : Header M) := Q * degOf a + volOf a
 
-/-- None: degree. Others respectively: strictly below the quantile; equal;
-equal and eligible. -/
 abbrev DartStat := Option (Trial ⊕ Trial ⊕ Trial)
 
-/-- None: volume. -/
 abbrev Stat := Option DartStat
 
 abbrev less (k : Trial) : DartStat := some (.inl k)
@@ -152,8 +141,6 @@ theorem solved {n : V → Fin M} (hn : Injective n) :
   rintro b ⟨v, d, t, r⟩
   exact funext fun i => Prod.ext (congrFun (uniq _ r) i)
     (Prod.ext (Fin.ext (v i)) (Prod.ext (Fin.ext (d i)) (t i)))
-
-/-! ## Local certificate -/
 
 abbrev sums (M : ℕ) := Parent.sumScheme M 4
 abbrev Label (M : ℕ) := Block.Label (sums M) (Header M) Stat

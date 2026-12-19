@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Defs
 
-/-!
-# Elementary tap rules
-
-Functoriality of taps under embeddings, coefficient maps and label pullbacks,
-and elementary closure properties.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -21,13 +14,10 @@ variable {R S L L' X Y Z : Type} [CommRing R] [CommRing S]
   {T : Bose R L X} {U : Bose R L Y}
   {x y : Signal R L X} {a : Pair} {f g : PL}
 
-/-! ## Functoriality -/
-
 section transport
 
 variable {V : Bose S L' Y}
 
-/-- Transport tap derivations when primitive taps can be transported. -/
 lemma Taps.transport (hx : T.Taps x a) (F : Signal R L X →+* Signal S L' Y)
     (ht : ∀ i, V.Taps (F (T.tap i)) (T.loc i))
     (hr : ∀ x, V.Taps (F (Signal.var x)) (T.row x))
@@ -94,8 +84,6 @@ lemma Read.comap (hx : T.Read x f) (c : L' → L) :
     (T.comap c).Read (Signal.comap c x) f :=
   hx.transport (Signal.comap c).toAddMonoidHom fun h => h.comap c
 
-/-! ## Embeddings -/
-
 lemma embeds_id {T' : Bose R L X}
     (hl : T.label.center ≤ T'.label.center) (hr : T'.row = T.row)
     (ht : ∀ i, T'.Taps (T.tap i) (T.loc i)) :
@@ -158,8 +146,6 @@ lemma Embeds.addTaps {J : Type} [Finite J] {b : J → Pair} {z : J → Signal R 
 lemma embeds_setLabel {V : View Plane L} (h : T.label.center ≤ V.center) :
     T.Embeds (T.setLabel V) id :=
   embeds_id h rfl fun i => Taps.tap (T := T.setLabel V) i
-
-/-! ## Linear operations -/
 
 lemma Taps.center (z : L → R) : T.Taps (Signal.C z) 0 :=
   .has fun _ _ hr => congrArg z (hr.2 rfl)

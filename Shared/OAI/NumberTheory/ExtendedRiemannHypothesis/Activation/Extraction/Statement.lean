@@ -6,25 +6,11 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensor.Defs
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sample
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.Gain
 
-/-!
-# Extraction interface
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction
 open NumberField OAI.NumberTheory.Transcendence.Tensor
 
-/-- Recover low residues and exact outputs from sensors, in the sense of
-a bound on the digit-characteristic price of the tensor with all the copies.
-
-Uniformity: the large-`m` bound depends on field, log-width and site
-constants and tolerance, not number of lanes, labels, lows, or the
-auxiliary prime. Efficiency of the sensors is a separate matter.
-
-Both primes are assumed to come with an appropriate residue price.
-No Galois or splitting assumptions are used here. `z` can represent e.g.
-the tuple of *already conjugated* outputs. -/
 class Law : Prop where
   extract (K : Type) [Field K] [NumberField K]
     (w C ε : ℝ) (hw : 0 ≤ w) (hC : 0 ≤ C) (hε : 0 < ε) :

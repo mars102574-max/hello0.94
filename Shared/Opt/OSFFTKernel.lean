@@ -1,31 +1,6 @@
 import Init
 
-/-! # Pure-`Init` Pure-`Nat` 1-Mul Complex Kronecker OS-FFT MegaLeaf Kernel (v3)
-
-Zero Mathlib imports! Every hot loop is 100% **pure `Nat`** (direct C++ GMP kernel primitives
-`Nat.add`/`Nat.sub`/`Nat.mul`/`Nat.div`/`Nat.shiftLeft`/`Nat.shiftRight`/`Nat.land`/`Nat.ble`,
-ZERO `Int` constructor boxing in inner loops, ZERO `WellFounded.fix`, ZERO `let (a, b) :=`,
-ZERO `List.map`/`List.zipWith` passes!).
-
-## Core Speed Breakthroughs (v3)
-1. **Unboxed 63-bit Biased `N48` Arithmetic (`B48 = 2^60`, `Q48 = 2^48`)**:
-   Every real/imag amplitude in `[-4096, +4096]` is represented as an unboxed 61-bit `Nat` (`x + 2^60`).
-   Measured `5×`–`16×` faster than `Int` in Lean 4.36's C++ kernel!
-2. **1-Mul 264-Bit Complex Kronecker-Bluestein (`Q30`, `SUB = 88`, `SLOT = 264`)**:
-   Packs `(aRe + aIm * 2^88)` and `(cRe + cIm * 2^88)` into `264`-bit slots so **ONE** GMP `Nat.mul`
-   (`0.10 s` at full $10^{19}$ scale `16,384 × 49,151`!) computes `RR`, `RI+IR`, and `II` simultaneously!
-3. **Fused 64-Slot Chunk Packing Inside Sieve+Bin & Chirp**:
-   Generates `preChirp[k]` on the fly inside `sieveAndBin`, packs `64`-slot chunks directly into `Nat`,
-   eliminating ALL `16,384`- and `49,151`-element intermediate lists!
-4. **1-Pass `groupChunks64` + Bottom-Up `IdxTree` + Fused Multi-Order `extAndCheck`**:
-   Builds the extraction tree in `O(S)` (`~0.15 s` vs `5.4 s` `splitLt`), then walks `IdxTree` **ONCE**
-   across all `R` orders, decoding and sign-checking inside each `64`-slot leaf with ZERO intermediate lists!
-5. **Pure-`Nat` `cosSinPos48` (64-entry depth-6 tree, floor-reduced `r ≥ 0`) + Pure-`Nat` `evalThetaFast96`**.
--/
-
 namespace Buthe.StageTwo.Opt.OSKernel
-
-/-! ### 1. Compatibility Types (`F80`, `ThetaAnchor80`, `OSWindowCert`) -/
 
 abbrev BITS80 : Nat := 80
 abbrev Q80 : Nat := 2 ^ 80
@@ -66,33 +41,29 @@ structure OSWindowCert where
   initNeg : Bool
   deriving Repr
 
-/-! ### 2. Pure-`Nat` Biased `N48` Arithmetic (`B48 = 2^60`, `Q48 = 2^48`) & Constants -/
+abbrev B48 : Nat := 1152921504606846976
+abbrev B48_2 : Nat := 2305843009213693952
+abbrev B48_SQ : Nat := 1329227995784915872903807060280344576
+abbrev B48_Q48 : Nat := 324518553658426726783156020576256
+abbrev B48_SQ_PLUS_Q : Nat := 1329552514338574299630590216300920832
+abbrev Q48 : Nat := 281474976710656
+abbrev B48_ONE : Nat := 1153202979583557632
+abbrev B48_Q30_ZERO : Nat := 4398046511104
 
-abbrev B48 : Nat := 1152921504606846976          -- `2^60` (unboxed 61-bit small Nat!)
-abbrev B48_2 : Nat := 2305843009213693952        -- `2 * 2^60`
-abbrev B48_SQ : Nat := 1329227995784915872903807060280344576  -- `2^120`
-abbrev B48_Q48 : Nat := 324518553658426726783156020576256     -- `2^108 = B48 * 2^48`
-abbrev B48_SQ_PLUS_Q : Nat := 1329552514338574299630590216300920832  -- `2^120 + 2^108`
-abbrev Q48 : Nat := 281474976710656              -- `2^48`
-abbrev B48_ONE : Nat := 1153202979583557632      -- `B48 + Q48`
-abbrev B48_Q30_ZERO : Nat := 4398046511104       -- `B48 >>> 18 = 2^42`
-
--- 1-Mul 264-bit Complex Kronecker constants (`Q30`, `SUB = 88`, `SLOT = 264`):
 abbrev KRON_SUB : Nat := 88
 abbrev KRON_SLOT : Nat := 264
-abbrev KRON_MASK88 : Nat := 309485009821345068724781055        -- `2^88 - 1`
-abbrev KRON_MASK264 : Nat := 29642774844752946028434172162224104410437116074403984394101141506025761187823615 -- `2^264 - 1`
-abbrev KRON_BA : Nat := 68719476736              -- `2^36 = 64 * 2^30`
-abbrev KRON_BA2 : Nat := 137438953472            -- `2 * 2^36`
-abbrev KRON_LO_A : Nat := 4329327034368          -- `2^42 - 2^36`
-abbrev KRON_HI_A : Nat := 4466765987840          -- `2^42 + 2^36`
-abbrev KRON_BC : Nat := 2147483648               -- `2^31 = 2 * 2^30`
-abbrev KRON_BC2 : Nat := 4294967296              -- `2 * 2^31`
-abbrev KRON_LO_C : Nat := 4395899027456          -- `2^42 - 2^31`
-abbrev KRON_HI_C : Nat := 4400193994752          -- `2^42 + 2^31`
-abbrev B48_Q60 : Nat := 4722366482869645213696   -- `B48 <<< 12 = 2^72`
+abbrev KRON_MASK88 : Nat := 309485009821345068724781055
+abbrev KRON_MASK264 : Nat := 29642774844752946028434172162224104410437116074403984394101141506025761187823615
+abbrev KRON_BA : Nat := 68719476736
+abbrev KRON_BA2 : Nat := 137438953472
+abbrev KRON_LO_A : Nat := 4329327034368
+abbrev KRON_HI_A : Nat := 4466765987840
+abbrev KRON_BC : Nat := 2147483648
+abbrev KRON_BC2 : Nat := 4294967296
+abbrev KRON_LO_C : Nat := 4395899027456
+abbrev KRON_HI_C : Nat := 4400193994752
+abbrev B48_Q60 : Nat := 4722366482869645213696
 
--- Exact `Q96` unsigned constants
 def halfPi96N : Nat := 124451306656115542615260972311
 def pi96N : Nat := 248902613312231085230521944622
 def twoPi96N : Nat := 497805226624462170461043889244
@@ -117,7 +88,6 @@ def log23_96 : Nat := 248419445302170508208679951947
 def log29_96 : Nat := 266784661251772981523965533707
 def log31_96 : Nat := 272068496308853448385427162894
 
--- Pure-`Nat` biased `N48` ops (direct C++ GMP kernel primitives, ZERO typeclasses!):
 @[inline] def n48Add (x y : Nat) : Nat := Nat.sub (Nat.add x y) B48
 @[inline] def n48Sub (x y : Nat) : Nat := Nat.sub (Nat.add x B48) y
 @[inline] def n48Neg (x : Nat) : Nat := Nat.sub B48_2 x
@@ -127,7 +97,6 @@ def log31_96 : Nat := 272068496308853448385427162894
     (Nat.sub (Nat.add (Nat.mul x y) B48_SQ_PLUS_Q)
              (Nat.shiftLeft (Nat.add x y) 60)) 48
 
-/-- Unboxed pure-`Nat` biased `Q48` complex number (`re, im ∈ [0, 2^61)`). -/
 structure CN48 where
   re : Nat
   im : Nat
@@ -136,14 +105,12 @@ structure CN48 where
 @[inline] def CN48.zero : CN48 := ⟨B48, B48⟩
 @[inline] def CN48.one : CN48 := ⟨B48_ONE, B48⟩
 
-/-- Pure-`Nat` Karatsuba complex multiply (3 GMP `Nat.mul`s, ZERO `Int`!). -/
 @[inline] def CN48.mul (a b : CN48) : CN48 :=
   let p1 := n48Mul a.re b.re
   let p2 := n48Mul a.im b.im
   let p3 := n48Mul (n48Add a.re a.im) (n48Add b.re b.im)
   ⟨n48Sub p1 p2, n48Sub (n48Sub p3 p1) p2⟩
 
-/-- Depth-6 low-bit-first binary tree storing `(cos(j π/128), sin(j π/128))` as unsigned `Nat` in `Q48`. -/
 inductive CSTree where
   | leaf (c s : Nat)
   | node (l r : CSTree)
@@ -202,13 +169,9 @@ def cosSinTable64 : CSTree :=
   | .node l r, idx =>
     if Nat.beq (Nat.land idx 1) 0 then l.get (Nat.shiftRight idx 1) else r.get (Nat.shiftRight idx 1)
 
-/-- 100% pure-`Nat` `cosSin` returning biased `CN48` for ANY non-negative `x96 : Nat`!
-    Uses floor mod `π/128` (`0 ≤ r < π/128 ≈ 0.02454`): ZERO `Int`, ZERO sign branches!
-    Error `≤ 128 / 2^48 ≈ 4.5 × 10^{-13}`! -/
 def cosSinPos48 (x96 : Nat) : CN48 :=
   let q := Nat.shiftRight (Nat.mul x96 invStepPi128_96N) 192
   let qStep := Nat.mul q stepPi128_96N
-  -- Guard `q` if `invStepPi128_96N` ever rounded `q` up by 1 (happens `< 10^{-25}` of the time)
   let qAdj := if Nat.ble qStep x96 then q else Nat.sub q 1
   let r96 := Nat.sub x96 (Nat.mul qAdj stepPi128_96N)
   let r48 := Nat.shiftRight r96 48
@@ -221,7 +184,6 @@ def cosSinPos48 (x96 : Nat) : CN48 :=
   let m256 := Nat.land qAdj 255
   let quad := Nat.shiftRight m256 6
   let tab := cosSinTable64.get (Nat.land m256 63)
-  -- `re = (ct*c0 - st*s0) >>> 48` biased by `B48`, `im = (st*c0 + ct*s0) >>> 48` biased by `B48`
   let rePos := Nat.shiftRight (Nat.sub (Nat.add (Nat.mul tab.re c0) B48_Q48) (Nat.mul tab.im s0)) 48
   let imPos := Nat.add B48 (Nat.shiftRight (Nat.add (Nat.mul tab.im c0) (Nat.mul tab.re s0)) 48)
   match quad with
@@ -237,12 +199,9 @@ def cosSinPos48 (x96 : Nat) : CN48 :=
 @[inline] def cosSinSigned48 (neg : Bool) (x96 : Nat) : CN48 :=
   if neg then cosSinNeg48 x96 else cosSinPos48 x96
 
-/-- Scale biased `CN48` by unsigned `invSq48 ∈ [0, Q48]` (for `n^{-1/2 - i t_c}`)! -/
 @[inline] def scaleCN48 (cs : CN48) (invSq48 : Nat) : CN48 :=
   let sB := Nat.add B48 invSq48
   ⟨n48Mul cs.re sB, n48Mul cs.im sB⟩
-
-/-! ### 3. Pure-`Nat` `log1pInv96`, `log1p96`, and `arctan96` -/
 
 def log1pInv96Aux (m : Nat) : Nat → Nat → Nat → Nat → Nat
   | 0, _, _, acc => acc
@@ -260,7 +219,6 @@ def log1pInv96 (m : Nat) : Nat :=
     else 20
   log1pInv96Aux m steps 1 (Nat.shiftLeft 1 96) 0
 
-/-- Compute `|log(1 + x)|` for `x ≥ 0` (`neg = false`: alternating) or `|log(1 - x)|` (`neg = true`: all positive!). -/
 def log1pPosAux (x : Nat) : Nat → Nat → Nat → Nat → Nat
   | 0, _, _, acc => acc
   | rem + 1, k, p, acc =>
@@ -274,15 +232,12 @@ def log1mPosAux (x : Nat) : Nat → Nat → Nat → Nat → Nat
     let term := Nat.div p k
     log1mPosAux x rem (Nat.add k 1) (Nat.shiftRight (Nat.mul p x) 96) (Nat.add acc term)
 
-/-- Returns `(isNeg, mag96)` approximating `log(1 ± x96 / 2^96)` in pure `Nat`! -/
 def log1pSigned96 (xNeg : Bool) (x96 : Nat) : Bool × Nat :=
   if Nat.ble x96 (Nat.shiftLeft 1 72) then
-    -- `x ≤ 2^{-24}` (ALL `T ≥ 10^9`, incl. `3.15e10`!): `x^3/3 < 2^{-73}` -> 2-term exact!
     let halfX2 := Nat.shiftRight (Nat.mul x96 x96) 97
     if xNeg then (true, Nat.add x96 halfX2)
     else (false, Nat.sub x96 halfX2)
   else if Nat.ble x96 (Nat.shiftLeft 1 82) then
-    -- `x ≤ 2^{-14}` (ALL `T ≥ 10^6`!): `x^4/4 < 2^{-58}` -> 3-term exact!
     let x2 := Nat.shiftRight (Nat.mul x96 x96) 96
     let x3 := Nat.shiftRight (Nat.mul x2 x96) 96
     if xNeg then
@@ -290,7 +245,6 @@ def log1pSigned96 (xNeg : Bool) (x96 : Nat) : Bool × Nat :=
     else
       (false, Nat.add (Nat.sub x96 (Nat.shiftRight x2 1)) (Nat.div x3 3))
   else if Nat.ble x96 (Nat.shiftLeft 1 87) then
-    -- `x ≤ 2^{-9}` (ALL `T ≥ 40,000`!): `x^6/6 < 2^{-56}` -> 5-term unrolled!
     let x2 := Nat.shiftRight (Nat.mul x96 x96) 96
     let x3 := Nat.shiftRight (Nat.mul x2 x96) 96
     let x4 := Nat.shiftRight (Nat.mul x2 x2) 96
@@ -323,8 +277,6 @@ def arctan96Once (x96 : Nat) : Nat :=
     else 24
   arctan96Aux x2 steps 0 x96 0
 
-/-! ### 4. Bottom-Up `packChunks` & Fused 64-Slot Pure-`Nat` 1-Mul Bluestein Core -/
-
 def pairStep (sh : Nat) : List Nat → List Nat
   | [] => []
   | [a] => [a]
@@ -336,7 +288,6 @@ def packBottomUpAux : Nat → Nat → List Nat → Nat
   | 0, _, a :: _ => a
   | fuel + 1, sh, xs => packBottomUpAux fuel (Nat.add sh sh) (pairStep sh xs)
 
-/-- Pack a single `CN48` chirp entry into a `264`-bit Kronecker slot (`Q30`, `B_C = 2^31`)! -/
 @[inline] def encodeChirpSlot (z : CN48) : Option Nat :=
   let rr := Nat.shiftRight z.re 18
   let ii := Nat.shiftRight z.im 18
@@ -347,7 +298,6 @@ def packBottomUpAux : Nat → Nat → List Nat → Nat
     some (Nat.add cr (Nat.shiftLeft ci KRON_SUB))
   else none
 
-/-- Pack `blk ≤ 64` chirp steps DIRECTLY into a single `blk * 264`-bit chunk `Nat` (ZERO prefix lists!!)! -/
 def chirpChunkAux (step2 : CN48) :
     Nat → Nat → CN48 → CN48 → Nat → Option Nat
   | 0, _, _, _, chunk => some chunk
@@ -377,10 +327,6 @@ def buildConvChirpChunksAux (beta96 : Nat) (step2 : CN48) (offset : Nat) :
     | some chunk =>
       buildConvChirpChunksAux beta96 step2 offset fuel (Nat.sub total blk) (Nat.add j blk) (chunk :: chRev)
 
-/-- Compact 1-Mul Bluestein Core:
-    - `pConv`: single packed `264`-bit complex convChirp
-    - `wConv`: `onesK * pConv` — computes BOTH `wRe(m)` and `wIm(m)` at EVERY slot `m+K-1` in ONE `Nat.mul`!
-    ZERO `prefRe`/`prefIm` lists (eliminates `49,151`-step walks and `3+ GiB` RAM at `10^{19}`)! -/
 structure BluesteinCore where
   K : Nat
   M : Nat
@@ -406,8 +352,6 @@ def buildBluesteinCore (alpha96 : Nat) (K M cIdx : Nat) : Option BluesteinCore :
       let onesK := Nat.div (Nat.sub (Nat.shiftLeft 1 (Nat.mul K KRON_SLOT)) 1) KRON_MASK264
       let wConv := Nat.mul onesK pConv
       some { K, M, cIdx, beta96, step2Neg, pConv, wConv }
-
-/-! ### 5. Fused Pure-`Nat` Sieve + Centered Binning + On-the-Fly `preChirp` + 64-Slot Chunk Packing! -/
 
 structure FreqEntry where
   lg : Nat
@@ -525,7 +469,6 @@ def buildSmallPrimes (tcNum tShift : Nat) : SmallPrimes where
     let ang96 := Nat.shiftRight (Nat.mul tcNum lg) tShift
     some ⟨lg, scaleCN48 (cosSinNeg48 ang96) invSq48⟩
 
-/-- Pure-`Nat` biased `N48` accumulator for up to `8` Taylor orders (ZERO `Int`, ZERO `List`!). -/
 structure BinAcc8 where
   r0 : Nat
   i0 : Nat
@@ -573,7 +516,6 @@ def BinAcc8.zero : BinAcc8 :=
      n48Add b.r4 a4r, n48Add b.i4 a4i, n48Add b.r5 a5r, n48Add b.i5 a5i,
      n48Add b.r6 a6r, n48Add b.i6 a6i, n48Add b.r7 a7r, n48Add b.i7 a7i⟩
 
-/-- Per-order streaming chunk packer (`64` slots per chunk, tracks `sumARe, sumAIm, l1A`)! -/
 structure OrderPackState where
   curChunk : Nat
   chunksRev : List Nat
@@ -583,7 +525,6 @@ structure OrderPackState where
 
 def OrderPackState.empty : OrderPackState := ⟨0, [], 0, 0, 0⟩
 
-/-- Pre-shifted zero bin slot `B_A + (B_A <<< 88)` for instant empty-bin packing! -/
 abbrev ZERO_A_SLOT : Nat := Nat.add KRON_BA (Nat.shiftLeft KRON_BA KRON_SUB)
 
 @[inline] def OrderPackState.pushBin (st : OrderPackState) (sh : Nat) (flush : Bool)
@@ -614,7 +555,6 @@ abbrev ZERO_A_SLOT : Nat := Nat.add KRON_BA (Nat.shiftLeft KRON_BA KRON_SUB)
   if flush then ⟨0, ch :: st.chunksRev, sR, sI, st.l1A⟩
   else ⟨ch, st.chunksRev, sR, sI, st.l1A⟩
 
-/-- Packed state across ALL `R` orders + on-the-fly `preChirp` state! -/
 structure PackBundle where
   kIdx : Nat
   slotInChunk : Nat
@@ -647,7 +587,6 @@ def PackBundle.init (beta96 : Nat) : PackBundle :=
   else
     (kNext, slotNext, Nat.add pb.shInChunk KRON_SLOT, CN48.mul pb.chirpZ pb.chirpW, CN48.mul pb.chirpW step2Neg)
 
-/-- Commit a non-empty bin `b` across all `R` orders (multiplying by `pb.chirpZ` on the fly!). -/
 def PackBundle.commitBin (pb : PackBundle) (R beta96 : Nat) (step2Neg : CN48)
     (b : BinAcc8) : Option PackBundle :=
   let flush := Nat.beq pb.slotInChunk 63
@@ -683,7 +622,6 @@ def PackBundle.commitBin (pb : PackBundle) (R beta96 : Nat) (step2Neg : CN48)
         | _, _ => none
   | _, _, _, _, _, _ => none
 
-/-- Commit an empty bin (`0 * preChirp = 0` -> ZERO complex multiplies!). -/
 def PackBundle.commitZero (pb : PackBundle) (R beta96 : Nat) (step2Neg : CN48) : PackBundle :=
   let flush := Nat.beq pb.slotInChunk 63
   let sh := pb.shInChunk
@@ -712,7 +650,6 @@ def padZeroBundles (R beta96 : Nat) (step2Neg : CN48) : Nat → PackBundle → P
   | 0, pb => pb
   | rem + 1, pb => padZeroBundles R beta96 step2Neg rem (pb.commitZero R beta96 step2Neg)
 
-/-- Advance bins until `|lg - uk| ≤ maxGap`, committing finished bins directly to `PackBundle`! -/
 def advanceBinPack (du96 maxGap96 R beta96 : Nat) (step2Neg : CN48) (lg96 : Nat) :
     Nat → Nat → Bool → BinAcc8 → PackBundle → Option (Nat × Nat × Bool × BinAcc8 × PackBundle)
   | 0, uk96, nonempty, cur, pb =>
@@ -733,7 +670,6 @@ def advanceBinPack (du96 maxGap96 R beta96 : Nat) (step2Neg : CN48) (lg96 : Nat)
       let pb' := pb.commitZero R beta96 step2Neg
       advanceBinPack du96 maxGap96 R beta96 step2Neg lg96 kRem (Nat.add uk96 du96) false BinAcc8.zero pb'
 
-/-- Fused single-pass sieve (`n = 1..ν`) + binning + `preChirp` + 64-slot chunk packing! -/
 def sieveBinPackAux (tcNum tShift d halfNu R beta96 : Nat) (sp : SmallPrimes) (step2Neg : CN48)
     (du96 maxGap96 invHalfDu48 : Nat) :
     Nat → Nat → Nat → FreqTree4 → Nat → Nat → Bool → BinAcc8 → PackBundle → Option PackBundle
@@ -760,16 +696,14 @@ def sieveBinPackAux (tcNum tShift d halfNu R beta96 : Nat) (sp : SmallPrimes) (s
         sieveBinPackAux tcNum tShift d halfNu R beta96 sp step2Neg du96 maxGap96 invHalfDu48
           nRem (Nat.add n 1) e.lg t' kRem' uk96' true cur'' pb'
 
-/-- Finalize one `OrderPackState` into `(pkA, sumARe, sumAIm, l1A)` via `packBottomUpAux` on `≤ 256` chunks! -/
 def OrderPackState.finish (st : OrderPackState) (hasPartial : Bool) :
     Nat × Nat × Nat × Nat :=
   let chunks := if hasPartial then (st.curChunk :: st.chunksRev).reverse else st.chunksRev.reverse
   let pk := packBottomUpAux 16 (Nat.mul 64 KRON_SLOT) chunks
   (pk, st.sumARe, st.sumAIm, st.l1A)
 
-/-- One order's completed 1-mul Kronecker convolution product + unbias constants! -/
 structure ConvOrderProd where
-  bigProd : Nat   -- `Nat.mul pkA core.pConv`
+  bigProd : Nat
   sumARe : Nat
   sumAIm : Nat
   l1A : Nat
@@ -779,18 +713,14 @@ def finalizeOrder (K pConv : Nat) (hasPartial : Bool) (st : OrderPackState) : Co
   match st.finish hasPartial with
   | (pkA, sR, sI, l1) =>
     let big := Nat.mul pkA pConv
-    -- Unconditional `Q30` (`2^{-30}`) + 64-step chirp error bound in `Q48`:
     let err48 := Nat.add (Nat.add (Nat.mul 9 (Nat.shiftRight l1 12)) (Nat.mul (Nat.mul 2 K) (Nat.shiftLeft 1 18))) 1024
     ⟨big, sR, sI, l1, err48⟩
-
-/-! ### 6. 1-Pass `O(S)` `IdxTree` Builder (ZERO `SampleLeafItem`, ZERO `prefRe`/`prefIm`!) -/
 
 inductive IdxTree where
   | empty
   | leaf (lo : Nat) (ms : List Nat)
   | node (sh : Nat) (l r : IdxTree)
 
-/-- Single-pass `O(S + totalSlots/64)` chunk grouper directly on `sampleIdxs : List Nat`! -/
 def groupChunks64Aux (kM1 chunkIdx chunkLo numChunksLeft : Nat) (curRev : List Nat) :
     Nat → List Nat → List IdxTree → List IdxTree
   | 0, _, acc => acc.reverse
@@ -828,9 +758,6 @@ def buildSampleIdxTree (K totalSlots : Nat) (sampleIdxs : List Nat) : IdxTree :=
   let leaves := groupChunks64Aux (Nat.sub K 1) 0 0 numChunks [] fuel sampleIdxs []
   buildIdxTreeBottomUp 16 (Nat.mul 64 KRON_SLOT) leaves
 
-/-! ### 7. Pure-`Nat` Window `θ(t_c + δ)` Plan & Fused Direct Sign-Checking Inside `IdxTree` Leaves -/
-
-/-- Universal `Q96` error upper bound for `log1pSigned96 neg x96` for ALL `x96 ≤ xMax96 ≤ 2^94`! -/
 def log1pSignedErr96 (xMax96 : Nat) : Nat :=
   if Nat.ble xMax96 (Nat.shiftLeft 1 72) then
     let x2 := Nat.shiftRight (Nat.mul xMax96 xMax96) 96
@@ -920,7 +847,6 @@ def buildWindowThetaPlan (cert : OSWindowCert) : Option WindowThetaPlan :=
           let thetaErr48 := Nat.add (Nat.add (Nat.add lipErr48 t4Err48) ancErr48) logErr48
           some { tc96, uc96, invUc96, invUcShift, logUc96, tailNeg := true, tailMag96, thetaErr48 }
 
-/-- Pure-`Nat` window `θ(t_c ± δ)` in `Q96` (ZERO `Nat.div` per sample — uses normalized `invUc96`!) -/
 @[inline] def evalThetaFast96 (tp : WindowThetaPlan) (dNeg : Bool) (δMag96 : Nat) : Nat :=
   let tM96 := if dNeg then Nat.sub tp.tc96 δMag96 else Nat.add tp.tc96 δMag96
   let duMag96 := Nat.shiftRight (Nat.mul (Nat.shiftRight (Nat.add tp.tc96 tM96) 1) δMag96) 97
@@ -932,16 +858,13 @@ def buildWindowThetaPlan (cert : OSWindowCert) : Option WindowThetaPlan :=
     let subLin := Nat.shiftRight (Nat.mul (Nat.shiftRight tM96 1) onePlusLogPi96N) 96
     Nat.sub (Nat.sub mainPos subLin) tp.tailMag96
 
-/-- Exact `Ψ(p)` fallback in pure `Nat` (`B48`-biased, only called on `< 1%` of samples)!
-    Returns `none` if `p96 > 2^96` or `|cos(2πp)| ≤ 2^{-8}` so quotient error is `< 2^{-22} << 2^{-18}`. -/
 def correctionN48 (p96 : Nat) : Option Nat :=
   if Nat.blt (Nat.shiftLeft 1 96) p96 then none
   else
     let csDen := cosSinPos48 (Nat.shiftRight (Nat.mul twoPi96N p96) 96)
     let p2 := Nat.shiftRight (Nat.mul p96 p96) 96
-    -- `q = p^2 - p - 1/16` is ALWAYS negative on `p ∈ [0, 1]` (`1/16 = 1 <<< 92`)!
     let qNegMag := Nat.sub (Nat.add p96 (Nat.shiftLeft 1 92)) p2
-    let csNum := cosSinPos48 (Nat.shiftRight (Nat.mul twoPi96N qNegMag) 96) -- `cos(-x) = cos(x)`
+    let csNum := cosSinPos48 (Nat.shiftRight (Nat.mul twoPi96N qNegMag) 96)
     let denNeg := Nat.blt csDen.re B48
     let denAbs := if denNeg then Nat.sub B48 csDen.re else Nat.sub csDen.re B48
     let numNeg := Nat.blt csNum.re B48
@@ -951,7 +874,6 @@ def correctionN48 (p96 : Nat) : Option Nat :=
       some (if numNeg == denNeg then Nat.add B48 qMag else Nat.sub B48 qMag)
     else none
 
-/-- Decode ONE `264`-bit extracted slot into biased `CN48` (100% pure `Nat`, ZERO `Int`!)! -/
 @[inline] def decodeSlotCN48 (kBaBc2 sumARe sumAIm wRe wIm raw264 : Nat) : CN48 :=
   let rr := Nat.land raw264 KRON_MASK88
   let ri := Nat.land (Nat.shiftRight raw264 KRON_SUB) KRON_MASK88
@@ -964,8 +886,6 @@ def correctionN48 (p96 : Nat) : Option Nat :=
   let cIm := Nat.shiftRight (Nat.sub imPos imNeg) 12
   ⟨cRe, cIm⟩
 
-/-- Fused extract + decode + Taylor-combine across all `R` orders DIRECTLY from leaf chunks
-    (ZERO intermediate `List CN48`, ZERO `zipWithSums`, ZERO `chunks'` threading!)! -/
 def extractCombineOrders (shBits kBaBc2 wRe wIm : Nat) (zNeg : Bool) (zMag48 : Nat) :
     Nat → Bool → Nat → Nat → Nat → List Nat → List (Nat × Nat) → CN48
   | _, _, _, accRe, accIm, [], _ => ⟨accRe, accIm⟩
@@ -991,7 +911,6 @@ def extractCombineOrders (shBits kBaBc2 wRe wIm : Nat) (zNeg : Bool) (zMag48 : N
     extractCombineOrders shBits kBaBc2 wRe wIm zNeg zMag48
       (Nat.add r 1) sNegNext sMagNext (n48Add accRe dRe) (n48Add accIm dIm) chs ss
 
-/-- Check ONE sample index `m` directly from leaf `wChunk` + `chunks`! -/
 @[inline] def checkOneSampleDirect (cIdx ν : Nat) (tp : WindowThetaPlan)
     (h96 halfDu96 halfAlpha96 tNegQuarterHi48 baseErr48 errRS0_48 kBaBc2 : Nat)
     (orderSums : List (Nat × Nat)) (shBits : Nat) (wChunk : Nat) (chunks : List Nat)
@@ -1046,7 +965,6 @@ def extractCombineOrders (shBits kBaBc2 wRe wIm : Nat) (zNeg : Bool) (zMag48 : N
           let corrErr48 := Nat.shiftLeft 1 30
           Nat.blt (Nat.add (Nat.add mainErr48 corrErr48) errRS0_48) zAbs && (zNeg == wantNeg)
 
-/-- Check all sample indices inside ONE `64`-slot leaf directly from `(wChunk, chunks)`! -/
 def checkLeafItems (kM1 cIdx ν : Nat) (tp : WindowThetaPlan)
     (h96 halfDu96 halfAlpha96 tNegQuarterHi48 baseErr48 errRS0_48 kBaBc2 : Nat)
     (orderSums : List (Nat × Nat)) (lo wChunk : Nat) (chunks : List Nat) :
@@ -1068,7 +986,6 @@ def splitBigsLo (sh : Nat) : List Nat → List Nat → List Nat
   | b :: bs, h :: hs => Nat.sub b (Nat.shiftLeft h sh) :: splitBigsLo sh bs hs
   | _, _ => []
 
-/-- FUSED 1-PASS `IdxTree` WALK ACROSS `wConv` + ALL `R` ORDERS (ZERO `prefRe`, ZERO `cert` passed down)! -/
 def extAndCheckTree (kM1 cIdx ν : Nat) (tp : WindowThetaPlan)
     (h96 halfDu96 halfAlpha96 tNegQuarterHi48 baseErr48 errRS0_48 kBaBc2 : Nat)
     (orderSums : List (Nat × Nat)) :
@@ -1097,8 +1014,6 @@ def extAndCheckTree (kM1 cIdx ν : Nat) (tp : WindowThetaPlan)
     | some wantMid =>
       extAndCheckTree kM1 cIdx ν tp h96 halfDu96 halfAlpha96 tNegQuarterHi48 baseErr48 errRS0_48 kBaBc2
         orderSums r wHi his wantMid
-
-/-! ### 8. Pure-`Nat` RS Bounds & Top-Level `checkOSWindow` (v3) -/
 
 def checkWindowRSBounds (cert : OSWindowCert) : Option (Nat × Nat) :=
   let t0_96 := Nat.shiftLeft cert.t0Num (Nat.sub 96 cert.tShift)
@@ -1156,7 +1071,6 @@ def extractSums : List ConvOrderProd → List (Nat × Nat)
   | [] => []
   | o :: rest => (o.sumARe, o.sumAIm) :: extractSums rest
 
-/-- SINGLE-`decide +kernel` PURE-`Init` PURE-`Nat` 1-MUL COMPLEX KRONECKER OS-FFT VERIFIER (v3)!! -/
 def checkOSWindow (cert : OSWindowCert) : Bool :=
   if !(Nat.ble cert.tShift BITS80 && Nat.ble cert.duShift BITS80 &&
        Nat.ble 1 cert.R && Nat.ble cert.R 8 &&
@@ -1222,8 +1136,6 @@ def checkOSWindow (cert : OSWindowCert) : Bool :=
                         tNegQuarterHi48 baseErr48 errRS0_48 kBaBc2 sums idxTree core.wConv bigs cert.initNeg with
                 | some _ => true
                 | none => false
-
-/-! ### 9. Multi-Window `OSMegaLeafCert` (Shares ONE `BluesteinCore` + ONE Pure-`Nat` Sieve!) -/
 
 structure MegaWindowSlice where
   t0Num : Nat

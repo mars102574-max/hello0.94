@@ -1,7 +1,6 @@
 import Psi094.Midpoint.Segment
 import Psi094.Stage2.Narrow
 
-/-! The actual uppermost 172 rows meet the segment interface for W4. -/
 namespace Psi094.Midpoint
 open Psi094.Stage2.Narrow
 set_option autoImplicit false

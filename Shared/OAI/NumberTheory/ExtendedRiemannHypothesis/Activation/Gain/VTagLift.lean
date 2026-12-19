@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.VTag
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Basic
 
-/-!
-# Concatenating virtual programs
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Bose
@@ -20,7 +16,6 @@ lemma VTag.of_tag {n : ℕ} {z : L → R} {req : PL → Prop} {g : PL}
   intro Y _ U e he _ hε
   exact ⟨Y, U, id, .refl U hε.le, g, by simpa using he.tag ht, hr⟩
 
-/-- Realize a finite family of virtual tags simultaneously. -/
 lemma VTag.realize [Finite X] {ι : Type} [Finite ι]
     {n : ι → ℕ} {z : ι → L → R} {req : ι → PL → Prop}
     (hv : ∀ i, T.VTag p (n i) (z i) (req i)) {ε : ℝ} (hε : 0 < ε) :

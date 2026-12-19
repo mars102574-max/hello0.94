@@ -2,12 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Distance
 
-/-!
-# Copy cost for ordinary prices
-
-Transfer `LabelCopyBound` from infinite-field prices.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -17,7 +11,6 @@ open OAI.NumberTheory.Transcendence
 open Tensor
 open Schanuel TensorPrice
 open scoped Classical
-
 
 variable {K S I J A B X : Type} [Field K]
 
@@ -37,8 +30,6 @@ lemma Rates.copy_cost [LabelCopyBound] [Finite X] [Fintype J] [Nonempty J]
     simp only [Function.comp_apply, tmul_apply, map_mul, apply_ite σ, map_one, map_zero]
   rw [← g, ← g, stamp', base_sum, Rates.width, ← g.width, Rates.width, ← g.width]
   exact LabelCopyBound.copy q L _ a b fun i => (h i).field σ
-
-/-! More width API. -/
 
 lemma Rates.width_congr (p : Rates K S) [Finite I] [Finite J]
     {f : I → S} {g : J → S} (h : Set.range f = Set.range g) :

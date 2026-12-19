@@ -5,15 +5,6 @@ public import Mathlib.Topology.UnitInterval
 public import Mathlib.Topology.MetricSpace.Isometry
 public import Mathlib.Topology.Algebra.Order.Field
 
-/-!
-# Nonpositive curvature: paths
-
-Basic CAT(0) API for thermal geometry. No completeness or properness in
-`Space`. Uses squared-distance comparison with no chosen parametrization
-data in the typeclass. The path `chord` is uniquely determined. Also polarization and
-projection onto complete geodesically convex subsets.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -22,7 +13,6 @@ namespace OAI.NumberTheory.Transcendence.Schanuel.CAT
 open Filter
 open scoped unitInterval Topology NNReal
 
-/-- CAT(0) comparison: squared distance is strongly convex on chords. -/
 class Space (X : Type*) [MetricSpace X] : Prop where
   segment (a b : X) (t : I) : ∃ c : X, ∀ z : X,
     dist z c ^ 2 ≤ (1 - (t : ℝ)) * dist z a ^ 2 + t * dist z b ^ 2 -
@@ -30,7 +20,6 @@ class Space (X : Type*) [MetricSpace X] : Prop where
 
 variable {X Y : Type*} [MetricSpace X] [Space X] [MetricSpace Y] [Space Y]
 
-/-- Constant speed geodesic parametrization. -/
 def chord (a b : X) (t : I) : X :=
   (Space.segment a b t).choose
 
@@ -42,7 +31,6 @@ theorem cn (a b : X) (t : I) (z : X) :
 
 variable {a b z : X} {t : I}
 
-/-- Two upper bounds on distances force incidence. -/
 theorem eq_chord (ha : dist z a ≤ t * dist a b)
     (hb : dist z b ≤ (1 - (t : ℝ)) * dist a b) : z = chord a b t := by
   apply dist_le_zero.mp
@@ -181,7 +169,6 @@ def halfTime : I := ⟨1 / 2, by constructor <;> norm_num⟩
 theorem chord_halfTime_symm (a b : X) : chord a b halfTime = chord b a halfTime := by
   simpa only [symm_halfTime] using chord_symm a b halfTime
 
-/-- Closed under geodesic segments. -/
 def Geoconvex (s : Set X) : Prop :=
   ∀ ⦃a : X⦄, a ∈ s → ∀ ⦃b : X⦄, b ∈ s → ∀ t, chord a b t ∈ s
 
@@ -207,7 +194,6 @@ theorem closure (hs : Geoconvex s) : Geoconvex (closure s) := by
   unfold Function.uncurry
   fun_prop
 
-/-- Any isometric copy whose image is geoconvex inherits CAT comparison. -/
 theorem of_range {Z : Type*} [MetricSpace Z] {f : Z → X}
     (h : Geoconvex (Set.range f)) (hf : Isometry f) : Space Z where
   segment a b t := by
@@ -254,7 +240,6 @@ theorem val_chord {s : Set X} [Space s] (a b : s) (t : I) :
     ((chord a b t : s) : X) = chord (a : X) b t :=
   map_chord isometry_subtype_coe a b t
 
-/-- Polarization on two directed chords. -/
 def cross (a b c d : X) : ℝ :=
   (dist a d ^ 2 + dist b c ^ 2 - dist a c ^ 2 - dist b d ^ 2) / 2
 
@@ -318,7 +303,6 @@ theorem abs_cross_le (a b c d : X) : |cross a b c d| ≤ dist a b * dist c d := 
   rw [← cross_neg, dist_comm c d]
   exact cross_le _ _ _ _
 
-/-- Same chord inequality as squared distance. -/
 def Quad (s : Set X) (f : X → ℝ) : Prop :=
   ∀ ⦃a⦄, a ∈ s → ∀ ⦃b⦄, b ∈ s → ∀ t : I,
     f (chord a b t) ≤ (1 - (t : ℝ)) * f a + t * f b -
@@ -378,7 +362,6 @@ theorem Quad.unique (hf : Quad s f) (hs : Geoconvex s)
   apply dist_le_zero.mp
   nlinarith [hf.variance hs ha h hb]
 
-/-- Pythagorean projection. -/
 structure Projects (s : Set X) (x p : X) : Prop where
   mem : p ∈ s
   sq_le : ∀ ⦃y⦄, y ∈ s → dist x p ^ 2 + dist p y ^ 2 ≤ dist x y ^ 2
@@ -404,7 +387,6 @@ theorem Projects.contract {x p y q : X} (h : Projects s x p) (h' : Projects s y 
   unfold cross at hc
   nlinarith [dist_nonneg (x:=x) (y:=y)]
 
-/-- Defaults to the input if no strong projection exists. -/
 def project (s : Set X) (x : X) : X := by
   classical
   exact if h : ∃ p, Projects s x p then h.choose else x

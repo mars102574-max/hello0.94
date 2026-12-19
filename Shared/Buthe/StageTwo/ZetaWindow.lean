@@ -8,7 +8,6 @@ namespace Buthe.StageTwo.ZetaWindow
 open Complex Set Filter
 open scoped Topology
 
-/-- A Q80 endpoint as an exact rational. -/
 def q80 (n : ℕ) : ℚ := (n : ℚ) / 2^80
 
 theorem q80_mono : StrictMono q80 := by
@@ -16,8 +15,6 @@ theorem q80_mono : StrictMono q80 := by
   unfold q80
   exact (div_lt_div_iff_of_pos_right (by positivity)).mpr (by exact_mod_cast hab)
 
-/-- Positive-strip ζ zeros, with the left endpoint excluded and the right
-    endpoint included. Real endpoints also allow Gram boundaries. -/
 def IsZero (lo hi : ℝ) (z : ℂ) : Prop :=
   0 < z.re ∧ z.re < 1 ∧ lo < z.im ∧ z.im ≤ hi ∧ riemannZeta z = 0
 
@@ -25,8 +22,6 @@ theorem IsZero.mono {lo hi lo' hi' : ℝ} {z : ℂ} (hz : IsZero lo hi z)
     (hl : lo' ≤ lo) (hr : hi ≤ hi') : IsZero lo' hi' z :=
   ⟨hz.1, hz.2.1, hl.trans_lt hz.2.2.1, hz.2.2.2.1.trans hr, hz.2.2.2.2⟩
 
-/-- A single-point certificate retains the exact coordinates and the
-    classical complex ζ equality. -/
 def HasZero (b : Bracket) : Prop :=
   ∃ z : ℂ, z.re = 1/2 ∧ (q80 b.lo : ℝ) < z.im ∧ z.im < (q80 b.hi : ℝ) ∧ riemannZeta z = 0
 
@@ -68,8 +63,6 @@ private theorem order_pos {lo hi : ℝ} {z : ℂ} (hz : IsZero lo hi z) : 0 < or
   exact (analyticOrderAt_ne_zero.mpr
     ⟨analyticOn_riemannZeta z (by simpa using not_pole hz), hz.2.2.2.2⟩) h.symm
 
-/-- A finite population computed from the mathematical zero set. Each zero
-    occurs as many times as its analytic order. -/
 noncomputable def occurrences (lo hi : ℝ) : List ℂ :=
   (band_finite lo hi).toFinset.toList.flatMap fun z => List.replicate (order z) z
 
@@ -89,7 +82,6 @@ theorem count_eq_sum (lo hi : ℝ) :
     count lo hi = ∑ z ∈ (band_finite lo hi).toFinset, analyticOrderNatAt riemannZeta z := by
   simp only [count, occurrences, List.length_flatMap, List.length_replicate, Finset.sum_map_toList, order]
 
-/-- Each positive-height zero belongs to exactly one of two adjacent slices. -/
 theorem count_append {lo mid hi : ℝ} (hl : lo ≤ mid) (hr : mid ≤ hi) :
     count lo mid + count mid hi = count lo hi := by
   classical
@@ -132,8 +124,6 @@ private theorem simple_of_nodup {lo hi : ℝ} {z : ℂ} (hz : IsZero lo hi z)
   rw [← order_cast hz, one]
   rfl
 
-/-- Disjoint Q80 certificates and an actual upper count exhaust the whole
-    complex strip in this window. -/
 theorem certify {lo hi : ℝ} {left right : ℕ} {boxes : List Bracket}
     (hl : lo ≤ (q80 left : ℝ)) (hr : (q80 right : ℝ) ≤ hi)
     (geometry : checkBrackets left right boxes = true)
@@ -153,8 +143,6 @@ theorem certify {lo hi : ℝ} {left right : ℕ} {boxes : List Bracket}
         hl.trans_lt (ql.trans low), high.le.trans (qr.le.trans hr), hζ⟩
     exact ⟨z, mem_occurrences.mpr inBand, ⟨low.le, high.le⟩, hz⟩
 
-/-- Exact endpoints for the third-stage sum, with multiplicity one once
-    the window closes via the upper-count theorem. -/
 def simpleBox (b : Bracket) : ZeroBox := ⟨q80 b.lo, q80 b.hi, 1⟩
 
 def ValidBox (lo hi : ℝ) (b : ZeroBox) : Prop :=
@@ -171,8 +159,6 @@ private theorem ValidBox.congr_band {lo hi lo' hi' : ℝ} {b : ZeroBox}
   · exact fun w hw => unique w ⟨(same w hw.2).mpr hw.1, hw.2⟩
   · exact fun w hw inside => order w ((same w inside).mpr hw) inside
 
-/-- A complete list for a half-open height window. The boxes lie inside the
-    window, so adjacent windows can be appended at their exact common height. -/
 structure Certified (lo hi : ℝ) (boxes : List ZeroBox) : Prop where
   ordered : lo ≤ hi
   fits : ∀ b ∈ boxes, lo < (b.lower : ℝ) ∧ (b.upper : ℝ) ≤ hi
@@ -181,7 +167,6 @@ structure Certified (lo hi : ℝ) (boxes : List ZeroBox) : Prop where
   validBox : ∀ b ∈ boxes, ValidBox lo hi b
   covers : ∀ z, IsZero lo hi z → ∃ b ∈ boxes, b.contains z
 
-/-- Keep the coordinates used for the witnesses and the count in the result. -/
 theorem certified {lo hi : ℝ} {left right : ℕ} {boxes : List Bracket}
     (ordered : lo ≤ hi) (hl : lo ≤ (q80 left : ℝ)) (hr : (q80 right : ℝ) ≤ hi)
     (geometry : checkBrackets left right boxes = true)
@@ -252,7 +237,6 @@ theorem Certified.append {lo mid hi : ℝ} {as bs : List ZeroBox}
     · obtain ⟨b, hb, inside⟩ := right.covers z ⟨hz.1, hz.2.1, hm, hz.2.2.2⟩
       exact ⟨b, List.mem_append_right _ hb, inside⟩
 
-/-- The numerical table for a sum with inclusive cutoff `T`. -/
 def boxesThrough (T : ℕ) (boxes : List ZeroBox) : List ZeroBox :=
   boxes.filter fun b => decide (b.upper ≤ (T : ℚ))
 
@@ -260,8 +244,6 @@ private theorem mem_boxesThrough {T : ℕ} {boxes : List ZeroBox} {b : ZeroBox} 
     b ∈ boxesThrough T boxes ↔ b ∈ boxes ∧ b.upper ≤ (T : ℚ) := by
   simp [boxesThrough]
 
-/-- Extract a certified prefix at an integer cutoff. The cutoff test
-    preserves all boxes whose zeros belong to the prefix. -/
 theorem Certified.through {lo hi : ℝ} {boxes : List ZeroBox}
     (valid : Certified lo hi boxes) (T : ℕ) (hl : lo ≤ T) (hr : (T : ℝ) ≤ hi)
     (cut : ∀ b ∈ boxes, b.upper ≤ (T : ℚ) ∨ (T : ℚ) < b.lower) :
@@ -293,8 +275,6 @@ theorem Certified.critical_line_on {lo hi : ℝ} {boxes : List ZeroBox} {start s
     CriticalLineOn start stop :=
   fun z hz => valid.onLine z (IsZero.mono hz hl hr)
 
-/-- Keep only the explicit-sum table in the slice input. A separate
-    critical-line theorem supplies the rest of the certified height band. -/
 def Certified.forSlice {boxes : List ZeroBox} {sumHeight tailHeight : ℕ}
     (sumZeros : Certified 0 (sumHeight : ℝ) boxes)
     (ordered : sumHeight ≤ tailHeight) (tail : CriticalLineOn sumHeight tailHeight) :

@@ -12,10 +12,6 @@ namespace Architect
 
 namespace ProofDocString
 
-/-! Here we implement docstrings but for proofs. -/
-
--- NB: I copied some logic from `aliasExtension`
-
 abbrev State := SMap Name (Array String)
 abbrev Entry := Name × String
 
@@ -24,7 +20,6 @@ private def addEntryFn (s : State) (e : Entry) : State :=
   | none => s.insert e.1 #[e.2]
   | some es => s.insert e.1 (es.push e.2)
 
-/-- The environment extension that stores proof docstrings. -/
 initialize proofDocStringExt : SimplePersistentEnvExtension Entry State ←
   registerSimplePersistentEnvExtension {
     addEntryFn := addEntryFn
@@ -46,30 +41,15 @@ def getProofDocString (env : Environment) (name : Name) : String :=
 elab (name := tacticDocComment) docComment:plainDocComment t:tactic : tactic => do
   let some name ← Term.getDeclName? | throwError "could not get declaration name"
   if isPrivateName name then
-    -- TODO: why?
     throwError "cannot have proof docstrings in private names (this is a bug, not a feature)"
   let doc := (← getDocStringText ⟨docComment⟩).trimAscii.copy
   modifyEnv fun env => addProofDocString env name doc
-  -- NOTE: an alternative approach is to remove `t:tactic` and `evalTactic t`.
-  -- This would also work for our purpose, but we require a following `t:tactic` and then immediately
-  -- evaluate it because this would avoid the unusedTactic linter in Mathlib to flag the docComment
-  -- (and we do not currently import Mathlib and hence cannot modify to ignore `tacticDocComment`).
   evalTactic t
 
-/-! We implement the `blueprint_using` and `sorry_using` tactics that declares used constants. -/
-
--- **TODO**: support `sorry_using ["label"]` (which should accumulate to an environment extension similar to `proofDocStringExt`).
-
-/--
-`blueprint_using [a, b]` adds `a` and `b` as dependencies for the blueprint metadata.
-
-It is basically the same as `let := a; let := b`.
--/
 elab "blueprint_using" " [" ids:ident,* "]" : tactic => do
   for id in ids.getElems do
     let used ← realizeGlobalConstNoOverloadWithInfo id
     let info ← getConstInfo used
-    -- Instantiate universe level parameters with 0, to avoid errors
     let lvls := List.replicate info.numLevelParams Level.zero
     let ty := info.instantiateTypeLevelParams lvls
     let const := mkConst used lvls
@@ -87,12 +67,9 @@ elab (name := tacticSorryUsing) "sorry_using" " [" ids:ident,* "]" : tactic => d
   evalTactic (← `(tactic| blueprint_using [$[$ids],*]))
   liftMetaTactic1 fun g => do
     let mut g := g
-    -- We touch every local hypothesis to avoid unused variable linter
-    -- This is not an elegant solution, but it works
     for h in ← getLocalHyps do
       g ← g.define (← mkFreshBinderNameForTactic `sorry_using) (← inferType h) h
       (_, g) ← g.intro1P
-    -- A non-synthetic sorry because the `sorry_using` tactic is explicitly written by the user
     g.admit (synthetic := false)
     return g
 

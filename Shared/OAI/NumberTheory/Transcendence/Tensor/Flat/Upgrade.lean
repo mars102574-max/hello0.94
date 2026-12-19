@@ -5,24 +5,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Flat.Mask
 public import OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry
 public import OAI.NumberTheory.Transcendence.Tensor.Robust.Spec
 
-/-!
-# Upgrade to wires
-
-An asymptotically lossless relaying procedure on powers of tensors.
-We show that the price of labels in a tight profile is given exactly
-by mean width. Crucially, the relay uses integral coefficients with
-controlled magnitude, so we can later transport mesh obstructions
-with acceptable tolerances.
-
-The atomic step is a cap (see Geometry and Mask): add a site to
-a label and simultaneously extract a wire, paying the change in
-prescribed cost via TP.
-
-To upgrade, add two sufficiently far opposite points then drop the
-original label sites, leaving only wires. This suffices by geometry
-of width in the plane.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -31,7 +13,6 @@ namespace OAI.NumberTheory.Transcendence.Tensor.Flat
 open Filter
 open scoped Classical
 
-/-- A tensor on a layout. -/
 structure Reso where
   X : Type
   [fin : Fintype X]
@@ -60,7 +41,6 @@ def price (v : Profile) (A : Reso) := v.ρ A.L A.T
 
 abbrev ints := (Int.castRingHom ℂ).range
 
-/-- A linear relay with TP budget and amplification bound, both in bits. -/
 structure Relay (A B : Reso) (p b : ℝ) where
   k : A.X × B.X → ℂ
   int (z) : k z ∈ ints
@@ -188,14 +168,9 @@ lemma fold_pi (f : J → Reso) (n : ℕ) :
 
 end Gives
 
-/-! ### Reduction to wires -/
-
-/-- A fixed choice for the upgraded target: a robust target
-priced exactly by any tight profile. -/
 def Done (A : Reso) (p : ℝ) : Prop :=
   IsTarget A.L A.T p ∧ ∀ v : Profile, v.Tight → A.price v = 2 ^ p
 
-/-- Upgradable to wires with the specified amplification budget. -/
 def Ready (A : Reso) (p b : ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ B q, Done B q ∧
     ∀ᶠ n : ℕ in atTop, (A.pow n).Gives (B.pow n) ((q - p + ε) * n) (b * n)
@@ -324,9 +299,6 @@ lemma edge_fold (a b : Plane) (n : ℕ) :
 
 variable {I}
 
-
-/-- Relay by attaching output indices as extra branches and
-filtering by a Boolean predicate, itself priced. -/
 lemma graft {A B : Reso} {p : ℝ} (d : B.X → A.X) (hd : B.L.Local A.L d)
     (g : B.X → I) (hin : ∀ y z, d y = d z → g y = g z → y = z) (m : B.X → Prop)
     (hm : TP B.L (fun y => if m y then 1 else 0) p)
@@ -446,8 +418,6 @@ lemma ready (hs : s.Nonempty) :
   simp [bits_fun]
   linarith only [mul_le_mul_of_nonneg_right ht hb, mul_le_mul_of_nonneg_right hs1 hb, hb]
 
-/-! ### Tight prices -/
-
 variable {v : Profile}
 
 lemma bool_price (v : Profile) (s : Finset Plane) :
@@ -546,7 +516,6 @@ theorem ready : t.resource.Ready t.cost (10 * bits t.Index) := by
 lemma supp : t.layout.supp ⊆ t.support :=
   (Layout.supp_pi _).trans (Set.iUnion_subset fun i =>
     (sh_supp ..).trans (fun _ hx => Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, hx⟩))
-
 
 theorem price {v : Profile} (hv : v.Tight) :
     v.ρ t.layout t.val = 2 ^ t.cost := by

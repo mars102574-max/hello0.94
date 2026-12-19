@@ -4,28 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Envelope.Admissib
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Height.Spec
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Arch
 
-/-!
-# Product formula inequality for admissible flexible prices
-
-Fix the setting for the product formula inequality: a cold price
-with the height property, a finite set of finite places, and a
-positive thermal parameter.
-
-Our point space consists of a choice of admissible flexible price
-for each selected place. Assertions provided by the height property,
-applied to the decompositions coming from `exists_approx`, imply
-that each nonzero integral test tensor gives a score (on our point
-space), the desired product formula expression, that wins — i.e.
-is nonnegative — somewhere.
-
-This would be enough if our points were actual collections of
-`Price`s. As it stands we don't have the direct sum **lower**
-bound; in subsequent files we upgrade to that.
-
-Some code for the rescaled absolute value adapted from
-`OAI.NumberTheory.Transcendence.Arith.Place.Defs`.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Envelope
@@ -33,9 +11,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Envelope
 open OAI.NumberTheory.Transcendence Tensor Arith
 open Filter Topology
 
-/-- Parameters setting the stage for the product formula inequality at a number field:
-a cold price with the height property, a finite set of finite places,
-and a positive thermal parameter. -/
 structure Setting (K : Type) [Field K] [NumberField K] where
   H : ColdPrice K
   height : H.height
@@ -58,7 +33,6 @@ lemma ultra_aux : IsNonarchimedean (fun x => v.val.abv x ^ C.t) := by
   · exact le_max_of_le_left (Real.rpow_le_rpow (v.val.abv.nonneg _) h C.pos.le)
   · exact le_max_of_le_right (Real.rpow_le_rpow (v.val.abv.nonneg _) h C.pos.le)
 
-/-- The absolute value at a selected place, raised to the thermal parameter. -/
 def av : AbsoluteValue K ℝ where
   toFun x := v.val.abv x ^ C.t
   map_mul' x y := by rw [map_mul, Real.mul_rpow (v.val.abv.nonneg _) (v.val.abv.nonneg _)]
@@ -78,21 +52,16 @@ private lemma av_bound {x : K} {b : ℝ} (h : logBot (C.av v x) ≤ ↑b) :
 
 end
 
-/-- Our compact point space. -/
 abbrev Space := (v : C.s) → Points C.H (C.av v)
 
 variable {X Y : Type} [Finite X] [Finite Y]
 
-/-- The gap between a local price and H on a test tensor.
-Nonpositive for integral tests; we will use this on wires. -/
 def gap (L : Layout Plane X) (T : X → K) (v : C.s) (p : C.Space) :=
   (p v).val.real L T - C.H.real L T
 
-/-- Weighted sum of local price gaps at our finite places. -/
 def balance (L : Layout Plane X) (T : X → K) (p : C.Space) :=
   ∑ v : C.s, v.val.place.weight * C.gap L T v p
 
-/-- The balance plus arch contribution (the product formula quantity). -/
 def score (L : Layout Plane X) (T : X → K) (p : C.Space) :=
   C.balance L T p + C.t * Price.arch T
 
@@ -116,7 +85,6 @@ lemma score_tmul (L : Layout Plane X) (M : Layout Plane Y)
     mul_add, Finset.sum_add_distrib]
   exact add_add_add_comm ..
 
-/-- Scores for nonzero integral test tensors, an additive monoid. -/
 def scores : AddSubmonoid (C.Space → ℝ) where
   carrier := {f | ∃ (X : Type) (_ : Finite X) (L : Layout Plane X) (T : X → K),
     T ≠ 0 ∧ (∀ x, IsIntegral ℤ (T x)) ∧ C.score L T = f}
@@ -136,7 +104,6 @@ lemma score_mem (L : Layout Plane X) {T : X → K} (hT : T ≠ 0)
     (ht : ∀ x, IsIntegral ℤ (T x)) :
     C.score L T ∈ C.scores := ⟨_, inferInstance, L, T, hT, ht, rfl⟩
 
-/-- Each score is nonnegative somewhere. This is the one application of height. -/
 theorem win {f : C.Space → ℝ} (hf : f ∈ C.scores) : ∃ p, 0 ≤ f p := by
   obtain ⟨X, _, L, T, hT, ht, rfl⟩ := hf
   choose p hp using fun v => exists_approx C.H (C.ultra v) L hT
@@ -155,7 +122,6 @@ theorem win {f : C.Space → ℝ} (hf : f ∈ C.scores) : ∃ p, 0 ≤ f p := by
   have cb : Continuous b := by unfold b a; fun_prop
   refine mul_nonneg C.pos.le (ge_of_tendsto (cb.continuousWithinAt (s := Set.Ioi 0)) ?_)
   filter_upwards [self_mem_nhdsWithin] with δ (hδ : 0 < δ)
-  -- Height applies simultaneously at all selected places.
   apply C.height L hT ht C.s (a δ) hδ
   refine Eventually.frequently (eventually_all.mpr fun v => ?_)
   filter_upwards [hp v δ hδ] with n hn

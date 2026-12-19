@@ -2,8 +2,6 @@ import Psi094.Omit.Selection
 import Psi094.EM.Combine
 import Psi094.Stream.Charge
 
-/-! A sign change inside each interval suffices. There is no assumption
-of root simplicity, and no exact cardinality or maximum width test. -/
 namespace Psi094.Omit
 open Complex Buthe Buthe.Opt.OneShotZeroBracket
 open Psi094.Midpoint (Segment width)
@@ -92,4 +90,3 @@ theorem span_eq (h : ∀ p ∈ rs, p.1 ≤ p.2) :
 #print axioms span_eq
 end
 end Psi094.Omit
-

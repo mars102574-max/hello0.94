@@ -2,21 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Gates
 
-/-!
-# Pressure monotonicity
-
-If a system embeds into another (preserving taps, possibly renaming
-rows), the pressure of the former is bounded above by that of the
-latter.
-
-1. We first treat literal inclusion of the taps, allowing the taps
-   of the first system to use the same tap of the second many times.
-2. We prove that if a tap is derivable according to the rules
-   (`Bose.Taps`), then it can be explicitly included for free — and
-   this remains true in extensions.
-3. The theorem follows by iterating.
--/
-
 public section
 
 noncomputable section
@@ -27,13 +12,9 @@ open Graded
 
 variable {R K L X Y : Type} [CommRing R] [Field K]
 
-/-! ## Literal presence of taps -/
-
-/-- The system literally includes the specified tap. -/
 private def Includes (T : Bose R L X) (z : Signal R L X) (a : Pair) : Prop :=
   ∃ i : T.I, T.tap i = z ∧ T.loc i = a
 
-/-- Literal extension on the same rows. -/
 private structure Sub (T U : Bose R L X) : Prop where
   label : U.label = T.label
   row : U.row = T.row
@@ -49,7 +30,6 @@ private lemma Sub.addTap {T U : Bose R L X}
     (h : T.Sub U) (a : Pair) (z : Signal R L X) : T.Sub (U.addTap a z) :=
   ⟨h.label, h.row, fun i => (h.taps i).addTap a z⟩
 
--- Variation of `mapDomain_apply` for noninjective f.
 private lemma fiber {A B : Type} [Finite A] (f : A → B) (x y : A →₀ ℕ) (b : B)
     (h : ∀ a, f a = b → x a = y a) :
     x.mapDomain f b = y.mapDomain f b := by
@@ -72,7 +52,6 @@ private lemma press_mono_literal (T : Bose R L X) (U : Bose R L Y)
     (w : BoseWeight K L X) :
     T.press P t w ≤ U.press P t (BoseWeight.rename f w) := by
   choose g ht hg using hi
-  -- Send row indices via f; gather tap powers along g.
   refine press_le_copy P t U T _ _ (fun d => (d.1.mapDomain f, d.2.mapDomain g)) hl ?_ ?_ ?_
   · intro s d e h
     simp only [View.rel_comap, seat_rel] at h ⊢
@@ -107,11 +86,8 @@ private lemma press_addTap_includes {T : Bose R L X} {z : Signal R L X} {a : Pai
   · exact ⟨i, rfl, rfl⟩
   · exact h
 
-/-! ## Convexity -/
-
 attribute [local implicit_reducible] place addTap addTaps
 
-/-- Joint convexity in all leg pair placements. -/
 lemma press_convex (T : Bose R L X) (r₁ r₂ : X → Pair) (a₁ a₂ : T.I → Pair)
     {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (hs : u + v = 1)
     (w : BoseWeight K L X) :
@@ -157,8 +133,6 @@ private lemma press_addTap_combo (T : Bose R L X) (z : Signal R L X) (a b : Pair
     (mul_le_mul_of_nonneg_left hb hv')).trans ?_)
   rw [← EReal.right_distrib_of_nonneg hu' hv', ← EReal.coe_add, hs, EReal.coe_one, one_mul]
 
-/-! ## Free taps -/
-
 variable {t : ℝ} (ht : 0 < t)
 include ht
 
@@ -177,7 +151,6 @@ private lemma press_addTap_lower (T : Bose R L X) (z : Signal R L X)
     simp only [id_eq]
     gcongr
 
-/-- A tap derivable in a starting system is free in any literal tap extension. -/
 private lemma Taps.free {T U : Bose R L X} {z : Signal R L X} {a : Pair}
     (hz : T.Taps z a) (h : T.Sub U) (w : BoseWeight K L X) :
     (U.addTap a z).press P t w ≤ U.press P t w := by
@@ -200,7 +173,6 @@ private lemma Taps.free {T U : Bose R L X} {z : Signal R L X} {a : Pair}
   | lower _ he ia =>
     exact (press_addTap_lower P ht U _ _ he w).trans (ia h)
 
-/-- Simultaneously make a finite list of taps explicit. -/
 private lemma realize {J : Type} {T : Bose R L X}
     {a : J → Pair} {z : J → Signal R L X} (hz : ∀ j, T.Taps (z j) (a j))
     (w : BoseWeight K L X) (s : Finset J) :
@@ -216,7 +188,6 @@ private lemma realize {J : Type} {T : Bose R L X}
     · exact ⟨Sum.inr (), rfl, rfl⟩
     · exact (hi _ him).addTap ..
 
-/-- Pressure monotonicity under embedding. -/
 lemma press_mono {T : Bose R L X} {U : Bose R L Y}
     {f : X → Y} (h : T.Embeds U f) (w : BoseWeight K L X) :
     T.press P t w ≤ U.press P t (BoseWeight.rename f w) := by

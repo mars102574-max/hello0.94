@@ -1,7 +1,5 @@
 import Psi094.RS.Horner
 
-/-! Check that the executable coefficients encode the same
-polynomials as the analytic estimates. -/
 namespace Psi094.RS.Horner
 open Poly
 set_option autoImplicit false

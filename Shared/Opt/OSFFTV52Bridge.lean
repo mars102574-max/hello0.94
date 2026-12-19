@@ -2,41 +2,6 @@ import Opt.OSFFTV5Bridge
 import Opt.OSFFTV52MultiW
 import Opt.OSFFTV52Phase3
 
-/-!
-# Soundness Bridge for `v5.2` Multi-Window (`64W`/`128W`) OS-FFT & Branchless Phase-3 Verifier
-
-Proves exact algebraic, lane-isolation, chunk-chain, and threshold-soundness theorems for
-`OSFFTV52MultiW` and `OSFFTV52Phase3` using pure `Nat`/`Int` reasoning (note: `import Opt.OSFFTV5Bridge`
-transitively imports `OSFFTV4Bridge → OSFFTChunked`, whereas the computational kernels
-`OSFFTV52MultiW`, `OSFFTV52Phase3`, and `OSFFTV53Phase3` themselves are strictly pure-`Init`
-with ZERO Mathlib imports):
-
-1. **`64W` & `128W` Boolean Equality → Exact Lean Equality**:
-   `eq_of_orderPack64Beq`, `eq_of_packBundleV5_64Beq`, `eq_of_sieveStateV5_64Beq`,
-   `eq_of_orderPack128Beq`, `eq_of_packBundleV5_128Beq`, `eq_of_sieveStateV5_128Beq`.
-2. **Chunk-Chain & Finish Soundness (`16W`, `32W`, `64W`, `128W`)**:
-   `checkSieveChunkV52_16_sound`, `checkSieveChunkV52_32_sound`,
-   `checkSieveChunkV52_64_sound`, `checkSieveFinishV52_64_sound`,
-   `checkSieveChunkV52_128_sound`, `checkSieveFinishV52_128_sound`.
-3. **Carry/Borrow-Free Binary Splitting & Lane Isolation for `64W` / `128W`**:
-   `getLane_hiLoSplit_eq`, `getLane_slotPack_128_sound`, `extractOrder128_sum_eq`,
-   `strip_prepend_orderPack64_chunks`, `strip_prepend_orderPack128_chunks`.
-4. **`v5.2` Branchless Phase-3 Exact Signed-Offset Algebra (`OSFFTV52Phase3`)**:
-   - `branchless_cmul_re_exact` & `branchless_cmul_im_exact`: proves that the branchless
-     `VB`-biased complex multiply in `checkOneSampleBranchless` computes the EXACT signed
-     product `(a·c - b·d) + VB·2^48` and `(a·d + b·c) + VB·2^48` with ZERO branch divergence!
-   - `branchless_thresh_neg_sound` & `branchless_thresh_pos_sound`: proves the single-`Nat.blt`
-     threshold test (`re1 < VB - halfBound` / `VB + halfBound < re1`) rigorously certifies
-     `|2 · (re1 - VB)| > fastBound` with the exact required sign!
-   - `slotBitDecomp64_exact`: proves the 6-bit mask decomposition used by `foldLinear64`
-     (`BMASK0..BMASK5`) recovers `d · x` exactly for all `d < 64`!
-   - `cosSinNegTurns48_spec`: exact relation between `cosSinNegTurns48` and `cosSinTurns48`.
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide` (all proofs use elementary `Nat`/`Int`
-lemmas; `OSFFTV52MultiW` and `OSFFTV52Phase3` themselves have ZERO Mathlib imports, while this
-bridge file transitively depends on `OSFFTV5Bridge → OSFFTV4Bridge → OSFFTChunked`).
--/
-
 namespace Buthe.StageTwo.Opt.OSV52Bridge
 
 open Buthe.StageTwo.Opt.OSKernel
@@ -50,8 +15,6 @@ open Buthe.StageTwo.Opt.OSV5Bridge
 open Buthe.StageTwo.Opt.OSV5P3
 open Buthe.StageTwo.Opt.OSV52
 open Buthe.StageTwo.Opt.OSV52P3
-
-/-! ### 1. Exact Boolean Equality → Lean Equality (`B = 64` and `B = 128`) -/
 
 theorem eq_of_orderPack64Beq {a b : OrderPack64} (h : orderPack64Beq a b = true) : a = b := by
   cases a; cases b; unfold orderPack64Beq at h
@@ -100,8 +63,6 @@ theorem eq_of_sieveStateV5_128Beq {a b : SieveStateV5_128} (h : sieveStateV5_128
   rcases h with ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩
   rw [Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3,
       Nat.eq_of_beq_eq_true h4, eq_of_beq h5, eq_of_binAccV5Beq h6, eq_of_packBundleV5_128Beq h7]
-
-/-! ### 2. Chunk-Chain & Finish Soundness (`16W`, `32W`, `64W`, `128W`) -/
 
 theorem checkSieveChunkV52_16_sound {tc0Num wStepNum tShift beta96 : Nat} {step2Neg : CN48}
     {du96 maxGap96 invHalfDu48 count prevSqrtHint : Nat} {stIn stOut : SieveStateV5_16}
@@ -167,10 +128,6 @@ theorem checkSieveFinishV52_128_sound {beta96 : Nat} {step2Neg : CN48} {stIn : S
   | none => rw [hf] at h; cases h
   | some pb => rw [hf] at h; exact congrArg some (eq_of_packBundleV5_128Beq h)
 
-/-! ### 3. Binary Lane-Splitting & Carry-Free Packing Soundness (`64W` & `128W`) -/
-
-/-- Splitting any wide `128`-bit-lane vector at lane boundary `k` (`bits = 128 * k`) preserves
-    every lane index exactly: `svLo` holds lanes `0..k-1` and `svHi` holds lanes `k..`! -/
 theorem getLane_hiLoSplit_eq (sv k j : Nat) :
     let svHi := Nat.shiftRight sv (128 * k)
     let svLo := Nat.sub sv (Nat.shiftLeft svHi (128 * k))
@@ -198,10 +155,6 @@ theorem getLane_hiLoSplit_eq (sv k j : Nat) :
   · unfold getLane
     rw [Nat.div_div_eq_div_mul, ← Nat.pow_add, show 128 * k + 128 * j = 128 * (j + k) by omega]
 
-/-- Exact `128`-lane (`32,768`-bit) carry-free packing & `svHi/svLo` split theorem:
-    when all `128` lanes of `arVec` and `aiVec` satisfy `< 2^37`, every window `w < 128`
-    receives its exact Kronecker slot `getLane w arVec + getLane w aiVec * 2^88` in the
-    corresponding `OrderPack64` half (`lo` for `w < 64`, `hi` for `64 ≤ w < 128`)! -/
 theorem getLane_slotPack_128_sound {arVec aiVec : Nat}
     (hr : ∀ j, getLane j arVec < 2 ^ 37)
     (hi : ∀ j, getLane j aiVec < 2 ^ 37) :
@@ -220,8 +173,6 @@ theorem getLane_slotPack_128_sound {arVec aiVec : Nat}
     have h2 := (hsplit w).2
     simpa [KRON_SUB] using h2.trans (hpack (w + 64))
 
-/-- Exact `OrderPack64` and `OrderPack128` chunk-stripping/re-prepending round-trip identity:
-    streaming chunk boundaries preserve every window's full chunk list identically. -/
 theorem strip_prepend_orderPack8_eq (old : OrderPack8) :
     old.prependChunks old.stripChunks = old := by
   cases old; simp [OrderPack8.prependChunks, OrderPack8.stripChunks]
@@ -255,12 +206,6 @@ theorem strip_prepend_packBundleV5_128_eq (old : PackBundleV5_128) :
   cases old
   simp [PackBundleV5_128.prependChunks, PackBundleV5_128.stripChunks, strip_prepend_orderPack128_eq]
 
-/-! ### 4. `v5.2` Branchless Phase-3 Exact Algebraic & Threshold Soundness (`OSFFTV52Phase3`) -/
-
-/-- Exact signed-offset identity for the real part of the branchless `VB`-biased complex product
-    in `checkOneSampleBranchless`:
-    `(lpRe*rawRe + (lpIm + rawIm)*2^58 + VB_Q48) - (lpIm*rawIm + (lpRe + rawRe)*2^58)`
-    equals `(a * c - b * d) + VB * 2^48` identically over `Int`! -/
 theorem branchless_cmul_re_exact (a b c d : Int) :
     let vb : Int := (VB : Int)
     let lpRe := vb + a
@@ -287,10 +232,6 @@ theorem branchless_cmul_re_exact (a b c d : Int) :
     rw [show (VB : Int) + a + ((VB : Int) + c) = 2 * (VB : Int) + (a + c) by omega, Int.add_mul, Int.mul_assoc]
   omega
 
-/-- Exact signed-offset identity for the imaginary part of the branchless `VB`-biased complex product
-    in `checkOneSampleBranchless`:
-    `(lpRe*rawIm + lpIm*rawRe + 2*VB^2 + VB_Q48) - (lpRe + lpIm + rawRe + rawIm)*2^58`
-    equals `(a * d + b * c) + VB * 2^48` identically over `Int`! -/
 theorem branchless_cmul_im_exact (a b c d : Int) :
     let vb : Int := (VB : Int)
     let lpRe := vb + a
@@ -315,7 +256,6 @@ theorem branchless_cmul_im_exact (a b c d : Int) :
         4 * (VB : Int) + (a + d) + (b + c) by omega, Int.add_mul, Int.add_mul, Int.mul_assoc]
   omega
 
-/-- Exactness of the `VB` shift constant: `Nat.shiftLeft x 58 = x * VB` and `VB_Q48 = VB * Q48`. -/
 theorem shift58_eq_mul_VB (x : Nat) : Nat.shiftLeft x 58 = x * VB := by
   change x <<< 58 = x * VB
   rw [Nat.shiftLeft_eq]
@@ -323,9 +263,6 @@ theorem shift58_eq_mul_VB (x : Nat) : Nat.shiftLeft x 58 = x * VB := by
 theorem VB_Q48_eq_mul : VB_Q48 = VB * Q48 := by
   decide
 
-/-- Soundness of the negative-sign single-`Nat.blt` threshold in `checkOneSampleBranchless`:
-    if `halfBound = (fastBound >>> 1) + 2 < VB` and `re1 < VB - halfBound`, then
-    the signed doubled main sum `ms = 2 * ((re1 : Int) - VB)` satisfies `ms < -(fastBound : Int)`! -/
 theorem branchless_thresh_neg_sound {fastBound re1 : Nat}
     (hhb : Nat.add (Nat.shiftRight fastBound 1) 2 < VB)
     (hlt : Nat.blt re1 (Nat.sub VB (Nat.add (Nat.shiftRight fastBound 1) 2)) = true) :
@@ -336,8 +273,6 @@ theorem branchless_thresh_neg_sound {fastBound re1 : Nat}
     simpa [Nat.shiftRight_eq_div_pow] using hhb
   omega
 
-/-- Soundness of the positive-sign single-`Nat.blt` threshold in `checkOneSampleBranchless`:
-    if `VB + halfBound < re1`, then `2 * ((re1 : Int) - VB) > (fastBound : Int)`! -/
 theorem branchless_thresh_pos_sound {fastBound re1 : Nat}
     (hlt : Nat.blt (Nat.add VB (Nat.add (Nat.shiftRight fastBound 1) 2)) re1 = true) :
     (fastBound : Int) < 2 * ((re1 : Int) - (VB : Int)) := by
@@ -345,8 +280,6 @@ theorem branchless_thresh_pos_sound {fastBound re1 : Nat}
     simpa [Nat.blt_eq, Nat.shiftRight_eq_div_pow] using hlt
   omega
 
-/-- Exact 6-bit binary decomposition identity backing `foldLinear64` (`BMASK0..BMASK5`):
-    for EVERY slot index `d < 64` and EVERY value `x`, the 6 masked shifted terms sum to `d * x`! -/
 theorem slotBitDecomp64_exact (d : Nat) (hd : d < 64) (x : Nat) :
     ((if d % 2 = 1 then x else 0) +
      (if (d / 2) % 2 = 1 then x * 2 else 0) +
@@ -387,7 +320,6 @@ theorem slotBitDecomp64_exact (d : Nat) (hd : d < 64) (x : Nat) :
   rw [h0, h1, h2, h3, h4, h5]
   rw [← Nat.add_mul, ← Nat.add_mul, ← Nat.add_mul, ← Nat.add_mul, ← Nat.add_mul, hbit]
 
-/-- Exact relation between `cosSinNegTurns48` and `cosSinTurns48`. -/
 theorem cosSinNegTurns48_spec (turns96 : Nat) :
     (cosSinNegTurns48 turns96).re = (cosSinTurns48 turns96).re ∧
     (cosSinNegTurns48 turns96).im = n48Neg (cosSinTurns48 turns96).im :=

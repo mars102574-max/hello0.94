@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Adele.Norm
 public import Mathlib.NumberTheory.NumberField.ClassNumber
 
-/-!
-# The ideal and ideal class maps; compact representatives; discreteness
-
-Ideals obtained from valuations. S-ideles generate mod the diagonal when
-S kills the class group, thus for S sufficiently large. Also, away from
-the class-group obstruction, we can use S-ideles for arbitrary S after
-taking the classNumber-th power.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -43,7 +34,6 @@ lemma count_idealFn (x : Idele K) (v : FinPlace K) :
     count K v (idealFn x).val = v.ord (x (.fin v)) :=
   count_finprod K v _ ((Place.eventually_iff_fin.mp x.2).mono fun _ hv => mem_subgroup_ord.mpr hv)
 
-/-- Ideal from valuations. -/
 def ideal : Idele K →* (FracIdeal K)ˣ where
   toFun := idealFn
   map_one' := ideal_ext (fun _ => by rw [count_idealFn, Units.val_one, count_one]; simp)
@@ -167,9 +157,6 @@ lemma eventually_clears :
   filter_upwards [eventually_ge_atTop hs.toFinset] with t ht
   exact hc.mono (fun _ h => ht (hs.mem_toFinset.mpr h))
 
-/-! ### Compact representatives modulo the diagonal and arbitrary open subgroups -/
-
-/-- Ideles of absolute value one at every place. -/
 def unitBall (K : Type*) [Field K] [NumberField K] : Set (Idele K) :=
   pi fun v => {y | ‖(y : v.Completion)‖ = 1}
 

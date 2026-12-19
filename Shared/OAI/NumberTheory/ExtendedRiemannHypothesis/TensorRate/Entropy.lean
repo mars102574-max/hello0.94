@@ -4,18 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.CopyLaw
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.PriceLaws
 import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.CopyCost
 
-/-!
-# Entropy of readable labels
-
-As in 4.1, copy the label and invoke directness in a type class of words.
-Here we obtain power superadditivity by summing across all type classes;
-entropy then by convexity.
-
-Word argument modified/adapted from the ones for full labels:
-`Tensor.Flat.Profile`, `Schanuel.ThermalPrice.Words`.
-
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -38,7 +26,6 @@ abbrev obj (L : Layout S X) (u : X → K) : Obj K S := (Raw.of L u).obj
 variable (p : Price K S) (L : Layout S X) (t : J → X → K)
   (a : A → S)
 
-/-- Keep part of a sum by projecting at a reader. -/
 lemma part {s : S} (r : Reads L t s) {I : Type} [Fintype I]
     (e : I → J) (he : Function.Injective e) :
     (obj L (∑ j, t j)).Res (obj L (∑ i, t (e i))) := by
@@ -88,7 +75,6 @@ lemma uniform
   apply rpow_le_rpow (mul_nonneg (p.nonneg_ρ _) (by positivity)) _ (by positivity)
   by_cases z : obj L (t j) = 0
   · simpa [z] using p.nonneg_ρ (obj L (∑ i, t i))
-  -- Direct sum after copying.
   let H := Layout.shared b J
   let f i : (B → J) → K := fun y => if y = fun _ => i then 1 else 0
   let u i := tmul (t i) (f i)
@@ -124,7 +110,6 @@ lemma uniform
     rw [award _ (fun _ => p.nonneg_ρ _) wb j (fun i => eq i j)] at key
     exact (rpow_left_inj (p.nonneg_ρ _) (mul_nonneg (p.nonneg_ρ _) (by positivity))
       (inv_ne_zero wb.ne')).mp key
-  -- The bonus at width b less copy cost leaves the width-a bonus.
   have cheap := LabelCopyBound.copy p L t a b r
   rw [show p.width (Sum.elim a b) = p.width b by
     apply le_antisymm
@@ -171,8 +156,6 @@ lemma power
     intro f g y z hy hz h
     simp [x, Finset.prod_eq_zero_iff] at hy hz
     exact funext (fun j => r i _ _ _ _ (hy j) (hz j) (h j))
-  -- Group by word type. Within each group prices coincide,
-  -- so we can apply the uniform case.
   rw [pool, ← Fintype.sum_fiberwise wordType, one_mul, rpow_bits, mul_comm,
     ← nsmul_eq_mul, ← Finset.card_univ, ← Finset.sum_const]
   refine Finset.sum_le_sum fun d _ => ?_

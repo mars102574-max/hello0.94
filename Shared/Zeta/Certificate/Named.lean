@@ -13,22 +13,7 @@ public import Zeta.Certificate.Cpow
 public import Zeta.Certificate.HardyZ
 public meta import Zeta.Certificate.HardyZ
 
-/-!
-# Named rectangle enclosures
-
-Threads *named* values (`zetaApproximant …`, `(ascPochhammer ℂ m).eval s`, …) through the
-rectangle arithmetic:
-
-- a `CNamed` is a rectangle proof `Complex.IsNear z …` for an explicit `z`, with the components
-  recovered as `And` projections;
-- `cAddNamed`/`cSubNamed`/`cMulNamed` combine components through `Complex.IsNear.addLitP`,
-  `subLitP` and `mul`, naming the result `z + w`/`z - w`/`z * w`;
-- `cnamedOfEq` renames along a proven equality (a leaf or step identity).
-
-Interval arithmetic carries all values; the equalities only ever rename.
--/
 @[expose] public section
-
 
 namespace BSN
 open Enclosure
@@ -37,19 +22,11 @@ open Complex Complex.Stirling
 
 open Lean Meta
 
-/-- Trace class for the coarse phases of the certificate tactics (`hardy_sign_change`,
-`hardy_error_ok_full`, `gram_bound`), attributing elaboration time to the enclosure builders. -/
 initialize registerTraceClass `BSN.phases
 
-/-- Wrap a builder phase in a `trace.BSN.phases` node for profiler attribution. -/
 meta def withPhase {α : Type} (name : String) (k : MetaM α) : MetaM α :=
   withTraceNode `BSN.phases (fun _ ↦ return m!"{name}") k
 
-/-- The LHS of the equality a renaming lemma proves, read from the lemma's declared type
-instantiated at the arguments of `he = f a₀ … aₖ` (`f` a constant whose type ends in an `Eq`)
-rather than by `inferType`. For surface forms (a `Finset.sum`, an
-`⟨sfrac, sfrac⟩` rectangle, a mathlib projection) whose exact numeral shapes are hard to build by
-hand; plain applications are built directly at the producer. -/
 meta def lemmaLhs (he : Expr) : MetaM Expr := do
   let fn := he.getAppFn
   let some nm := fn.constName?
@@ -60,64 +37,46 @@ meta def lemmaLhs (he : Expr) : MetaM Expr := do
     | throwError "lemmaLhs: {nm}'s conclusion is not an `Eq`: {inst}"
   return l
 
-/-- `ofEqNear` for the named layer: transport the enclosure along `he` onto its LHS `z'`, which
-the caller passes directly rather than having it read back by `inferType`. -/
 meta def ofEqNearHe (z' he : Expr) (r : RNear) : MetaM RNear := do
   ofEqNear z' he r
 
-/-- A named rectangle: a kernel proof of `Complex.IsNear z …` for the explicit complex value
-`z`, together with the component enclosures (the `And` projections of `proof`, enclosing
-`z.re` and `z.im`). -/
 structure CNamed where
   z : Expr
   proof : Expr
   re : RNear
   im : RNear
 
-/-- Package a rectangle proof about `z` into a `CNamed`: the component proofs go through the
-`Complex.IsNear.re_isNear`/`im_isNear` accessor lemmas. -/
 meta def mkCNamed (z proof : Expr) (re im : RNear) : MetaM CNamed := do
   let args := #[z, toExpr re.neg, natLitShared re.cn, natLitShared re.cd, natLitShared re.rn,
     natLitShared re.rd, toExpr im.neg, natLitShared im.cn, natLitShared im.cd, natLitShared im.rn,
     natLitShared im.rd, proof]
   let reProof := mkAppN (mkConst ``Complex.IsNear.re_isNear) args
   let imProof := mkAppN (mkConst ``Complex.IsNear.im_isNear) args
-  -- `re_isNear`/`im_isNear` conclude `Real.IsNear z.re …`/`Real.IsNear z.im …`, so the component
-  -- reals are `Complex.re z`/`Complex.im z`, built directly.
   return { z, proof, re := { re with proof := reProof, x := mkApp (mkConst ``Complex.re) z },
                      im := { im with proof := imProof, x := mkApp (mkConst ``Complex.im) z } }
 
-/-! The result complex value of a combinator is a fixed function of its inputs' values, built
-directly to match the `Complex.IsNear.add/sub/mul/mk` conclusions; the kernel checks the match. -/
-
 private meta def cplxTyE : Expr := mkConst ``Complex
 
-/-- `z * w` on `ℂ`. -/
 meta def mkMulC (z w : Expr) : Expr :=
   mkAppN (mkConst ``HMul.hMul [.zero, .zero, .zero])
     #[cplxTyE, cplxTyE, cplxTyE,
       mkApp2 (mkConst ``instHMul [.zero]) cplxTyE (mkConst ``Complex.instMul),
       z, w]
 
-/-- `z + w` on `ℂ`. -/
 meta def mkAddC (z w : Expr) : Expr :=
   mkAppN (mkConst ``HAdd.hAdd [.zero, .zero, .zero])
     #[cplxTyE, cplxTyE, cplxTyE,
       mkApp2 (mkConst ``instHAdd [.zero]) cplxTyE (mkConst ``Complex.instAdd),
       z, w]
 
-/-- `z - w` on `ℂ`. -/
 meta def mkSubC (z w : Expr) : Expr :=
   mkAppN (mkConst ``HSub.hSub [.zero, .zero, .zero])
     #[cplxTyE, cplxTyE, cplxTyE,
       mkApp2 (mkConst ``instHSub [.zero]) cplxTyE (mkConst ``Complex.instSub),
       z, w]
 
-/-- `⟨re, im⟩ : ℂ` (`Complex.mk re im`), the value of a `Complex.IsNear.mk` leaf. -/
 meta def mkMkC (re im : Expr) : Expr := mkApp2 (mkConst ``Complex.mk) re im
 
-/-- A `CNamed` from componentwise projection enclosures (as `cLogNear` produces), through
-`Complex.IsNear.of_parts`. -/
 meta def cnamedOfParts (z : Expr) (c : CNear) : CNamed :=
   let proof := mkAppN (mkConst ``Complex.IsNear.of_parts)
     #[z, toExpr c.re.neg, natLitShared c.re.cn, natLitShared c.re.cd, natLitShared c.re.rn,
@@ -125,12 +84,8 @@ meta def cnamedOfParts (z : Expr) (c : CNear) : CNamed :=
       natLitShared c.im.rn, natLitShared c.im.rd, c.re.proof, c.im.proof]
   { z, proof, re := c.re, im := c.im }
 
-/-- Checkpoint stride: seal the accumulated proof once every this many accumulation steps.
-Higher stride means fewer, larger sealed lemmas (fewer `addDecl` calls, higher peak memory). -/
 meta def checkpointStride : ℕ := 8
 
-/-- Seal a named rectangle's accumulated proof behind a statement-keyed module aux lemma (like
-`cachedNear`), so later accumulation steps cite the constant. -/
 meta def cnamedCheckpoint (x : CNamed) : MetaM CNamed := do
   let ty := mkAppN (mkConst ``Complex.IsNear)
     #[x.z, toExpr x.re.neg, natLitShared x.re.cn, natLitShared x.re.cd, natLitShared x.re.rn,
@@ -139,8 +94,6 @@ meta def cnamedCheckpoint (x : CNamed) : MetaM CNamed := do
   let nm ← mkAuxLemma [] ty x.proof
   mkCNamed x.z (mkConst nm) x.re x.im
 
-/-- Rename a named rectangle along `he : z' = z` (`Complex.IsNear.of_eq`). The caller passes the
-target name `z'` (the equality's LHS) directly. -/
 meta def cnamedOfEq (z' he : Expr) (x : CNamed) : MetaM CNamed := do
   let proof := mkAppN (mkConst ``Complex.IsNear.of_eq)
     #[z', x.z, toExpr x.re.neg, natLitShared x.re.cn, natLitShared x.re.cd, natLitShared x.re.rn,
@@ -148,8 +101,6 @@ meta def cnamedOfEq (z' he : Expr) (x : CNamed) : MetaM CNamed := do
       natLitShared x.im.rn, natLitShared x.im.rd, he, x.proof]
   mkCNamed z' proof x.re x.im
 
-/-- Exact constant leaf: the radius-zero rectangle named `Z`, given a leaf identity
-`he : Z = ⟨sfrac rneg rcn rcd, sfrac ineg icn icd⟩`. -/
 meta def cnamedConst (he : Expr) (rneg : Bool) (rcn rcd : ℕ) (ineg : Bool) (icn icd : ℕ) :
     MetaM CNamed := do
   let mkC (neg : Bool) (cn cd : ℕ) : MetaM RNear := do
@@ -165,19 +116,14 @@ meta def cnamedConst (he : Expr) (rneg : Bool) (rcn rcd : ℕ) (ineg : Bool) (ic
   let zmk := mkMkC reC.x imC.x
   cnamedOfEq (← lemmaLhs he) he { z := zmk, proof := pf, re := reC, im := imC }
 
-/-- Named product: the combined components `reS`/`imS` passed through the rectangle lemma `thm`
-(`Complex.IsNear.mul`), named `x.z * y.z`. -/
 private meta def cnamedCombine (thm : Name) (x y : CNamed) (reS imS : RNear) : MetaM CNamed := do
   let proof := mkAppN (mkConst thm)
     #[x.z, y.z, toExpr reS.neg, natLitShared reS.cn, natLitShared reS.cd, natLitShared reS.rn,
       natLitShared reS.rd, toExpr imS.neg, natLitShared imS.cn, natLitShared imS.cd,
       natLitShared imS.rn, natLitShared imS.rd, reS.proof, imS.proof]
-  -- `cnamedCombine` is used only for `Complex.IsNear.mul`, whose conclusion is about `z * w`.
   let z' := mkMulC x.z y.z
   mkCNamed z' proof reS imS
 
-/-- Named `add`/`sub` through one application of the paired-input lemma `thm`
-(`Complex.IsNear.addLitP`/`subLitP`), recentring any component that exceeds the renorm cap. -/
 private meta def cnamedCombineP (thm : Name) (x y : CNamed) (sub : Bool) : MetaM CNamed := do
   let (rNeg, rCnPre) := addCentreFields x.re y.re sub
   let (iNeg, iCnPre) := addCentreFields x.im y.im sub
@@ -230,41 +176,29 @@ private meta def cnamedCombineP (thm : Name) (x y : CNamed) (sub : Bool) : MetaM
     mkCNamed z' proof (mkR reX rNeg (rCn', rCd', rRn', rRd'))
       (mkR imX iNeg (iCn', iCd', iRn', iRd'))
 
-/-- Named addition through the paired-input lemma (`Complex.IsNear.addLitP`); the result is
-named `x.z + y.z`. -/
 meta def cAddNamed (x y : CNamed) : MetaM CNamed := do
   cnamedCombineP ``Complex.IsNear.addLitP x y false
 
-/-- Named subtraction (`Complex.IsNear.subLitP`). -/
 meta def cSubNamed (x y : CNamed) : MetaM CNamed := do
   cnamedCombineP ``Complex.IsNear.subLitP x y true
 
-/-- Named multiplication, componentwise through `Complex.IsNear.mul`. -/
 meta def cMulNamed (x y : CNamed) : MetaM CNamed := do
   let reS ← subNear (← mulNearRaw x.re y.re) (← mulNearRaw x.im y.im)
   let imS ← addNear (← mulNearRaw x.re y.im) (← mulNearRaw x.im y.re)
   cnamedCombine ``Complex.IsNear.mul x y reS imS
 
-/-! ### Named leaves at `s = ½ + i·t` -/
-
-/-- The `Expr` of `sfrac neg n d`. -/
 meta def sfracExpr (neg : Bool) (n d : ℕ) : Expr :=
   mkApp3 (mkConst ``sfrac) (toExpr neg) (natLitShared n) (natLitShared d)
 
-/-- Named rectangle of `s = ½ + i·t` for `t` an opaque real with recogniser proof
-`ht : t = sfrac tneg tn td`. -/
 meta def mkSNamed (tE htE : Expr) (tneg : Bool) (tn td : ℕ) : MetaM CNamed := do
   let he := mkAppN (mkConst ``s_crit_mk) #[tE, toExpr tneg, natLitShared tn, natLitShared td, htE]
   cnamedConst he false 1 2 tneg tn td
 
-/-- Named rectangle of `s + n` (`s = ½ + i·t`). -/
 meta def mkSAddNatNamed (tE htE : Expr) (tneg : Bool) (tn td n : ℕ) : MetaM CNamed := do
   let he := mkAppN (mkConst ``s_add_nat_mk)
     #[tE, toExpr tneg, natLitShared tn, natLitShared td, natLitShared n, htE]
   cnamedConst he false (1 + 2 * n) 2 tneg tn td
 
-/-- Named rectangle of `(ascPochhammer ℂ m).eval s` (`m ≥ 1`), a product of the named leaves
-`s + i`. The radius stays zero until `renorm` caps the exact fields. -/
 meta def mkPochNamed (tE htE : Expr) (tneg : Bool) (tn td m : ℕ) : MetaM CNamed := do
   unless 1 ≤ m do throwError "mkPochNamed: m must be at least 1"
   let s ← mkSNamed tE htE tneg tn td
@@ -281,22 +215,14 @@ meta def mkPochNamed (tE htE : Expr) (tneg : Bool) (tn td m : ℕ) : MetaM CName
   return acc
 
 open Elab Term in
-/-- `poch_named% tn td m D` : the named rectangle of `(ascPochhammer ℂ m).eval (½ + i·(tn/td))`
-(with `t` carried as the canonical `sfrac`). -/
 elab "poch_named% " tnn:num tdn:num mn:num : term => do
   let tn := tnn.getNat; let td := tdn.getNat
   let tE := sfracExpr false tn td
   let htE := mkApp2 (Expr.const ``Eq.refl [1]) (mkConst ``Real) tE
   return (← mkPochNamed tE htE false tn td mn.getNat).proof
 
-/-- Benchmark: the named enclosure of `(ascPochhammer ℂ 3).eval s` at `t = 14.1`. Reference
-(mpmath `rf(s,3)`): `≈ -892.77 - 2722.146i`. -/
 example := poch_named% 141 10 3
 
-/-! ### The named zeta approximant -/
-
-/-- Name the raw pair of a component rectangle as its `⟨re, im⟩` value
-(`Complex.IsNear.mk`). -/
 meta def cnamedOfMk (c : CNear) : MetaM CNamed := do
   let pf := mkAppN (mkConst ``Complex.IsNear.mk)
     #[c.re.x, c.im.x, toExpr c.re.neg, natLitShared c.re.cn,
@@ -306,8 +232,6 @@ meta def cnamedOfMk (c : CNear) : MetaM CNamed := do
   let zmk := mkMkC c.re.x c.im.x
   return { z := zmk, proof := pf, re := c.re, im := c.im }
 
-/-- Named rectangle of `(n:ℂ)^{-s}` at `s = ½ + i·t`: the cpow builder's rectangle, renamed
-through `cpow_neg_s_mk`. -/
 meta def mkCpowNegSNamed (tE htE : Expr) (tn td n D : ℕ) : MetaM CNamed := do
   let c ← withPhase "cpow: certificates" (mkCpowIntCNear n (-1) (-(tn : ℤ)) td D)
   withPhase "cpow: named assembly" do
@@ -315,8 +239,6 @@ meta def mkCpowNegSNamed (tE htE : Expr) (tn td n D : ℕ) : MetaM CNamed := do
       #[tE, natLitShared tn, natLitShared td, natLitShared n, htE, reflBoolTrue]
     cnamedOfEq (← lemmaLhs he) he (← cnamedOfMk c)
 
-/-- The `sfrac`-form Bernoulli value lemma `bern_real_k` for `bernoulli (2k)`, as
-`(name, neg, num, den)` read off its statement. -/
 meta def bernRealLemma (k : ℕ) : MetaM (Name × Bool × ℕ × ℕ) := do
   let nm := Name.mkStr1 "BSN" ++ Name.mkSimple ("bern_real_" ++ toString k)
   let some info := (← getEnv).find? nm
@@ -338,14 +260,10 @@ meta def bernRealLemma (k : ℕ) : MetaM (Name × Bool × ℕ × ℕ) := do
     | throwError "bernRealLemma: {nm} has a non-literal denominator"
   return (nm, neg, bn, bd)
 
-/-- Memo-reuse guard: whether every constant cited by the stored proofs exists in the current
-environment (under parallel elaboration another command's aux lemmas may not). -/
 meta def proofsInEnv (es : Array Expr) : MetaM Bool := do
   let env ← getEnv
   return es.all fun e ↦ e.getUsedConstants.all env.contains
 
-/-- Build-once cache for enclosures of closed values: the enclosure proof is emitted as a
-module aux lemma (`mkAuxLemma` dedupes by statement) and every use cites the constant. -/
 meta def cachedNear (build : MetaM RNear) : MetaM RNear := do
   let r ← build
   let ty := mkAppN (mkConst ``Real.IsNear)
@@ -353,7 +271,6 @@ meta def cachedNear (build : MetaM RNear) : MetaM RNear := do
   let nm ← withPhase "seal: mkAuxLemma" do mkAuxLemma [] ty r.proof
   return { r with proof := mkConst nm }
 
-/-- `cachedNear build`, memoized under `key` in `cache`. -/
 meta def memoCachedNear {κ : Type} [BEq κ] [Hashable κ] (cache : IO.Ref (Std.HashMap κ RNear))
     (key : κ) (build : MetaM RNear) : MetaM RNear := do
   if let some r := (← cache.get)[key]? then
@@ -362,8 +279,6 @@ meta def memoCachedNear {κ : Type} [BEq κ] [Hashable κ] (cache : IO.Ref (Std.
   cache.modify (·.insert key r)
   return r
 
-/-- `cachedNear build` for an enclosure at the endpoint `tE`, memoized under `key` in `cache` with
-`tE` stored as a guard. -/
 meta def memoCachedNearAt {κ : Type} [BEq κ] [Hashable κ]
     (cache : IO.Ref (Std.HashMap κ (Expr × RNear))) (key : κ) (tE : Expr) (build : MetaM RNear) :
     MetaM RNear := do
@@ -374,13 +289,9 @@ meta def memoCachedNearAt {κ : Type} [BEq κ] [Hashable κ]
   cache.modify (·.insert key (tE, r))
   return r
 
-/-- `cachedNear` for a closed constant that depends only on the working precision (`log π`,
-`(2π)⁻¹`, …): built and sealed once per `(tag, D)`, memoized in `sealedConstCache`. -/
 meta def sealedConst (tag : String) (D : ℕ) (build : MetaM RNear) : MetaM RNear :=
   memoCachedNear sealedConstCache (tag, D) build
 
-/-- Propose the fixed-point fields using executable integer arithmetic. The
-    theorem embeds only these fields, and the kernel recomputes their Boolean check. -/
 private meta def reflectedRectangle (subject : Expr) (x y : Native.Encl)
     (proof : Expr → Expr → Expr) : MetaM CNamed := do
   let enclExpr (v : Native.Encl) := mkAppN (mkConst ``Native.Encl.mk)
@@ -424,29 +335,22 @@ private meta def reflectedDirichletHead (tE htE sE : Expr) (tn td N D : ℕ) : M
   cnamedOfEq (← lemmaLhs heEq) heEq result
 
 open Elab Term in
-/-- Independently replay a block of a high-cutoff head, without evaluating its prefix. -/
 elab "dirichletBlockNamed% " tn:num td:num W:num start:num len:num : term => do
   let tE := sfracExpr false tn.getNat td.getNat
   let htE := mkApp2 (Expr.const ``Eq.refl [1]) (mkConst ``Real) tE
   let s ← mkSNamed tE htE false tn.getNat td.getNat
   return (← reflectedBlock tE htE s.z tn.getNat td.getNat W.getNat start.getNat len.getNat).proof
 
-/-- Named rectangle of `zetaApproximant (½ + i·t) M N`, assembled in the folded form of
-`zetaApproximant_eq_folded'`. -/
 meta def mkZetaApproxWithParts (tE htE : Expr) (tn td M N D : ℕ)
     (providedHead providedTail : Option CNamed) : MetaM CNamed := do
   unless 1 ≤ N do throwError "mkZetaApproxNamed: N must be at least 1"
   let s ← mkSNamed tE htE false tn td
   let sE := s.z
-  -- head: ∑_{Ico 1 N} n^{-s}, accumulated through the named partial sum `headSumC` so each
-  -- peel step's statement is a small application, then renamed onto the `Finset.sum` form once
   let head ← if let some certified := providedHead then pure certified else if 32 ≤ N then withPhase "zeta: integer head sum" do
     reflectedDirichletHead tE htE sE tn td N D
   else withPhase "zeta: head sum" do
     let mut head ← cnamedConst (mkApp (mkConst ``head_sum_c_base) sE) false 0 1 false 0 1
     let mut headStart := 1
-    -- `1^{-s} = 1` exactly, so seed the accumulator at `headSumC s 2 = 1` (`head_sum_c_two`) and
-    -- start the `cpow` leaves at `n = 2`.
     if 2 ≤ N then
       head ← cnamedConst (mkApp (mkConst ``head_sum_c_two) sE) false 1 1 false 0 1
       headStart := 2
@@ -461,7 +365,6 @@ meta def mkZetaApproxWithParts (tE htE : Expr) (tn td M N D : ℕ)
         head ← withPhase "head: checkpoint" (cnamedCheckpoint head)
     let heEq := mkApp2 (mkConst ``head_sum_c_eq) sE (natLitShared N)
     cnamedOfEq (← lemmaLhs heEq) heEq head
-  -- tail: N/(s−1) + 1/2 + ∑_{Icc 1 M} coeff·poch·(N^{2k−1})⁻¹
   let tail ← if let some certified := providedTail then pure certified else withPhase "zeta: bernoulli tail" do
     let heDiv := mkAppN (mkConst ``N_div_s_sub_one_mk)
       #[tE, natLitShared tn, natLitShared td, natLitShared N, htE, reflBoolTrue, reflBoolTrue]
@@ -470,12 +373,10 @@ meta def mkZetaApproxWithParts (tE htE : Expr) (tn td M N D : ℕ)
     let halfLeaf ← cnamedConst (mkConst ``half_c_mk) false 1 2 false 0 1
     let mut bsum ← cnamedConst (mkApp2 (mkConst ``bern_sum_base) sE (natLitShared N)) false 0 1
       false 0 1
-    -- incremental named Pochhammer (s)_{2k−1}
     let hePochBase := mkApp (mkConst ``ascPochhammer_one_eval) sE
     let mut poch ← cnamedOfEq (← lemmaLhs hePochBase) hePochBase s
     for k in [1:M+1] do
       if k > 1 then
-        -- extend (s)_{2k−3} to (s)_{2k−1}: multiply by (s + (2k−3)) and (s + (2k−2))
         for i in [2*k-3, 2*k-2] do
           let f ← mkSAddNatNamed tE htE false tn td i
           let prod ← cMulNamed poch f
@@ -517,8 +418,6 @@ meta def mkZetaApproxWithHead (tE htE : Expr) (tn td M N D : ℕ)
     (providedHead : Option CNamed) : MetaM CNamed :=
   mkZetaApproxWithParts tE htE tn td M N D providedHead none
 
-/-- `mkZetaApproxNamedCore` memoized in `zetaNamedCache` (keyed by `(M, N, tn, td, D)`, guarded
-by `tE`). -/
 meta def mkZetaApproxNamed (tE htE : Expr) (tn td M N D : ℕ) : MetaM CNamed := do
   let key := (M, N, tn, td, D)
   if let some (tE', z, proof, re, im) := (← zetaNamedCache.get).get? key then
@@ -529,29 +428,20 @@ meta def mkZetaApproxNamed (tE htE : Expr) (tn td M N D : ℕ) : MetaM CNamed :=
   return x
 
 open Elab Term in
-/-- `zetaNamed% M N tn td D` : the rectangle enclosure of the named
-`zetaApproximant (½ + i·(tn/td)) M N`. -/
 elab "zetaNamed% " Mn:num Nn:num tnn:num tdn:num Dn:num : term => do
   let tn := tnn.getNat; let td := tdn.getNat
   let tE := sfracExpr false tn td
   let htE := mkApp2 (Expr.const ``Eq.refl [1]) (mkConst ``Real) tE
   return (← mkZetaApproxNamed tE htE tn td Mn.getNat Nn.getNat Dn.getNat).proof
 
-/-- Benchmark: the named `zetaApproximant (½ + 14.1i) 3 6` rectangle. Reference (mpmath, same
-finite formula): `≈ 0.0045251353 - 0.0269845252i`. -/
 example := zetaNamed% 3 6 141 10 100000000
 
-/-! ### The named theta and Hardy `Z` approximants -/
-
-/-- `congrArg` at `ℂ → ℂ`, raw. -/
 meta def mkCongrArgC (f a b h : Expr) : Expr :=
   mkAppN (Expr.const ``congrArg [1, 1]) #[mkConst ``Complex, mkConst ``Complex, a, b, f, h]
 
-/-- `Eq.trans` at `ℝ`, raw. -/
 meta def mkEqTransR (a b c h1 h2 : Expr) : Expr :=
   mkAppN (Expr.const ``Eq.trans [1]) #[mkConst ``Real, a, b, c, h1, h2]
 
-/-- The rectangle of `((r : ℝ) : ℂ)` from an enclosure of the real `r`. -/
 meta def cnamedOfReal (r : RNear) : MetaM CNamed := do
   let rE := r.x
   let heRe := mkApp (mkConst ``Complex.ofReal_re) rE
@@ -567,19 +457,13 @@ meta def cnamedOfReal (r : RNear) : MetaM CNamed := do
   let hZero := mkConst ``sfrac_zero_eq
   let heIm := mkEqTransR imTy (← lemmaLhs hZero) zeroC.x
     (mkApp (mkConst ``Complex.ofReal_im) rE) hZero
-  -- `heIm : imTy = zeroC.x` (via `Eq.trans`), so its LHS is `imTy`, held here directly.
   let imP ← ofEqNearHe imTy heIm zeroC
   return cnamedOfParts z { re := reP, im := imP }
 
-/-- Named complex inverse, through the reciprocal of `normSq z`. Needs `normSq z > 0` (true
-for every `w + j`). -/
 meta def cInvNamed (x : CNamed) (D : ℕ) : MetaM CNamed := do
   let nsqRaw ← addNear (← mulNear x.re x.re) (← mulNear x.im x.im)
   let heNsq := mkApp (mkConst ``Complex.normSq_eq_mul_add_mul) x.z
   let nsq ← ofEqNearHe (← lemmaLhs heNsq) heNsq nsqRaw
-  -- the reciprocal image's dyadic grain is absolute, so scale the precision by the
-  -- magnitude of `normSq`: the inverse (~1/normSq) then carries relative precision ~1/D,
-  -- and the components stay ~1/D relative after the multiply by `z.re`/`z.im` (~√normSq).
   let inv ← mkInvImageNear nsq (D * max 1 (nsq.cn / nsq.cd))
   let heReInv := mkApp (mkConst ``Complex.inv_re_eq_mul) x.z
   let reP ← ofEqNearHe (← lemmaLhs heReInv) heReInv (← mulNear x.re inv)
@@ -588,14 +472,11 @@ meta def cInvNamed (x : CNamed) (D : ℕ) : MetaM CNamed := do
   let zinv := reP.x.appArg!
   return cnamedOfParts zinv { re := reP, im := imP }
 
-/-- Named rectangle of the leaf `w + j = ¼ + i·t/2 + j`. -/
 meta def mkWNamed (tE htE : Expr) (tn td j : ℕ) : MetaM CNamed := do
   let he := mkAppN (mkConst ``w_shift_mk)
     #[tE, toExpr false, natLitShared tn, natLitShared td, natLitShared j, htE, reflBoolTrue]
   cnamedConst he false ((1 + 4 * j) * td) (4 * td) false (2 * tn) (4 * td)
 
-/-- Named rectangle of `Complex.log (w + j)`: the `cLogNear` rectangle, renamed through
-`congrArg Complex.log (w_shift_mk …)`. -/
 meta def mkLogWNamed (tE htE : Expr) (tn td j D : ℕ) : MetaM CNamed := do
   let c ← withPhase "clog: certificates" (cLogNear ((1 + 4 * j) * td) (2 * tn) (4 * td) D)
   withPhase "clog: named assembly" do
@@ -605,16 +486,12 @@ meta def mkLogWNamed (tE htE : Expr) (tn td j D : ℕ) : MetaM CNamed := do
       #[tE, toExpr false, natLitShared tn, natLitShared td, natLitShared j, htE, reflBoolTrue]
     let wSurface ← lemmaLhs hw
     let he := mkCongrArgC (mkConst ``Complex.log) wSurface zlog.appArg! hw
-    -- `he : Complex.log wSurface = Complex.log zlog` (`congrArg`), so its LHS is `log wSurface`.
     cnamedOfEq (mkApp (mkConst ``Complex.log) wSurface) he base
 
-/-- Named rectangle of `logGammaStirling M (w + N)`: `(z−½)·log z − z + ½·(log 2π : ℂ)` plus
-the exact correction sum, every leaf named at its surface form. -/
 meta def mkStirlingNamed (tE htE : Expr) (tn td M N D : ℕ) : MetaM CNamed := do
   let wN ← mkWNamed tE htE tn td N
   let wE := wN.z
   let logW ← mkLogWNamed tE htE tn td N D
-  -- The Riemann–Siegel case uses N = 0 : `riemannSiegelThetaApproximant 2 0 t`
   let (heZmh, zNeg, zCn) :=
     if N == 0 then
       (mkAppN (mkConst ``w_sub_half_zero_mk)
@@ -625,7 +502,6 @@ meta def mkStirlingNamed (tE htE : Expr) (tn td M N D : ℕ) : MetaM CNamed := d
           reflBoolTrue, reflBoolTrue], false, (4 * N - 1) * td)
   let zmh ← cnamedConst heZmh zNeg zCn (4 * td) false (2 * tn) (4 * td)
   let mut acc ← cSubNamed (← cMulNamed zmh logW) wN
-  -- ½·(log 2π : ℂ)
   let log2pi ← sealedConst "log 2π" D do
     let heLog2pi := mkConst ``log_two_pi_eq
     ofEqNearHe (← lemmaLhs heLog2pi) heLog2pi
@@ -633,7 +509,6 @@ meta def mkStirlingNamed (tE htE : Expr) (tn td M N D : ℕ) : MetaM CNamed := d
   let log2piC ← cnamedOfReal log2pi
   let halfC ← cnamedConst (mkConst ``half_c_mk) false 1 2 false 0 1
   acc ← cAddNamed acc (← cMulNamed halfC log2piC)
-  -- the correction sum
   let mut ssum ← cnamedConst (mkApp (mkConst ``stirling_sum_base) wE) false 0 1 false 0 1
   let hePowOne := mkApp (mkConst ``pow_one_c) wE
   let mut wpow ← cnamedOfEq (← lemmaLhs hePowOne) hePowOne wN
@@ -662,13 +537,9 @@ meta def mkStirlingNamed (tE htE : Expr) (tn td M N D : ℕ) : MetaM CNamed := d
     if k % checkpointStride == 0 then
       ssum ← cnamedCheckpoint ssum
   acc ← cAddNamed acc ssum
-  -- rename the assembled body onto the compact `logGammaStirling M (w+N)` through a cited
-  -- equality, so the kernel checks the gamma-series expansion once, in that lemma
   let heStir := mkAppN (mkConst ``logGammaStirling_unfold) #[natLitShared M, wE]
   cnamedOfEq (← lemmaLhs heStir) heStir acc
 
-/-- Enclosure of the named theta approximant
-`(logGammaStirling M (w+N) − ∑_{j<N} log(w+j)).im − t/2·log π`. -/
 meta def mkThetaNamed (tE htE : Expr) (tn td M N D : ℕ) : MetaM RNear := do
   let S ← withPhase "theta: stirling" (mkStirlingNamed tE htE tn td M N D)
   let L ← withPhase "theta: log sum" do
@@ -692,11 +563,7 @@ meta def mkThetaNamed (tE htE : Expr) (tn td M N D : ℕ) : MetaM RNear := do
     let logPi ← sealedConst "log π" D do mkLogImageNear (← mkPiNear D) D
     subNear diff.im (← mulNear tHalf logPi)
 
-/-- Enclosure of the named Hardy `Z` approximant `Re(e^{iθ̃}·ζ̃)`, renamed through
-`re_exp_mul`. -/
 meta def mkHardyZNamed (tE htE : Expr) (tn td M N D : ℕ) : MetaM RNear := do
-  -- the theta shift is `thetaShift M = 2 * M` (height-independent), decoupled from the zeta
-  -- cutoff N
   let θ ← mkThetaNamed tE htE tn td M (2 * M) D
   let ζ ← mkZetaApproxNamed tE htE tn td M N D
   withPhase "Zeta.hardyZ: trig + assemble" do
@@ -708,45 +575,32 @@ meta def mkHardyZNamed (tE htE : Expr) (tn td M N D : ℕ) : MetaM RNear := do
     ofEqNearHe (← lemmaLhs he) he raw
 
 open Elab Term in
-/-- `thetaNamed% M N tn td D` : an enclosure of the named theta approximant. -/
 elab "thetaNamed% " Mn:num Nn:num tnn:num tdn:num Dn:num : term => do
   let tn := tnn.getNat; let td := tdn.getNat
   let tE := sfracExpr false tn td
   let htE := mkApp2 (Expr.const ``Eq.refl [1]) (mkConst ``Real) tE
   return (← mkThetaNamed tE htE tn td Mn.getNat Nn.getNat Dn.getNat).proof
 
-/-- Benchmark: the named `θ̃` at `t = 14.1`, `M = 3`, `N = 6` (the surface expression of the
-Hardy `Z` phase). Reference: `≈ -1.7427221027`. -/
 example := thetaNamed% 3 6 141 10 100000000
 
 open Elab Term in
-/-- `hardyZNamed% M N tn td D` : an enclosure of the named Hardy `Z` approximant body. -/
 elab "hardyZNamed% " Mn:num Nn:num tnn:num tdn:num Dn:num : term => do
   let tn := tnn.getNat; let td := tdn.getNat
   let tE := sfracExpr false tn td
   let htE := mkApp2 (Expr.const ``Eq.refl [1]) (mkConst ``Real) tE
   return (← mkHardyZNamed tE htE tn td Mn.getNat Nn.getNat Dn.getNat).proof
 
-/-- Benchmark: the named Hardy `Z` value `Re(e^{iθ̃}·ζ̃)` at `t = 14.1`, `M = 3`, `N = 6`
-(definitionally `hardyZApproximantEM 3 6 14.1`). Reference: `≈ -0.0273608563`. -/
 example := hardyZNamed% 3 6 141 10 100000000
 
-/-! ### The named error bound and the certificate tactics -/
-
-/-- `Real.IsNear.of_eq` with the left side supplied directly and `he` a `rfl`-style proof, for
-renaming a reducible application (`hardyZApproximantEM …`, `hardyZErrorBoundStrong …`) onto its
-assembled body. -/
 meta def ofEqNearAt (x he : Expr) (r : RNear) : MetaM RNear := do
   let proof := mkAppN (mkConst ``Real.IsNear.of_eq)
     #[x, r.x, toExpr r.neg, natLitShared r.cn, natLitShared r.cd,
       natLitShared r.rn, natLitShared r.rd, he, r.proof]
   return { r with proof, x }
 
-/-- `Eq.refl` at `ℝ` on the given expression, raw. -/
 meta def mkReflR (e : Expr) : Expr :=
   mkApp2 (Expr.const ``Eq.refl [1]) (mkConst ``Real) e
 
-/-- Named real power `x^m` (`m ≥ 1`) by a linear `pow_succ_r` chain over `mulNear`. -/
 meta def mkRPowNamed (base : RNear) (m : ℕ) : MetaM RNear := do
   unless 1 ≤ m do throwError "mkRPowNamed: m must be at least 1"
   let bE := base.x
@@ -761,21 +615,17 @@ meta def mkRPowNamed (base : RNear) (m : ℕ) : MetaM RNear := do
       acc ← cachedNear (pure acc)
   return acc
 
-/-- Named `‖z‖`, as the square root of the componentwise product sum. -/
 meta def mkNormNamed (x : CNamed) (D : ℕ) : MetaM RNear := do
   let nsq ← addNear (← mulNear x.re x.re) (← mulNear x.im x.im)
   let sq ← mkSqrtImageNear nsq D
   let he := mkApp (mkConst ``norm_eq_sqrt_mul_add) x.z
   ofEqNearHe (← lemmaLhs he) he sq
 
-/-- Named enclosure of `(2π)^{2M}`, the power both theta error bounds divide by. -/
 meta def mkTwoPiPowNamed (M D : ℕ) : MetaM RNear := do
   let heTwoPi := mkConst ``two_pi_eq
   let twoPi ← ofEqNearHe (← lemmaLhs heTwoPi) heTwoPi (← mulNear (← mkConstNear 2 1) (← mkPiNear D))
   mkRPowNamed twoPi (2 * M)
 
-/-- Named enclosure of `riemannSiegelThetaStirlingErrorBound M N`: the exact rational times the
-reciprocal image of the named `(2π)^{2M}` power. -/
 meta def mkThetaErrNamed (M N D : ℕ) : MetaM RNear := do
   let piPow ← mkTwoPiPowNamed M D
   let A := Nat.factorial (2 * M + 1) * 4 ^ (2 * M)
@@ -793,8 +643,6 @@ meta def mkThetaErrNamed (M N D : ℕ) : MetaM RNear := do
     (natLitShared M) (natLitShared N)
   ofEqNearHe errLhs he raw
 
-/-- Named enclosure of `riemannSiegelThetaStirlingErrorBound' M N t` at `t = tn/td`: the exact
-rational from `theta_err_eq'` times the reciprocal image of the named `(2π)^{2M}` power. -/
 meta def mkThetaErrNamed' (tE htE : Expr) (tn td M N D : ℕ) : MetaM RNear := do
   let piPow ← mkTwoPiPowNamed M D
   let A := Nat.factorial (2 * M + 1) * 2 ^ (2 * M + 1) * (16 * td ^ 2) ^ M
@@ -820,18 +668,12 @@ meta def mkThetaErrNamed' (tE htE : Expr) (tn td M N D : ℕ) : MetaM RNear := d
     (natLitShared M) (natLitShared N) tE
   ofEqNearHe errLhs he raw
 
-/-- Named enclosure of the strengthened Hardy `Z` error bound
-`θerr·‖ζ̃‖ + zetaRemainderBound (½+it) M N`. -/
 meta def mkErrStrongNamed (tE htE : Expr) (tn td M N D : ℕ) : MetaM RNear := do
-  -- the theta error uses the height-independent shift `thetaShift M = 2 * M`
   let θerr ← withPhase "err: theta error bound" (mkThetaErrNamed M (2 * M) D)
   let ζ ← mkZetaApproxNamed tE htE tn td M N D
   let normζ ← withPhase "err: ‖ζ̃‖" (mkNormNamed ζ D)
   withPhase "err: zeta remainder bound" do
-    -- zetaRemainderBound: ‖s+(2M+1)‖ / (s.re+(2M+1)) * ‖coeff·poch·N^{-s-(2M+1)}‖
     let m := 2 * M + 1
-    -- the remainder term has magnitude ~N^{-(2M+3/2)}; its rectangle and norm need precision
-    -- well below that scale or the square-sum enclosure straddles zero
     let Dr := D * N ^ (2 * M + 2)
     let sAdd ← mkSAddNatNamed tE htE false tn td m
     let normA ← mkNormNamed sAdd D
@@ -860,25 +702,16 @@ meta def mkErrStrongNamed (tE htE : Expr) (tn td M N D : ℕ) : MetaM RNear := d
     let zrb ← ofEqNearHe (← lemmaLhs heZrb) heZrb zrbRaw
     addNear (← mulNear θerr normζ) zrb
 
-/-- Read a `ℕ` literal, through `whnf` when needed: handles a wrapper such as a structure
-projection of a literal instance (`interval₁.leftBernoulli`) or a reducible def, and the
-`OfNat` numeral forms (via the engine's `evalNat`). -/
 meta def natLit? (e : Expr) : MetaM (Option ℕ) := do
   try return some (← evalNat e)
   catch _ =>
   try return some (← evalNat (← whnfR e))
   catch _ => return none
 
-/-- Reduce `e` until its head is the constant `c` (a no-op when it already is; `e` unchanged
-when the head never appears). Lets the certificate tactics parse goals stated through
-wrappers like `ZeroInterval.leftVal I`. -/
 meta def headTo (e : Expr) (c : Name) : MetaM Expr := do
   if e.getAppFn.constName? == some c then return e
   return (← whnfUntil e c).getD e
 
-/-- `recognizeRat`, retrying through `whnf` for wrapped arguments (structure projections of
-literal instances); also returns the expression the recogniser succeeded on, which is what
-the enclosure builders must be handed. -/
 meta def recognizeRat' (e : Expr) : MetaM (Bool × ℕ × ℕ × Expr × Expr) := do
   try
     let (n, u, v, h) ← recognizeRat e
@@ -888,41 +721,25 @@ meta def recognizeRat' (e : Expr) : MetaM (Bool × ℕ × ℕ × Expr × Expr) :
     let (n, u, v, h) ← recognizeRat e'
     return (n, u, v, h, e')
 
-/-- The cached enclosure of `hardyZApproximantEM M N t`, stated at the canonical application
-and memoized per `(M, N, t, D)` in `hardyZNamedCache`. -/
 meta def mkHardyZCached (tE htE : Expr) (tn td M N D : ℕ) : MetaM RNear :=
   memoCachedNearAt hardyZNamedCache (M, N, tn, td, D) tE do
     let r ← mkHardyZNamed tE htE tn td M N D
     let xC := mkAppN (mkConst ``hardyZApproximantEM) #[natLitShared M, natLitShared N, tE]
     ofEqNearAt xC (mkReflR r.x) r
 
-/-- A resolved Hardy-`Z` site: the subject expression `x`, the literal cutoffs `M`, `N`, and the
-endpoint `tE = sfrac false tn td` with its proof `htE` and numeric height `tn/td`. Filled by
-parsing the goal (`resolveHardyZSite`) or straight from a row (`build_certs`). -/
 structure HardyZSite where
-  /-- The subject expression the enclosure is transported onto. -/
   x : Expr
-  /-- Bernoulli-term count. -/
   M : ℕ
-  /-- Euler–Maclaurin cutoff. -/
   N : ℕ
-  /-- Height numerator. -/
   tn : ℕ
-  /-- Height denominator. -/
   td : ℕ
-  /-- Proof `tE = sfrac false tn td`. -/
   htE : Expr
-  /-- The endpoint expression `sfrac false tn td`. -/
   tE : Expr
 
-/-- The default working precision for a site, scaled with the height since enclosure noise grows
-about linearly in `t`. -/
 meta def siteD (s : HardyZSite) (D? : Option ℕ) : ℕ :=
   D?.getD (100000000 * max 1 (s.tn / (30 * s.td)))
 
 open Elab Tactic Term in
-/-- Parse a subject expression `x` (reducing to `hardyZApproximantEM M N t`) into its resolved
-`HardyZSite`; rejects a nonpositive `t`. -/
 meta def resolveHardyZSite (x : Expr) (who : String) : MetaM HardyZSite := do
   let x' ← headTo x ``hardyZApproximantEM
   let args := x'.getAppArgs
@@ -934,14 +751,11 @@ meta def resolveHardyZSite (x : Expr) (who : String) : MetaM HardyZSite := do
   if tneg || tn == 0 then throwError "{who}: t must be positive"
   return { x, M, N, tn, td, htE, tE }
 
-/-- The named enclosure of one site's Hardy-`Z` value, transported onto the site's subject `x`. -/
 meta def mkHardyZSiteNear (s : HardyZSite) (D? : Option ℕ := none) : MetaM RNear := do
   let r ← withPhase s!"Zeta.hardyZ enclosure t={s.tn}/{s.td}"
     (mkHardyZCached s.tE s.htE s.tn s.td s.M s.N (siteD s D?))
   ofEqNearAt s.x (mkReflR r.x) r
 
-/-- A proof of `aE * bE < 0` from enclosures `ra` of `aE` and `rb` of `bE` that clear zero with
-opposite signs (`neg_val`/`pos_val`); `who` prefixes the same-sign error. -/
 meta def mulNegOfSignsNear (who : String) (ra : RNear) (aE : Expr) (rb : RNear) (bE : Expr) :
     MetaM Expr := do
   let mkSignPf (x : Expr) (r : RNear) : Expr :=
@@ -954,8 +768,6 @@ meta def mulNegOfSignsNear (who : String) (ra : RNear) (aE : Expr) (rb : RNear) 
     return mkAppN (mkConst ``mul_neg_of_pos_neg_r) #[aE, bE, mkSignPf aE ra, mkSignPf bE rb]
   else throwError "{who}: both endpoint values have the same sign"
 
-/-- Core of `hardy_sign_change` on two resolved sites: enclose both, extract their signs
-(`neg_val`/`pos_val`), and combine into `sa.x * sb.x < 0`. -/
 meta def hardySignChangeSites (sa sb : HardyZSite) (D? : Option ℕ := none) : MetaM Expr := do
   let mkSide (s : HardyZSite) : MetaM (RNear × Expr) := do
     let named ← mkHardyZSiteNear s D?
@@ -967,16 +779,11 @@ meta def hardySignChangeSites (sa sb : HardyZSite) (D? : Option ℕ := none) : M
   let (rb, bE) ← mkSide sb
   mulNegOfSignsNear "hardy_sign_change" ra aE rb bE
 
-/-- Goal-facing `hardy_sign_change` core: parse both product factors into sites, then delegate to
-`hardySignChangeSites`. -/
 meta def hardySignChangeCore (a b : Expr) (D? : Option ℕ := none) : MetaM Expr := do
   hardySignChangeSites (← resolveHardyZSite a "hardy_sign_change")
     (← resolveHardyZSite b "hardy_sign_change") D?
 
 open Elab Tactic Term in
-/-- `hardy_sign_change` closes `hardyZApproximantEM M N tl * hardyZApproximantEM M N tr < 0`,
-with `t` in any recognised rational surface form; each factor may sit behind a reducible wrapper
-(e.g. `ZeroInterval.leftVal I` for a literal `I`). -/
 elab "hardy_sign_change" : tactic => do
   let ty ← (← getMainGoal).getType
   let_expr LT.lt _ _ lhs _ := ty
@@ -986,8 +793,6 @@ elab "hardy_sign_change" : tactic => do
   let pf ← hardySignChangeCore a b
   liftMetaFinishingTactic (·.assign pf)
 
-/-- Whether `‖x‖ > e` follows from the enclosures `hx`, `he` by `norm_gt_of_isNear`: the meta
-mirror of its `Nat.blt` condition. -/
 meta def normGtMarginOk (hx he : RNear) : Bool :=
   let eUp := (if he.neg then 0 else he.cn) * (he.rd * (hx.cd * hx.rd))
     + he.rn * (he.cd * (hx.cd * hx.rd)) + hx.rn * (he.cd * (he.rd * hx.cd))
@@ -995,7 +800,6 @@ meta def normGtMarginOk (hx he : RNear) : Bool :=
     + (if he.neg then he.cn else 0) * (he.rd * (hx.cd * hx.rd))
   eUp < xLo
 
-/-- `norm_gt_of_isNear` at `x`, `e` with the enclosures `hx`, `he`. -/
 meta def mkNormGtOfIsNear (x e : Expr) (hx he : RNear) : Expr :=
   mkAppN (mkConst ``norm_gt_of_isNear)
     #[x, e, toExpr hx.neg, toExpr he.neg, natLitShared hx.cn, natLitShared hx.cd,
@@ -1003,22 +807,17 @@ meta def mkNormGtOfIsNear (x e : Expr) (hx he : RNear) : Expr :=
       natLitShared he.rn, natLitShared he.rd, hx.proof, he.proof, reflBoolTrue, reflBoolTrue,
       reflBoolTrue, reflBoolTrue, reflBoolTrue]
 
-/-- A `norm_gt_of_isNear` proof of `‖s.x‖ > bnd` on a resolved site `s`, for a bound `bnd`
-enclosing as `hardyZErrorBoundStrong M N t`. -/
 meta def hardyErrOkSite (s : HardyZSite) (bnd : Expr) (D? : Option ℕ := none) : MetaM Expr := do
   let D := siteD s D?
   let hx ← mkHardyZSiteNear s (some D)
   let rE ← withPhase s!"errStrong enclosure t={s.tn}/{s.td}"
     (cachedNear (mkErrStrongNamed s.tE s.htE s.tn s.td s.M s.N D))
   let he ← ofEqNearAt bnd (mkReflR rE.x) rE
-  -- meta-check the margin before emitting the kernel condition
   unless normGtMarginOk hx he do
     throwError "hardy_error_ok_full: the error bound is not below the value's margin; \
       increase M or N"
   return mkNormGtOfIsNear s.x bnd hx he
 
-/-- Core of `hardy_error_ok_full` on a resolved site `s`: a proof of
-`‖s.x‖ > hardyZErrorBoundEM M N t`. -/
 meta def hardyErrOkFullSite (s : HardyZSite) (D? : Option ℕ := none) : MetaM Expr := do
   let strong :=
       mkAppN (mkConst ``hardyZErrorBoundStrong) #[natLitShared s.M, natLitShared s.N, s.tE]
@@ -1026,14 +825,10 @@ meta def hardyErrOkFullSite (s : HardyZSite) (D? : Option ℕ := none) : MetaM E
   let rhs := mkAppN (mkConst ``hardyZErrorBoundEM) #[natLitShared s.M, natLitShared s.N, s.tE]
   let glue := mkAppN (mkConst ``hardyZErrorBoundEM_le_strong)
     #[natLitShared s.M, natLitShared s.N, s.tE, reflBoolTrue]
-  -- `hardyErrOkSite` proves `‖s.x‖ > strong`; build `‖s.x‖` directly (the ℝ `Norm` instance is
-  -- `Real.norm`).
   let normX := mkAppN (mkConst ``Norm.norm [0]) #[mkConst ``Real, mkConst ``Real.norm, s.x]
   return mkAppN (mkConst ``gt_trans_le) #[normX, strong, rhs, glue, pfStrong]
 
 open Elab Tactic Term in
-/-- `hardy_error_ok_full` closes `‖hardyZApproximantEM M N t‖ > hardyZErrorBoundEM M N t`, the
-working bound with the opaque `‖zetaRemainder‖`. -/
 elab "hardy_error_ok_full" : tactic => do
   let ty ← (← getMainGoal).getType
   let_expr GT.gt _ _ lhs _ := ty
@@ -1043,32 +838,19 @@ elab "hardy_error_ok_full" : tactic => do
   let pf ← hardyErrOkFullSite (← resolveHardyZSite x "hardy_error_ok_full")
   liftMetaFinishingTactic (·.assign pf)
 
-/-! ### Gram-point certificates -/
-
-/-- Named enclosure of `↑idx · π` (`natCast_mul_pi_eq` renames the constant-times-`π`
-product). -/
 meta def mkIdxPiNamed (idx D : ℕ) : MetaM RNear := do
   let raw ← mulNear (← mkConstNear idx 1) (← mkPiNear D)
   let he := mkApp (mkConst ``natCast_mul_pi_eq) (natLitShared idx)
   ofEqNearHe (← lemmaLhs he) he raw
 
-/-- Named enclosure of `riemannSiegelThetaApproximant M N t`: `mkThetaNamed` renamed through
-`riemannSiegelThetaApproximant_named`. -/
 meta def mkThetaApproxNamed (tE htE : Expr) (tn td M N D : ℕ) : MetaM RNear := do
   let θ ← mkThetaNamed tE htE tn td M N D
   let x := mkAppN (mkConst ``riemannSiegelThetaApproximant) #[natLitShared M, natLitShared N, tE]
-  -- cite the proven unfolding of the approximant so the kernel matches the rename by the lemma's
-  -- stated type
   let he := mkAppN (mkConst ``riemannSiegelThetaApproximant_named)
     #[natLitShared M, natLitShared N, tE]
   ofEqNearAt x he θ
 
 open Elab Tactic in
-/-- `gram_bound` closes a Gram-point certificate obligation
-`↑idx * π − riemannSiegelThetaApproximant M N t > riemannSiegelThetaStirlingErrorBound' M N t`
-(the left form) or the mirrored
-`riemannSiegelThetaApproximant M N t − ↑idx * π > riemannSiegelThetaStirlingErrorBound' M N t`
-(the right form), with `t` in any recognised rational surface form. -/
 elab "gram_bound" : tactic => do
   let ty ← (← getMainGoal).getType
   let_expr GT.gt _ _ lhs rhs := ty
@@ -1100,7 +882,6 @@ elab "gram_bound" : tactic => do
   let (eneg, en, ed, _, _) ← recognizeRat' rargs[2]!
   unless !eneg && en == tn && ed == td do
     throwError "gram_bound: t differs between the approximant and the error bound"
-  -- height-scaled precision; see `hardy_sign_change`
   let D := max (2 ^ 145) (100000000 * max 1 (tn / (30 * td)))
   let_expr HMul.hMul _ _ _ _ cE pE := piE
     | throwError "gram_bound: expected `↑idx * π` in the difference"
@@ -1113,7 +894,6 @@ elab "gram_bound" : tactic => do
   let ip ← mkIdxPiNamed idx D
   let x ← if thetaLeft then subNear θ ip else subNear ip θ
   let e ← mkThetaErrNamed' tE htE tn td M N D
-  -- meta-check the margin before emitting the kernel condition
   let q (neg : Bool) (cn cd : ℕ) : ℚ := (if neg then -1 else 1) * (cn : ℚ) / cd
   let xLo := q x.neg x.cn x.cd - (x.rn : ℚ) / x.rd
   let eUp := q e.neg e.cn e.cd + (e.rn : ℚ) / e.rd
@@ -1125,11 +905,6 @@ elab "gram_bound" : tactic => do
       natLitShared x.rd, natLitShared e.cn, natLitShared e.cd, natLitShared e.rn, natLitShared e.rd,
       x.proof, e.proof, reflBoolTrue, reflBoolTrue, reflBoolTrue, reflBoolTrue, reflBoolTrue]
   liftMetaFinishingTactic (·.assign pf)
-
-/-! ### Smoke tests
-
-The Euler–Maclaurin tactics that `gen_gram_certificates.py` emits for a Gram block below the
-Riemann–Siegel range, on the bracket `[14.1, 14.2]` of the first zero. -/
 
 example : hardyZApproximantEM 3 6 14.1 * hardyZApproximantEM 3 6 14.2 < 0 := by
   hardy_sign_change

@@ -4,9 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Thesis.Growth
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.FourierSeries
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.Fourier
 
-/-! # Adelic Poisson summation
--/
-
 @[expose] public section
 noncomputable section
 

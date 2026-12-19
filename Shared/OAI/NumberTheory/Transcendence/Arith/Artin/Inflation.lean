@@ -2,11 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Artin.CoindCharacter
 
-/-!
-# Inflation of inductions
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -30,22 +25,10 @@ lemma character_coindInflate (A : Artin k G) (b : G →* Q)
   ext
   rw [character_comp, character_comp, character_coind_comp_of_surjective _ _ _ _ hb]
 
-
 variable [CompactSpace G]
   {H P : Type} [Group H] [TopologicalSpace H]
   [Group P] [TopologicalSpace P] [IsTopologicalGroup P] [CompactSpace P]
 
-/-- A base change identity. Given a commutative square
-```
-       a
-    H --> P
-  f |     | g
-    G --> Q
-       b
-```
-of suitable groups, if a,b are surjective and f maps ker(a) onto ker(b),
-then induction along g pulls back to induction along f.
--/
 theorem character_inflation (W : Artin k P) (f : H →* G) (g : P →* Q)
     (a : H →* P) (b : G →* Q)
     (fc : Continuous f) (fo : IsOpenMap f)

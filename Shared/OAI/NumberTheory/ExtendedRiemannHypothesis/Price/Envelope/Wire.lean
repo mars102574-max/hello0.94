@@ -6,30 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Convex
 import OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry
 import OAI.NumberTheory.Transcendence.Schanuel.ThermalPrice.CompactSelection
 
-/-!
-# Wire calibration by concatenation
-
-Given a test tensor, we select a point winning on it (the product
-formula inequality) while simultaneously attaining the correct
-prices on **all wires**, at all places under consideration.
-
-Use the spending trick of
-`OAI.NumberTheory.Transcendence.Schanuel.ThermalPrice.CompactSelection`.
-We have a compact point space and a family of winning-somewhere
-scores, both equipped with translation actions. To select such a
-point, it suffices to check that the (nonpositive) balance of a wire
-is spendable: some sum of translates dominates a score, with
-error arbitrarily small per term. Indeed take n copies exactly
-end-to-end; the sum dominates the balance of one long wire
-because of concatenation and additivity of distance. To pay also
-for its archimedean contribution to the score is a bounded
-additional cost (independent of n).
-
-Our point transition here differs from using a single
-translation-invariant local price; we use an entire compact space
-of candidates acted on by all translations.
--/
-
 noncomputable section
 
 open OAI.NumberTheory.Transcendence Tensor
@@ -46,7 +22,6 @@ namespace FlexPrice
 
 variable {S R : Type} {v : AbsoluteValue K ℝ} (p : FlexPrice S v)
 
-/-- Pull back a flexible price along a function on sites. -/
 @[expose] public def onSites (f : R → S) : FlexPrice R v where
   val L T := p.val (L.map f) T
   ultra := p.ultra
@@ -55,7 +30,6 @@ variable {S R : Type} {v : AbsoluteValue K ℝ} (p : FlexPrice S v)
   val_smul L c T := p.val_smul ..
   mono_kernel hk hi he := p.mono_kernel (by rw [← Layout.map_prod]; exact hk.map f) hi he
 
-/-- Concatenating wires. -/
 public lemma wire_triangle (a b c : S) (X : Type) [Finite X] [Nonempty X] :
     p.real (Layout.wire a c X) (wire X K) ≤
       p.real (Layout.wire a b X) (wire X K) + p.real (Layout.wire b c X) (wire X K) := by
@@ -90,7 +64,6 @@ private lemma admissible_shift {p : FlexPrice Plane v} (hp : Admissible H p)
       exact fun _ ⟨_, hx, he⟩ => Finset.mem_image.mpr ⟨_, hL hx, he⟩
     exact hp.2 t ht hl T
 
-/-- Wire prices are attained in full. -/
 @[expose] public def WireTight (H : ColdPrice K) (p : FlexPrice Plane v) : Prop :=
   ∀ (a b : Plane) (X : Type) [Finite X] [Nonempty X],
     p.val (Layout.wire a b X) (wire X K) = H.val (Layout.wire a b X) (wire X K)
@@ -206,7 +179,6 @@ private lemma wire_penalty (a b : Plane) :
   · rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     exact add_le_add (C.wire_chain X a d p n) ((div_lt_iff₀ hε).mp h).le
 
-/-- Win on a test while simultaneously attaining wire prices. -/
 public theorem exists_wire_tight {Y : Type} [Finite Y] (L : Layout Plane Y)
     {T : Y → K} (hT : T ≠ 0) (ht : ∀ y, IsIntegral ℤ (T y)) :
     ∃ p : C.Space, 0 ≤ C.score L T p ∧ ∀ v, WireTight C.H (p v).val := by

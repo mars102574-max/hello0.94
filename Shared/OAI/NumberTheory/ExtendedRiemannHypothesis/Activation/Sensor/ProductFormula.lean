@@ -10,42 +10,7 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.MaskPrice.Convex
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensor.Read
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Arch.Sensor
 
-/-!
-# Sensor product formula
-
-Completes the sensor laws. For `Law.pf`:
-
-1. Apply the product formula to all sensors (old and new), with
-   intercept penalties (see `Arch.pf_sensor`).
-2. Restore the non-uniform penalties using the mask and dummy estimates.
-3. Take `t` to infinity.
-4. Restore the shifts on old sensors using their charge bound.
--/
-
 noncomputable section
-
-/-!
-## Damping a sensor
-
-Lower *all* intercepts of the mask by an amount `r`, then the
-head branch by an extra `p` and the non-row taps of the side branch
-by an extra `q`. Estimate the cost of those extra changes using a
-`ValidCut` called `d`. We are free to choose `q` sufficiently small.
-
-There are two types of costs.
-
-* Covering the original (uniformly lowered) profile from the damped
-  profile, with zero also available. This needs to pay only to
-  the right of `d`, since the original mask profile is nonpositive
-  further left, and the original profile exceeds the damped by
-  at most `p` (when `q ≤ p`). We will apply this via the envelope
-  theorem.
-* The dummy change. The dummy integrand for a sensor is max of the two
-  branches minus the row line. Uniform shifts have no effect. To the
-  right of `d`, pay `p`. To the left, the side branch already
-  dominated, so pay just `q` (zero on a neighborhood of zero,
-  where the unchanged row line dominates).
--/
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation
 
@@ -54,7 +19,6 @@ open scoped Topology RealInnerProductSpace
 
 namespace Tent
 
-/-- Cost paid on a half line. -/
 def fee (p d x : ℝ) : ℝ := if d < x then p else 0
 
 lemma fee_nonneg {p : ℝ} (hp : 0 ≤ p) (d x : ℝ) : 0 ≤ fee p d x :=
@@ -110,7 +74,6 @@ private lemma g_damp (hq : 0 ≤ q) :
     nth_rw 1 [← max_eq_left hq]
     exact (s.damp r p q).side_le x j
 
-/-- Cover the uniformly lowered mask with the damped one and a half-line fee. -/
 lemma lower_le_damp (hd : s.ValidCut d) (hq : 0 ≤ q) (hqp : q ≤ p) (x : ℝ) :
     (s.lower r).W x ≤ max ((s.damp r p q).W x) 0 + fee p d x := by
   rw [W_lower, fee]
@@ -176,8 +139,6 @@ private lemma dummy_loss (hd : s.ValidCut d) (hq : 0 ≤ q) (hqp : q ≤ p)
           exact le_add_of_nonneg_right (fee_nonneg hq ..)
       linarith only [hg, hg', hz]
 
-/-- Choose affordable positive side penalties. `a` allows factoring out a
-shared scaling parameter as in the product formula inequality. -/
 lemma exists_damp
     (hd : s.ValidCut d) (hp : 0 < p) {a : ℝ} (ha : 0 < a) :
     ∃ δ : ℝ, 0 < δ ∧ a * δ ≤ p ∧ ∀ t : ℝ, 0 < t →
@@ -211,26 +172,11 @@ lemma exists_damp
 end Tent
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Activation
 
-/-!
-## Barred limits
-
-Existence by a mask bound uniform over scale `t > 0`. The key
-simplification here (as compared to general masks) is that despite
-the two potentially unbounded branches, each sensor profile `W`
-is actually bounded above. Thus the upper bound suffices for a
-**finite** ultralimit.
-
-Also derive monotonicity, convexity, and generic `Charged` from
-the mask bounds at fixed `t`.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors
 open Filter Topology OAI.NumberTheory.Transcendence.Tensor Real NumberField MeasureTheory
 
 variable [Mask.Law] {R A L : Type} [CommRing R] [Field A] [Finite L] [Nonempty L]
 
-/-- Pay half-line fees to change systems, using per-sensor cover
-or cover by zero. -/
 lemma price_fee
     (S T : Sensors R L) (V : View Plane L) (P : Pricing R A) {t : ℝ} (ht : 0 < t)
     (p d : S.I → ℝ) (hp : ∀ i, 0 ≤ p i) (hd : ∀ i, 0 < d i)
@@ -369,8 +315,6 @@ lemma charged_generic (S : Sensors (𝓞 K) L) (V : View Plane L) (P : Pricing (
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors
 
-/-! ## Product formula -/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors
 open Filter Topology OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.Transcendence.Arith NumberField Real
 
@@ -383,7 +327,6 @@ private lemma press_eq (P : Pricing R A) {t : ℝ} (ht : 0 < t) :
     (S.bose V).press P t = ↑(S.price V P t + S.dummy t : ℝ) :=
   Pricing.press_maskBose P ht V S.neg S.z
 
-/-- Choose side penalties and budget to pay for nonuniform damping. -/
 private lemma restore
     (P : Pricing R A) {a : ℝ} (ha : 0 < a)
     (r p d : S.I → ℝ) (hp : ∀ j, 0 < p j) (cut : ∀ j, (S.tent j).ValidCut (d j)) :
@@ -421,7 +364,6 @@ variable {K A L : Type} [Field K] [NumberField K] [Field A] [Finite L] [Nonempty
     (hM : 0 < M) (hc : 0 < c)
 include hPF hh hw cut hm hM hc
 
-/-- Before limits. Combining the product formula with restoration and cancelling dummies. -/
 private lemma pf_price :
     ∃ C : ℝ, ∀ (t : ℝ) (ht : 0 < t),
     ∃ P : ∀ v : D, H.Sample i (c / t) v,
@@ -445,7 +387,6 @@ private lemma pf_price :
     rw [← mul_assoc, mul_div_cancel₀ c hM.ne']
   exact ⟨P, by linear_combination M * hr t ht + hP + 4 * hsum⟩
 
-/-- Product formula at barred limits, without old sensors. -/
 private lemma pf_bar {B : D → ℝ}
     (hb : ∀ ε > 0, ∀ᶠ t in barFilter,
         ∀ (v : D) (p : H.Sample i (c / t) v) (ht : 0 ≤ c / t),
@@ -471,7 +412,6 @@ private lemma pf_bar {B : D → ℝ}
 
 end
 
-/-- Sensor laws from mask estimates and product formula. -/
 public theorem law : Law where
   tendsto := tendsto_price
   mono V P _ _ h := le_of_tendsto_of_tendsto (tendsto_price ..) (tendsto_price ..)

@@ -1,9 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
 import Mathlib.Tactic
 
-/-! Expanding the cotangent remainder about w² = 1/4. The leading
-coefficient telescopes exactly. All other moments have rapidly decaying
-tails. We use the same estimates on a complex neighbourhood of [0,1]. -/
 namespace Psi094.Weight
 open Finset Filter Topology
 noncomputable section

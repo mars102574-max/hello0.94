@@ -3,11 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Artin.AnalyticContinuation
 public import Mathlib.Analysis.Meromorphic.TrailingCoefficient
 
-/-!
-# Complex L-function order and leading coefficient
-
--/
-
 @[expose] public section
 noncomputable section
 

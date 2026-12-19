@@ -6,30 +6,6 @@ import Mathlib.MeasureTheory.Group.GeometryOfNumbers
 import Mathlib.Algebra.Module.ZLattice.Basic
 import Mathlib.Analysis.InnerProductSpace.Dual
 
-/-!
-# A polynomial-loss transference principle, by hyperplane induction
-
-We prove the estimates for Euclidean space and deduce the variant for
-a complex matrix via an ellipsoid (image of Euclidean ball). This discharges
-the TransferLaws assembly node.
-
-For the Euclidean version we argue by induction on dimension n at scales
-h fixed, primal radius n^(3/2)/h, dual radius √n h.
-
-* If the group has a short nonzero vector (length ≤ 2n/h), project
-  transversely. Dual tests for the projection are tests for the original;
-  rounding along the segment contributes squared error ≤ (n/h)^2.
-* If the group doesn't span, pass to a hyperplane after noting the target
-  can have at most a small error in the transverse direction by the tests.
-* Otherwise it's a lattice and Blichfeldt implies the existence of a short
-  **dual** vector w (length ≤ h), made primitive. Translate the target by
-  a lattice point to make its pairing with w small; by testing multiples of
-  w it's even very small (≤ ‖w‖/h). Now intersect with the kernel of w,
-  projecting the target into this hyperplane. A dual test here can be
-  interpolated between two lifts differing by w that show up in the original
-  test, establishing the induction hypothesis.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -38,7 +14,6 @@ namespace OAI.NumberTheory.Transcendence.Arith
 open Real
 open Module (Basis finrank)
 open scoped Classical
-
 
 open scoped RealInnerProductSpace
 
@@ -234,8 +209,6 @@ private theorem near_small {r : ℝ} (hn : Near r) (hb : |r| ≤ 1/2) : |r| ≤ 
     exact_mod_cast this
   have hm0 : m = 0 := by rw [abs_lt] at h; omega
   simpa [hm0] using hm
--- If the group contains a short segment, project along it.
--- The projection step also handles the case of deficient span.
 private theorem project (hh : 0 < h) (ih : Claim h n) (hn : finrank ℝ E = n+1)
     (hx : Hyp (n+1) h Γ x) {w : E} (hw : w ≠ 0)
     (he : (w ∈ Γ ∧ ‖w‖ * h ≤ 2 * (n+1)) ∨ (∀ z ∈ Γ, ⟪w, z⟫ = 0)) :
@@ -283,8 +256,6 @@ private theorem project (hh : 0 < h) (ih : Claim h n) (hn : finrank ℝ E = n+1)
     have := near_small hnear (by norm_num)
     norm_num at this
 
--- A short dual normal. Once the small residue is chosen, testing
--- multiples makes the transverse error small on the primal scale too.
 omit [FiniteDimensional ℝ E] in
 private theorem residue (hh : 0 < h) (hx : Hyp (n+1) h Γ x)
     {w : E} (hw : Dual Γ w) (hd : |⟪w, x⟫| ≤ 1/8) :
@@ -311,8 +282,6 @@ private theorem residue (hh : 0 < h) (hx : Hyp (n+1) h Γ x)
   rw [real_inner_smul_left, abs_mul, abs_of_pos hm0] at hb
   linarith [hb hm']
 
--- Interpolate on an edge in the dual group; the allowed errors are
--- small enough that there is no ambiguity modulo 1.
 private theorem interpolate {t a d : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1)
     (hd : |d| ≤ 1/8) (h₁ : Near (a + t*d)) (h₂ : Near (a + (t-1)*d)) : Near a := by
   obtain ⟨m, hm⟩ := h₁
@@ -495,7 +464,6 @@ private theorem sup_norm (Γ : Submodule ℤ (ι → ℝ)) (x : ι → ℝ) (H :
 
 open Matrix
 
--- Complex version with Gaussian periods.
 private theorem complex_ellipsoid {F : Type} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
     [FiniteDimensional ℂ F] (T : F →ₗ[ℂ] (ι → ℂ)) (hs : Function.Surjective T)
     (x : ι → ℂ) (H : ℝ) (hH : 0 < H)

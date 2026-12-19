@@ -1,8 +1,5 @@
 import Psi094.Weight.Series
 
-/-! A polynomial of fixed degree approximating the regular part of the
-cotangent expansion. Its coefficients depend only on N. The leading
-moment 2/3 is exact even though later moments use only N summands. -/
 namespace Psi094.Weight
 open Finset
 noncomputable section

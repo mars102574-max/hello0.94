@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Basic
 
-/-!
-# Sites and distances
-
-Ordinary spectral functionals; prose of §3 and transport / width estimates.
-Compare TensorPrice.Labels and also Tensor.Flat.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -23,17 +16,14 @@ variable {K S T I J : Type} [Field K]
 def Rates.ρ (p : Rates K S) (x : Obj K S) : ℝ :=
   if x = 0 then 0 else 2 ^ p x
 
-/-- Tensor with a list of leg positions, in coordinates. -/
 abbrev deployed [Finite I]
     (A : I → Type) [∀ i, Finite (A i)] (t : (∀ i, A i) → K)
     (f : I → S) : Obj K S :=
   (Raw.of (Layout.pi (fun i => Layout.atom (f i) (A i))) t).obj
 
-/-- Edges (a j,b j) meet every cut separating two vertices of f. -/
 def Spans (f : I → S) (a b : J → S) : Prop :=
   ∀ c : Set S, (∀ j, a j ∈ c ↔ b j ∈ c) → ∀ i i', (f i ∈ c ↔ f i' ∈ c)
 
-/-- Restriction content; besides the cost estimates. -/
 structure Wiring (K S : Type) [Field K] : Prop where
   tree {I J : Type} [Finite I] [Fintype J]
     (f : I → S) (a b : J → S) (h : Spans f a b)
@@ -53,7 +43,6 @@ structure Wiring (K S : Type) [Field K] : Prop where
     let x s := (Raw.of (L.prod (Layout.atom s Y)) t).obj
     (x a * (Raw.edge K a b Y).obj).Res (x b)
 
-/-- Cost laws. -/
 structure PlacementRules (p : Rates K S) : Prop where
   d_self (a) : p.d a a = 0
   d_comm (a b) : p.d a b = p.d b a
@@ -102,9 +91,6 @@ class Placements : Prop where
       (∀ a b, p.d a b = dist (f a) (f b)) ∧
       (∀ x, q (Obj.map f x) = p x)
 
-/-- Gluing the object descriptions of prices. Compatible values
-on all finite subsets are one well-defined price on placed tensors.
-Auxiliary, before any cost axioms. -/
 def GlueValues : Prop :=
   ∀ {K S : Type} [Field K] (p : (s : Finset S) → Obj K s → ℝ),
     (∀ (s t : Finset S) (h : s ⊆ t) x, p t (Obj.map (Set.inclusion h) x) = p s x) ↔

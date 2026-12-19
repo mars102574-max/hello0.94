@@ -10,10 +10,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Kernel
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Placement
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Wire
 
-/-!
-# Proof of the sector calculus
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded
 
 private theorem laws {K : Type} [Field K] {v : AbsoluteValue K ℝ} (p : PlanePrice v) :

@@ -4,18 +4,11 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 
-/-!
-# Scalar approximation modulo even integers
-
-For the two-phase numerical diagonal in the crossing obstruction.
--/
-
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 
-/-- Closeness modulo 2 with given absolute error. -/
 def Near (ε x y : ℝ) : Prop :=
   ∃ z : ℤ, |x - y - 2*z| ≤ ε
 
@@ -39,7 +32,6 @@ theorem two_pow_mul_err_add (m n : ℕ) : 2^m * err (m + n) = err n := by
   · rfl
   · exact pow_ne_zero _ (by norm_num)
 
-/-- Absorb the cost of up to `c` terms with `c ≤ 2^k`. -/
 theorem mul_err_budget {n m k c : ℕ}
     (hc : c ≤ 2^k) (hcost : k + m ≤ n) : c * err n ≤ err m :=
   (mul_le_mul (by exact_mod_cast hc) (err_anti hcost) (err_nonneg _) (pow_nonneg (by norm_num) _)).trans
@@ -90,7 +82,6 @@ theorem add {x' y' : ℝ} (h : Near ε x y) (j : Near δ x' y') :
   exact (abs_add_le _ _).trans (add_le_add ha hb)
 
 variable {ι : Type*} {s : Finset ι} {e f g : ι → ℝ}
-
 
 theorem sum (h : ∀ i ∈ s, Near (e i) (f i) (g i)) :
     Near (∑ i ∈ s, e i) (∑ i ∈ s, f i) (∑ i ∈ s, g i) := by

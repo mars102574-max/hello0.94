@@ -6,29 +6,16 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SumIntegralComparisons
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
-/-! # Asymptotic state counts and dimensions
-
-Part of the shifted crossing proof.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.Transcendence.Shared.SpectralBooks
 
-
-section -- EnergyStates
-
-/-! # Finite fermionic energy states and their partition function
-
-Modes have energies `i + 1/2` and may each be occupied at most once. Expanding the
-product over modes gives the sum of Boltzmann weights over finite states.
--/
+section
 
 open Finset Real
 
 noncomputable section
 
-/-- Energy of a state with occupied modes `s`. -/
 def fermionEnergy (s : Finset ℕ) : ℝ := ∑ i ∈ s, ((i : ℝ) + 1 / 2)
 
 theorem fermionEnergy_nonneg (s : Finset ℕ) : 0 ≤ fermionEnergy s :=
@@ -39,7 +26,6 @@ theorem Fermion.weight_eq_twice_energy (s : State) : (weight s : ℝ) = 2 * ferm
     Nat.cast_ofNat, Nat.cast_one]
   exact Finset.sum_congr rfl fun i _ ↦ by ring
 
-/-- All the states of energy at most the real threshold `H`. -/
 def fermionStates (H : ℝ) : Finset (Finset ℕ) := Fermion.states ⌊2 * H⌋
 
 @[simp] theorem mem_fermionStates {s : Finset ℕ} {H : ℝ} :
@@ -51,13 +37,11 @@ def fermionStates (H : ℝ) : Finset (Finset ℕ) := Fermion.states ⌊2 * H⌋
 theorem Fermion.states_eq_fermionStates (B : ℤ) : states B = fermionStates ((B : ℝ) / 2) := by
   rw [fermionStates, show 2 * ((B : ℝ) / 2) = B by ring, Int.floor_intCast]
 
-/-- The cumulative state count `D(H)` of the crossing construction. -/
 def fermionCount (H : ℝ) : ℕ := (fermionStates H).card
 
 theorem fermionCount_pos {H : ℝ} (hH : 0 ≤ H) : 0 < fermionCount H :=
   Finset.card_pos.mpr ⟨∅, mem_fermionStates.mpr (by simpa [fermionEnergy] using hH)⟩
 
-/-- Logarithm of the partition function written as a sum over modes. -/
 def fermionLogPartition (a : ℝ) : ℝ :=
   ∑' i : ℕ, Real.log (1 + Real.exp (-a * ((i : ℝ) + 1 / 2)))
 
@@ -65,13 +49,11 @@ private theorem summable_modeWeight {a : ℝ} (ha : 0 < a) :
     Summable (fun i : ℕ ↦ Real.exp (-a * ((i : ℝ) + 1 / 2))) :=
   Real.summable_exp_nat_mul_of_ge (neg_lt_zero.mpr ha) (fun _ ↦ by linarith)
 
-/-- The Boltzmann weights of the states are summable at positive inverse temperature. -/
 theorem summable_fermionWeight {a : ℝ} (ha : 0 < a) :
     Summable (fun s : Finset ℕ ↦ Real.exp (-a * fermionEnergy s)) := by
   simpa only [fermionEnergy, Finset.mul_sum, Real.exp_sum] using
     summable_finsetProd_of_summable_nonneg (fun i ↦ Real.exp_nonneg _) (summable_modeWeight ha)
 
-/-- The sum over all states is the exponential of the sum of the mode logarithms. -/
 theorem tsum_fermionWeight {a : ℝ} (ha : 0 < a) :
     ∑' s : Finset ℕ, Real.exp (-a * fermionEnergy s) = Real.exp (fermionLogPartition a) := by
   rw [fermionLogPartition, Real.rexp_tsum_eq_tprod (fun _ ↦ by positivity)
@@ -80,7 +62,6 @@ theorem tsum_fermionWeight {a : ℝ} (ha : 0 < a) :
       (summable_modeWeight ha))]
   simp only [fermionEnergy, Finset.mul_sum, Real.exp_sum]
 
-/-- Exponential partition bound for the cumulative count, valid also for negative thresholds. -/
 theorem fermionCount_le_exp {a : ℝ} (ha : 0 < a) (H : ℝ) :
     (fermionCount H : ℝ) ≤ Real.exp (a * H + fermionLogPartition a) := by
   have hsum := (summable_fermionWeight ha).sum_le_tsum (fermionStates H)
@@ -100,14 +81,7 @@ end
 
 end
 
-section -- EnergyAsymptotic
-
-/-! # Passing from tilted state counts to the energy asymptotic
-
-At energy `X²` the optimal upper bound uses inverse temperature `√A/X`.
-The lower bounds at temperatures `√A/(qX)` approach that upper bound as
-`q` increases to one.
--/
+section
 
 open Filter Real
 open scoped Topology
@@ -122,8 +96,6 @@ private theorem exists_tilt_near_one {s c : ℝ} (hc : c < 2 * s) :
   have hlt : ∀ᶠ q : ℝ in 𝓝[<] 1, q < 1 := self_mem_nhdsWithin
   exact (hp.and (hlt.and (ht.eventually (eventually_gt_nhds hc)))).exists
 
-/-- A log partition function with `F(k/X)/X → A/k` and the tilted lower bound
-determines the growth of the cumulative number of fermionic states. -/
 theorem tendsto_log_fermionCount_div_sqrt_of_partition {A : ℝ} (hA : 0 < A)
     (hF : ∀ k : ℝ, 0 < k → Tendsto (fun X : ℝ ↦ fermionLogPartition (k / X) / X)
       atTop (𝓝 (A / k)))
@@ -170,7 +142,6 @@ theorem tendsto_log_fermionCount_div_sqrt_of_partition {A : ℝ} (hA : 0 < A)
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with H hH
   simp [Function.comp_apply, sq_sqrt hH]
 
-/-- Base-two logarithm form of the cumulative count asymptotic. -/
 theorem tendsto_logb_fermionCount_div_sqrt_of_log {L : ℝ}
     (h : Tendsto (fun H : ℝ ↦ log (fermionCount H) / √H) atTop (𝓝 L)) :
     Tendsto (fun H : ℝ ↦ logb 2 (fermionCount H) / √H) atTop (𝓝 (L / log 2)) := by
@@ -178,13 +149,7 @@ theorem tendsto_logb_fermionCount_div_sqrt_of_log {L : ℝ}
 
 end
 
-section -- EnergyPartition
-
-/-! # The free-energy limit of the fermionic partition function
-
-The midpoint sum on modes of energy `i + 1/2` lies between the left and right sums
-for a decreasing integrable profile. Their difference is its first summand.
--/
+section
 
 noncomputable section
 
@@ -192,10 +157,8 @@ section
 
 open MeasureTheory Real Set Filter Topology
 
-/-- Free energy contributed by a single mode at scaled energy `x`. -/
 def fermionProfile (x : ℝ) : ℝ := log (1 + exp (-x))
 
-/-- The coefficient of the reciprocal inverse temperature in the log partition function. -/
 def fermionFreeEnergy : ℝ := ∫ x in Ioi (0 : ℝ), fermionProfile x
 
 theorem fermionProfile_pos (x : ℝ) : 0 < fermionProfile x :=
@@ -225,7 +188,6 @@ theorem fermionFreeEnergy_pos : 0 < fermionFreeEnergy := by
   rw [hs, univ_inter]
   exact isOpen_Ioi.measure_pos volume nonempty_Ioi
 
-/-- Upper and lower integral-test errors for the scaled midpoint sum. -/
 theorem fermionLogPartition_integral_bounds {a : ℝ} (ha : 0 < a) :
     fermionFreeEnergy - a * fermionProfile 0 ≤ a * fermionLogPartition a ∧
     a * fermionLogPartition a ≤ fermionFreeEnergy + a * fermionProfile 0 := by
@@ -261,7 +223,6 @@ theorem fermionLogPartition_integral_bounds {a : ℝ} (ha : 0 < a) :
     apply mul_le_mul_of_nonneg_left _ ha.le
     linarith
 
-/-- The half-integer mode sum has limiting integral as the inverse temperature tends to zero. -/
 theorem tendsto_fermionFreeEnergy :
     Tendsto (fun a : ℝ ↦ a * fermionLogPartition a) (𝓝[>] 0) (𝓝 fermionFreeEnergy) := by
   have h0 : Tendsto (fun a : ℝ ↦ a * fermionProfile 0) (𝓝[>] 0) (𝓝 0) := by
@@ -278,20 +239,11 @@ end
 
 end
 
-section -- EnergyTails
-
-/-! # Exponential control of the two energy tails
-
-Tilting the inverse temperature on either side of its central value bounds the
-Boltzmann mass outside the energy interval from `q⁴ X²` to `X²`. Each tilted
-bound has a smaller exponential growth rate than the central partition sum.
--/
+section
 
 open Filter Real
 open scoped Topology
 
-/-- An exponential with a strictly smaller linear growth rate is eventually
-bounded by any fixed positive fraction of the larger exponential. -/
 theorem eventually_exp_le_exp_div_of_rate {F G : ℝ → ℝ} {c : ℝ} (hc : c < 0)
     (h : Tendsto (fun X ↦ (F X - G X) / X) atTop (𝓝 c)) {d : ℝ} (hd : 0 < d) :
     ∀ᶠ X in atTop, exp (F X) ≤ exp (G X) / d := by
@@ -302,7 +254,6 @@ theorem eventually_exp_le_exp_div_of_rate {F G : ℝ → ℝ} {c : ℝ} (hc : c 
   rw [← exp_log hd, ← exp_sub]
   exact exp_le_exp.mpr (by linarith)
 
-/-- An eventual tail estimate for Boltzmann weights tilted from `k / X` to `t / X`. -/
 private theorem eventually_fermion_tilt {A k t w : ℝ} (hk : 0 < k) (ht : 0 < t)
     (hF : ∀ k : ℝ, 0 < k →
       Tendsto (fun X : ℝ ↦ fermionLogPartition (k / X) / X) atTop (𝓝 (A / k)))
@@ -314,8 +265,6 @@ private theorem eventually_fermion_tilt {A k t w : ℝ} (hk : 0 < k) (ht : 0 < t
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with X hX
   field_simp
 
-/-- Exponentially tilting the two tails leaves at least half of the central
-partition sum in the interval from `q⁴ X²` to `X²`, for all sufficiently large `X`. -/
 theorem eventually_fermion_tilt_tails {A q : ℝ} (hA : 0 < A)
     (hF : ∀ k : ℝ, 0 < k →
       Tendsto (fun X : ℝ ↦ fermionLogPartition (k / X) / X) atTop (𝓝 (A / k)))
@@ -349,14 +298,7 @@ theorem eventually_fermion_tilt_tails {A q : ℝ} (hA : 0 < A)
 
 end
 
-section -- EnergyWindow
-
-/-! # The fermionic partition function in an energy interval
-
-Tilting the temperature in each direction bounds the two tails. Inside the
-interval every state has weight at most the exponential of its lower energy
-cutoff, and the number of states is bounded by the upper cumulative count.
--/
+section
 
 open Real
 
@@ -403,14 +345,7 @@ theorem fermionPartition_le_window {a w b : ℝ} (ha : 0 < a) (haw : a < w) (hwb
 
 end
 
-section -- Energy
-
-/-! # Asymptotic count of fermionic states
-
-The free energy controls the upper bound on the count directly. Two nearby
-inverse temperatures bound the Boltzmann weight in both tails, giving the
-matching lower exponential rate.
--/
+section
 
 open Filter Real
 open scoped Topology
@@ -451,13 +386,11 @@ private theorem eventually_fermionCount_sqrt_lower (q : ℝ) (hq : 0 < q) (hq1 :
     exp_log (by norm_num : (0 : ℝ) < 2)]
   linarith only [half]
 
-/-- The natural logarithm of the state count divided by the square root of the energy. -/
 theorem tendsto_log_fermionCount_div_sqrt :
     Tendsto (fun H : ℝ ↦ log (fermionCount H) / √H) atTop (𝓝 (2 * √fermionFreeEnergy)) :=
   tendsto_log_fermionCount_div_sqrt_of_partition fermionFreeEnergy_pos
     tendsto_fermionLogPartition_scaled eventually_fermionCount_sqrt_lower
 
-/-- The manuscript's constant in `log₂ D(H) ∼ c √H`. -/
 theorem tendsto_logb_fermionCount_div_sqrt :
     Tendsto (fun H : ℝ ↦ logb 2 (fermionCount H) / √H) atTop
       (𝓝 (2 * √fermionFreeEnergy / log 2)) :=
@@ -465,21 +398,13 @@ theorem tendsto_logb_fermionCount_div_sqrt :
 
 end
 
-section -- Fermion/FermionOverhead
-
-/-! # Subexponential corrections to the fermionic state count
-
-Removing the empty state changes the logarithm of a count of at least two by
-at most one bit. The logarithm of the cubic overhead in a quadratic energy
-cutoff is sublinear in the scaling parameter.
--/
+section
 
 namespace Fermion
 
 open Filter Real
 open scoped Topology
 
-/-- Removing the empty state preserves the positive exponential growth rate. -/
 theorem tendsto_label_log_of_states {H : ℕ → ℕ} {t : ℝ} (ht : 0 < t)
     (h : Tendsto (fun n : ℕ ↦ logb 2 ((states (H n)).card) / n) atTop (𝓝 t)) :
     Tendsto (fun n : ℕ ↦ logb 2 (Fintype.card (Label (H n))) / n) atTop (𝓝 t) := by
@@ -510,7 +435,6 @@ theorem tendsto_label_log_of_states {H : ℕ → ℕ} {t : ℝ} (ht : 0 < t)
   · filter_upwards [hbounds] with n hn
     exact div_le_div_of_nonneg_right hn.2 (Nat.cast_nonneg n)
 
-/-- A cubic factor in a quadratically growing cutoff has zero log growth rate. -/
 theorem tendsto_logb_cube_overhead {H : ℕ → ℕ} {q : ℝ} (hq : 0 ≤ q)
     (hH : ∀ n : ℕ, (H n : ℝ) ≤ q * (n : ℝ) ^ 2) :
     Tendsto (fun n : ℕ ↦ logb 2 ((H n + 1 : ℕ) ^ 3) / n) atTop (𝓝 0) := by
@@ -542,14 +466,7 @@ end Fermion
 
 end
 
-section -- Fermion/FermionScales
-
-/-! # Logarithmic dimensions of the shifted fermionic crossing
-
-At quadratic cutoffs the state-count asymptotic gives linear logarithmic
-dimensions. Rounding the cutoffs and shifting the two intermediate energies
-gives the two different square-root rates.
--/
+section
 
 noncomputable section
 
@@ -580,8 +497,6 @@ private theorem tendsto_floor_scaled (a : ℝ) :
   · filter_upwards [eventually_gt_atTop 0] with n hn
     exact (div_le_iff₀ (by positivity)).mpr (Int.floor_le _)
 
-/-- A positive quadratic energy rate determines the normalized logarithmic
-state count, including for signed integer cutoffs which are eventually positive. -/
 private theorem tendsto_states_log {B : ℕ → ℤ} {w : ℝ} (hw : 0 < w)
     (hB : Tendsto (fun n : ℕ ↦ (B n : ℝ) / 2 / (n : ℝ)^2) atTop
       (𝓝 (w / countCoefficient ^ 2))) :
@@ -672,8 +587,6 @@ private theorem tendsto_logb_product {D Q : ℕ → ℕ} {w : ℝ} (hw : 0 < w)
   simp only [Nat.cast_mul, logb_mul (b := 2) (x := (Q n : ℝ)) (y := (D n : ℝ))
     (by exact_mod_cast (hq n).ne') (by exact_mod_cast hn.ne'), add_div]
 
-/-- The label and state dimensions have the prescribed rates, and the two
-tagged intermediate state spaces have the shifted square-root rates. -/
 theorem exists_scaled_dimensions (t u δ : ℝ) (ht : 0 < t) (hu : 0 < u)
     (hlo : -(t^2 + u^2) < δ) (hhi : δ < t^2 + u^2) :
     ∃ (H E : ℕ → ℕ) (s : ℕ → ℤ),

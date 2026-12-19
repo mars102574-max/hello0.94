@@ -9,24 +9,13 @@ public import Enclosure.BinarySplit.Basic
 public import Enclosure
 public import Enclosure.BinarySplit.Taylor
 
-/-!
-# `cos` via an even/odd split on the ℕ binary-split engine
-
-Like `sin`, `cos(u/v)`'s alternating Taylor sum splits into even- and odd-indexed parts,
-recombined by a single subtraction:
-
-`∑_{i<2M} (-1)^i x^{2i}/(2i)! = E_M − O_M`, where
-`E_M = ∑_{j<M} x^{4j}/(4j)!` and `O_M = ∑_{j<M} x^{4j+2}/(4j+2)!`.
--/
 @[expose] public section
-
 
 namespace BSN
 open Enclosure
 
 open Finset
 
-/-- `∏_{k<j} (4k+1)(4k+2)(4k+3)(4k+4) = (4j)!`. -/
 theorem prod_cosEven_denom (j : ℕ) :
     ∏ k ∈ range j, ((4 * k + 1) * (4 * k + 2) * (4 * k + 3) * (4 * k + 4)) = (4 * j).factorial := by
   induction j with
@@ -35,7 +24,6 @@ theorem prod_cosEven_denom (j : ℕ) :
     have e : 4 * (n + 1) = (4 * n) + 4 := by ring
     rw [prod_range_succ, ih, e, factorial_add_four]
 
-/-- `∏_{k<j} (4k+3)(4k+4)(4k+5)(4k+6) · 2 = (4j+2)!`. -/
 theorem prod_cosOdd_denom (j : ℕ) :
     (∏ k ∈ range j, ((4 * k + 3) * (4 * k + 4) * (4 * k + 5) * (4 * k + 6))) * 2 =
       (4 * j + 2).factorial := by
@@ -46,10 +34,6 @@ theorem prod_cosOdd_denom (j : ℕ) :
     rw [prod_range_succ, e, factorial_add_four, ← ih]
     ring
 
-/-! ### Even/odd instantiations and their rational sums -/
-
-/-- Even cos sub-series running product:
-`∏_{0≤k≤i}(cosEvenP u/cosEvenQ v) = (u/v)^(4(i+1))/(4(i+1))!`. -/
 theorem cosEven_fold_term (u v i : ℕ) (hv : v ≠ 0) :
     ∏ k ∈ Finset.Ico 0 (i + 1), ((cosEvenP u k : ℚ) / (cosEvenQ v k))
       = (u : ℚ) ^ (4 * (i + 1)) / ((v : ℚ) ^ (4 * (i + 1)) * (4 * (i + 1)).factorial) := by
@@ -72,7 +56,6 @@ theorem cosEven_fold_term (u v i : ℕ) (hv : v ≠ 0) :
   push_cast
   rw [← pow_mul]
 
-/-- Even sub-series value: `(Qe+Te)/Qe` is the even sub-series partial sum (leading factor `1`). -/
 theorem cosEven_value (u v M T Q P : ℕ) (hv : v ≠ 0) (hM : 1 ≤ M)
     (h : (T, Q, P) = binarySplit (cosEvenP u) (cosEvenQ v) 0 (M - 1)) :
     (((Q + T : ℕ) : ℚ) / Q)
@@ -90,7 +73,6 @@ theorem cosEven_value (u v M T Q P : ℕ) (hv : v ≠ 0) (hM : 1 ≤ M)
   field_simp
   ring
 
-/-- Odd cos sub-series running product: `∏ = 2·u^(4(i+1)) / (v^(4(i+1))·(4(i+1)+2)!)`. -/
 theorem cosOdd_fold_term (u v i : ℕ) (hv : v ≠ 0) :
     ∏ k ∈ Finset.Ico 0 (i + 1), ((cosOddP u k : ℚ) / (cosOddQ v k))
       = 2 * (u : ℚ) ^ (4 * (i + 1)) / ((v : ℚ) ^ (4 * (i + 1)) * (4 * (i + 1) + 2).factorial) := by
@@ -116,7 +98,6 @@ theorem cosOdd_fold_term (u v i : ℕ) (hv : v ≠ 0) :
   push_cast
   rw [← pow_mul]
 
-/-- Odd sub-series value: `u²·(Qo+To)/(2·v²·Qo)` is the odd sub-series partial sum. -/
 theorem cosOdd_value (u v M T Q P : ℕ) (hv : v ≠ 0) (hM : 1 ≤ M)
     (h : (T, Q, P) = binarySplit (cosOddP u) (cosOddQ v) 0 (M - 1)) :
     ((u : ℚ) ^ 2 * (Q + T) / (2 * v ^ 2 * Q))
@@ -145,8 +126,6 @@ theorem cosOdd_value (u v M T Q P : ℕ) (hv : v ≠ 0) (hM : 1 ≤ M)
   field_simp
   ring
 
-/-- Enclosure for `cos(u/v)` via binary splitting. `cos = E − O`; even value
-`(Qe+Te)/Qe`, odd value `u²(Qo+To)/(2v²·Qo)`; signed centre `±cn/Q`. -/
 theorem cos_dyadic_bound (u v M Mm Q D Te Qe Pe To Qo Po : ℕ) (neg : Bool) (cn : ℕ)
     (hu : u.blt (((Nat.mul 2 (Nat.mul 2 M)).succ).mul v))
     (hu2 : (Nat.mul 2 (u.pow 2)).ble ((((Nat.mul 2 (Nat.mul 2 M)).succ).pow 2).mul (v.pow 2)))
@@ -155,8 +134,6 @@ theorem cos_dyadic_bound (u v M Mm Q D Te Qe Pe To Qo Po : ℕ) (neg : Bool) (cn
     (hMm : (Mm.succ).beq M)
     (heven : binarySplit (cosEvenP u) (cosEvenQ v) (nat_lit 0) Mm = (Te, Qe, Pe))
     (hodd : binarySplit (cosOddP u) (cosOddQ v) (nat_lit 0) Mm = (To, Qo, Po))
-    -- the tail factor `v^(4M)·(4M)!` is expressed as `Qe · cosEvenQ v Mm`, where `Qe` is the even
-    -- split's denominator `v^(4Mm)·(4Mm)!`.
     (htail : ((Nat.mul 2 (u.pow (Nat.mul 2 (Nat.mul 2 M)))).mul (Nat.mul 2 D)).ble
       (Qe.mul (cosEvenQ v Mm)))
     (hr1 : (((numPos neg cn).mul (Qe.mul ((Nat.mul 2 (v.pow 2)).mul Qo))).add
@@ -174,9 +151,6 @@ theorem cos_dyadic_bound (u v M Mm Q D Te Qe Pe To Qo Po : ℕ) (neg : Bool) (cn
     lia
   subst hMm'
   have hMpos : 1 ≤ M := Nat.le_of_ble_eq_true hM
-  -- `Qe · cosEvenQ v (M-1) = v^(4M)·(4M)!`: the even split's denominator times its next leaf is the
-  -- full product `∏_{k<M} cosEvenQ v k`, whose closed form is `v^(4M)·(4M)!`
-  -- (`prod_cosEven_denom`).
   have hbridge : Qe * cosEvenQ v (M - 1) = v ^ (2 * (2 * M)) * (2 * (2 * M)).factorial := by
     have hQeprod : Qe = ∏ k ∈ Finset.range (M - 1), cosEvenQ v k := by
       have h := (binarySplit_PQ (p := cosEvenP u) (q := cosEvenQ v) (m := 0) (n := M - 1)).2
@@ -233,9 +207,6 @@ theorem cos_dyadic_bound (u v M Mm Q D Te Qe Pe To Qo Po : ℕ) (neg : Bool) (cn
     rw [div_pow, ← mul_div_assoc, div_le_iff₀ (by positivity)]
     exact_mod_cast hu2)
 
-/-! ### Sign-specialized rounding conditions (see `sin_dyadic_bound_f`) -/
-
-/-- `cos_dyadic_bound` with the centre sign `false` (nonnegative value) baked in. -/
 theorem cos_dyadic_bound_f
     (v : ℕ) (hv : Nat.ble 1 v) (Q D : ℕ) (hD : Nat.ble 1 D) (hQ : (Nat.mul 2 D).ble Q) (M : ℕ)
     (hM : Nat.ble 1 M) (Mm : ℕ) (hMm : (Mm.succ).beq M) (Qe : ℕ) (hQe : Nat.ble 1 Qe) (Qo : ℕ)
@@ -256,7 +227,6 @@ theorem cos_dyadic_bound_f
   cos_dyadic_bound u v M Mm Q D Te Qe Pe To Qo Po false cn hu hu2 hQe hQo hD hv hM hMm
     heven hodd htail (roundLo_false hr1) (roundHi_false hr2) hQ
 
-/-- `cos_dyadic_bound` with the centre sign `true` (negative value) baked in. -/
 theorem cos_dyadic_bound_t (u v M Mm Q D Te Qe Pe To Qo Po cn : ℕ)
     (hu : u.blt (((Nat.mul 2 (Nat.mul 2 M)).succ).mul v))
     (hu2 : (Nat.mul 2 (u.pow 2)).ble ((((Nat.mul 2 (Nat.mul 2 M)).succ).pow 2).mul (v.pow 2)))
@@ -279,7 +249,6 @@ theorem cos_dyadic_bound_t (u v M Mm Q D Te Qe Pe To Qo Po cn : ℕ)
   cos_dyadic_bound u v M Mm Q D Te Qe Pe To Qo Po true cn hu hu2 hQe hQo hD hv hM hMm
     heven hodd htail (roundLo_true hr1) (roundHi_true hr2) hQ
 
-/-- An enclosure of `cos(u/v)` also encloses `cos(−u/v)`. -/
 theorem cos_neg_of_bound (u v : ℕ) (neg : Bool) (cn cd rn rd : ℕ)
     (h : Real.IsNear (Real.cos ((u : ℝ) / v)) neg cn cd rn rd) :
     Real.IsNear (Real.cos ((-(u : ℝ)) / v)) neg cn cd rn rd := by

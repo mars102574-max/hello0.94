@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Propagate.SeedDepth
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Probes.Tariff
 
-/-!
-# Depth support from holdings
--/
-
 public section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Probes
 
@@ -14,8 +10,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 open scoped RealInnerProductSpace
 variable {q : ℕ} {E : Type} {V : View Plane E}
 
-/-- Holdings over a cell supply depth given by its support function,
-after any probe stack. -/
 theorem Tariff.supports (D : Tariff q V) (X : Batch q E) :
     (D.depth X).Supports V := by
   intro K x hx

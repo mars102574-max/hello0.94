@@ -7,28 +7,11 @@ module
 
 public import Zeta.Hadamard.HadamardProduct
 
-/-!
-# Partial-fraction expansion of `ξ'/ξ` and `ζ'/ζ`
-
-The partial-fraction expansion of `ξ'/ξ` over the nontrivial zeros `ρᵢ`, and the Davenport
-explicit formula for `ζ'/ζ` that follows from it (`sec:lb_pf`).
-
-## Main results
-
-* `logDeriv_riemannXi_eq` (`lem:lb_pf_xi`): for `s` not a nontrivial zero,
-  `ξ'/ξ(s) = ξ'/ξ(0) + ∑ᵢ (1/(s - ρᵢ) + 1/ρᵢ)`.
-* `logDeriv_riemannZeta_eq` (`lem:lb_pf_zeta`): for `0 < Re s`, `s ≠ 1` not a nontrivial zero,
-  `ζ'/ζ(s) = ξ'/ξ(0) - 1/s - 1/(s-1) + ½ log π - ½ ψ(s/2) + ∑ᵢ (1/(s - ρᵢ) + 1/ρᵢ)`.
--/
 @[expose] public section
-
 
 open Complex Filter Topology Set
 open scoped Real
 
-
-/-- The logarithmic derivative of an elementary factor `s ↦ E₁(s/ρ) = (1 - s/ρ) exp(s/ρ)` away
-from its zero. -/
 private lemma logDeriv_weierstrassE1_div {ρ : ℂ} (hρ : ρ ≠ 0) {s : ℂ} (hs : s ≠ ρ) :
     logDeriv (fun z ↦ weierstrassE1 (z / ρ)) s = 1 / (s - ρ) + 1 / ρ := by
   have hsρ : s - ρ ≠ 0 := sub_ne_zero.mpr hs
@@ -48,8 +31,6 @@ private lemma logDeriv_weierstrassE1_div {ρ : ℂ} (hρ : ρ ≠ 0) {s : ℂ} (
   field_simp
   ring
 
-/-- The partial-fraction terms `1/(s - ρᵢ) + 1/ρᵢ` are summable, for `s` not a nontrivial
-zero. -/
 theorem summable_partial_fraction {s : ℂ} (hs : ∀ i, s ≠ riemannXiZeros i) :
     Summable (fun i ↦ 1 / (s - riemannXiZeros i) + 1 / riemannXiZeros i) := by
   set ρ := riemannXiZeros
@@ -63,16 +44,13 @@ theorem summable_partial_fraction {s : ℂ} (hs : ∀ i, s ≠ riemannXiZeros i)
   filter_upwards [htail] with i hi
   have hρpos : 0 < ‖ρ i‖ := norm_pos_iff.mpr (riemannXiZeros_ne_zero i)
   have hsρpos : 0 < ‖s - ρ i‖ := norm_pos_iff.mpr (sub_ne_zero.mpr (hs i))
-  -- `‖ρ i‖ ≥ 2(‖s‖+1)`.
   have hbig : 2 * (‖s‖ + 1) ≤ ‖ρ i‖ := by
     rw [norm_inv, one_div] at hi
     exact (inv_le_inv₀ hρpos (by positivity)).mp hi
-  -- reverse triangle inequality: `‖s - ρ i‖ ≥ ‖ρ i‖ - ‖s‖ ≥ ‖ρ i‖/2`.
   have hge : ‖ρ i‖ / 2 ≤ ‖s - ρ i‖ := by
     have h1 : ‖ρ i‖ - ‖s‖ ≤ ‖s - ρ i‖ := by
       rw [norm_sub_rev]; exact norm_sub_norm_le _ _
     nlinarith [norm_nonneg s]
-  -- bound `‖(s - ρ i)⁻¹‖ ≤ 2‖(ρ i)⁻¹‖`.
   have hinv : ‖(s - ρ i)⁻¹‖ ≤ 2 * ‖(ρ i)⁻¹‖ := by
     rw [norm_inv, norm_inv]
     rw [show 2 * ‖ρ i‖⁻¹ = (‖ρ i‖ / 2)⁻¹ by rw [inv_div]; ring]
@@ -87,8 +65,6 @@ theorem summable_partial_fraction {s : ℂ} (hs : ∀ i, s ≠ riemannXiZeros i)
     _ ≤ ‖s‖ * ‖(ρ i)⁻¹‖ * (2 * ‖(ρ i)⁻¹‖) := by gcongr
     _ = 2 * ‖s‖ * ‖(ρ i)⁻¹‖ ^ 2 := by ring
 
-/-- Away from its zeros, the logarithmic
-derivative of `P(s) = ∏ᵢ E₁(s/ρᵢ)` is the sum of the factor logarithmic derivatives. -/
 theorem logDeriv_riemannXiCanonicalProduct_eq {s : ℂ}
     (hs : ∀ i, s ≠ riemannXiZeros i) :
     logDeriv (riemannXiCanonicalProduct riemannXiZeros) s
@@ -112,7 +88,6 @@ theorem logDeriv_riemannXiCanonicalProduct_eq {s : ℂ}
     hfne hd hmsum htend hnez
   exact hkey.trans (tsum_congr hlog)
 
-/-- `ξ` is non-vanishing at any point that is not one of its enumerated zeros. -/
 theorem riemannXi_ne_zero_of_forall_ne {s : ℂ} (hs : ∀ i, s ≠ riemannXiZeros i) :
     riemannXi s ≠ 0 := by
   obtain ⟨B, hB⟩ := riemannXi_eq_hadamard_product
@@ -121,13 +96,10 @@ theorem riemannXi_ne_zero_of_forall_ne {s : ℂ} (hs : ∀ i, s ≠ riemannXiZer
     (riemannXiCanonicalProduct_ne_zero_of_forall_ne riemannXiZeros
       summable_inv_norm_sq_riemannXiZeros hs)
 
-/-- The partial-fraction expansion of `ξ'/ξ` (`lem:lb_pf_xi`). The constant `ξ'/ξ(0)` is the
-Hadamard constant `B`. -/
 theorem logDeriv_riemannXi_eq {s : ℂ} (hs : ∀ i, s ≠ riemannXiZeros i) :
     logDeriv riemannXi s = logDeriv riemannXi 0
       + ∑' i, (1 / (s - riemannXiZeros i) + 1 / riemannXiZeros i) := by
   obtain ⟨B, hB⟩ := riemannXi_eq_hadamard_product
-  -- At any non-zero point, `ξ'/ξ = B + ∑ᵢ (1/(s - ρᵢ) + 1/ρᵢ)`.
   have key : ∀ z : ℂ, (∀ i, z ≠ riemannXiZeros i) →
       logDeriv riemannXi z = B + ∑' i, (1 / (z - riemannXiZeros i) + 1 / riemannXiZeros i) := by
     intro z hz
@@ -145,13 +117,11 @@ theorem logDeriv_riemannXi_eq {s : ℂ} (hs : ∀ i, s ≠ riemannXiZeros i) :
     rw [hξfun, logDeriv_fun_mul z hpre hPne hdpre hdP,
       logDeriv_riemannXiCanonicalProduct_eq hz]
     congr 1
-    -- `logDeriv (½ exp(B·)) z = B`.
     rw [logDeriv_const_mul z _ (by norm_num)]
     have hde : HasDerivAt (fun w : ℂ ↦ Complex.exp (B * w)) (Complex.exp (B * z) * B) z := by
       simpa using ((hasDerivAt_id z).const_mul (B : ℂ)).cexp
     rw [logDeriv_apply, hde.deriv, mul_comm, mul_div_assoc, div_self (Complex.exp_ne_zero _),
       mul_one]
-  -- Identify `B = ξ'/ξ(0)` by evaluating at `0`.
   have h0 : ∀ i, (0 : ℂ) ≠ riemannXiZeros i := fun i ↦ (riemannXiZeros_ne_zero i).symm
   have htsum0 : ∑' i, (1 / ((0 : ℂ) - riemannXiZeros i) + 1 / riemannXiZeros i) = 0 := by
     simp only [zero_sub, one_div, inv_neg, neg_add_cancel, tsum_zero]
@@ -159,8 +129,6 @@ theorem logDeriv_riemannXi_eq {s : ℂ} (hs : ∀ i, s ≠ riemannXiZeros i) :
   rw [htsum0, add_zero] at hkey0
   rw [key s hs, hkey0]
 
-/-- The Davenport explicit formula for `ζ'/ζ` (`lem:lb_pf_zeta`), with `ψ = Complex.digamma`
-and `ξ'/ξ(0)` the constant of `logDeriv_riemannXi_eq`. -/
 theorem logDeriv_riemannZeta_eq {s : ℂ} (hre : 0 < s.re) (hs1 : s ≠ 1)
     (hs : ∀ i, s ≠ riemannXiZeros i) :
     logDeriv riemannZeta s = logDeriv riemannXi 0 - 1 / s - 1 / (s - 1)
@@ -170,17 +138,14 @@ theorem logDeriv_riemannZeta_eq {s : ℂ} (hre : 0 < s.re) (hs1 : s ≠ 1)
   have hsm1 : s - 1 ≠ 0 := sub_ne_zero.mpr hs1
   have hπ : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   have hΓℝ : Gammaℝ s ≠ 0 := Gammaℝ_ne_zero_of_re_pos hre
-  -- `Re(s/2) > 0` and consequences for `Γ(s/2)`.
   have hsdiv : 0 < (s / 2).re := by rw [Complex.div_ofNat_re]; linarith
   have hΓne : Complex.Gamma (s / 2) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hsdiv
   have hnp : ∀ m : ℕ, s / 2 ≠ -↑m := ne_neg_natCast_of_re_pos hsdiv
   have hdΓ : DifferentiableAt ℂ Complex.Gamma (s / 2) := differentiableAt_Gamma_of_re_pos hsdiv
-  -- `ζ(s) ≠ 0` from `ξ(s) ≠ 0` and the factorisation.
   have hζne : riemannZeta s ≠ 0 := by
     intro h
     exact (riemannXi_ne_zero_of_forall_ne hs)
       (by rw [riemannXi_eq_prefactor_mul hs0 hs1 hΓℝ, h, mul_zero])
-  -- `logDeriv (π^{-·/2}) s = -½ log π`.
   have hcpowne : (π : ℂ) ^ (-s / 2) ≠ 0 := by
     rw [Complex.cpow_def_of_ne_zero hπ]; exact Complex.exp_ne_zero _
   have hf : HasDerivAt (fun w : ℂ ↦ -w / 2) (-1 / 2 : ℂ) s := by
@@ -194,7 +159,6 @@ theorem logDeriv_riemannZeta_eq {s : ℂ} (hre : 0 < s.re) (hs1 : s ≠ 1)
         = (Complex.log π * (-1 / 2)) * (π : ℂ) ^ (-s / 2) by ring,
       mul_div_assoc, div_self hcpowne, mul_one, ← Complex.ofReal_log Real.pi_pos.le]
     ring
-  -- `logDeriv (Γ(·/2)) s = ½ ψ(s/2)`.
   have hu : HasDerivAt (fun w : ℂ ↦ w / 2) (1 / 2 : ℂ) s := by
     simpa using (hasDerivAt_id s).div_const 2
   have hdΓfun : DifferentiableAt ℂ (fun w : ℂ ↦ Complex.Gamma (w / 2)) s :=
@@ -207,26 +171,22 @@ theorem logDeriv_riemannZeta_eq {s : ℂ} (hre : 0 < s.re) (hs1 : s ≠ 1)
     rw [show (fun w : ℂ ↦ Complex.Gamma (w / 2)) = Complex.Gamma ∘ fun w ↦ w / 2 from rfl,
       hcomp, hu.deriv, ← Complex.digamma_def]
     ring
-  -- `logDeriv Γ_ℝ s = -½ log π + ½ ψ(s/2)`.
   have hdcpow : DifferentiableAt ℂ (fun w : ℂ ↦ (π : ℂ) ^ (-w / 2)) s := hcp.differentiableAt
   have hB' : logDeriv Gammaℝ s
       = -(1 / 2 : ℂ) * (Real.log π : ℂ) + 1 / 2 * Complex.digamma (s / 2) := by
     rw [show (Gammaℝ : ℂ → ℂ) = fun w ↦ (π : ℂ) ^ (-w / 2) * Complex.Gamma (w / 2) from rfl,
       logDeriv_fun_mul s hcpowne hΓne hdcpow hdΓfun, hlcpow, hlΓ]
-  -- `logDeriv (½ w(w-1)) s = 1/s + 1/(s-1)`.
   have hA : logDeriv (fun w : ℂ ↦ 1 / 2 * (w * (w - 1))) s = 1 / s + 1 / (s - 1) := by
     have hda : HasDerivAt (fun w : ℂ ↦ 1 / 2 * (w * (w - 1))) (1 / 2 * (1 * (s - 1) + s * 1)) s :=
       ((hasDerivAt_id s).mul ((hasDerivAt_id s).sub_const 1)).const_mul (1 / 2)
     rw [logDeriv_apply, hda.deriv]
     field_simp
-  -- Differentiability/non-vanishing for the elementary factorisation.
   have hdΓℝ : DifferentiableAt ℂ Gammaℝ s := (Complex.analyticAt_Gammaℝ hre).differentiableAt
   have hdA' : DifferentiableAt ℂ (fun w : ℂ ↦ 1 / 2 * (w * (w - 1))) s := by fun_prop
   have hdf1 : DifferentiableAt ℂ (fun w : ℂ ↦ 1 / 2 * (w * (w - 1)) * Gammaℝ w) s := hdA'.mul hdΓℝ
   have hdζ : DifferentiableAt ℂ riemannZeta s := differentiableAt_riemannZeta hs1
   have hAne : (1 / 2 * (s * (s - 1)) : ℂ) ≠ 0 := mul_ne_zero (by norm_num) (mul_ne_zero hs0 hsm1)
   have hf1ne : (1 / 2 * (s * (s - 1)) * Gammaℝ s : ℂ) ≠ 0 := mul_ne_zero hAne hΓℝ
-  -- `ξ = ½ s(s-1) Γ_ℝ ζ` on a neighbourhood of `s`.
   have hEq : riemannXi =ᶠ[nhds s]
       fun w ↦ 1 / 2 * (w * (w - 1)) * Gammaℝ w * riemannZeta w := by
     have hV : IsOpen ({w : ℂ | 0 < w.re} ∩ {w : ℂ | w ≠ 1}) :=
@@ -238,7 +198,6 @@ theorem logDeriv_riemannZeta_eq {s : ℂ} (hre : 0 < s.re) (hs1 : s ≠ 1)
   have hlogeq : logDeriv riemannXi s
       = logDeriv (fun w ↦ 1 / 2 * (w * (w - 1)) * Gammaℝ w * riemannZeta w) s := by
     rw [logDeriv_apply, logDeriv_apply, hEq.deriv_eq, hEq.self_of_nhds]
-  -- Two expressions for `ξ'/ξ(s)`.
   have hxi1 : logDeriv riemannXi s = logDeriv riemannXi 0
       + ∑' i, (1 / (s - riemannXiZeros i) + 1 / riemannXiZeros i) := logDeriv_riemannXi_eq hs
   have hxi2 : logDeriv riemannXi s = 1 / s + 1 / (s - 1)
@@ -248,4 +207,3 @@ theorem logDeriv_riemannZeta_eq {s : ℂ} (hre : 0 < s.re) (hs1 : s ≠ 1)
       logDeriv_fun_mul s hAne hΓℝ hdA' hdΓℝ, hA, hB']
   have heq := hxi2.symm.trans hxi1
   linear_combination heq
-

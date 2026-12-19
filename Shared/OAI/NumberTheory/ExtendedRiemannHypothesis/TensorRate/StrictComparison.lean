@@ -2,16 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.PriceImage
 
-/-!
-# Strict comparison
-
-Prop 3.1. By compactness and descending a spare-bit comparison,
-then reusing the constant catalyst. Compare
-OAI/LinearAlgebra/SpectralBooks (comparison in that formalism),
-Tensor/Tropical/Separation (including catalyst reuse for
-`Compatible`).
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -105,6 +95,5 @@ theorem spectralComparison : Spectral where
   compact _ _ _ _ _ := inferInstance
   strict _ _ := strict_comparison
   extension := Full.extension
-
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate

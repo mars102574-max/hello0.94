@@ -10,7 +10,6 @@ set_option maxHeartbeats 1800000
 
 abbrev unit : ℕ := Direct300.unitD
 
--- Native.dyadic W = 2^(floor(log₂ (2 W)) + 1).
 def W : ℕ := 2^(bits-2)
 def tab512 := termTable 64 W
 theorem grid_precision : tab512.Q = 2^512 := by decide +kernel

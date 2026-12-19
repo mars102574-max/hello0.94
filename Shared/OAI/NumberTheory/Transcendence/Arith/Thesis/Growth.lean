@@ -5,9 +5,6 @@ import OAI.NumberTheory.Transcendence.Arith.Prime.Summable
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.Spec
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 
-/-! # Adelic growth and summability
--/
-
 @[expose] public section
 noncomputable section
 

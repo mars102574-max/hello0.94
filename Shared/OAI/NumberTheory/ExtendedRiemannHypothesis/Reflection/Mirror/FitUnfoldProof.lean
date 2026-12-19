@@ -5,22 +5,12 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.FitTheorem
 import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Restriction
 import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
-/-!
-# Fitting for the two pages
-
-Apply the fitting argument to unfold the two pages. See `UnfoldPages` for the statement.
-
-We use twist price as the basis for both systems of bounds. Lower bounds will be generated
-by the two page price prescriptions and the distance-2 value of the cross-page wire.
--/
-
 open OAI.NumberTheory.Transcendence Tensor Schanuel TensorPrice
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror
 
 open Fit Bounds
 
-/-- The fitting step unfolding the two pages. -/
 public theorem unfold_pages : UnfoldPages := by
   intro K _ nf S hc p pd t ht u hu
   let W := (Raw.edge K (page1 S tip) (page2 S tip) (Fin 2)).obj
@@ -45,7 +35,6 @@ public theorem unfold_pages : UnfoldPages := by
     fun _ _ _ _ hx hy h => ((tightL hx).symm.le.trans (ht.res h)).trans hy.2
   have page₁ {x} (hx : x ≠ 0) : L (Obj.map (page1 S) x) (p x) := left (right (has_priced hx))
   have page₂ {x} (hx : x ≠ 0) : L (Obj.map (page2 S) x) (p x) := right (has_priced hx)
-  -- Shared control wire as an anchor
   obtain ⟨a, ha, b, hb, hab⟩ := hc.nontrivial
   let C := (Raw.edge K a b (Fin 2)).obj
   let A := Obj.map (page1 S) C
@@ -71,7 +60,6 @@ public theorem unfold_pages : UnfoldPages := by
   have q₁ : q.pull (page1 S) = p := pages P
   have q₂ : q.pull (page2 S) = p := pages P'
   refine ⟨q, q₁, q₂, ?_, qu⟩
-  -- Sharpness for routing the cross-page wire through the origin
   let E := (Raw.edge K tip 0 (Fin 2)).obj
   let F := (Raw.edge K 0 tip (Fin 2)).obj
   have sum : p E + p F = 2 := by

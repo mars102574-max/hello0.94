@@ -1,14 +1,6 @@
 import Psi094.Billion.Kernel
 import Opt.MidRange1e8.SieveSound
 
-/-!
-# Coverage up to 2^30
-
-The seed mask only needs to cover the odd integers through 32767.
-Power records are generated per prime, then sorted. This keeps computation
-of the complete prime-power list independent of the number of sieve chunks.
--/
-
 namespace Psi094.Billion
 open Buthe ArithmeticFunction
 open Buthe.Opt.Stage3MidRangeKernel

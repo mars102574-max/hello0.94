@@ -11,33 +11,12 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.PosLogEqCircleAverage
 public import PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Log.ExpGrowth
 public import Mathlib.MeasureTheory.Integral.CircleAverage
 
-/-!
-# Logarithmic counting from entire-function growth
-
-Bounds on `logCounting` of the zero divisor from a logarithmic growth hypothesis on an entire
-function. Used in Hadamard divisor summability and finite-order factorization.
-
-## Main results
-
-* `Function.locallyFinsuppWithin.logCounting_divisor_le_of_log_growth` : log-growth of order `ρ`
-  controls log-counting on disks
-* `Function.locallyFinsuppWithin.massClosedBall₀`, `log_two_mul_massClosedBall₀_le_logCounting` :
-  compare zero mass in a ball with log-counting at twice the radius
-
-## Tags
-
-logarithmic counting, Jensen's formula, finite order, Hadamard factorization
--/
-
 @[expose] public section
 
 open Filter Function MeromorphicOn Metric Real Set
 
 namespace Function.locallyFinsuppWithin
 
-/--
-A logarithmic growth bound on an entire function controls its divisor log-counting on a disk.
--/
 theorem logCounting_divisor_le_of_log_growth {f : ℂ → ℂ} {ρ C : ℝ} (hf : Differentiable ℂ f)
     (hC : ∀ z : ℂ, log (1 + ‖f z‖) ≤ C * (1 + ‖z‖) ^ ρ) {R : ℝ} (hR0 : 0 < R) :
     logCounting (divisor f (Set.univ : Set ℂ)) R
@@ -75,10 +54,6 @@ theorem logCounting_divisor_le_of_log_growth {f : ℂ → ℂ} {ρ C : ℝ} (hf 
 
 variable {E : Type*} [NormedAddCommGroup E] [ProperSpace E]
 
-/--
-For non-negative locally finite support, twice the ball radius gives enough log-weight to dominate
-`log 2` times the mass in the ball (excluding the origin).
--/
 theorem log_two_mul_massClosedBall₀_le_logCounting {D : locallyFinsupp E ℤ} (hDnonneg : 0 ≤ D)
     {R : ℝ} (hR : 1 ≤ R) :
     (log 2) * massClosedBall₀ D R ≤ logCounting D (2 * R) := by

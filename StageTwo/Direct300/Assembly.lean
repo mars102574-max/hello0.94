@@ -5,7 +5,6 @@ namespace Direct300
 open Psi094.Shard
 set_option autoImplicit false
 
-/-- The 250,000,000 prefix is used for both the 14th and 15th powers of ten. -/
 structure Rows where
   r11 : Psi094.Shard.Data
   r12 : Psi094.Shard.Data

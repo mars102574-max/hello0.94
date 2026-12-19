@@ -5,20 +5,12 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Defs
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Rate
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.API
 
-/-!
-# Reindexing, labels and faces
-
-These comparisons can be made directly on sectors. We include the
-degenerate case of finite arrays (no degree legs).
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded
 
 open OAI.NumberTheory.Transcendence.Tensor
 
-/-- Equivalence on words induced by an additive equivalence. -/
 def Word.congr {D D' : Type*} [AddCommMonoid D] [AddCommMonoid D']
     (g : D ≃+ D') (n : ℕ) (d : D) : Word n d ≃ Word n (g d) where
   toFun w := ⟨fun i => g (w i), by rw [← map_sum, w.sum_eq]⟩
@@ -30,7 +22,6 @@ variable {K L X I L' Y J : Type} [Field K] [Finite X] [Finite I] [Finite Y] [Fin
     [Finite L] [Finite L'] {v : AbsoluteValue K ℝ} (p : PlanePrice v)
     (a : Graded K L X I) (b : Graded K L' Y J)
 
-/-- For comparing different presentations. -/
 theorem pressure_eq_of_cost_eq
     (g : Deg X I ≃ Deg Y J)
     (hc : ∀ n d, a.cost p n d = b.cost p n (g d))

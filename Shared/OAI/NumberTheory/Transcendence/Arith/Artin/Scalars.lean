@@ -5,14 +5,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Artin.HomBaseChange
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Decompose
 import Mathlib.RingTheory.Flat.Basic
 
-/-!
-# Artin representations and extension of scalars
-
-Between algebraically closed characteristic-zero fields, bijection on
-irreducibles. In fact we don't need algebraic closedness on the target.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -49,7 +41,6 @@ theorem character_coind_baseChange {H : Type} [Group H] [TopologicalSpace H]
   · rw [Function.extend_apply' _ _ _ hz, Function.extend_apply' _ _ _ hz]
     exact map_zero _
 
-
 @[simp] theorem ker_baseChange : (A.baseChange L).ρ.ker = A.ρ.ker := by
   ext g
   change LinearMap.baseChange L (A.ρ g) = 1 ↔ A.ρ g = 1
@@ -68,7 +59,6 @@ variable [CompactSpace G] [CharZero L]
     Module.finrank L (A.baseChange L).ρ.invariants = Module.finrank k A.ρ.invariants := by
   rw [← pair_triv, ← pair_triv, ← pair_baseChange _ A L]
   exact pair_congr_left _ (by ext; simp)
-
 
 omit [CompactSpace G] [CharZero L] in
 variable (k G) in
@@ -100,14 +90,12 @@ variable {A} in
 theorem Irred.baseChange (ha : A.Irred) : (A.baseChange L).Irred :=
   irred_of_pair_self _ ((pair_baseChange ..).trans ha.pair_self)
 
-/-- Scalar extension on irreducibles. -/
 def Irr.baseChange (i : Irr k G) : Irr L G :=
   .ofRep _ (i.irred.baseChange L)
 
 @[simp] theorem Irr.character_baseChange (i : Irr k G) (g : G) :
     (i.baseChange L).character g = algebraMap k L (i.character g) := by
   simp [Irr.baseChange, Artin.character_baseChange]
-
 
 theorem Irr.baseChange_injective :
     Function.Injective (Irr.baseChange L : Irr k G → Irr L G) := by
@@ -122,7 +110,6 @@ theorem Irr.baseChange_injective :
 
 variable [CharZero k]
 
-/-- No new constituents in a scalar extension. -/
 theorem constituents_baseChange [DecidableEq (Irr L G)] :
     (A.baseChange L).constituents = A.constituents.image (Irr.baseChange L) := by
   ext j
@@ -142,7 +129,6 @@ theorem constituents_baseChange [DecidableEq (Irr L G)] :
   · rintro ⟨i,hi,rfl⟩
     simpa using hi
 
-/-- Surjectivity follows by considering permuted cosets of a kernel. -/
 theorem Irr.baseChange_surjective :
     Function.Surjective (Irr.baseChange L : Irr k G → Irr L G) := by
   classical
@@ -160,7 +146,6 @@ theorem Irr.baseChange_surjective :
   have e : i.rep.character = A.character :=
     (character_baseChange_eq _ _ L).mp (congrArg Irr.character hi)
   exact (irred_congr e).mp i.irred
-
 
 end Artin
 

@@ -2,15 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Local.Place
 
-/-! # Places of the algebraic closure
-
-When working at p-adic places of the algebraic closure, we usually use
-embeddings. Here we make explicit the relation with normalized
-absolute values, decomposition and inertia groups.
-
-Normalization: value `1/p` at `p`.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Arith.Local
@@ -19,7 +10,6 @@ open IntermediateField
 
 variable {p : ℕ} [Fact p.Prime]
 
-/-- All places of the algebraic closure above p arise from embeddings. -/
 theorem exists_emb_abv {w : AbsoluteValue qbar ℝ} (hw : IsNonarchimedean w)
     (hp : w p = (p : ℝ)⁻¹) :
     ∃ ι : qbar →+* Qpbar p, ∀ x, w x = ‖ι x‖ := by
@@ -62,18 +52,12 @@ theorem exists_emb_abv {w : AbsoluteValue qbar ℝ} (hw : IsNonarchimedean w)
 
 variable (ι : qbar →+* Qpbar p)
 
-/-- Conversely. -/
 theorem exists_abv_of_emb :
     ∃ w : AbsoluteValue qbar ℝ, IsNonarchimedean w ∧ w p = (p : ℝ)⁻¹ ∧ ∀ x, w x = ‖ι x‖ := by
   refine ⟨(NormedField.toAbsoluteValue _).comp ι.injective, ?_, ?_, fun _ => rfl⟩
   · intro x y; change ‖ι (x+y)‖ ≤ _; rw [map_add]; exact IsUltrametricDist.norm_add_le_max ..
   · change ‖ι p‖ = _; rw [map_natCast]; exact norm_p p _
 
-/-- Under `resQ` (which is injective with range exactly the
-decomposition group by `resQ_injective`, `mem_range_resQ`),
-inertia agrees precisely with inertia for this absolute value:
-the elements of the decomposition group acting trivially on the
-residue field. -/
 theorem mem_inertia_iff_global (g : GQp p) :
     g ∈ inertia p ↔ ∀ x, ‖ι x‖ ≤ 1 → ‖ι (resQ ι g x - x)‖ < 1 := by
   simp only [mem_inertia_iff_norm, map_sub, resQ_apply]

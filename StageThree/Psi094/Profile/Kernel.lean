@@ -1,8 +1,5 @@
 import Psi094.Bezier.Kernel
 
-/-! Five packed sweeps overlap in log x. Each retained cell uses the
-central two nodes of its eight-point stencil. An independent bound for
-each cell is stored in a 20-bit field, in millionths. -/
 namespace Psi094.Profile
 open Buthe.StageTwo.Opt.OSKernel
 open Psi094.Bezier (dot matrix D scale)
@@ -41,8 +38,6 @@ def run (w b h : Nat) : Nat → Nat → Bool
   | _,0 => true
   | k,n+1 => cell w b h k && run w b h (Nat.add k 1) n
 
-/-- Used only to propose an integer. No proof depends on the correctness
-of this procedure, as the complete result must pass run. -/
 def proposal (w b n : Nat) : Nat := Id.run do
   let mut h := 0
   for k in [:n] do

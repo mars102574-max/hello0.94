@@ -4,18 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Propagate.Eng
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Tangent.Psi
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Tactic
 
-/-!
-# Convex potential and probe windows
-
-`potential i` is the target of probe-depth propagation at degree `i`,
-as in (t:depth). The target is only on the band (the band of a window
-chosen for depth propagation here) where the normalized horizontal
-momentum is in a trimmed subinterval of [1,q].
-
-This file sets up the target and proves the numerical properties used
-to propagate depth through multiplication, permutations, etc.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Propagate
@@ -24,21 +12,18 @@ open OAI.NumberTheory.Transcendence.Tensor
 
 variable {q : ℕ} (p : Params q)
 
-/-- Use this window for depth propagation. -/
 def depthWindow : Window p where
   left := 1 + p.eta / 4
   right := q - p.eta / 4
   left_bound := by pulse_bound p
   right_bound := sub_le_self _ (by have := p.eta_pos; positivity)
 
-/-- Band after trimming contains [1+η/2, q-η/2] at the heights reached. -/
 lemma depthWindow_trims {h : ℕ} (hh : h ≤ 4 * p.k) :
     Set.Icc (1 + p.eta / 2) (q - p.eta / 2) ⊆ (depthWindow p).trims h := by
   have hloss : h * (p.B ^ 8)⁻¹ ≤ p.eta / 4 := by pulse_bound p [hh]
   simp only [Window.trims, depthWindow]
   apply Set.Icc_subset_Icc <;> linarith
 
-/-- Target before restricting to a band. -/
 def potential (i : ℕ) (P : Plane) : ℝ :=
   p.c * i * p.psi (P 0 / i)
 
@@ -54,7 +39,6 @@ lemma potential_le {i h : ℕ} (hi : i ≤ p.k)
       exact p.eta_pos.le.trans (depthWindow p).left_bound
     _ ≤ _ := by pulse_bound p [hi]
 
-/-- Jensen with degree weights `1,i`. -/
 lemma potential_succ (X Y : Plane) {i : ℕ} (hi : 0 < i) :
     potential p (i + 1) (X + Y) ≤ potential p 1 X + potential p i Y := by
   have hi' : 0 < (i : ℝ) := by positivity
@@ -69,8 +53,6 @@ lemma potential_succ (X Y : Plane) {i : ℕ} (hi : 0 < i) :
     (show 0 ≤ p.c * (i + 1) from mul_nonneg p.c_pos.le (by positivity))).trans ?_
   exact le_of_eq (by field_simp)
 
-/-- The support of the controller can pay for the change of a
-Lipschitz target in a momentum decomposition. -/
 lemma lipschitz_shift {g : ℝ → ℝ} (hg : ∀ t u, g t - g u ≤ p.B ^ 4 * |t - u|)
     {K : Cell} (hw : Wide p K) (X Y : Plane) {d : ℝ} (hd : 0 < d) :
     p.c * d * g ((X + Y) 0 / d) ≤ K.support X + p.c * d * g (Y 0 / d) := by

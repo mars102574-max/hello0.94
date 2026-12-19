@@ -1,8 +1,5 @@
 import Psi094.Corridor.Error
 
-/-! A fixed line controls the power of x. For H ≤ 50 million the
-horizontal error has coefficient 5.5 million. The large-height case
-uses the same proof with a different bound on log(H+3). -/
 namespace Psi094.Corridor.Offset
 open Buthe Buthe.Opt.Stage3BandlimitedMain Buthe.Opt.Stage3BandlimitedCert
 noncomputable section
@@ -115,4 +112,3 @@ theorem large : 11/10*loss 25 + 8 ≤ 6630000 := by norm_num [loss]
 #print axioms large
 end
 end Psi094.Corridor.Offset
-

@@ -5,16 +5,6 @@ import OAI.NumberTheory.Transcendence.Arith.Gauge.Minkowski
 import OAI.NumberTheory.Transcendence.Arith.Place.Approx
 import OAI.NumberTheory.Transcendence.Arith.Place.Budget
 
-/-!
-# Arithmetic tools for the height obstruction
-
-* `rescale`: make a tensor integral while respecting given constraints
-  on the absolute value of the scaling factor at each infinite place,
-  as long as we have room in the mean. Application of Minkowski.
-* `glue`: given local approximations to a fixed tensor, produce a
-  simultaneous approximation as a linear combination of those. CRT.
--/
-
 public section
 noncomputable section
 
@@ -25,21 +15,15 @@ open OAI.NumberTheory.Transcendence.Arith Gauge
 
 variable {K X : Type} [Field K] [NumberField K] [Finite X]
 
-/-- Field-dependent additive cost for `rescale`. -/
 def cost (K : Type) [Field K] [NumberField K] : ℝ :=
   |log (discr K)| / Module.finrank ℚ K + 1
 
-/-- If the weighted sum of prescribed rates is sufficiently negative
-and our tensor has finite absolute values within the prescribed bounds,
-a scaling factor can simultaneously make it integral and meet the
-archimedean constraints. -/
 theorem rescale {U : X → K} (hU : U ≠ 0)
     {r : Place K → ℝ} {μ : ℝ} (hr : HasMean r μ) (hμ : μ < -cost K)
     (hu : ∀ (v : FinPlace K) (x : X), v.abv (U x) ≤ exp (r (.fin v))) :
     ∃ c : K, c ≠ 0 ∧ (∀ x, IsIntegral ℤ ((c • U) x)) ∧
       ∀ w : InfinitePlace K, w c ≤ exp (-r (.inf w)) := by
   classical
-  -- Adjust rates down to exact values at finite places.
   let R (v : Place K) := if v.IsInf then r v else log (v.abvMax U)
   have hR : Light R := by
     rw [light_iff_eventually, Place.eventually_iff_fin]
@@ -70,7 +54,6 @@ theorem rescale {U : X → K} (hU : U ≠ 0)
   exact (mul_le_mul hv (Place.le_abvMax _ (Set.finite_range U) x)
     (v.abv.nonneg _) (inv_nonneg.mpr (pos _).le)).trans (inv_mul_cancel₀ (pos _).ne').le
 
-/-- Ultrametric inequality for finite places, in exponential form. -/
 lemma abv_sum_le (v : FinPlace K) {ι : Type} {s : Finset ι} {f : ι → K} {r : ℝ}
     (h : ∀ i ∈ s, v.abv (f i) ≤ exp r) : v.abv (∑ i ∈ s, f i) ≤ exp r := by
   rcases s.eq_empty_or_nonempty with rfl | hs
@@ -82,7 +65,6 @@ open scoped Classical in
 private lemma cutoff {r : FinPlace K → ℝ} (hr : ∀ᶠ v in cofinite, r v = 0)
     (w : FinPlace K) (z : X → K) :
     ∃ d : K, ∀ v x, v.abv (((if v = w then 1 else 0) - d) * z x) ≤ exp (r v) := by
-  -- Radii of approximation small enough to absorb denominators of `z`.
   let M (v : FinPlace K) := max 1 (v.place.abvMax z)
   let R v := exp (r v) / M v
   have hM v : 0 < M v := zero_lt_one.trans_le (le_max_left ..)
@@ -104,9 +86,6 @@ private lemma cutoff {r : FinPlace K → ℝ} (hr : ∀ᶠ v in cofinite, r v = 
   · rw [ite_eq_right hv, zero_sub, map_neg_eq_map]
     exact hoff v hv
 
-/-- Patch approximants, one per place `w`, by taking a linear
-combination. Outside the finite set we approximate the integral tensor
-trivially (absolute value of the error ≤ 1). -/
 lemma glue {s : Finset (FinPlace K)} {r : FinPlace K → ℝ} (hr : ∀ v ∉ s, r v = 0)
     {T : X → K} (hi : ∀ x, IsIntegral ℤ (T x)) {Z : s → X → K}
     (h : ∀ (w : s) x, w.val.abv ((T - Z w) x) ≤ exp (r w)) :
@@ -138,7 +117,6 @@ lemma glue {s : Finset (FinPlace K)} {r : FinPlace K → ℝ} (hr : ∀ v ∉ s,
     rw [← Finset.sum_sub_distrib]
     exact abv_sum_le v fun w _ => by rw [← sub_mul]; exact hd w v x
 
-/-- Expand the global mean into archimedean terms and a finite sum. -/
 lemma hasMean_of_support (s : Finset (FinPlace K))
     {r : Place K → ℝ} (hr : ∀ v ∉ s, r (.fin v) = 0) :
     HasMean r ((∑ v : s, v.val.place.weight * r (.fin v)) +

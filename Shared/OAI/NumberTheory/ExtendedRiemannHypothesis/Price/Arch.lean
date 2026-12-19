@@ -2,14 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.ProductFormula
 
-/-!
-# Euclidean magnitude at infinity
-
-Basic API, in particular multiplicativity under tensor products.
-Compare the corresponding complex Euclidean lemmas in OpenAI's
-`OAI.NumberTheory.Transcendence.Schanuel.ThermalPrice.Operator`.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price

@@ -5,16 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Frac
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Tactic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Fan.Tree
 
-/-!
-# Fan walls
-
-For sufficiently positive horizontal coordinate, small support at a wall
-forces membership in the open sector, hence walls for all other bins have
-large support.
-Here we apply the pin estimate to two wall profiles; their arguments need
-not separately be away from the origin.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Params
@@ -62,7 +52,6 @@ theorem Wall.near (h : i.Wall U) (hs : U.support P ≤ p.B ^ 4) :
     P ∈ i.sector ∨ p.W * ‖P‖ ≤ p.B ^ 4 :=
   or_iff_not_imp_left.mpr fun hp => (h P hp).trans hs
 
-/-- Pinning used for propagation through a filtered product. -/
 theorem Retain.pin {x y w : p.Bin} {d : ℕ} {X Y : Plane}
     (h : x.Retain y w (d + 1)) (hd : 0 < d)
     (hx : x.Wall U) (hy : y.Wall V)

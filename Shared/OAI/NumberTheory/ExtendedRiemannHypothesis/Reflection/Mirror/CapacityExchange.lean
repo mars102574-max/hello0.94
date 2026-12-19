@@ -3,19 +3,6 @@ import OAI.NumberTheory.Transcendence.Schanuel.CAT.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.CapacityCone
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.CapacityVertical
 
-/-!
-# Exchange forces separation
-
-Here is the controlled vectors geometry bound (paragraph after proving the metric
-extension claim within ERH `t:capacity`). We follow the cone increment exchange of the
-manuscript. To extract angles, instead of passing to a tangent extension at a point of
-the upper half-plane, we use two symmetric tilted steps at once. Submodularity and
-the semiperimeter bound then suffice at finite scale: for `z` on the chord `a` to `o`,
-and `c,c'` the tilted steps from `a`, we get
-`dist a c + dist a c' ≤ dist c z + dist c' z`.
-Using symmetry, we can then apply CAT(0) comparison for squared distances.
--/
-
 noncomputable section
 
 open Filter
@@ -26,7 +13,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Capacity
 
 variable {K X : Type} [Field K] [DecidableEq X]
 
-/-- Marginal width. -/
 def inc (p : Price K X) (z : X) (A : Finset X) := wid p (insert z A) - wid p A
 
 variable [WidthLaw] {p : Price K X} {S : Finset X}
@@ -99,7 +85,6 @@ lemma two_steps {a b b' c c' : X}
     (h : inc p c {a, b} = inc p c ({a, b} ∪ S))
     (h' : inc p c' {a, b'} = inc p c' ({a, b'} ∪ S)) :
     dist o a ^ 2 + dist o a ^ 2 ≤ dist o c ^ 2 + dist o c' ^ 2 := by
-  -- Exchange puts a lower bound on the sum of distances to the chord.
   have lower (t : I) :
       dist c a ^ 2 + dist c' a ^ 2 ≤
       dist c (CAT.chord a o t) ^ 2 + dist c' (CAT.chord a o t) ^ 2 := by
@@ -112,7 +97,6 @@ lemma two_steps {a b b' c c' : X}
     rw [dist_comm c a, dist_comm c' a, hc]
     linarith only [pow_le_pow_left₀ (by positivity) lo 2,
       sq_nonneg (dist c z - dist c' z)]
-  -- Compare to CAT(0), divide by the chord parameter and let it go to zero.
   rw [dist_comm o a, dist_comm o c, dist_comm o c']
   suffices 2 * (1 - 0) * dist a o ^ 2 ≤ dist c o ^ 2 + dist c' o ^ 2 by
     linarith only [this]
@@ -127,7 +111,6 @@ lemma two_steps {a b b' c c' : X}
 
 omit hS ho
 
-/-- A point free over the controls must be at least unit distance from the tip. -/
 theorem separation {A : Finset Plane} (hA : Controls A)
     {f : Plane → X} (hf : Isometry f)
     (free : wid p (insert o (A.image f)) ≤ wid p (A.image f)) :

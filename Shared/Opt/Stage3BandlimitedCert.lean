@@ -1,22 +1,5 @@
 import Opt.Stage3BandlimitedMain
 
-/-!
-# Machine-Checked `10¹⁹` Static Headroom & Ready-to-Use Certificates for the Graham–Vaaler Zero-Tail Kernel
-
-Builds atop `Opt.Stage3BandlimitedMain` (under OpenAI Family 384 / Full RH) to formally certify
-the exact static floor (main-term shift + `gvErrConst / √x`) across `(10¹⁸, 10¹⁹]` at three
-production cutoff heights:
-1. **`H = 3.15 × 10¹⁰`**: static floor `≤ 32 / 100` (`≥ 0.62` headroom below `0.94` — `4.66×` Hann+Abel!).
-2. **`H = 2.20 × 10¹⁰`**: static floor `≤ 46 / 100` (`≥ 0.48` headroom, `1.75×` less Stage-2 work!).
-3. **`H = 2.00 × 10¹⁰`**: static floor `≤ 50 / 100` (`≥ 0.44` headroom, `2.02×` less Stage-2 work!).
-
-For each height, exports a ready-to-plug-in `Buthe.PsiBoundOn (10^18) (10^19)` theorem requiring
-ONLY an upper bound on the finite oscillatory zero sum (`gvBoxSumM` / `gvBoxSumm`) plus midpoint
-discretization error `gvMidErrConst`.
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.Opt.Stage3BandlimitedCert
 
 open Buthe.Opt.Stage3ExplicitFormula
@@ -25,8 +8,6 @@ open Buthe.Opt.Stage3ExplicitFormula
 open Buthe.Opt.Stage3BandlimitedFormula
 open Buthe.Opt.Stage3ExplicitFormula
 open Buthe.Opt.Stage3BandlimitedMain
-
-/-! ### 1. Elementary Log / Sqrt / Exp Bounds for `(10¹⁸, 10¹⁹]` -/
 
 private lemma exp_one_lt_272 : Real.exp 1 < 272 / 100 := by
   linarith [Real.exp_one_lt_d9]
@@ -73,10 +54,6 @@ private lemma rpow_sigma_eq_mul_exp {x : ℝ} (hx : 1 < x) :
   have hlog : Real.log x ≠ 0 := (Real.log_pos hx).ne'
   rw [Real.rpow_add hx0, Real.rpow_one, Real.rpow_def_of_pos hx0, mul_one_div_cancel hlog]
 
-/-! ### 2. Uniform Contour Residual Bound on `(10¹⁸, 10¹⁹]` for `H ∈ [2 × 10¹⁰, 4 × 10¹⁰]` -/
-
-/-- For ALL `x ∈ (10¹⁸, 10¹⁹]` and ALL `H ∈ [2 × 10¹⁰, 4 × 10¹⁰]`, the tightened contour error
-    `gvErrConst (1 + 1 / log x) H x / √x` is strictly bounded by **`1 / 10000` (`0.0001`)**! -/
 theorem gvErrConst_div_sqrt_le_1e_4 {x H : ℝ}
     (hxLo : ((10 ^ 18 : ℕ) : ℝ) < x) (hxHi : x ≤ ((10 ^ 19 : ℕ) : ℝ))
     (hHLo : 20000000000 ≤ H) (hHHi : H ≤ 40000000000) :
@@ -111,7 +88,6 @@ theorem gvErrConst_div_sqrt_le_1e_4 {x H : ℝ}
   have hinvLog : 1 / Real.log x ≤ 1 / 41 :=
     one_div_le_one_div_of_le (by norm_num) hlog_lo
   have hH2_lo : (400000000000000000000 : ℝ) ≤ H ^ 2 := by nlinarith
-  -- Bound each of the 4 additive pieces of `gvErrConst / √x`
   have hp1 : 2 / Real.sqrt x ≤ 1 / 100000000 := by
     rw [div_le_div_iff₀ hsq_pos (by norm_num)]; linarith
   have hp2 : (x ^ (1 + 1 / Real.log x) / H ^ 2) *
@@ -186,8 +162,6 @@ theorem gvErrConst_div_sqrt_le_1e_4 {x H : ℝ}
   rw [hsplit]
   linarith
 
-/-! ### 3. Main-Term Shift Bound & Ready-to-Use `10¹⁹` Master Theorems (`H = 3.15e10, 2.2e10, 2.0e10`) -/
-
 private lemma gv_main_shift_le {x H : ℝ} (_hx0 : 0 < x) (hxHi : x ≤ ((10 ^ 19 : ℕ) : ℝ))
     (hHLo : 20000000000 ≤ H) :
     Real.sqrt x * (bernPos (2 * Real.pi / H) - 1) ≤ 3162277661 * (31416 / 10000 / H + 5 / H ^ 2) ∧
@@ -220,8 +194,6 @@ private lemma gv_main_shift_le {x H : ℝ} (_hx0 : 0 < x) (hxHi : x ≤ ((10 ^ 1
     have hnn : 0 ≤ 1 - bernNeg (2 * Real.pi / H) := by linarith [bernNeg_lt_one ha_pos]
     exact mul_le_mul hsq (h1.trans h2) hnn (by norm_num)
 
-/-- **Machine-Verified `10¹⁹` Static Floor at `H = 3.15 × 10¹⁰`**:
-    Total static floor `≤ 32 / 100` (`0.32`), leaving **`≥ 62 / 100` (`0.62`) headroom** below `0.94`! -/
 theorem gv_static_floor_1e19_H315e8 {x : ℝ}
     (hxLo : ((10 ^ 18 : ℕ) : ℝ) < x) (hxHi : x ≤ ((10 ^ 19 : ℕ) : ℝ)) :
     let H : ℝ := (31500000000 : ℕ)
@@ -234,8 +206,6 @@ theorem gv_static_floor_1e19_H315e8 {x : ℝ}
   have ⟨hM, hm⟩ := gv_main_shift_le hx0 hxHi (H := ((31500000000 : ℕ) : ℝ)) (by norm_num)
   constructor <;> (norm_num at hErr hM hm ⊢; linarith)
 
-/-- **Machine-Verified `10¹⁹` Static Floor at `H = 2.20 × 10¹⁰`** (`1.75×` less Stage-2 work!):
-    Total static floor `≤ 46 / 100` (`0.46`), leaving **`≥ 48 / 100` (`0.48`) headroom** below `0.94`! -/
 theorem gv_static_floor_1e19_H22e9 {x : ℝ}
     (hxLo : ((10 ^ 18 : ℕ) : ℝ) < x) (hxHi : x ≤ ((10 ^ 19 : ℕ) : ℝ)) :
     let H : ℝ := (22000000000 : ℕ)
@@ -248,8 +218,6 @@ theorem gv_static_floor_1e19_H22e9 {x : ℝ}
   have ⟨hM, hm⟩ := gv_main_shift_le hx0 hxHi (H := ((22000000000 : ℕ) : ℝ)) (by norm_num)
   constructor <;> (norm_num at hErr hM hm ⊢; linarith)
 
-/-- **Machine-Verified `10¹⁹` Static Floor at `H = 2.00 × 10¹⁰`** (`2.02×` less Stage-2 work!):
-    Total static floor `≤ 50 / 100` (`0.50`), leaving **`≥ 44 / 100` (`0.44`) headroom** below `0.94`! -/
 theorem gv_static_floor_1e19_H20e9 {x : ℝ}
     (hxLo : ((10 ^ 18 : ℕ) : ℝ) < x) (hxHi : x ≤ ((10 ^ 19 : ℕ) : ℝ)) :
     let H : ℝ := (20000000000 : ℕ)
@@ -262,9 +230,6 @@ theorem gv_static_floor_1e19_H20e9 {x : ℝ}
   have ⟨hM, hm⟩ := gv_main_shift_le hx0 hxHi (H := ((20000000000 : ℕ) : ℝ)) (by norm_num)
   constructor <;> (norm_num at hErr hM hm ⊢; linarith)
 
-/-- **DEPRECATED (Unsatisfiable Uniform Cap on `(10¹⁸, 10¹⁹]` — DO NOT USE for Full Table)**:
-    Uniform `≤ 62 / 100` across `(10¹⁸, 10¹⁹]` is unsatisfiable near `x ≈ 1.325e18` (`osc > 0.7282`).
-    Use `Stage3BandlimitedWeighted.psiBoundOn_1e18_1e19_pointwise_OAI_RH` instead! -/
 @[deprecated "Use Stage3BandlimitedWeighted.psiBoundOn_1e18_1e19_pointwise_OAI_RH instead" (since := "2026-12-15")]
 theorem psiBoundOn_1e18_1e19_of_gvSum_H315e8
     {boxes : List Buthe.ZeroBox}
@@ -281,8 +246,6 @@ theorem psiBoundOn_1e18_1e19_of_gvSum_H315e8
   have ⟨hO1, hO2⟩ := hOsc x hlo hhi
   constructor <;> linarith
 
-/-- **DEPRECATED (Unsatisfiable Uniform Cap on `(10¹⁸, 10¹⁹]`)**:
-    Use `Stage3BandlimitedWeighted.psiBoundOn_1e18_1e19_pointwise_OAI_RH` instead! -/
 @[deprecated "Use Stage3BandlimitedWeighted.psiBoundOn_1e18_1e19_pointwise_OAI_RH instead" (since := "2026-12-15")]
 theorem psiBoundOn_1e18_1e19_of_gvSum_H22e9
     {boxes : List Buthe.ZeroBox}
@@ -299,8 +262,6 @@ theorem psiBoundOn_1e18_1e19_of_gvSum_H22e9
   have ⟨hO1, hO2⟩ := hOsc x hlo hhi
   constructor <;> linarith
 
-/-- **DEPRECATED (Unsatisfiable Uniform Cap on `(10¹⁸, 10¹⁹]`)**:
-    Use `Stage3BandlimitedWeighted.psiBoundOn_1e18_1e19_pointwise_OAI_RH` instead! -/
 @[deprecated "Use Stage3BandlimitedWeighted.psiBoundOn_1e18_1e19_pointwise_OAI_RH instead" (since := "2026-12-15")]
 theorem psiBoundOn_1e18_1e19_of_gvSum_H20e9
     {boxes : List Buthe.ZeroBox}

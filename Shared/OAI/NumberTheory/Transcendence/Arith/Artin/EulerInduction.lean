@@ -3,16 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Artin.EulerMackey
 public import OAI.NumberTheory.Transcendence.Arith.Artin.EulerMultiplicity
 
-/-!
-# Local induction
-
-Double cosets of the decomposition group correspond to places above the
-given one; stabilizer corresponds to the decomposition group upstairs.
-Thus ranks for induction are sums of ranks. Applying also to twists,
-obtain induction of Euler polynomials by root multiplicities.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -41,7 +31,6 @@ theorem point_above (r : GK F) :
     finPlace L (point ι r) ∈ above e (finPlace F ι) := by
   rw [mem_above,comap_finPlace]
   exact ((finPlace_eq_iff ..).mpr (samePlace_pre ι r⁻¹)).symm
-
 
 theorem exists_point (w : above e (finPlace F ι)) :
     ∃ r : GK F, finPlace L (point ι r) = w := by
@@ -127,7 +116,6 @@ theorem sum_localRank_ind (A : Artin k (GK L)) (S : Finset (FinPlace F)) :
 theorem r_ind (A : Artin k (GK L)) (p : ℕ) : (A.ind e).r p = A.r p := by
   rw [r,r,sum_localRank_ind,overPlaces_pPlaces]
 
-
 theorem r_overQ (A : Artin k (GK L)) (p : ℕ) : A.overQ.r p = A.r p :=
   r_ind ..
 
@@ -143,7 +131,6 @@ theorem character_ind_twist (χ : CFT.GalChar F) :
   rw [← CFT.GalChar.toArtin_baseChange]
   exact character_ind_congr e (A.character_twist_tensor (χ.baseChange e)).symm
 
-/-- Local Artin formalism. -/
 theorem localPoly_ind :
     (A.ind e).localPoly v =
       ∏ w ∈ above e v, (A.localPoly w).comp (X ^ w.relF (inc e)) := by
@@ -157,7 +144,6 @@ theorem localPoly_ind :
   refine Finset.sum_congr rfl fun w hm => ?_
   rw [(A.good_localPoly w).mult_comp (w.relF_pos (inc e)) _ hn,
     mult_localPoly A _ _ _ (pow_ne_zero _ hn) (hχ e w ((mem_above ..).mp hm))]
-
 
 end Artin
 

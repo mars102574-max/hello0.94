@@ -1,8 +1,6 @@
 import Psi094.Midpoint.Lip
 import Opt.Stage3BandlimitedEndToEnd
 
-/-! No dependence on rows, groups or rounding precision remains in this
-bound. The two global numerical inputs are an inverse moment and N(A)/H. -/
 namespace Psi094.Midpoint
 open Finset Complex Buthe Buthe.Opt.Stage3ExplicitFormula
 open Buthe.Opt.Stage3BandlimitedWeighted Buthe.Opt.Stage3BandlimitedEndToEnd

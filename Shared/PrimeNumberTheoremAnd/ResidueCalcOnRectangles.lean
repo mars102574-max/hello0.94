@@ -37,8 +37,6 @@ lemma VIntegral_symm :
     VIntegral f x y₁ y₂ = -VIntegral f x y₂ y₁ := by
   simp_rw [VIntegral, integral_symm y₁ y₂, smul_neg, neg_neg]
 
-/-- A `RectangleIntegral` of a function `f` is one over a rectangle
-  determined by `z` and `w` in `ℂ`. -/
 @[blueprint
   (title := "RectangleIntegral")
   (statement := /--
@@ -52,12 +50,9 @@ noncomputable def RectangleIntegral (f : ℂ → E) (z w : ℂ) : E :=
     HIntegral f z.re w.re z.im - HIntegral f z.re w.re w.im +
     VIntegral f w.re z.im w.im - VIntegral f z.re z.im w.im
 
-/-- A `RectangleIntegral'` of a function `f` is one over a rectangle
-  determined by `z` and `w` in `ℂ`, divided by `2 * π * I`. -/
 noncomputable abbrev RectangleIntegral' (f : ℂ → E) (z w : ℂ) : E :=
     (1 / (2 * π * I)) • RectangleIntegral f z w
 
-/- An UpperUIntegral is the integral of a function over a |\_| shape. -/
 @[blueprint
   (title := "UpperUIntegral")
   (statement := /--
@@ -69,7 +64,6 @@ noncomputable def UpperUIntegral (f : ℂ → E) (σ σ' T : ℝ) : E :=
     I • (∫ y : ℝ in Ici T, f (σ' + y * I)) -
     I • (∫ y : ℝ in Ici T, f (σ + y * I))
 
-/- A LowerUIntegral is the integral of a function over a |-| shape. -/
 @[blueprint
   (title := "LowerUIntegral")
   (statement := /--
@@ -133,8 +127,6 @@ lemma DiffVertRect_eq_UpperLowerUs {σ σ' T : ℝ}
   ring_nf
   abel
 
-/-- A function is `HolomorphicOn` a set if it is complex
-  differentiable on that set. -/
 abbrev HolomorphicOn (f : ℂ → E) (s : Set ℂ) : Prop :=
     DifferentiableOn ℂ f s
 
@@ -249,13 +241,6 @@ theorem HolomorphicOn.rectangleBorderIntegrable'
 theorem HolomorphicOn.rectangleBorderIntegrable (hf : HolomorphicOn f (Rectangle z w)) :
     RectangleBorderIntegrable f z w := hf.continuousOn.rectangleBorderIntegrable
 
-/-- Given `x₀ a x₁ : ℝ`, and `y₀ y₁ : ℝ` and a function
-`f : ℂ → ℂ` so that both `(t : ℝ) ↦ f(t + y₀ * I)` and
-`(t : ℝ) ↦ f(t + y₁ * I)` are integrable over both
-`t ∈ Icc x₀ a` and `t ∈ Icc a x₁`, we have that
-`RectangleIntegral f (x₀ + y₀ * I) (x₁ + y₁ * I)` is the sum of
-`RectangleIntegral f (x₀ + y₀ * I) (a + y₁ * I)` and
-`RectangleIntegral f (a + y₀ * I) (x₁ + y₁ * I)`. -/
 lemma RectangleIntegralHSplit {a x₀ x₁ y₀ y₁ : ℝ}
     (f_int_x₀_a_bot : IntervalIntegrable (fun x => f (↑x + ↑y₀ * I)) volume x₀ a)
     (f_int_a_x₁_bot : IntervalIntegrable (fun x => f (↑x + ↑y₀ * I)) volume a x₁)
@@ -402,10 +387,6 @@ blueprint_comment /--
 The next lemma allows to zoom a big rectangle down to a small
 square, centered at a pole.
 -/
-/-- Given `f` holomorphic on a rectangle `z` and `w` except at
-a point `p`, the integral of `f` over the rectangle with
-corners `z` and `w` is the same as the integral of `f` over a
-small square centered at `p`. -/
 @[blueprint
   (title := "RectanglePullToNhdOfPole")
   (statement := /--
@@ -727,20 +708,6 @@ theorem ResidueTheoremOnRectangleWithSimplePole' {f : ℂ → ℂ} {z w p A : �
   obtain ⟨h, ⟨hHolo, hEq⟩⟩ := existsDifferentiableOn_of_bddAbove pInRectInterior gHolo this
   exact ResidueTheoremOnRectangleWithSimplePole zRe_le_wRe zIm_le_wIm pInRectInterior hHolo hEq
 
-/-! ## Residue calculus: residues, simple poles, and the rectangle residue theorem
-
-The simple-pole `residue`, `sumResiduesIn`, the `HasSimplePolesOn` scaffold, and the rectangle
-residue theorem `RectangleIntegral'_eq_sumResiduesIn`. Extracted from `CH2.lean` as general,
-reusable contour-integration lemmas (see issue #1537). -/
-
-/-- Every pole of `f` in `s` is at most simple: the meromorphic order is `≥ -1` everywhere on `s`
-(no poles of order `≤ -2`).
-
-**Temporary scaffold.** The placeholder `residue` below (and Mathlib's current residue-theorem API)
-is only correct for simple poles, so this hypothesis is added to Lemma 5.1 / Proposition 5.2 and
-their sub-lemmas to make them provable with the present API. It holds in the intended applications
-(e.g. `ζ'/ζ`, whose poles are all simple) and is to be removed once Mathlib gains general
-higher-order residue support. -/
 def HasSimplePolesOn (f : ℂ → ℂ) (s : Set ℂ) : Prop :=
   ∀ z ∈ s, (-1 : ℤ) ≤ meromorphicOrderAt f z
 
@@ -749,23 +716,9 @@ lemma HasSimplePolesOn.mono {f : ℂ → ℂ} {s t : Set ℂ}
   intro z hz
   exact h z (hst hz)
 
-/-- **Placeholder definition — valid only for simple poles.** The residue of `f` at `z₀`, defined
-as the simple-pole limit `lim_{z → z₀} (z - z₀) · f z` (matching the convention of
-`Phi_circ.residue` / `Phi_star.residue`). At a point of analyticity this is `0` and at a simple
-pole it is the usual residue, but at a higher-order or essential singularity the limit diverges
-and this returns a junk value.
-
-A general complex residue (and the residue theorem) is planned for Mathlib but not yet available,
-so results stated in terms of this `residue` are likely **not provable in full generality** with
-the current API. This is a deliberate stopgap, to be replaced with the robust notion once the
-Mathlib residue-theorem API lands. -/
 noncomputable def residue (f : ℂ → ℂ) (z₀ : ℂ) : ℂ :=
   Filter.limUnder (nhdsWithin z₀ {z₀}ᶜ) (fun z ↦ (z - z₀) * f z)
 
-/-- The sum of residues of `f` over a region `S`, as a `tsum` over `S`. Points of analyticity
-contribute `0`, so this is effectively the sum over the poles of `f` in `S`; when finitely many
-poles lie in `S` the `tsum` equals the finite sum of their residues, regardless of `|S|`. (With
-infinitely many poles, summability must be assumed for the value to be meaningful.) -/
 noncomputable def sumResiduesIn (f : ℂ → ℂ) (S : Set ℂ) : ℂ :=
   ∑' z : S, residue f z
 
@@ -805,9 +758,6 @@ lemma simplePole_sub_residue_isBigO_one {f : ℂ → ℂ} {p : ℂ}
   filter_upwards [hg_eq, self_mem_nhdsWithin] with z hz hz_ne
   simp [hz, hres, div_eq_mul_inv, sub_eq_add_neg]; ring
 
--- If two functions `f g : ℂ → ℂ` agree on a `codiscreteWithin R` full set, and `φ : ℝ → ℂ` is
--- an analytic non-constant path mapping `[a,b]` into `R`, then `∫ f(φ x) dx = ∫ g(φ x) dx`.
--- (a.e. agreement along the preimage suffices for interval integrals)
 private lemma intervalIntegral_congr_ae_of_codiscreteWithin_along_path
     {f g : ℂ → ℂ} {R : Set ℂ}
     (heq : {s : ℂ | f s = g s} ∈ Filter.codiscreteWithin R)
@@ -824,9 +774,6 @@ private lemma intervalIntegral_congr_ae_of_codiscreteWithin_along_path
       (Filter.codiscreteWithin_mono
         (by intro s hs; rcases hs with ⟨x, hx, rfl⟩; exact hp_maps hx) heq))
 
--- Under `HasSimplePolesOn f U`, every point with strictly negative meromorphic order has order
--- exactly -1: the simple-pole hypothesis gives `(-1 : ℤ) ≤ order`, negativity gives `order < 0`,
--- so the only integer fitting both is -1.
 private lemma meromorphicOrderAt_eq_neg_one_of_simplePole
     {f : ℂ → ℂ} {U : Set ℂ} {p : ℂ}
     (hpU : p ∈ U)
@@ -839,9 +786,6 @@ private lemma meromorphicOrderAt_eq_neg_one_of_simplePole
   have hn1 : n = -1 := by omega
   simp [hn1]
 
--- At a simple pole `p` of `f` inside `U`, the residue of the meromorphic normal form
--- `toMeromorphicNFOn f U` equals the residue of `f`. The two functions agree on a punctured
--- neighborhood of `p` (by definition of the normal form), so their `(z - p) * ·` limits coincide.
 private lemma residue_toMeromorphicNFOn_eq_residue
     {f : ℂ → ℂ} {U : Set ℂ} {p : ℂ}
     (hpU : p ∈ U)
@@ -870,7 +814,6 @@ private lemma residue_toMeromorphicNFOn_eq_residue
   exact residue_eq_of_tendsto
     (h_tendsto.congr' h_eq.symm)
 
--- Non-constancy of horizontal paths `x ↦ x + h * I`.
 private lemma horizontalPath_not_eventuallyConst (h : ℝ) (x : ℝ) :
     ¬Filter.EventuallyConst (fun r : ℝ ↦ (r : ℂ) + (h : ℂ) * Complex.I) (nhds x) := by
   intro hc
@@ -881,7 +824,6 @@ private lemma horizontalPath_not_eventuallyConst (h : ℝ) (x : ℝ) :
     (hasDerivAt_const x c).congr_of_eventuallyEq hc
   exact one_ne_zero (hpath.unique hconst)
 
--- Non-constancy of vertical paths `y ↦ r + y * I`.
 lemma verticalPath_not_eventuallyConst (r : ℝ) (x : ℝ) :
     ¬Filter.EventuallyConst (fun y : ℝ ↦ (r : ℂ) + (y : ℂ) * Complex.I) (nhds x) := by
   intro hc
@@ -892,7 +834,6 @@ lemma verticalPath_not_eventuallyConst (r : ℝ) (x : ℝ) :
     (hasDerivAt_const x c).congr_of_eventuallyEq hc
   exact Complex.I_ne_zero (hpath.unique hconst)
 
--- Helper for horizontal integral congruence on codiscrete set
 private lemma HIntegral_congr_codiscreteWithin {f g : ℂ → ℂ} {R : Set ℂ} {a b c : ℝ}
     (h_eq : {s : ℂ | f s = g s} ∈ Filter.codiscreteWithin R)
     (hmaps : ∀ x ∈ Set.uIcc a b, (↑x + ↑c * Complex.I) ∈ R) :
@@ -902,7 +843,6 @@ private lemma HIntegral_congr_codiscreteWithin {f g : ℂ → ℂ} {R : Set ℂ}
     (by intro x _; exact (Complex.ofRealCLM.analyticAt x).add analyticAt_const)
     (fun x _ ↦ horizontalPath_not_eventuallyConst c x) hmaps
 
--- Helper for vertical integral congruence on codiscrete set
 private lemma VIntegral_congr_codiscreteWithin {f g : ℂ → ℂ} {R : Set ℂ} {c a b : ℝ}
     (h_eq : {s : ℂ | f s = g s} ∈ Filter.codiscreteWithin R)
     (hmaps : ∀ y ∈ Set.uIcc a b, (↑c + ↑y * Complex.I) ∈ R) :
@@ -912,8 +852,6 @@ private lemma VIntegral_congr_codiscreteWithin {f g : ℂ → ℂ} {R : Set ℂ}
     (by intro y _; exact analyticAt_const.add ((Complex.ofRealCLM.analyticAt y).mul analyticAt_const))
     (fun x _ ↦ verticalPath_not_eventuallyConst c x) hmaps
 
--- At the boundary, `f` and its normal-form representative differ only at a discrete set
--- of poles, so their boundary integrals coincide.
 private lemma rectangleIntegral'_toMeromorphicNFOn_eq {f : ℂ → ℂ} {z w : ℂ}
     (f_mero : MeromorphicOn f (Rectangle z w)) :
     RectangleIntegral' f z w = RectangleIntegral' (toMeromorphicNFOn f (Rectangle z w)) z w := by
@@ -1045,8 +983,6 @@ private lemma holoPart_holomorphicOn {f : ℂ → ℂ} {z w : ℂ}
       (meromorphicOrderAt_toMeromorphicNFOn (f := fNF - principalPart) (U := R) h_raw_mero hx)
   exact (h_nf.meromorphicOrderAt_nonneg_iff_analyticAt.1 (h_ord.symm ▸ h_raw_nonneg)).differentiableAt.differentiableWithinAt
 
--- Since no poles lie on the boundary of the rectangle, the principal part is continuous
--- on the boundary and therefore integrable.
 private lemma principalPart_borderIntegrable {f : ℂ → ℂ} {z w : ℂ}
     (f_no_poles_boundary : Disjoint (RectangleBorder z w) {z | meromorphicOrderAt f z < 0})
     (f_poles_finite : (Rectangle z w ∩ {z | meromorphicOrderAt f z < 0}).Finite) :
@@ -1097,8 +1033,6 @@ private lemma sum_div_rectangleBorderIntegrable {z w : ℂ} {S : Finset ℂ}
     fun_prop (disch := exact sub_ne_zero.mpr hsp)
   exact this.continuousWithinAt
 
--- The integral of a sum of simple pole terms `c p / (s - p)` along the boundary of the rectangle
--- equals the sum of the coefficients `c p` for all points `p` in the interior.
 private lemma rectangleIntegral'_sum_div_sub {z w : ℂ} (zRe_le_wRe : z.re ≤ w.re) (zIm_le_wIm : z.im ≤ w.im)
     {S : Finset ℂ} (hS_subset : (S : Set ℂ) ⊆ Rectangle z w)
     (hS_disjoint : Disjoint (RectangleBorder z w) S)
@@ -1140,7 +1074,6 @@ private lemma rectangleIntegral'_sum_div_sub {z w : ℂ} (zRe_le_wRe : z.re ≤ 
       rw [hfun, h_add_primed, h_term_integral haFin, ih hSsub, Finset.sum_insert ha]
   exact h_partial_integral S (by intro p hp; exact hp)
 
--- Splits the integral of `fNF` into the integral of its holomorphic part and its principal part.
 private lemma toMeromorphicNFOn_add_integral {f : ℂ → ℂ} {z w : ℂ}
     (f_mero : MeromorphicOn f (Rectangle z w))
     (f_no_poles_boundary : Disjoint (RectangleBorder z w) {z | meromorphicOrderAt f z < 0})
@@ -1188,7 +1121,6 @@ private lemma toMeromorphicNFOn_add_integral {f : ℂ → ℂ} {z w : ℂ}
     RectangleBorderIntegrable.add h_holoPart_border
       (principalPart_borderIntegrable f_no_poles_boundary f_poles_finite), smul_add]
 
-/-- The Residue Theorem on a rectangle for functions with simple poles. -/
 lemma RectangleIntegral'_eq_sumResiduesIn {f : ℂ → ℂ} {z w : ℂ}
     (zRe_le_wRe : z.re ≤ w.re) (zIm_le_wIm : z.im ≤ w.im)
     (f_mero : MeromorphicOn f (Rectangle z w))

@@ -2,14 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Basic
 
-/-!
-# Artin equivariant Hom API
-
-A few constructions not already directly supplied by
-`Representation.IntertwiningMap`, and wrappers for convenience.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -25,7 +17,6 @@ section
 variable {A B C}
 
 variable (A) in
-/-- Postcomposition. -/
 abbrev post :
     B.Hom C →ₗ[k] A.Hom B →ₗ[k] A.Hom C :=
   IntertwiningMap.llcomp A.ρ B.ρ C.ρ
@@ -34,7 +25,6 @@ theorem post_apply (g : B.Hom C) (f : A.Hom B) :
     post A g f = g.comp f := rfl
 
 variable (C) in
-/-- Precomposition. -/
 abbrev pre :
     A.Hom B →ₗ[k] B.Hom C →ₗ[k] A.Hom C :=
   (post (B := B) (C := C) A).flip
@@ -51,7 +41,6 @@ def postIso (e : B.Iso C) :
 
 theorem postIso_apply (e : B.Iso C) (f : A.Hom B) :
     postIso A e f = e.toIntertwiningMap.comp f := rfl
-
 
 variable (C) in
 def preIso (e : A.Iso B) :
@@ -79,7 +68,6 @@ theorem post_injective (A : Artin k G) {f : B.Hom C} (hf : Function.Injective f)
 theorem pre_injective (C : Artin k G) {f : A.Hom B} (hf : Function.Surjective f) :
     Function.Injective (pre C f) :=
   fun _ _ h => DFunLike.ext _ _ <| hf.forall.mpr fun v => DFunLike.congr_fun h v
-
 
 theorem pair_le_post (A : Artin k G) (f : B.Hom C) (hf : Function.Injective f) :
     A.pair B ≤ A.pair C :=
@@ -112,7 +100,6 @@ end
 
 variable [IsTopologicalGroup G]
 
-
 lemma prod_rho (g : G) :
     (A.prod B).ρ g = (A.ρ g).prodMap (B.ρ g) := rfl
 
@@ -136,7 +123,6 @@ theorem inr_injective : Function.Injective (A.inr B) :=
 theorem inl_add_inr (x : A.V) (y : B.V) :
     A.inl B x + A.inr B y = (x,y) :=
   Prod.ext (add_zero x) (zero_add y)
-
 
 def homProdRight : A.Hom (B.prod C) ≃ₗ[k] A.Hom B × A.Hom C where
   __ := (post A (fst B C)).prod (post A (snd B C))
@@ -165,7 +151,6 @@ def homProdLeft : (A.prod B).Hom C ≃ₗ[k] A.Hom C × B.Hom C where
   right_inv p := Prod.ext
     (DFunLike.ext _ _ fun x => show p.1 x + p.2 0 = p.1 x by simp)
     (DFunLike.ext _ _ fun x => show p.1 0 + p.2 x = p.2 x by simp)
-
 
 theorem homProdLeft_apply (f : (A.prod B).Hom C) :
     A.homProdLeft B C f = (f.comp (inl A B), f.comp (inr A B)) := rfl

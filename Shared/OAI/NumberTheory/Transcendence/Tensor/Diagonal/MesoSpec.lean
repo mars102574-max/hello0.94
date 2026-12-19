@@ -5,22 +5,10 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSL
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLLogic
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale
 
-/-!
-# Local certification of a mesoscopic partition
-
-After the first compression in the diagonal argument the graph summed over
-is large, with low but nonzero genus (coming from hypercube wiring by
-cables). Here we want a certificate as in the bounded-scale separator, now
-with the test and key functions themselves of low bit complexity.
-
--/
-
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
-
-/-! ### Environment codec -/
 
 namespace Codec
 
@@ -62,19 +50,12 @@ theorem Fast.env (h : c.Fast w k) :
 
 end Codec
 
-/-! ### Specification -/
-
 namespace Scale
 
-/-- Name space. -/
 abbrev mesoNames (s : Scale) := 2 ^ s.B (10^20)
-/-- Shrink goal. -/
 abbrev mesoShrink (s : Scale) := s.B (2*gap)
-/-- Block size cap. -/
 abbrev mesoSize (s : Scale) := s.B (10^950)
-/-- Bit budget for the scheme. -/
 abbrev mesoBudget (s : Scale) := s.B (10^100)
-/-- Bit-combination width for Phase A certificates. -/
 abbrev mesoWidth (s : Scale) := s.B 1000
 
 end Scale

@@ -4,14 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Valuation
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Integral
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.ArtinHasse
 
-/-!
-# The Dwork slope
-
-The Dwork splitting function is integral after scaling at the precise slope
-`(p - 1)/p²`. Here we prove this as integrality of
-`exp(π(S X - S^p X^p))` for local comparison data.
--/
-
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData
 
@@ -37,8 +29,6 @@ public lemma av_p_mul_s_pow (hv' : v p < 1) {n : ℕ} (hn : n ≤ p) : v (p * D.
   rw [sub_nonneg, ← mul_div_assoc, div_le_one (sq_pos_of_pos hp0), sq]
   exact mul_le_mul (by exact_mod_cast hn) (by linarith)
     (sub_nonneg.mpr (by exact_mod_cast hp.out.one_lt.le)) hp0.le
-
-/-! ## Coefficient bound for the log-tail -/
 
 private lemma slope (w : AbsoluteValue K ℝ) :
     (p : ℝ) ^ 2 * Real.log (w (D.pi * D.s)) =
@@ -91,12 +81,9 @@ private lemma av_term (hv' : v p < 1) (j : ℕ) (hj : 2 ≤ j) :
     Real.log_pow, Real.log_pow, Nat.cast_pow]
   linarith only [slope_large D hv' j hj]
 
-/-! ## Splitting function -/
-
 private def principal : PowerSeries K :=
   (D.pi * D.s) • X - (D.pi * D.s ^ p) • X ^ p
 
-/-- Negative tail, divided by π. -/
 private def tail : PowerSeries K :=
   D.pi⁻¹ • (principal D - rescale (D.pi * D.s) (ArtinHasse.logSeries K p))
 
@@ -142,7 +129,6 @@ private lemma hasSubst_tail : HasSubst (tail D) := by
   apply HasSubst.of_constantCoeff_zero'
   simp [tail, principal, PowerSeries.smul_eq_C_mul, coeff_zero_log, hp.out.ne_zero]
 
-/-- Splitting function at the chosen slope. -/
 public lemma dwork_integral (hv : IsNonarchimedean v) (hv' : v p < 1) :
     IntegralSeries v (subst ((D.pi * D.s) • (X : PowerSeries K)
       - (D.pi * D.s ^ p) • X ^ p) (PowerSeries.exp K)) := by

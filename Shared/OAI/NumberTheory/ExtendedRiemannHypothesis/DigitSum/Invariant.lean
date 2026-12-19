@@ -5,17 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum.Estimates
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.Cost
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Basic
 
-/-!
-# Digit sum invariant
-
-We build up a tensor with low signals, outputs `y`, and a running
-signal `w`, initially `y`. After accumulation, `w` will be shared.
-
-In `Progress`, the tag, width and budget conditions do not depend
-on any sharing of `w`. But the price estimate includes the hypothetical cost
-of reading `w` to the current precision.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum
@@ -26,28 +15,19 @@ open OAI.NumberTheory.Transcendence.Tensor (Plane)
 variable {K : Type} [Field K] [NumberField K] {sa : ScaleParams}
 variable (Q : DigitPrime K)
 
-/-- Coefficient of price losses. -/
 def penalty (D : ℕ) : ℝ :=
   2 * (D : ℝ) + log Q.q
 
-/-- Required progress per lane, on reaching depth `j`. -/
 def quota (s : Scale Q.q sa) (D j : ℕ) : ℝ :=
   ((j : ℝ) + extra s.m / (100 : ℝ)) * apertureMass * log Q.q -
     credit s.N j * penalty Q D
 
-/-- Reduce a family of signals, treating it as a single vector signal. -/
 def residue {E : Type} {n : ℕ} (j : ℕ) (w : Fin n → E → 𝓞 K) (e : E) (i : Fin n) :
     ZMod (Q.q ^ j) :=
   Q.red j (w i e)
 
 variable {Q}
 
-/-- Digit sum invariant (maintained for `m ≤ j ≤ N`).
-`D` is the uniform digit size/error constant. Nothing here depends on any
-particular construction of the tensors. The price inequality tracks how
-much we'd have if stopping now to read `w` mod `α^j` (before subtracting
-the normalized cost of that read under `H`, and without yet sending
-any carry). -/
 structure Progress (s : Scale Q.q sa) (H : ColdPrice K) (J : ColdPrice (ZMod Q.q))
     (D : ℕ) (r : ReadFrame) (j : ℕ)
     {E : Type} [Finite E] (V : View Plane E) {ι : Type} [Fintype ι] (lows : ι → Low Q E)
@@ -69,7 +49,6 @@ structure Progress (s : Scale Q.q sa) (H : ColdPrice K) (J : ColdPrice (ZMod Q.q
 
 variable (Q)
 
-/-- Progress to depth `j`, at fixed lane count. -/
 def Attainable (s : Scale Q.q sa) (H : ColdPrice K) (J : ColdPrice (ZMod Q.q))
     (D : ℕ) (r : ReadFrame) (n j : ℕ) : Prop :=
   ∃ (E : Type) (_ : Finite E) (_ : Nonempty E) (ι : Type) (_ : Fintype ι)

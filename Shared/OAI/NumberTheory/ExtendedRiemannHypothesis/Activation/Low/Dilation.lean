@@ -2,15 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Defs
 
-/-!
-# Momentum dilation
-
-Normalization used in applying the transfer theorem for `r:eligible`.
-Dilation by a positive scalar is a homeomorphism preserving momentum
-addition and taking affine cuts to affine cuts. Thus we can pull back the
-spectrum of a SpectralAlgebra along it.
--/
-
 public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -22,8 +13,6 @@ namespace Momentum
 
 variable {c : ℝ}
 
-/-- Common closure calculation: a homeomorphism under which a parametrization
-is scaled preserves the closure of its range. -/
 private lemma scale_closure {X Y : Type} [AddCommGroup X] [Module ℝ X] [TopologicalSpace Y]
     (hc : 0 < c) (f : X → Y) (e : Y ≃ₜ Y) (h : ∀ x, e (f x) = f (c • x)) :
     e ⁻¹' closure (range f) = closure (range f) := by
@@ -34,7 +23,6 @@ private lemma scale_closure {X Y : Type} [AddCommGroup X] [Module ℝ X] [Topolo
       show e ∘ f = f ∘ (c • ·) from funext h, hs.range_comp]
   simpa only [hi] using preimage_image_eq (closure (range f)) e.injective
 
-/-- Positive dilation on extended reals. -/
 def scaleE (hc : 0 < c) : EReal ≃o EReal :=
   (OrderIso.mulLeft₀ _ hc).withTopCongr.withBotCongr
 
@@ -49,7 +37,6 @@ private lemma ambient_eval (hc : 0 < c) (x : Plane) :
   change scaleE hc (evalMomentum x u) = _
   simp only [evalMomentum, inner_smul_right, scaleE_coe]
 
-/-- Dilation homeomorphism of momentum space. -/
 def dilation (hc : 0 < c) : Momentum ≃ₜ Momentum :=
   (ambient hc).sets (scale_closure hc _ _ (ambient_eval hc)).symm
 
@@ -80,8 +67,6 @@ open Momentum
 
 variable {k : Type} [Field k] {m : ℕ} (A : SpectralAlgebra k m) {c : ℝ}
 
-/-- Pull the spectrum back by momentum dilation; for example a horizontal
-coordinate of `c` becomes `1`. -/
 @[expose] def normalize (hc : 0 < c) : SpectralAlgebra k m where
   carrier := A
   spec i x := dilation hc ⁻¹' A.spec i x

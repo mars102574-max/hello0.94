@@ -4,11 +4,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.GrammarSocket
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SoupFast
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLLogic
 
-/-!
-# Socket balance by soup charges
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -21,7 +16,6 @@ variable {K X : Type}
 def pulse (k : Socket K) : Socket K → ℤ :=
   postAt k 1 + postAt k.swap (-1)
 
-/-- Charges contributed by a row of sockets. -/
 def socketCharge (sock : X → Port → Socket K) (x : X) : Socket K → ℤ :=
   ∑ p, pulse (sock x p)
 
@@ -66,8 +60,6 @@ theorem emits_socketCharge {sock : X → Port → Socket K}
     (hs : ∀ p, (c.prod c).Easy w S k (fun x => sock x p)) (hk : 1 ≤ k) :
     (c.prod c).Emits w S (4*(k+k)) (socketCharge sock) := by
   simpa only [Fintype.card_fin] using! Codec.Emits.sum (fun p => emits_pulse (hs p) hk)
-
-/-! ## Sparsity across groups -/
 
 theorem sum_filter_post {Y M : Type*} [AddCommMonoid M] (m : Multiset Y)
     (p : Y → Prop) [DecidablePred p] (f : Y → M) :

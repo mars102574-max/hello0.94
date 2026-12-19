@@ -2,7 +2,6 @@ import Buthe.StageTwo.PositiveRational
 
 namespace Buthe.StageTwo
 
-/-- Closed enclosure with ordered, exact nonnegative rational endpoints. -/
 structure RationalBall where
   lower : PosRat
   upper : PosRat

@@ -3,17 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Rank
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Mask
 
-/-!
-# Unbounded precision receipts
-
-Away from number fields, the transaction argument gives
-ordinary asymptotic comparison; indeed can descend this through
-any field extension.
-
-We keep the unbounded precision all the way through
-TensorPrice/Mask's descent argument. Adapted from that file.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -38,7 +27,6 @@ lemma res_scalar {X : Type} [Finite X] (L : Layout S X) (t : X → K) (c : K) :
 
 namespace PowerComparison
 
--- Also compare duality argument in Tensor/Dual/Symmetric
 lemma span {X I : Type} [Fintype X] [Fintype I] (w : I → X → K) (t : X → K)
     (h : ∀ f : X → K, (∀ i, ∑ x, f x * w i x = 0) → ∑ x, f x * t x = 0) :
     ∃ c : I → K, ∑ i, c i • w i = t := by

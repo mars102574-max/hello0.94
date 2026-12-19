@@ -1,7 +1,5 @@
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 
-/-! # Determining a sphere measure from half-line projections -/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -16,8 +14,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 local notation "S" => sphere (0 : E) 1
 
-/-- The projected laws on closed negative hemispheres determine a finite sphere measure.
-The opposite direction recovers the positive hemisphere. -/
 theorem sphereMeasure_eq_of_negative_projection (ξ η : Measure S)
     [IsFiniteMeasure ξ] [IsFiniteMeasure η]
     (h : ∀ z : E, (ξ.restrict {x : S | ⟪(x : E), z⟫_ℝ ≤ 0}).map (fun x : S ↦ ⟪(x : E), z⟫_ℝ)

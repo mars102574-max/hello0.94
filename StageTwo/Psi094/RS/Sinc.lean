@@ -5,8 +5,6 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic
 
-/-! The regularized quotient used below is built out of derivatives of
-sinc. Their integral formula avoids all division at a removable zero. -/
 namespace Psi094.RS
 open Real MeasureTheory Set Filter
 open scoped Interval Topology ContDiff

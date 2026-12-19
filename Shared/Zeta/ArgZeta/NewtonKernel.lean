@@ -7,25 +7,11 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.PolarCoord
 
-/-!
-# Planar Newtonian-kernel integrability
-
-The planar Newtonian kernel `s ↦ ‖s - ρ‖⁻¹` on a closed disk in `ℂ`, with respect to
-two-dimensional Lebesgue measure.
-
-## Main results
-
-- `integrableOn_inv_norm_sub_closedBall` (`lem:lb_newton_kernel`): integrability on a closed disk.
-- `integral_inv_norm_sub_closedBall`: the value of the integral is `2 π r`.
--/
 @[expose] public section
-
 
 open MeasureTheory Metric Real
 open scoped ENNReal
 
-/-- The lower Lebesgue integral of the Newtonian kernel `‖s‖⁻¹` over a disk of radius `r`
-centred at the origin. -/
 private theorem lintegral_ofReal_inv_norm_closedBall {r : ℝ} (hr : 0 ≤ r) :
     ∫⁻ s in closedBall (0 : ℂ) r, ENNReal.ofReal ‖s‖⁻¹ = ENNReal.ofReal (2 * π * r) := by
   rw [← lintegral_indicator measurableSet_closedBall,
@@ -50,7 +36,6 @@ private theorem lintegral_ofReal_inv_norm_closedBall {r : ℝ} (hr : 0 ≤ r) :
   congr 1
   ring
 
-/-- The lower Lebesgue integral of `‖s - ρ‖⁻¹` over `closedBall ρ r`. -/
 private theorem lintegral_ofReal_inv_norm_sub_closedBall (ρ : ℂ) {r : ℝ} (hr : 0 ≤ r) :
     ∫⁻ s in closedBall ρ r, ENNReal.ofReal ‖s - ρ‖⁻¹ = ENNReal.ofReal (2 * π * r) := by
   rw [← lintegral_indicator measurableSet_closedBall, ← lintegral_add_right_eq_self _ ρ,
@@ -61,8 +46,6 @@ private theorem lintegral_ofReal_inv_norm_sub_closedBall (ρ : ℂ) {r : ℝ} (h
 private theorem measurable_inv_norm_sub (ρ : ℂ) : Measurable (fun s : ℂ ↦ ‖s - ρ‖⁻¹) :=
   (continuous_norm.comp (continuous_id.sub continuous_const)).measurable.inv
 
-/-- The planar Newtonian kernel `s ↦ ‖s - ρ‖⁻¹` is integrable on a closed disk for
-two-dimensional Lebesgue measure. -/
 theorem integrableOn_inv_norm_sub_closedBall (ρ : ℂ) {r : ℝ} (hr : 0 ≤ r) :
     IntegrableOn (fun s : ℂ ↦ ‖s - ρ‖⁻¹) (closedBall ρ r) := by
   refine ⟨(measurable_inv_norm_sub ρ).aestronglyMeasurable, ?_⟩
@@ -70,8 +53,6 @@ theorem integrableOn_inv_norm_sub_closedBall (ρ : ℂ) {r : ℝ} (hr : 0 ≤ r)
     lintegral_ofReal_inv_norm_sub_closedBall ρ hr]
   exact ENNReal.ofReal_lt_top
 
-/-- The integral of the planar Newtonian kernel `s ↦ ‖s - ρ‖⁻¹` over the closed disk
-`closedBall ρ r` is `2 π r` (`lem:lb_newton_kernel`). -/
 theorem integral_inv_norm_sub_closedBall (ρ : ℂ) {r : ℝ} (hr : 0 ≤ r) :
     ∫ s in closedBall ρ r, ‖s - ρ‖⁻¹ = 2 * π * r := by
   rw [integral_eq_lintegral_of_nonneg_ae
@@ -79,4 +60,3 @@ theorem integral_inv_norm_sub_closedBall (ρ : ℂ) {r : ℝ} (hr : 0 ≤ r) :
     (measurable_inv_norm_sub ρ).aestronglyMeasurable,
     lintegral_ofReal_inv_norm_sub_closedBall ρ hr,
     ENNReal.toReal_ofReal (by positivity : (0 : ℝ) ≤ 2 * π * r)]
-

@@ -5,29 +5,13 @@ public import Mathlib.Topology.Algebra.MvPolynomial
 import Mathlib.Algebra.MvPolynomial.Polynomial
 import Mathlib.Algebra.MvPolynomial.Funext
 
-/-!
-# Affine Zariski closure and polynomial specialization
-
-Includes a modified port of `OAI/LinearAlgebra/SpectralBooks/ZariskiCurve.lean` from
-OpenAI's November release under Apache License 2.0 (see LICENSE). Changes include module mode,
-namespace and naming conventions. We also record the definitional equality with Mathlib's
-zero locus of the vanishing ideal, and add lemmas to show membership using interpolation.
-
-For affine algebraic sets with complex coordinates and fields of definition inside ℂ, there
-is also the separate Groups Preaffine API. Here we need general fields (including p-adics)
-but only a few elementary lemmas.
--/
-
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence
 
-/-! ## Port from ZariskiCurve -/
-
 variable {K ι : Type*} [Field K]
 
-/-- Affine Zariski closure expressed by polynomial equations in the coordinates. -/
 def zcl (S : Set (ι → K)) : Set (ι → K) :=
   {x | ∀ p : MvPolynomial ι K, (∀ y ∈ S, MvPolynomial.eval y p = 0) →
     MvPolynomial.eval x p = 0}
@@ -40,8 +24,6 @@ theorem subset_zcl (S : Set (ι → K)) : S ⊆ zcl S :=
   Set.Subset.antisymm (fun _ hx p hp ↦ hx p fun _ hy ↦ hy p hp)
     (subset_zcl _)
 
-/-- Substitution into a polynomial equation transports vanishing along any
-polynomial map of affine coordinate spaces. -/
 theorem mapsTo_zcl_of_polynomial {κ : Type*}
     (f : κ → MvPolynomial ι K) {S : Set (ι → K)} {T : Set (κ → K)}
     (hf : Set.MapsTo (fun x j ↦ MvPolynomial.eval x (f j)) S T) :
@@ -55,7 +37,6 @@ theorem mapsTo_zcl_of_polynomial {κ : Type*}
   rw [← MvPolynomial.eval_assoc]
   exact hp _ (hf hy)
 
-/-- Fixed coordinate scalings preserving a set also preserve its closure. -/
 theorem mapsTo_zcl_of_mul (s : ι → K) {S : Set (ι → K)}
     (hs : Set.MapsTo (fun x i ↦ s i * x i) S S) :
     Set.MapsTo (fun x i ↦ s i * x i) (zcl S) (zcl S) := by
@@ -64,9 +45,6 @@ theorem mapsTo_zcl_of_mul (s : ι → K) {S : Set (ι → K)}
   simpa only [heval] using mapsTo_zcl_of_polynomial f (S := S) (T := S)
     (by simpa only [heval] using hs)
 
-/-- A polynomial curve contained in `S` away from zero specializes to a point
-of its Zariski closure. This also applies to curves arising from local Laurent
-weights when their total exponents on the support are nonnegative. -/
 theorem polynomialCurve_zero_mem_zcl [Infinite K]
     (c : ι → Polynomial K) {S : Set (ι → K)}
     (hc : ∀ t : K, t ≠ 0 → (fun i ↦ (c i).eval t) ∈ S) :
@@ -84,7 +62,6 @@ theorem polynomialCurve_zero_mem_zcl [Infinite K]
     exact (heval t).trans (hp _ (hc t ht))
   rw [← heval, hf, Polynomial.eval_zero]
 
-/-! ## Additional lemmas -/
 open MvPolynomial
 
 theorem zcl_eq_zeroLocus (S : Set (ι → K)) :
@@ -130,8 +107,6 @@ theorem mem_zcl_of_grid {σ : Type*} {S : Set (ι → K)} (P : ι → MvPolynomi
   · exact fun x hx ↦ h x (fun i ↦ hx i (Set.mem_univ i))
   · simp [zcl_pi s hs]
 
-/-- For example `k` may be the algebraic numbers and the grid may consist of all roots of
-unity. We interpolate over `K`, using the original grid embedded in `K`. -/
 theorem mem_zcl_of_map_grid {k σ : Type*} [Field k] {S : Set (ι → K)} (φ : k →+* K)
     (P : ι → MvPolynomial σ k) (s : σ → Set k) (hs : ∀ i, (s i).Infinite)
     (h : ∀ x : σ → k, (∀ i, x i ∈ s i) → (φ ∘ eval x ∘ P) ∈ S) (y : σ → K) :

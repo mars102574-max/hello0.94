@@ -4,10 +4,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Flat.Defs
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Gaussian
 import OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry
 
-/-!
-# Width formula and normalization
--/
-
 public section
 
 open MeasureTheory OAI.NumberTheory.Transcendence.Tensor
@@ -15,7 +11,6 @@ open scoped RealInnerProductSpace
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
-/-- Spherical formula for the Gaussian width. -/
 lemma width_eq_angular {s : Finset Plane} (hs : s.Nonempty) :
     Flat.width s = ∫ x, s.sup' hs (fun v => ⟪v, x⟫) ∂angular := by
   rw [Flat.Cap.width_eq]

@@ -4,11 +4,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Host
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLArithmetic
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Bound
 
-/-!
-# Host codec bounds
-
--/
-
 @[expose] public section
 noncomputable section
 

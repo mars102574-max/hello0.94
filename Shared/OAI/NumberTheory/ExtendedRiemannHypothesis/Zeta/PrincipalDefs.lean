@@ -11,10 +11,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
 open IsDedekindDomain NumberField
 
-/-- There are principal primes of absolute local degree one over arbitrarily large
-rational primes, in any number field. (In the Galois case these rational primes
-split completely.) This supplies the digit prime in the regular data in
-Chapter 2. -/
 def HasPrincipalPrimes : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n : ℕ),
     ∃ v : HeightOneSpectrum (𝓞 K),

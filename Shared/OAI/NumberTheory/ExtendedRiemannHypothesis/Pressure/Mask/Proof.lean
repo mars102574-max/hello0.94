@@ -4,23 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Law
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.ProofTap
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Read
 
-/-!
-# The mask theorem
-
-We complete the proof of `Mask.Law`, using the general tap
-upper bound obtained via extrusion.
-
-* For the upper bound, pay for adding side rows using the
-  scalar formula; then add the head taps.
-* For the lower bound we have to know that the independent
-  dummy system costs at least the dummy integral. We use
-  *completion*: one by one, tap each side variable also at
-  the head profile. By the tap upper bound this costs at most
-  the increase in dummy integral. At full completion we are
-  back in the case of independently tapped rows, where the
-  scalar formula applies again.
--/
-
 noncomputable section
 
 open MeasureTheory OAI.NumberTheory.Transcendence.Tensor
@@ -33,8 +16,6 @@ namespace BoseInsertion.Setup
 
 variable {R K L X : Type} [CommRing R] [Field K] [Finite L] [Finite X]
   (S : Setup R K) (M : Mask)
-
-/-! ### Side costs -/
 
 def side (p : Plane) : ℝ :=
   ∑ y, (M.sideProfile y p - M.row y p)
@@ -64,15 +45,11 @@ lemma side_formula :
 lemma excess (a b : ℝ) : (a - b)⁺ = a - (a ⊓ b) := by
   rw [posPart_def, sub_inf, sub_self, sup_comm]
 
-/-! ### Mask upper bound -/
-
 lemma upper (T : Bose R L X) (w : BoseWeight K L X)
     {z : Signal R L X} {g : PL} (hz : T.Read z g) (h0 : M.profile 0 < g 0) :
     (T.mask M z).press S.P S.t (BoseWeight.rename Sum.inl w) ≤
       T.press S.P S.t w + (M.dummy S.t : EReal) +
       (↑(∫ p, (M.profile p - g p)⁺ ∂bose S.t) : EReal) := by
-  -- Before adding head taps, the head share can be read at the
-  -- minimum of the input read and all side clauses.
   let c (i : Option M.Y) := i.elim g M.sideProfile
   let r := finInf c
   have rh : M.headProfile 0 < r 0 := by
@@ -80,8 +57,6 @@ lemma upper (T : Bose R L X) (w : BoseWeight K L X)
     rintro (_ | y)
     · rw [← M.profile_zero]; exact h0
     · exact (M.headProfile_lt y).trans_eq (M.sideProfile_zero y).symm
-  -- Paying the side price plus head excess over r amounts
-  -- to paying dummy plus whole-mask excess over g.
   have hcharge :
       (∫ p, side M p ∂bose S.t) + (∫ p, (M.headProfile p - r p)⁺ ∂bose S.t) =
         M.dummy S.t + (∫ p, (M.profile p - g p)⁺ ∂bose S.t) := by
@@ -98,7 +73,6 @@ lemma upper (T : Bose R L X) (w : BoseWeight K L X)
     dsimp only
     rw [M.dummyProfile_apply, excess, ← PL.inf_apply, e, PL.inf_apply, excess, side]
     abel
-  -- U adds side rows + taps, V then adds head taps.
   let W := BoseWeight.rename (Sum.inl (β := M.Y)) w
   let U := (T.addRows M.row).addTaps (facets M) (fun j => Signal.var (.inr j.1))
   let x := M.share Sum.inr (Signal.rename Sum.inl z) none
@@ -127,13 +101,10 @@ lemma upper (T : Bose R L X) (w : BoseWeight K L X)
   rw [add_assoc, ← EReal.coe_add, ← hcharge, EReal.coe_add, ← add_assoc, ← hU]
   exact (S.law.press_mono_id hv W).trans (S.taps U W M.head hr rh)
 
-/-! ### One-coordinate completion -/
-
 section Complete
 
 variable (y : M.Y)
 
-/-- Add copies of the head facets to the side clause `y`. -/
 abbrev complete : Mask :=
   { M with
     J x := M.J x ⊕ { _i : M.I // x = y }
@@ -183,16 +154,11 @@ lemma profile_eq :
       rw [← complete_ne M y h]
       exact inf_le_of_right_le ((complete M y).profile_le_side x)
 
-/-- Profile at which we can already read the variable `y` before completing it,
-in the dummy system. -/
 def reach : PL := M.sideProfile y ⊔ (complete M y).profile
 
 lemma reach_zero : M.headProfile 0 < reach M y 0 :=
   ((M.headProfile_lt y).trans_eq (M.sideProfile_zero y).symm).trans_le le_sup_left
 
--- head H; new profile f; old side s; new max(s,H)
--- dummy change = [max(s,H) - s] - [f - min(s,f)]
---              = (H - max(s, f))⁺
 lemma charge (s H f : ℝ) (h : f ≤ H) :
     max s H - s - (f - min s f) = (H - max s f)⁺ := by
   rw [posPart_def]
@@ -233,7 +199,6 @@ lemma read_reach (h : M.Applied T id 0) :
     T.Read (Signal.var y) (reach M y) := by
   classical
   refine .sup (h.tappedShare (some y)).read ?_
-  -- For the second read use the negative sum of all other shares.
   have e := M.sum_share (L := Unit) (R := R) id 0
   rw [Fintype.sum_eq_add_sum_subtype_ne _ (some y), M.share_some, id_eq,
     add_eq_zero_iff_eq_neg] at e
@@ -258,17 +223,11 @@ lemma applied_complete (h : M.Applied T id 0) :
 
 end Complete
 
-/-! ### Mask lower bound -/
-
-/-- A system carrying the taps of a dummy mask must pay at
-least the dummy integral. `l` enumerates any side rows that
-might still need completion. -/
 lemma dummy_le {T : Bose R Unit M.Y} (h : M.Applied T id 0) (l : List M.Y)
     (hl : ∀ y ∉ l, M.headProfile ≤ M.sideProfile y) :
     (M.dummy S.t : EReal) ≤ T.press S.P S.t := by
   induction he : l.length generalizing M with
   | zero =>
-    -- All rows are complete. It's enough to pay for the side taps alone.
     obtain rfl := List.length_eq_zero_iff.mp he
     have ep : M.profile = M.headProfile := by
       refine le_antisymm M.profile_le_head (le_finInf ?_)
@@ -291,14 +250,11 @@ lemma dummy_le {T : Bose R Unit M.Y} (h : M.Applied T id 0) (l : List M.Y)
       by_cases e : x = y
       · rw [e, complete_y]; exact le_sup_right
       exact (hl x (by simpa [e] using hx)).trans (le_complete M y x)
-    -- Induction gives the lower bound after completing y.
-    -- The cost of doing so is at most the increase in dummy integral.
     have h₁ := ih (complete M y) (applied_complete M y h) l hl' (by simpa using he)
     rw [complete_dummy, EReal.coe_add] at h₁
     have h₂ := S.taps T 1 M.head (read_reach M y h) (reach_zero M y)
     exact (EReal.addLECancellable_coe _).add_le_add_iff_right.mp (h₁.trans h₂)
 
-/-- Mask tap coefficients on the side variables. -/
 def coeff : M.Tap → M.Y → R :=
   Sum.elim (fun _ _ => -1) (fun p => coord p.1)
 
@@ -314,8 +270,6 @@ lemma mask_tapSig (j : M.Y → X) (z : Signal R L X) (i : M.Tap) :
 lemma lower (T : Bose R L X) (w : BoseWeight K L X) (z : Signal R L X) :
     T.press S.P S.t w + (M.dummy S.t : EReal) ≤
       (T.mask M z).press S.P S.t (BoseWeight.rename Sum.inl w) := by
-  -- The linear part of the new taps (in mask variables)
-  -- is just the dummy model.
   let offset : M.Tap → Signal R L X := Sum.elim (fun _ => z) (fun _ => 0)
   have e : M.tapSig Sum.inr (Signal.rename Sum.inl z) =
       fun i => Signal.lin (coeff M i) (fun y => Signal.var (.inr y)) +
@@ -339,7 +293,6 @@ def maskSetup [Bose.Law] {R K : Type} [CommRing R] [Field K] (P : Pricing R K)
     {t : ℝ} (ht : 0 < t) : Setup R K :=
   ⟨P, t, ht, Bose.Law.at_scale P ht⟩
 
-/-- Deduction of the mask theorem from the basic Bose pressure laws. -/
 public theorem Mask.law_of_bose [Bose.Law] : Mask.Law where
   lower T P _ ht w M z := (maskSetup P ht).lower M T w z
   upper T P _ ht w M _ _ hz hg := (maskSetup P ht).upper M T w hz hg

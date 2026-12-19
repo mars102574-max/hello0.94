@@ -5,22 +5,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Local.Basic
 public import Mathlib.Topology.Algebra.RestrictedProduct.TopologicalSpace
 public import Mathlib.Topology.Algebra.RestrictedProduct.Units
 
-/-!
-# Adeles and ideles
-
-Standard objects for a number field. We use a unified index `Place K` so that
-we can use `RestrictedProduct` directly; both finite and infinite places run
-through exactly once. Each completion has exactly the standard topology;
-we work with our normalized norm, which extends the norm below.
-`Adele` is defined directly as the usual restricted product (and differs in
-implementation from Mathlib's `NumberField.AdeleRing`, which treats the
-infinite places separately).
-`Idele` is the restricted product, and equivalent as a topological group to
-the units of the adeles, with Mathlib's unit topology.
-
-Diagonals: `algebraMap` and `Idele.diag`. Single-place injections: `single`.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -35,7 +19,6 @@ namespace Place
 
 variable (v : Place K)
 
-/-- Valuation ring at finite places; full field at infinity. -/
 def subring : Subring v.Completion :=
   match v with
   | .fin w => (Local.integers (fin w).Completion).toSubring
@@ -64,7 +47,6 @@ lemma isCompact_subring (hv : ¬v.IsInf) : IsCompact (v.subring : Set v.Completi
     exact isCompact_iff_compactSpace.mpr
       (inferInstanceAs (CompactSpace (Local.integers (fin w).Completion)))
 
-/-- Local units at finite places; full multiplicative group at infinity. -/
 def subgroup : Subgroup v.Completionˣ :=
   v.subring.toSubmonoid.units
 
@@ -106,11 +88,9 @@ lemma isCompact_subgroup (hv : ¬v.IsInf) : IsCompact (v.subgroup : Set v.Comple
 end Place
 
 variable (K) in
-/-- Ring of adeles (all places). -/
 abbrev Adele := Πʳ v : Place K, [v.Completion, v.subring]
 
 variable (K) in
-/-- Group of ideles (all places). -/
 abbrev Idele := Πʳ v : Place K, [v.Completionˣ, v.subgroup]
 
 namespace Adele
@@ -152,7 +132,6 @@ instance : Nontrivial (Adele K) :=
   let w : InfinitePlace K := Classical.ofNonempty
   (eval (.inf w)).toRingHom.domain_nontrivial
 
-/-- Injection of the local field into the adeles, zero at all other places. -/
 def single : v.Completion →+ Adele K where
   toFun := RestrictedProduct.single Place.subring v
   map_zero' := RestrictedProduct.single_zero _ _
@@ -215,7 +194,6 @@ def eval : Idele K →* v.Completionˣ :=
 
 lemma continuous_eval : Continuous (eval v) := RestrictedProduct.continuous_eval v
 
-/-- Principal ideles. -/
 def diag : Kˣ →* Idele K :=
   unitsEquiv.symm.toMonoidHom.comp (Units.map (algebraMap _ _).toMonoidHom)
 
@@ -232,7 +210,6 @@ lemma diag_injective : Function.Injective (diag (K := K)) :=
   fun _ _ h => Units.ext ((algebraMap K (Adele K)).injective
     (congrArg toAdele h))
 
-/-- Injection of the local multiplicative group into the ideles. -/
 def single : v.Completionˣ →* Idele K where
   toFun := RestrictedProduct.mulSingle Place.subgroup v
   map_one' := RestrictedProduct.mulSingle_one _ _
@@ -260,8 +237,6 @@ lemma prod_apply {ι : Type*} (s : Finset ι) (f : ι → Idele K) (w : Place K)
 lemma eventually_mem (x : Idele K) : ∀ᶠ v in cofinite, x v ∈ v.subgroup := x.2
 
 end Idele
-
-/-! ### Topology -/
 
 namespace RProd
 

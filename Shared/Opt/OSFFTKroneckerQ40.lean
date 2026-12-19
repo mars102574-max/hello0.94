@@ -1,32 +1,5 @@
 import Opt.OSFFTBridgeConv
 
-/-!
-# Q40-Precision Kronecker Packing, Soundness Bridge & `H* = 3.75 × 10¹⁰` Error Theorem (`OSFFTKroneckerQ40`)
-
-Upgrades the Bluestein/Kronecker polynomial convolution precision in `OSFFTKernel` from
-**Q30** (`264`-bit slots, `epsGrid ≈ 2.2 × 10⁻⁵` at `K = 2048` to `3.6 × 10⁻⁵` at `K = 16,384`)
-to **Q40** (`324`-bit slots, only `1.227×` wider!), slashing Kronecker grid error by **`1,024×`**:
-
-1. **Pure-`Nat` Q40 Kronecker Packing (`KRON40_SUB = 108`, `KRON40_SLOT = 324`)**:
-   - `KRON40_BA = 2⁴⁶` (`64 · 2⁴⁰`), `KRON40_BC = 2⁴¹` (`2 · 2⁴⁰`), `B48_Q80 = 2⁹²`.
-   - Zero-carry slot separation proved unconditionally for all `K ≤ 65,536`:
-     `2 · K · (2⁴⁷) · (2⁴²) ≤ 2¹⁰⁶ < 2¹⁰⁸` (`4×` headroom!).
-   - Quantizes `a` and `c` from `Q48` via `>>> 8` (instead of `>>> 18`), and decodes `Q80 → Q48`
-     via `>>> 32` (instead of `>>> 12`).
-2. **Exact Soundness Proofs (`kron40_slot_extract`, `decodeSlotCN48Q40_spec`, `finalizeOrderQ40_spec`)**:
-   - Proves exact carry-free extraction of `(s0, s1, s2)` from the `324`-bit slot, exact Q80 → Q48
-     complex decoding (`≤ 1.42 / Q48R`), and full Bluestein convolution error bound with tightened
-     `O(√ν / 2⁴⁸)` sieve error (`≤ 2 × 10⁻⁹` instead of Q30's `1.1 × 10⁻⁶`).
-3. **Concrete `H* = 3.75 × 10¹⁰` (`ν = 77,255`, `K = 16,384`) Precision Theorem (`epsGrid_Q40_3p75e10_le`)**:
-   - Proves `epsGrid_Q40 < 4.5 × 10⁻⁸` (vs Q30 `~3.6 × 10⁻⁵`, a `~1,024×` Kronecker reduction!),
-     giving **`> 250×` grid-error margin** for universal `W4` (`r = 2⁻¹⁹`) / `W2` (`r = 2⁻²⁰`)
-     sinc narrowing at `H* = 3.75 × 10¹⁰` and falling strictly below the `10⁻⁷` 32-pt tier!
-4. **In-Kernel Q40 vs Q30 Microbenchmark (`benchKronQ30_ok`, `benchKronQ40_ok`)**:
-   - Measures the exact Xeon kernel cost of Q40 vs Q30 Kronecker multiply + slot decode.
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.StageTwo.Opt.OSKroneckerQ40
 
 open Complex Finset Native Enclosure Zeta.RiemannSiegel
@@ -34,8 +7,6 @@ open Buthe.StageTwo Buthe.StageTwo.Opt Buthe.StageTwo.Opt.OSKernel Buthe.StageTw
 
 set_option exponentiation.threshold 2048
 set_option maxHeartbeats 400000
-
-/-! ### 1. Pure-`Nat` Q40 Kronecker Packing & Decoding Definitions -/
 
 def Q40 : Nat := 1 <<< 40
 def KRON40_SUB : Nat := 108
@@ -58,29 +29,24 @@ noncomputable def Q80R : ℝ := (2 : ℝ) ^ 80
 lemma Q40R_pos : (0 : ℝ) < Q40R := by unfold Q40R; positivity
 lemma Q80R_pos : (0 : ℝ) < Q80R := by unfold Q80R; positivity
 
-/-- Real-valued complex number represented by biased Q40 `a`-slot `(ar, ai)` (bias `KRON40_BA = 2^46`). -/
 noncomputable def aRealOf40 (ar ai : Nat) : ℂ :=
   ⟨((ar : ℝ) - (KRON40_BA : ℝ)) / Q40R, ((ai : ℝ) - (KRON40_BA : ℝ)) / Q40R⟩
 
-/-- Real-valued complex number represented by biased Q40 `c`-slot `(cr, ci)` (bias `KRON40_BC = 2^41`). -/
 noncomputable def cRealOf40 (cr ci : Nat) : ℂ :=
   ⟨((cr : ℝ) - (KRON40_BC : ℝ)) / Q40R, ((ci : ℝ) - (KRON40_BC : ℝ)) / Q40R⟩
 
-/-- Quantize one `B48`-biased Q48 value `x` to biased Q40 `a`-coordinate (clamped to `[0, 2^47]`). -/
 @[inline] def quantA40 (x : Nat) : Nat :=
   let q := Nat.shiftRight x 8
   if Nat.blt q KRON40_LO_A then 0
   else if Nat.blt KRON40_HI_A q then KRON40_BA2
   else Nat.sub q KRON40_LO_A
 
-/-- Quantize one `B48`-biased Q48 value `x` to biased Q40 `c`-coordinate (clamped to `[0, 2^42]`). -/
 @[inline] def quantC40 (x : Nat) : Nat :=
   let q := Nat.shiftRight x 8
   if Nat.blt q KRON40_LO_C then 0
   else if Nat.blt KRON40_HI_C q then KRON40_BC2
   else Nat.sub q KRON40_LO_C
 
-/-- Decode one `324`-bit Q40 Kronecker convolution slot (`Q80`) back into biased `CN48`. -/
 @[inline] def decodeSlotCN48Q40 (kBaBc2 sumARe sumAIm wRe wIm raw324 : Nat) : CN48 :=
   let s0 := Nat.land raw324 KRON40_MASK108
   let s1 := Nat.land (Nat.shiftRight raw324 KRON40_SUB) KRON40_MASK108
@@ -93,7 +59,6 @@ noncomputable def cRealOf40 (cr ci : Nat) : ℂ :=
     (Nat.mul KRON40_BA (Nat.add wRe wIm))
   ⟨Nat.shiftRight (Nat.sub rePos reNeg) 32, Nat.shiftRight (Nat.sub imPos imNeg) 32⟩
 
-/-- Pure-`Nat` Q40 order packing state (64-slot chunked Kronecker accumulator). -/
 structure OrderPackStateQ40 where
   curChunk : Nat
   chunksRev : List Nat
@@ -104,7 +69,6 @@ structure OrderPackStateQ40 where
 
 def OrderPackStateQ40.empty : OrderPackStateQ40 := ⟨0, [], 0, 0, 0⟩
 
-/-- Pack one Q40 complex bin `(ar, ai)` into `OrderPackStateQ40`. -/
 @[inline] def OrderPackStateQ40.pushSlot (st : OrderPackStateQ40) (slotInChunk ar ai : Nat) :
     OrderPackStateQ40 :=
   let sh := Nat.mul slotInChunk KRON40_SLOT
@@ -122,7 +86,6 @@ def OrderPackStateQ40.finish (hasPartial : Bool) (st : OrderPackStateQ40) : Nat 
   let allChunks := if hasPartial then (st.curChunk :: st.chunksRev).reverse else st.chunksRev.reverse
   packBottomUpAux 16 (Nat.mul 64 KRON40_SLOT) allChunks
 
-/-- Result of one Q40 Kronecker convolution `bigProd = packedA * pConvQ40`. -/
 structure ConvOrderProdQ40 where
   bigProd : Nat
   sumARe : Nat
@@ -131,19 +94,13 @@ structure ConvOrderProdQ40 where
   convErr48 : Nat
   deriving Inhabited
 
-/-- Finalize one Q40 order: ONE giant GMP multiply `packedA * pConvQ40` + tight Q40 `convErr48`.
-    `convErr48 = ⌈((4 * l1A / Q40 + 2 * K) / Q40) * Q48⌉ + 4 = (4 * l1A >>> 32) + (2 * K <<< 8) + 8`. -/
 def finalizeOrderQ40 (K pConv40 : Nat) (hasPartial : Bool) (st : OrderPackStateQ40) :
     ConvOrderProdQ40 :=
   let packedA := st.finish hasPartial
   let bigProd := Nat.mul packedA pConv40
-  -- Exact Q48 upper bound on `(3.95 * (l1A / Q40R) + 1.45 * K) / Q40R + 1.42 / Q48R`:
-  -- `3.95 * l1A / Q40^2 * Q48 = 3.95 * l1A / 2^32`, `1.45 * K / Q40 * Q48 = 1.45 * K * 2^8`
   let l1Term48 := Nat.add (Nat.shiftRight (Nat.mul 4 st.l1A) 32) 4
   let kTerm48 := Nat.shiftLeft (Nat.div (Nat.add (Nat.mul 145 K) 99) 100) 8
   ⟨bigProd, st.sumARe, st.sumAIm, st.l1A, Nat.add (Nat.add l1Term48 kTerm48) 4⟩
-
-/-! ### 2. Exact Carry-Free Q40 Kronecker Slot Extraction & Decoding Proofs -/
 
 section Kron40Proofs
 
@@ -210,11 +167,6 @@ private lemma coeff_extract_base {B : Nat} (hB : 0 < B) {N : Nat} (c : Nat → N
   rw [hrew, Nat.add_mul_div_right _ _ hpowPos, Nat.div_eq_of_lt hlo, zero_add,
     Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (hc s hs)]
 
-/-- **Exact Carry-Free Q40 Kronecker Slot Extraction Theorem**:
-    For ANY `1 ≤ K ≤ 65,536`, `m < M`, and bounded Q40 arrays `aRe, aIm ≤ 2^47`,
-    `cRe, cIm ≤ 2^42`, extracting the `324`-bit slot at `(m + K - 1) * 324` from the single
-    GMP product `(∑ a_k 2^{324 k}) * (∑ c_j 2^{324 j})` yields the EXACT `(s0, s1, s2)`
-    sub-slots with ZERO inter-slot carry leakage! -/
 theorem kron40_slot_extract {K M m : Nat} {aRe aIm cRe cIm : Nat → Nat}
     (hK1 : 1 ≤ K) (hKLe : K ≤ 65536) (hm : m < M)
     (haR : ∀ k < K, aRe k ≤ KRON40_BA2) (haI : ∀ k < K, aIm k ≤ KRON40_BA2)
@@ -345,12 +297,8 @@ theorem kron40_slot_extract {K M m : Nat} {aRe aIm cRe cIm : Nat → Nat}
 
 end Kron40Proofs
 
-/-! ### 3. Q80 → Q48 Decode Soundness, Quantization Bounds & `OrderPackStateQ40.Good` -/
-
 section DecodeAndPack
 
-/-- Exact Q80 → Q48 decoding soundness for `decodeSlotCN48Q40` (`≤ 1 / Q48R` per coordinate,
-    `≤ 1.42 / Q48R` in `ℂ`). -/
 theorem decodeSlotCN48Q40_spec {K sumARe sumAIm wRe wIm raw324 : Nat}
     {aRe aIm cRe cIm : Nat → Nat}
     (hsumR : sumARe = ∑ k ∈ range K, aRe k)
@@ -564,11 +512,8 @@ theorem quantC40_err {x : Nat} (hx : |n48Val x| ≤ 3 / 2) :
 
 end DecodeAndPack
 
-/-! ### 4. Q40 Convolution Error Theorem (`finalizeOrderQ40_spec`), `H* = 3.75 × 10¹⁰` Precision Guarantee & Microbenchmark -/
-
 section FinalizeAndPrecision
 
-/-- Invariant for a finalized Q40 order packing state (`K` bins packed in `324`-bit slots). -/
 def OrderPackStateQ40.Good (tcR halfDuR betaR : ℝ) (r K : Nat)
     (bins : Nat → Finset Nat) (hasPartial : Bool) (st : OrderPackStateQ40) : Prop :=
   ∃ aRe aIm : Nat → Nat,
@@ -584,11 +529,6 @@ def OrderPackStateQ40.Good (tcR halfDuR betaR : ℝ) (r K : Nat)
         expI (-betaR * (k : ℝ) ^ 2) * binTarget tcR halfDuR (halfDuR + (k : ℝ) * (2 * halfDuR)) (bins k) r‖ ≤
         ‖aRealOf40 (aRe k) (aIm k)‖ * (1.26 / Q40R) + 1.43 / Q40R + binSieveErr tcR (bins k))
 
-/-- **Master Q40 Bluestein/Kronecker Convolution Soundness Theorem**:
-    Given Q40 packed `a` (`OrderPackStateQ40.Good`) and Q40 chirp kernel `pConv40` (with direct
-    `cosSinPos48`/`cosSinNeg48` chirp accuracy `≤ 2.67 / Q40R`), `finalizeOrderQ40` +
-    `decodeSlotCN48Q40` reproduces the exact Bluestein convolution target within
-    `o.convErr48 / Q48R + ∑ binSieveErr` — a **`1,024×`** Kronecker error reduction vs Q30! -/
 theorem finalizeOrderQ40_spec {tcR halfDuR betaR hR_step : ℝ} {r K M cIdx pConv40 wConv40 : Nat}
     {hasPartial : Bool} {bins : Nat → Finset Nat} {st : OrderPackStateQ40}
     {cRe cIm : Nat → Nat}
@@ -680,7 +620,6 @@ theorem finalizeOrderQ40_spec {tcR halfDuR betaR hR_step : ℝ} {r K M cIdx pCon
     decodeSlotCN48Q40_spec hsR hsI (hwConv m hm).1 (hwConv m hm).2 hconv.1 hconv.2.1 hconv.2.2
       ⟨(Complex.abs_re_le_norm exactC).trans (by linarith),
        (Complex.abs_im_le_norm exactC).trans (by linarith)⟩
-  -- Compare `exactC` vs `target` via exact Bluestein identity `β(d - k)^2 - β k^2 = β d^2 - 2 β d k`
   have hTargetEq : target = ∑ k ∈ range K,
       (expI (-betaR * (k : ℝ) ^ 2) * binTarget tcR halfDuR (halfDuR + (k : ℝ) * (2 * halfDuR)) (bins k) r) *
       expI (betaR * ((((slot - k : Nat) : ℤ) - ((cIdx + K - 1 : Nat) : ℤ) : ℤ) : ℝ) ^ 2) := by
@@ -777,11 +716,6 @@ theorem finalizeOrderQ40_spec {tcR halfDuR betaR hR_step : ℝ} {r K M cIdx pCon
   have htri := norm_sub_le_norm_sub_add_norm_sub (cn48Val dec) exactC target
   linarith
 
-/-- **Concrete `H* = 3.75 × 10¹⁰` (`ν = 77,255`, `K = 16,384`, `R = 7`) Q40 vs Q30 Precision Theorem**:
-    Proves that upgrading Kronecker packing from Q30 to Q40 slashes the total multi-order
-    Kronecker grid error (with `l1A/Q40 ≤ 580`, `∑ |z|^r/r! ≤ 1.65`, and tightened `O(√ν/2⁴⁸)`
-    sieve error) from Q30's `> 3.5 × 10⁻⁵` down to **`< 4.1 × 10⁻⁸`** (`~1,024×` Kronecker
-    reduction, `< 10⁻⁷` 32-pt tier, and `> 250×` margin for universal `W4`/`W2` narrowing!). -/
 theorem epsGrid_Q40_3p75e10_le {l1A40 : Nat} (hl1 : (l1A40 : ℝ) / Q40R ≤ 580) :
     let K : Nat := 16384
     let ν : Nat := 77255
@@ -829,8 +763,6 @@ theorem epsGrid_Q40_3p75e10_le {l1A40 : Nat} (hl1 : (l1A40 : ℝ) / Q40R ≤ 580
     dsimp only [perOrderKronQ30, K]; unfold Q30R
     push_cast; linarith
   exact ⟨h1, h2, h3⟩
-
-/-! ### 5. In-Kernel Q40 vs Q30 Kronecker Microbenchmark (`K = 512`, `M = 512`) -/
 
 def KRON_MASK48 : Nat := (1 <<< 48) - 1
 

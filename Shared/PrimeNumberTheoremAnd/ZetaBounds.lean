@@ -64,7 +64,6 @@ theorem ResidueOfTendsTo {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
     (h_limit : Tendsto (fun s ↦ (s - p) * f s) (𝓝[≠] p) (𝓝 A)) :
     ∃ V ∈ 𝓝 p,
     BddAbove (norm ∘ (f - fun s ↦ A * (s - p)⁻¹) '' (V \ {p})) := by
-  -- Step 1.  `(s-p) f s` is bounded on some punctured nbhd `V`.
   have h_event : ∀ᶠ s in 𝓝[≠] p, ‖(s - p) * f s - A‖ < 1 := by
     simp_rw [← dist_eq_norm_sub]
     exact h_limit.eventually (Metric.ball_mem_nhds _ (by norm_num))
@@ -86,7 +85,6 @@ theorem ResidueOfTendsTo {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
     refine ⟨‖A‖ + 1, ?_⟩
     rintro _ ⟨s, hs, rfl⟩
     exact h_bound s hs
-  -- From now on work inside `W = V₀ ∩ U`,   still a nbhd of `p`.
   set W : Set ℂ := V₀ ∩ U with hW_def
   have hW_mem : (W : Set ℂ) ∈ 𝓝 p := inter_mem (IsOpen.mem_nhds hV₀_prop.1 hV₀_prop.2) hU
   have h_subset_V₀ : (W \ {p}) ⊆ (V₀ \ {p}) := by
@@ -100,7 +98,6 @@ theorem ResidueOfTendsTo {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
     simpa using! h_id.mul hfW
   have h_bdd_W : BddAbove (norm ∘ (fun s ↦ (s - p) * f s) '' (W \ {p})) :=
     h_bdd.mono (image_mono h_subset_V₀)
-  -- Step 2.  Extend the product across `p`; obtain holomorphic `g`.
   obtain ⟨g, hg_holo, hg_eq⟩ :=
     existsDifferentiableOn_of_bddAbove hW_mem h_prod_holo h_bdd_W
   have h_event_eq :
@@ -142,7 +139,6 @@ theorem ResidueOfTendsTo {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
         _ ≤ ‖q z - deriv g p‖ + ‖deriv g p‖ := norm_add_le (q z - deriv g p) (deriv g p)
         _ ≤ 1 + ‖deriv g p‖  := add_le_add_left (le_of_lt (hV₁_mem z hV₁ hz_ne)) ‖deriv g p‖
         _ = ‖deriv g p‖ + 1 := add_comm 1 ‖deriv g p‖
-  -- Step 4.  Relate `f` to `q` and pass the bound.
   have h_eq_diff :
       EqOn (fun z ↦ f z - A * (z - p)⁻¹) q (W \ {p}) := by
     intro z hz
@@ -163,9 +159,6 @@ theorem ResidueOfTendsTo {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
   rw [h_eq_diff]
   exact h_q_bound _ ⟨hV₁, z_ne_p⟩
 
-
-
-
 theorem analyticAt_riemannZeta {s : ℂ} (s_ne_one : s ≠ 1) :
   AnalyticAt ℂ riemannZeta s := by
   apply Complex.analyticAt_iff_eventually_differentiableAt.mpr
@@ -174,7 +167,6 @@ theorem analyticAt_riemannZeta {s : ℂ} (s_ne_one : s ≠ 1) :
 theorem differentiableAt_deriv_riemannZeta {s : ℂ} (s_ne_one : s ≠ 1) :
     DifferentiableAt ℂ ζ' s := by
   exact (analyticAt_riemannZeta s_ne_one).deriv.differentiableAt
-
 
 @[blueprint
   (title := "riemannZetaResidue")
@@ -196,8 +188,6 @@ theorem riemannZetaResidue :
   convert ResidueOfTendsTo univ_mem zeta_holc riemannZeta_residue_one using 6
   simp
 
-
--- Main theorem: if functions agree on a punctured set, their derivatives agree there too
 theorem deriv_eqOn_of_eqOn_punctured (f g : ℂ → ℂ) (U : Set ℂ) (p : ℂ)
     (hU_open : IsOpen U)
     (h_eq : EqOn f g (U \ {p})) :
@@ -205,8 +195,6 @@ theorem deriv_eqOn_of_eqOn_punctured (f g : ℂ → ℂ) (U : Set ℂ) (p : ℂ)
   intro x hx
   apply EventuallyEq.deriv_eq
   filter_upwards [IsOpen.mem_nhds (hU_open.sdiff isClosed_singleton) hx] with t ht using h_eq ht
-
-/- New two theorems to be proven -/
 
 theorem analytic_deriv_bounded_near_point
     (f : ℂ → ℂ) {U : Set ℂ} {p : ℂ} (hU : IsOpen U) (hp : p ∈ U) (hf : HolomorphicOn f U) :
@@ -234,7 +222,6 @@ lemma deriv_inv_sub {x p : ℂ} (hp : x ≠ p) :
   simp
   field
 
--- Alternative cleaner proof using more direct approach
 theorem deriv_f_minus_A_inv_sub_clean (f : ℂ → ℂ) (A x p : ℂ)
     (hf : DifferentiableAt ℂ f x) (hp : x ≠ p) :
     deriv (f  - (fun z ↦ A * (z - p)⁻¹)) x = deriv f x + A * ((x - p) ^ 2)⁻¹ := by
@@ -261,22 +248,15 @@ theorem nonZeroOfBddAbove {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
     (f_near_p : BddAbove (norm ∘ (f - fun s ↦ A * (s - p)⁻¹) '' (U \ {p}))) :
     ∃ V ∈ 𝓝 p, IsOpen V ∧ ∀ s ∈ V \ {p}, f s ≠ 0 := by
 
-  -- Step 1: Rewrite f as the sum of two parts
   have h_decomp : ∀ s, f s = (f s - A * (s - p)⁻¹) + A * (s - p)⁻¹ := by
     intro s
     ring
-  -- Get a bound for the first summand
   obtain ⟨M, hM⟩ := f_near_p
-  -- Step 2: The second summand A * (s - p)⁻¹ goes to ∞ as s → p
-  -- We need to find a neighborhood where |A * (s - p)⁻¹| > M + 1
   have A_norm_pos : 0 < ‖A‖ := norm_pos_iff.mpr A_ne_zero
-  -- Choose δ such that for |s - p| < δ, we have |A * (s - p)⁻¹| > M + 1
   let δ := ‖A‖ / (‖M‖ + 1)
   have δ_pos : 0 < δ := by
     refine div_pos A_norm_pos (add_pos_of_nonneg_of_pos (norm_nonneg M) one_pos)
-  -- Find an open neighborhood V contained in both U and the δ-ball around p
   obtain ⟨V, hV_open, hV_mem, hV_sub⟩ : ∃ V, IsOpen V ∧ p ∈ V ∧ V ⊆ U ∩ Metric.ball p δ := by
-    -- rw [mem_nhds_iff] at U_in_nhds
     obtain ⟨W, hW_sub, hW_open, hW_mem⟩ := mem_nhds_iff.mp U_in_nhds
     let V := W ∩ Metric.ball p δ
     have VNp : V ∈ 𝓝 p := (𝓝 p).inter_mem (IsOpen.mem_nhds hW_open hW_mem)
@@ -284,35 +264,26 @@ theorem nonZeroOfBddAbove {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
     exact ⟨V, IsOpen.inter hW_open Metric.isOpen_ball, mem_of_mem_nhds VNp,
       inter_subset_inter_left _ hW_sub⟩
   use V, mem_nhds_iff.mpr ⟨V, subset_refl V, hV_open, hV_mem⟩, hV_open
-  -- Show f ≠ 0 on V
   intro s hs
   have hs_in_U : s ∈ U := hV_sub hs.1 |>.1
   have hs_near_p : dist s p < δ := hV_sub hs.1 |>.2
   have hs_ne_p : s ≠ p := hs.2
-  -- Step 3: Therefore the sum of the two terms has large norm
   rw [h_decomp s]
-  -- The first summand is bounded
   have bound_first : ‖f s - A * (s - p)⁻¹‖ ≤ M := by
     apply hM
     exact ⟨s, ⟨hs_in_U, hs_ne_p⟩, rfl⟩
-  -- The second summand has large norm
   have large_second : ‖M‖ + 1 < ‖A * (s - p)⁻¹‖ := by
     rw [norm_mul, norm_inv, ← div_eq_mul_inv]
     rw [lt_div_iff₀ (norm_pos_iff.mpr (sub_ne_zero.mpr hs_ne_p))]
     rw [mul_comm, ← lt_div_iff₀ (add_pos_of_nonneg_of_pos (norm_nonneg M) one_pos)]
     rw [dist_eq_norm_sub] at hs_near_p
     exact hs_near_p
-  -- Step 4: Therefore the sum is nonzero near p
   by_contra h_zero
-  -- If f s = 0, then the two summands are negatives of each other
   rw [add_eq_zero_iff_eq_neg] at h_zero
   rw [h_zero, norm_neg] at bound_first
-  -- But this contradicts our bounds
   have : ‖M‖ + 1 < ‖M‖ := (lt_of_lt_of_le (lt_of_lt_of_le large_second bound_first)
     (Real.le_norm_self M))
   norm_num at this
-
-/- The set should be open so that f'(p) = O(1) for all p ∈ U -/
 
 theorem logDerivResidue' {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
     (U_is_open : IsOpen U)
@@ -321,7 +292,6 @@ theorem logDerivResidue' {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
     (U_in_nhds : U ∈ 𝓝 p) {A : ℂ} (A_ne_zero : A ≠ 0)
     (f_near_p : BddAbove (norm ∘ (f - fun s ↦ A * (s - p)⁻¹) '' (U \ {p}))) :
     (deriv f * f⁻¹ + (fun s ↦ (s - p)⁻¹)) =O[𝓝[≠] p] (1 : ℂ → ℂ) := by
-
 
   have simpleHolo : HolomorphicOn (fun s ↦ A / (s - p)) (U \ {p}) := by
     apply DifferentiableOn.mono (t := {p}ᶜ)
@@ -337,10 +307,7 @@ theorem logDerivResidue' {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
   let ⟨g, ⟨g_is_holomorphic, g_is_f_minus_pole⟩⟩ := existsDifferentiableOn_of_bddAbove
     U_in_nhds f_minus_pole_is_holomorphic f_near_p
 
-      /- TODO: Assert that the derivatives match too -/
-
   let h := (fun _ ↦ A) + g * (fun (s : ℂ) ↦ (s - p))
-
 
   have linear_is_holomorphic : HolomorphicOn (fun (s : ℂ ) ↦ (s - p)) U := by
     exact DifferentiableOn.sub_const differentiableOn_id p
@@ -392,7 +359,6 @@ theorem logDerivResidue' {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
     simp only [Pi.add_apply, Pi.mul_apply, Pi.inv_apply]
     rw [deriv_h_identity _ x_in_u x_not_p, h_identity _ x_in_u x_not_p]
 
-    /- This is just an identity at this point -/
     field [sub_ne_zero.mpr x_not_p, non_zero x (x_in_u) x_not_p]
   have h_inv_bounded :
       h⁻¹ =O[𝓝[≠] p] (1 : ℂ → ℂ) := by
@@ -406,7 +372,6 @@ theorem logDerivResidue' {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
           analytic_deriv_bounded_near_point h U_is_open
             (by exact mem_of_mem_nhds U_in_nhds) h_is_holomorphic
 
-
   have h_log_deriv_bounded :
     ((deriv h) * h⁻¹) =O[𝓝[≠] p] (1 : ℂ → ℂ)  := by
       have T := Asymptotics.IsBigO.mul h_deriv_bounded h_inv_bounded
@@ -416,7 +381,6 @@ theorem logDerivResidue' {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
     exact sdiff_mem_nhdsWithin_compl U_in_nhds {p}
   have T := Set.EqOn.eventuallyEq_of_mem log_deriv_f_plus_pole_equal_log_deriv_h u_not_p_in_filter
   exact EventuallyEq.trans_isBigO T h_log_deriv_bounded
-
 
 @[blueprint
   (title := "logDerivResidue")
@@ -451,14 +415,11 @@ theorem logDerivResidue {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
       have T : (U' \ {p}) ⊆ (U \ {p}) := by
         exact Set.sdiff_subset_sdiff a (subset_refl _)
 
-
       refine logDerivResidue' b ?_ ?_ (IsOpen.mem_nhds b c) A_ne_zero ?_
       · intro x hyp_x
         exact non_zero x <| T hyp_x
       · exact DifferentiableOn.mono holc T
       · exact (f_near_p.mono (image_mono (Set.sdiff_subset_sdiff a (subset_refl _))))
-
-
 
 @[blueprint
   (title := "BddAbove-to-IsBigO")
@@ -485,7 +446,6 @@ lemma BddAbove_to_IsBigO {f : ℂ → ℂ} {p : ℂ}
   simp only [Set.mem_sdiff, mem_singleton_iff, and_imp, mem_compl_iff, Pi.one_apply, one_mem,
     CStarRing.norm_of_mem_unitary, mul_one] at h ⊢
   filter_upwards [hU] using h
-
 
 theorem logDerivResidue'' {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
     (non_zero : ∀ x ∈ U \ {p}, f x ≠ 0)
@@ -529,24 +489,19 @@ theorem ResidueMult {f g : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
     (g_holc : HolomorphicOn g U) (U_in_nhds : U ∈ 𝓝 p) {A : ℂ}
     (f_near_p : (f - (fun s ↦ A * (s - p)⁻¹)) =O[𝓝[≠] p] (1 : ℂ → ℂ)) :
     (f * g - (fun s ↦ A * g p * (s - p)⁻¹)) =O[𝓝[≠] p] (1 : ℂ → ℂ) := by
-  -- Add and subtract a term
   have : (f * g - fun s ↦ A * g p * (s - p)⁻¹)
       = (f - A • fun s ↦ (s - p)⁻¹) * g + fun s ↦ (A * (g s - g p) / (s - p)) := by
     ext; simp; ring
-  -- Apply to goal
   rw[this]
   have p_in_U : p ∈ U := mem_of_mem_nhds U_in_nhds
   refine Asymptotics.IsBigO.add ?_ ?_
   · rw[← mul_one (1 : ℂ → ℂ)]
     refine Asymptotics.IsBigO.mul f_near_p ?_
-    -- Show g is bounded near p
     have g_cont : ContinuousAt g p := by
-      -- g is holomorphic on U, p ∈ U, so g is continuous at p
       exact (g_holc.continuousOn.continuousWithinAt p_in_U).continuousAt U_in_nhds
-    -- Use continuity to get boundedness
     have := g_cont.norm.isBoundedUnder_le.isBigO_one ℂ
     exact IsBigO.mono this inf_le_left
-  · -- Show that (fun s ↦ A * (g s - g p) / (s - p)) =O[𝓝[≠] p] 1
+  ·
 
     suffices (fun s ↦ A * ((s - p)⁻¹ * (g s - g p))) =O[𝓝[≠] p] 1 by
       convert! this using 2
@@ -554,7 +509,6 @@ theorem ResidueMult {f g : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
       ring
     apply Asymptotics.IsBigO.const_mul_left
 
-    -- g is differentiable at p since it's holomorphic on U
     have g_diff : HasDerivAt g (deriv g p) p :=
         (DifferentiableOn.differentiableAt g_holc U_in_nhds).hasDerivAt
 
@@ -575,7 +529,6 @@ theorem ResidueMult {f g : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
     · simp only [div_inv_eq_mul]
       refine Asymptotics.IsBigO.mono ?_ inf_le_left
       simpa
-
 
 blueprint_comment /--
 As a corollary, the log derivative of the Riemann zeta function has a simple pole at $s=1$:
@@ -627,7 +580,6 @@ theorem riemannZetaLogDerivResidue :
   simp only [Function.comp_apply, Pi.sub_apply, Pi.neg_apply, Pi.div_apply, aux]
   apply this HW
 
-
 theorem riemannZetaLogDerivResidueBigO :
     (-ζ' / ζ - fun z ↦ (z - 1)⁻¹) =O[nhdsWithin 1 {1}ᶜ] (1 : ℂ → ℂ) := by
   obtain ⟨U, hU, bdd⟩ := riemannZetaLogDerivResidue
@@ -650,8 +602,6 @@ noncomputable def riemannZeta0 (N : ℕ) (s : ℂ) : ℂ :=
   (- N ^ (1 - s)) / (1 - s) + (- N ^ (-s)) / 2
       + s * ∫ x in Ioi (N : ℝ), (⌊x⌋ + 1 / 2 - x) / (x : ℂ) ^ (s + 1)
 
-/-- We use `ζ` to denote the Rieman zeta function and `ζ₀` to denote the alternative Rieman zeta
-function. -/
 local notation (name := riemannzeta0) "ζ₀" => riemannZeta0
 
 lemma riemannZeta0_apply (N : ℕ) (s : ℂ) : ζ₀ N s =
@@ -660,7 +610,6 @@ lemma riemannZeta0_apply (N : ℕ) (s : ℂ) : ζ₀ N s =
       + s * ∫ x in Ioi (N : ℝ), (⌊x⌋ + 1 / 2 - x) * (x : ℂ) ^ (-(s + 1))) := by
   simp_rw [riemannZeta0, div_cpow_eq_cpow_neg]; ring
 
--- move near `Real.differentiableAt_rpow_const_of_ne`
 lemma Real.differentiableAt_cpow_const_of_ne (s : ℂ) {x : ℝ} (xpos : 0 < x) :
     DifferentiableAt ℝ (fun (x : ℝ) ↦ (x : ℂ) ^ s) x := by
   apply DifferentiableAt.comp_ofReal (e := fun z ↦ z ^ s)
@@ -706,7 +655,6 @@ lemma sum_eq_int_deriv {φ : ℝ → ℂ} {a b : ℝ} (apos : 0 ≤ a) (a_lt_b :
   norm_cast
   push_cast
   ring
-
 
 lemma xpos_of_uIcc {a b : ℕ} (ha : a ∈ Ioo 0 b) {x : ℝ} (x_in : x ∈ [[(a : ℝ), b]]) :
     0 < x := by
@@ -1315,7 +1263,6 @@ lemma HolomorphicOn_riemannZeta0 {N : ℕ} (N_pos : 0 < N) :
     HolomorphicOn (ζ₀ N) {s : ℂ | s ≠ 1 ∧ 0 < s.re} :=
   fun _ ⟨hs₁, hs₂⟩ ↦ (HasDerivAtZeta0 N_pos hs₂ hs₁).differentiableAt.differentiableWithinAt
 
--- MOVE TO MATHLIB near `differentiableAt_riemannZeta`
 lemma HolomorphicOn_riemannZeta :
     HolomorphicOn ζ {s : ℂ | s ≠ 1} := by
   intro z hz
@@ -1626,7 +1573,7 @@ lemma UpperBnd_aux6 {σ t : ℝ} (t_ge : 3 < |t|) (hσ : σ ∈ Ioc (1 / 2) 2)
 
 lemma ZetaUpperBnd' {A σ t : ℝ} (hA : A ∈ Ioc 0 (1 / 2)) (t_gt : 3 < |t|)
     (hσ : σ ∈ Icc (1 - A / Real.log |t|) 2) :
-    let C := Real.exp A * (5 + 8 * 2); -- the 2 comes from ZetaBnd_aux1
+    let C := Real.exp A * (5 + 8 * 2);
     let N := ⌊|t|⌋₊;
     let s := σ + t * I;
     ‖∑ n ∈ Finset.range (N + 1), 1 / (n : ℂ) ^ s‖ + ‖(N : ℂ) ^ (1 - s) / (1 - s)‖
@@ -1704,7 +1651,7 @@ lemma ZetaUpperBnd :
     ∃ (A : ℝ) (_ : A ∈ Ioc 0 (1 / 2)) (C : ℝ) (_ : 0 < C), ∀ (σ : ℝ) (t : ℝ) (_ : 3 < |t|)
     (_ : σ ∈ Icc (1 - A / Real.log |t|) 2), ‖ζ (σ + t * I)‖ ≤ C * Real.log |t| := by
   let A := (1 / 2 : ℝ)
-  let C := Real.exp A * (5 + 8 * 2) -- the 2 comes from ZetaBnd_aux1
+  let C := Real.exp A * (5 + 8 * 2)
   refine ⟨A, ⟨by norm_num, by norm_num⟩, C, (by positivity), ?_⟩
   intro σ t t_gt ⟨σ_ge, σ_le⟩
   obtain ⟨Npos, _, _, _, σPos, neOne⟩ := UpperBnd_aux ⟨by norm_num, by norm_num⟩ t_gt σ_ge
@@ -1929,7 +1876,6 @@ lemma DerivUpperBnd_aux7_tendsto {σ : ℝ} (σpos : 0 < σ) :
   · ext; ring
   simp
 
-
 open MeasureTheory in
 lemma DerivUpperBnd_aux7_4 {a σ : ℝ} (σpos : 0 < σ) (ha : 1 ≤ a) :
     IntegrableOn (fun x ↦ x ^ (-σ - 1) * Real.log x) (Ioi a) volume := by
@@ -2038,7 +1984,6 @@ theorem DerivUpperBnd_aux7 {A σ t : ℝ} (t_gt : 3 < |t|) (hσ : σ ∈ Icc (1 
         _ = _ := by ring
       convert! add_le_add h1 h2 using 1
       ring
-
 
 lemma ZetaDerivUpperBnd' {A σ t : ℝ} (hA : A ∈ Ioc 0 (1 / 2)) (t_gt : 3 < |t|)
     (hσ : σ ∈ Icc (1 - A / Real.log |t|) 2) :
@@ -2220,7 +2165,6 @@ lemma riemannZeta_isBigO_near_one_horizontal :
       Tendsto.isBigO_one ℂ H).trans <| Asymptotics.isBigO_refl ..
   exact (isBigO_comp_ofReal_nhds_ne this).mono <| nhdsGT_le_nhdsNE 0
 
-
 @[blueprint
   (title := "ZetaNear1BndFilter")
   (statement := /--
@@ -2301,8 +2245,6 @@ lemma ZetaNear1BndExact :
     apply le_trans (hC σ hσ).le ((le_div_iff₀ (by linarith)).mpr ?_)
     rw [le_max_iff, mul_comm 2]; exact Or.inl <| mul_le_mul_of_nonneg_left (by linarith) Cpos.le
 
-/-- For positive `x` and nonzero `y` we have that
-$|\zeta(x)^3 \cdot \zeta(x+iy)^4 \cdot \zeta(x+2iy)| \ge 1$. -/
 lemma norm_zeta_product_ge_one {x : ℝ} (hx : 0 < x) (y : ℝ) :
     ‖ζ (1 + x) ^ 3 * ζ (1 + x + I * y) ^ 4 * ζ (1 + x + 2 * I * y)‖ ≥ 1 := by
   have h₀ : 1 < ( 1 + x : ℂ).re := by simp[hx]
@@ -2312,7 +2254,6 @@ lemma norm_zeta_product_ge_one {x : ℝ} (hx : 0 < x) (y : ℝ) :
     LSeries_one_eq_riemannZeta, h₀, h₁, h₂] using
     DirichletCharacter.norm_LSeries_product_ge_one (1 : DirichletCharacter ℂ 1) hx y
 
-
 theorem ZetaLowerBound1_aux1 {σ t : ℝ} (this : 1 ≤ ‖ζ σ‖ ^ (3 : ℝ) * ‖ζ (σ + I * t)‖ ^ (4 : ℝ) * ‖ζ (σ + 2 * I * t)‖) :
   ‖ζ σ‖ ^ ((3 : ℝ) / 4) * ‖ζ (σ + 2 * t * I)‖ ^ ((1 : ℝ) / 4) * ‖ζ (σ + t * I)‖ ≥ 1 := by
   use (one_le_pow_iff_of_nonneg (by bound) four_ne_zero).1 (by_contra (this.not_gt ∘ ?_))
@@ -2321,7 +2262,6 @@ theorem ZetaLowerBound1_aux1 {σ t : ℝ} (this : 1 ≤ ‖ζ σ‖ ^ (3 : ℝ) 
 
 lemma ZetaLowerBound1 {σ t : ℝ} (σ_gt : 1 < σ) :
     ‖ζ σ‖ ^ ((3 : ℝ) / 4) * ‖ζ (σ + 2 * t * I)‖ ^ ((1 : ℝ) / 4) * ‖ζ (σ + t * I)‖ ≥ 1 := by
-  -- Start with the fundamental identity
   have := norm_zeta_product_ge_one (x := σ - 1) (by linarith) t
   simp_rw [ge_iff_le, norm_mul, norm_pow, ofReal_sub, ofReal_one, add_sub_cancel, ← Real.rpow_natCast]
     at this
@@ -2384,24 +2324,17 @@ lemma ZetaLowerBound3 :
   intro σ hσ t ht
   obtain ⟨σ_gt, σ_le⟩ := hσ
 
-  -- Use ZetaLowerBound2
   have lower := ZetaLowerBound2 (t := t) σ_gt
   apply le_trans _ lower
 
-  -- Now we need to bound the denominator from above
-  -- This will give us a lower bound on the whole expression
-
-  -- Upper bound on ‖ζ σ‖ from ZetaNear1BndExact
   have ζ_σ_bound : ‖ζ σ‖ ≤ c_near / (σ - 1) := by
     exact h_near σ ⟨σ_gt, σ_le⟩
 
   have ht_2 : 3 < |2 * t| := by simp only [abs_mul, Nat.abs_ofNat]; linarith
 
-  -- Upper bound on ‖ζ (σ + 2*t * I)‖ from ZetaUpperBnd
-
   have σ_in_range : σ ∈ Icc (1 - A / Real.log |2 * t|) 2 := by
     constructor
-    · -- σ ≥ 1 - A / Real.log |2*t|
+    ·
       have : 0 < A / Real.log |2 * t| := by
         exact ZetaLowerBound3_aux1 A ha t ht_2
       nlinarith
@@ -2409,7 +2342,6 @@ lemma ZetaLowerBound3 :
 
   have ζ_2t_bound := h_upper σ (2 * t) ht_2 σ_in_range
 
-  -- Combine the bounds
   have denom_bound : ‖ζ σ‖ ^ ((3 : ℝ) / 4) * ‖ζ (σ + 2 * t * I)‖ ^ ((1 : ℝ) / 4) ≤
       (c_near / (σ - 1)) ^ ((3 : ℝ) / 4) * (C * Real.log |2 * t|) ^ ((1 : ℝ) / 4) := by
     apply mul_le_mul
@@ -2420,7 +2352,6 @@ lemma ZetaLowerBound3 :
     · apply Real.rpow_nonneg (norm_nonneg _)
     · apply Real.rpow_nonneg (div_nonneg (by linarith) (by linarith))
 
-  -- Simplify the bound
   have : (c_near / (σ - 1)) ^ ((3 : ℝ) / 4) * (C * Real.log |2 * t|) ^ ((1 : ℝ) / 4) =
          c_near ^ ((3 : ℝ) / 4) * (σ - 1) ^ (-(3 : ℝ) / 4) * C ^ ((1 : ℝ) / 4) * (Real.log |2 * t|) ^ ((1 : ℝ) / 4) := by
     rw [Real.div_rpow (by linarith) (by linarith), Real.mul_rpow (by linarith) (Real.log_nonneg (by linarith))]
@@ -2428,14 +2359,11 @@ lemma ZetaLowerBound3 :
     exact ZetaLowerBound3_aux3 _ _ _ σ_gt
   rw [this] at denom_bound
 
-  -- Take reciprocal (flipping inequality)
   have pos_left : 0 < c_near ^ ((3 : ℝ) / 4) * (σ - 1) ^ (-(3 : ℝ) / 4) * C ^ ((1 : ℝ) / 4) * (Real.log |2 * t|) ^ ((1 : ℝ) / 4) := by
     apply ZetaLowerBound3_aux4 C hC c_near hc_near t ht σ_gt
 
   have pos_right : 0 < ‖ζ σ‖ ^ ((3 : ℝ) / 4) * ‖ζ (σ + 2 * t * I)‖ ^ ((1 : ℝ) / 4) := by
-    -- This follows from ZetaLowerBound1 - if either factor were zero, we'd get 0 ≥ 1
     apply ZetaLowerBound3_aux5 _ <| ZetaLowerBound1 (t := t) σ_gt
-
 
   use (div_le_div_of_nonneg_left zero_le_one pos_right denom_bound).trans' ?_
   simp_rw [abs_mul, abs_two, neg_div, Real.rpow_neg (sub_pos.2 σ_gt).le] at *
@@ -2705,7 +2633,6 @@ lemma ZetaInvBnd_aux2 {A C₁ C₂ : ℝ} (Apos : 0 < A) (C₁pos : 0 < C₁) (C
   apply half_lt_self
   positivity
 
-
 @[blueprint
   (title := "ZetaInvBnd")
   (statement := /--
@@ -2814,10 +2741,6 @@ lemma ZetaInvBnd :
     have := inv_inv C ▸ mul_inv_cancel₀ (a := C⁻¹) (by positivity) |>.symm.le
     simpa [C] using this
 
-
-
--- **Another AlphaProof collaboration (thanks to Thomas Hubert!)**
-
 blueprint_comment /--
 Annoyingly, it is not immediate from this that $\zeta$ doesn't vanish there! That's because
 $1/0 = 0$ in Lean. So we give a second proof of the same fact (refactor this later), with a lower
@@ -2843,9 +2766,6 @@ lemma ZetaLowerBnd :
   obtain ⟨C₁, C₁pos, hC₁⟩ := ZetaLowerBound3
   obtain ⟨A', hA', C₂, C₂pos, hC₂⟩ := Zeta_diff_Bnd
 
-  -- Pick the right constants.
-  -- Don't really like this because I can only do that after first finishing the proof.
-  -- Is there a way to delay picking those
   let A := min A' ((C₁ / (4 * C₂)) ^ 4)
   have hA : A ∈ Ioc 0 (1 / 2) :=
     ⟨lt_min hA'.1 (by positivity), (min_le_left A' _).trans hA'.2⟩
@@ -2860,7 +2780,6 @@ lemma ZetaLowerBnd :
 
   refine ⟨A, hA, C, hc_pos, fun σ t L ⟨σ_low_bound, σ_le_one⟩=>?_⟩
 
-  -- From here I followed the proof found in the blueprint
   let σ' := 1 + A / Real.log |t| ^  (9 : ℝ)
 
   have triangular :  ‖ζ (σ + t * I)‖ ≥  ‖ζ (σ' + t * I)‖ -  ‖ζ (σ + t * I) - ζ (σ' + t * I)‖ := by
@@ -2959,8 +2878,6 @@ lemma ZetaLowerBnd :
   rw [mul_comm C₂] at ineq
   exact_mod_cast ineq
 
--- **End collaboration 6/20/25**
-
 blueprint_comment /--
 Now we get a zero free region.
 -/
@@ -2982,10 +2899,8 @@ lemma ZetaZeroFree :
     ζ (σ + t * I) ≠ 0 := by
   obtain ⟨A, hA, c, hc, h_lower⟩ := ZetaLowerBnd
 
-  -- Use the same A for our result
   refine ⟨A, hA, ?_⟩
 
-  -- Now prove that ζ has no zeros in this region
   intro σ t ht hσ h_zero
 
   have := h_lower σ t ht hσ
@@ -2999,7 +2914,6 @@ lemma ZetaZeroFree :
     linarith
 
   linarith
-
 
 @[blueprint
   (title := "LogDerivZetaBnd")
@@ -3052,29 +2966,6 @@ lemma LogDerivZetaBnd :
   simp only [norm_div]
   convert! mul_le_mul h h' (by simp) ?_ using 1 <;> (norm_cast; ring_nf); positivity
 
-
-
-
-/-% ** Bad delimiters on purpose **
-Annoying: we have reciprocals of $log |t|$ in the bounds, and we've assumed that $|t|>3$; but we
-want to make things uniform in $t$. Let's change to things like $log (|t|+3)$ instead of $log |t|$.
-\begin{lemma}[LogLeLog]\label{LogLeLog}\lean{LogLeLog}\leanok
-There is a constant $C>0$ so that for all $t>3$,
-$$
-1/\log t \le C / \log (t + 3).
-$$
-\end{lemma}
-%-/
-/-%
-\begin{proof}
-Write
-$$
-\log (t + 3) = \log t + \log (1 + 3/t) = \log t + O(1/t).
-$$
-Then we can bound $1/\log t$ by $C / \log (t + 3)$ for some constant $C>0$.
-\end{proof}
-%-/
-
 @[blueprint
   (title := "ZetaNoZerosOn1Line")
   (statement := /-- The zeta function does not vanish on the 1-line. -/)
@@ -3082,8 +2973,6 @@ Then we can bound $1/\log t$ by $C / \log (t + 3)$ for some constant $C>0$.
 lemma ZetaNoZerosOn1Line (t : ℝ) : ζ (1 + t * I) ≠ 0 := by
   refine riemannZeta_ne_zero_of_one_le_re ?_
   simp
-
--- **Begin collaboration with the Alpha Proof team! 5/29/25**
 
 lemma ZetaCont : ContinuousOn ζ (univ \ {1}) := by
   apply continuousOn_of_forall_continuousAt (fun x hx ↦ ?_)
@@ -3222,9 +3111,6 @@ lemma ZetaNoZerosInBox (T : ℝ) :
 
     exact riemannZeta_ne_zero_of_one_le_re (s := 1 + I * t₀) (by simp) zetaIsZero
 
-
--- **End collaboration**
-
 lemma LogDerivZetaHoloOn {S : Set ℂ} (s_ne_one : 1 ∉ S)
     (nonzero : ∀ s ∈ S, ζ s ≠ 0) :
     HolomorphicOn (fun s ↦ ζ' s / ζ s) S := by
@@ -3290,7 +3176,6 @@ theorem LogDerivZetaHolcSmallT :
     · apply s_in_U_im_le3 _ hs
     · apply s_in_U_re_ges2 _ hs
 
-
 @[blueprint
   (title := "LogDerivZetaHolcLargeT")
   (statement := /--
@@ -3350,7 +3235,6 @@ theorem LogDerivZetaHolcLargeT :
         apply min_le_right
       _ = _ := by field_simp; simp
 
-
 theorem summable_complex_then_summable_real_part (f : ℕ → ℂ)
     (h : Summable f) : Summable (fun n ↦ (f n).re) := by
   rcases h with ⟨s, hs⟩
@@ -3358,7 +3242,6 @@ theorem summable_complex_then_summable_real_part (f : ℕ → ℂ)
 
 open ArithmeticFunction (vonMangoldt)
 local notation "Λ" => vonMangoldt
---TODO generalize to any LSeries with nonnegative coefficients
 open scoped ComplexOrder in
 theorem dlog_riemannZeta_bdd_on_vertical_lines_generalized
     (σ₀ σ₁ t : ℝ) (σ₀_gt_one : 1 < σ₀) (σ₀_lt_σ₁ : σ₀ ≤ σ₁) :
@@ -3466,16 +3349,10 @@ theorem triv_bound_zeta :  ∃C ≥ 0, ∀(σ₀ t : ℝ), 1 < σ₀ →
   have final_const_pos : final_const ≥ 0 := by bound
   have const_le_final_const : const ≤ final_const := by bound
 
-  /- final const is actually the constant that we will use -/
-
   refine ⟨final_const, final_const_pos, fun σ₀ t σ₀_gt ↦ ?_⟩
   have U4 : ENNReal.ofReal 1 ≠ ⊤ := by exact ENNReal.ofReal_ne_top
   have Z0 : ε_div_two.toReal < ε.toReal := by
     exact ENNReal.toReal_strict_mono O1 <| ENNReal.half_lt_self O2 O1
-
-  -- Pick a neighborhood, if in neighborhood then we are good
-  -- If outside of the neighborhood then use that ζ' / ζ is monotonic
-  -- and take the bound to be the edge but this will require some more work
 
   by_cases! h : σ₀ ≤ boundary
   · have σ₀_in_ball : (↑σ₀ : ℂ) ∈ metric_ball_around_1 := by
@@ -3632,7 +3509,6 @@ lemma LogDerivZetaBndUnif :
     calc
       A / Real.log |t| ^ 9 = (1 + A / Real.log |t| ^ 9) - 1 := by ring_nf
       _ ≤ σ' - 1 := by gcongr
-
 
   by_cases h : σ ∈ Ico (1 - A / Real.log |t| ^ 9) (1 + A / Real.log |t| ^ 9)
   · calc

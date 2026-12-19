@@ -7,20 +7,12 @@ module
 
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 
-/-!
-# Locally uniform limits and bounded multiplication
-
-Uniform convergence on a set is preserved under multiplication by a function that is bounded
-on that set.  This is a basic estimate for locally uniform products.
--/
-
 @[expose] public section
 
 namespace Complex
 
 section UniformMul
 
-/-- On `K`, uniform convergence is preserved when multiplying on the left by a bounded function. -/
 theorem _root_.TendstoUniformlyOn.mul_left_bounded {ι : Type*} {p : Filter ι} {K : Set ℂ}
     {F : ι → ℂ → ℂ} {f : ℂ → ℂ} {h : ℂ → ℂ}
     (hF : TendstoUniformlyOn F f p K) (hh : ∃ C, ∀ z ∈ K, ‖h z‖ ≤ C) :

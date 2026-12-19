@@ -2,33 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.LogInterval
 
-/-!
-# Scales and intervals for high sensor batches
-
-This module is used in scheduling the high sensor batches (§ "High sensors" in the
-activation argument). Each batch corresponds to one interval of horizontal coordinates.
-It will use one sensor per lane.
-
-We work in logarithmic scale coordinates. For a batch centered at `z`, a sensor reads at
-horizontal coordinate `s` as follows: its read ceiling is
-
-`a * s - C * |s - exp z|`
-
-with fixed `C` and depth `a` determined by the stage of the batch.
-
-* `b.window r` is a closed interval containing the nonnegative locus of this tent
-  as a subset of its interior.
-* On the concentric `b.core r`, we are above `(3/4)*a*s`. The `b.halfCore r` leaves
-  extra margin in logarithmic distance, so it can be used to certify the next stage.
-* `backed` (predicate) records the half-core reads in a history.
-
-Here `r : Radius` is the common control on logarithmic sizes.
-
-The sensors themselves aren't needed to construct a schedule. Verifying the tent bounds
-and instantiating the activation inequality for this kind of batch is separate from
-the scheduling theorem.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -37,7 +10,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High
 
 open Real
 
-/-- Log-radius of the outer windows. Small enough that scales therein are comparable. -/
 structure Radius where
   outer : ℝ
   outer_pos : 0 < outer
@@ -47,7 +19,6 @@ namespace Radius
 
 variable (r : Radius)
 
-/-- Log-radius of each core interval. -/
 def inner : ℝ := r.outer / 1000
 
 lemma inner_pos : 0 < r.inner := div_pos r.outer_pos (by norm_num)
@@ -71,7 +42,6 @@ def depth : Stage → ℝ
 lemma depth_bounds (i : Stage) : 1 / 16 ≤ i.depth ∧ i.depth ≤ 1 / 2 := by
   cases i <;> norm_num [depth]
 
-/-- Stage transition with at least a factor two of depth slack. -/
 def CanBack (source target : Stage) : Prop := target.depth ≤ source.depth / 2
 
 lemma first_canBack : first.CanBack second := by norm_num [CanBack, depth]
@@ -80,7 +50,6 @@ lemma second_canBack : second.CanBack third := by norm_num [CanBack, depth]
 
 end Stage
 
-/-- A batch, with center in logarithmic coordinates. -/
 structure Batch where
   stage : Stage
   center : ℝ
@@ -145,17 +114,13 @@ lemma core_of_near_halfCore {t : ℝ} (hs : s ∈ b.halfCore r) (ht : 0 < t)
 
 end Batch
 
-/-- A group of batches to install at once. -/
 abbrev Block := List Batch
 
-/-- Installation schedule, newest block first. -/
 abbrev Hist := List Block
 
-/-- Already installed half-core can back `target` at `s`. -/
 def backed (r : Radius) (hist : Hist) (target : Stage) (s : ℝ) : Prop :=
   ∃ b ∈ hist.flatten, b.stage.CanBack target ∧ s ∈ b.halfCore r
 
-/-- The schedule covers large horizontal coordinates modulo dilation by `ell`. -/
 def Covers (r : Radius) (hist : Hist) (ell : ℝ) : Prop :=
   ∀ᶠ s in Filter.atTop, ∃ n : ℕ, ∃ b ∈ hist.flatten, s / ell ^ n ∈ b.core r
 

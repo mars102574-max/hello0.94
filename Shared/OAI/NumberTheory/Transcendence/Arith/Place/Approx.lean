@@ -5,18 +5,8 @@ public import OAI.NumberTheory.Transcendence.Arith.Place.Infinity
 public import Mathlib.RingTheory.FractionalIdeal.Norm
 public import Mathlib.RingTheory.DedekindDomain.Factorization
 
-/-! # Approximation, fractional ideals and completions
-
-* Weak and strong (all finite places) approximation.
-* Finite-place value groups in the completions.
-* Fractional ideals via their box radii: membership, factorization,
-  absolute norm.
-* Maps on completions and relative degrees.
--/
-
 @[expose] public section
 noncomputable section
-
 
 open NumberField Function Filter
 open IsDedekindDomain
@@ -110,8 +100,6 @@ lemma integral_cutoff {s : Set (FinPlace K)} (hs : s.Finite)
     · exact (v.abv_le_one b).trans h
     simpa [e, hv] using (hb v (Or.inr h)).le
 
-/-- Approximate at every finite place. The targets are integral and the radii
-are at least one at all but finitely many places. -/
 lemma strong_approx (a : (v : FinPlace K) → v.place.Completion)
     (ha : ∀ᶠ v in cofinite, ‖a v‖ ≤ 1)
     {R : FinPlace K → ℝ} (hR : ∀ v, 0 < R v) (hR' : ∀ᶠ v in cofinite, 1 ≤ R v) :
@@ -210,11 +198,8 @@ lemma exists_norm_eq_step_zpow (n : ℤ) : ∃ a : v.place.Completion, ‖a‖ =
 
 end FinPlace
 
-/-! ### Fractional ideals and radii -/
-
 open FractionalIdeal
 
--- Name with no local notation involving section variables.
 abbrev FracIdeal (K : Type*) [Field K] [NumberField K] := FractionalIdeal (𝓞 K)⁰ K
 
 variable {I J : FracIdeal K}
@@ -223,7 +208,6 @@ namespace FinPlace
 
 variable (v : FinPlace K)
 
-/-- Local radius of a fractional ideal: the maximum absolute value it attains. -/
 def radius : FracIdeal K →*₀ ℝ where
   toFun I := if I = 0 then 0 else v.step ^ (- count K v I)
   map_zero' := ite_eq_left rfl
@@ -365,7 +349,6 @@ lemma log_absNorm (hI : I ≠ 0) :
     Real.log_finprod (fun w => pow_pos (inv_pos.mpr (w.radius_pos hI)) _)]
   exact finsum_congr (fun _ => by rw [Real.log_pow, Real.log_inv, mul_neg])
 
-/-- Round down a log-radius, in steps. -/
 def floorLog (r : ℝ) : ℤ := ⌊r / Real.log v.step⌋
 
 @[simp] lemma floorLog_zero : v.floorLog 0 = 0 := by simp [floorLog]
@@ -394,7 +377,6 @@ lemma step_floorLog_eq {r : ℝ} (h : ∃ x, v.abv x = Real.exp r) :
   obtain ⟨x,hx⟩ := h
   exact (v.step_floorLog_le r).antisymm (hx.ge.trans ((v.le_step_floorLog_iff r x).mpr hx.le))
 
-/-- Fractional ideal of a box. The input should have finite support. -/
 def idealOfBox (R : FinPlace K → ℝ) : FracIdeal K :=
   ∏ᶠ w : FinPlace K, (w.asIdeal : FracIdeal K) ^ (- w.floorLog (R w))
 
@@ -430,8 +412,6 @@ lemma exists_fracIdeal (hR : HasFiniteSupport R)
 
 end FinPlace
 
-/-! ### Maps on completions -/
-
 variable {L M : Type*} [Field L] [NumberField L] [Field M] [NumberField M]
 
 namespace Place
@@ -452,7 +432,6 @@ lemma continuous_ringHom_ext {E : Type*} [Semiring E] [TopologicalSpace E] [T2Sp
     (h : ∀ x : K, f (algebraMap K _ x) = g (algebraMap K _ x)) : f = g :=
   DFunLike.coe_injective (v.denseRange_algebraMap.equalizer hf hg (funext h))
 
-/-- Map on completions when one place extends another. -/
 def map (i : K →+* L) (h : w.comap i = v) : v.Completion →+* w.Completion :=
   v.extend ((algebraMap L _).comp i) (by subst v; simp)
 
@@ -502,7 +481,6 @@ lemma mapEquiv_apply (e : K ≃+* L) (h : w.comap e.toRingHom = v) (x) :
 @[simp] lemma mapEquiv_symm (e : K ≃+* L) (h : w.comap e.toRingHom = v) :
     (mapEquiv e h).symm = mapEquiv e.symm (comap_symm_eq e h) := rfl
 
-/-- Not an instance; scalar extension between compatible completions. -/
 abbrev mapAlgebra (i : K →+* L) (h : w.comap i = v) :
     NormedAlgebra v.Completion w.Completion where
   toAlgebra := (map i h).toAlgebra
@@ -562,7 +540,6 @@ lemma deg_eq_mul_finrank (i : K →+* L) (h : w.comap i = v) :
 section
 variable (K) [Algebra K L]
 
-/-- Non-instance for a subfield acting. -/
 abbrev subAlgebra (w : Place L) : Algebra K w.Completion :=
   Algebra.compHom _ (algebraMap K L)
 

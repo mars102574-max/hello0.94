@@ -15,36 +15,20 @@ public import Enclosure.BinarySplit.Tactic.Engine
 public import Enclosure.BinarySplit.Tactic.Recognizer
 public import Mathlib.Analysis.Real.Pi.Bounds
 
-/-!
-# Range-reduction certificate builders for `sin` and `cos`
-
-The metaprogram side of `Reduce.Sin`: builders that reduce a large argument mod `π/2` and certify
-the reduced-argument enclosure at the rational centre.
--/
 @[expose] public section
-
 
 namespace BSN
 open Enclosure
 
--- Inside `BSN` a bare `open Real` would resolve to `BSN.Real` (home of `Real.IsNear`),
--- so open the root namespace explicitly for `π` and the trigonometric lemmas.
 open _root_.Real
 
 open Lean Elab Term Meta
 
-/-- The `forCos`-independent part of the range reduction of `a/b` at precision `1/D`:
-`(#[k, qq, j, E, Pc, Q, u, v], #[piPf, xE, rcvE, hrc])`, with the quadrant
-`k = ⌊(a/b)/(π/2)⌋ = 4·qq + j`, `piPf` enclosing `π` as `Pc/Q` at precision `1/E`, the reduced
-argument `rcvE = u/v`, `xE = a/b`, and the centre identity `hrc`. -/
 meta def mkTrigReduce (a b D : ℕ) : MetaM (Array Nat × Array Expr) := do
   let (Pc0, Q0) ← piVal (10 * (a / b + 1) + 100)
   let den := b * Pc0
   let kRaw := (2 * a * Q0) / den
   if kRaw == 0 then throwError "mkTrigPosReduced: argument already in range"
-  -- The cheap `π` can only push the floor one too high when `2a·Q₀/den` sits just above an
-  -- integer, so a remainder above a sixteenth of `den` settles `k` without the precise `π`.
-  -- Its error is `~kRaw/(π·E₀)` with `E₀ ≥ 10a/b`, far inside that margin.
   let k ←
     if 16 * ((2 * a * Q0) % den) > den then
       pure kRaw
@@ -69,8 +53,6 @@ meta def mkTrigReduce (a b D : ℕ) : MetaM (Array Nat × Array Expr) := do
     | none => do let (_, _, pf) ← mkPiProof E; pure pf
   let xE := mkCastDivR a b
   let rcvE := mkCastDivR u v
-  -- One centre identity per quadrant, each stating the multiplier as `4·qq + j` for its own `j`,
-  -- the shape the quadrant lemma's `hrc` binder carries.
   let argLemma := #[``sin_reduce_arg_pos_rat_q0, ``sin_reduce_arg_pos_rat_q1,
     ``sin_reduce_arg_pos_rat_q2, ``sin_reduce_arg_pos_rat_q3][j]!
   let hrc := mkAppN (Lean.mkConst argLemma)
@@ -79,8 +61,6 @@ meta def mkTrigReduce (a b D : ℕ) : MetaM (Array Nat × Array Expr) := do
       reflBoolTrue, reflBoolTrue, reflBoolTrue, reflBoolTrue]
   return (#[k, qq, j, E, Pc, Q, u, v], #[piPf, xE, rcvE, hrc])
 
-/-- `(proof, neg, cn, Q)` enclosing `cos (a/b)` (if `forCos`) or `sin (a/b)` to radius `1/D` by
-range reduction, the reduction memoized in `trigReduceCache`. -/
 meta def mkTrigPosReduced (forCos : Bool) (a b D : ℕ) : MetaM (Expr × Bool × ℕ × ℕ) := do
   let red ← match ← trigReduceCache.get with
     | some (key, r) =>
@@ -93,11 +73,6 @@ meta def mkTrigPosReduced (forCos : Bool) (a b D : ℕ) : MetaM (Expr × Bool ×
   let piPf := exprs[0]!; let xE := exprs[1]!; let rcvE := exprs[2]!; let hrc := exprs[3]!
   let Dp := 2 * D
   let innerIsCos := if forCos then (j == 0 || j == 2) else (j == 1 || j == 3)
-  -- The reduction's argument denominator carries the precision of the `π` constant it used, which
-  -- the series then raises to a power. When `v` exceeds `vr = 2^vb ≈ 2^12·Dp`, round the argument
-  -- onto `·/vr` and evaluate the series there; `cos_arg_round`/`sin_arg_round` add the rounding
-  -- error to the radius, and the inner precision `Din` exceeds `Dp` by about a thousandth to
-  -- cover it.
   let vb := Nat.clog 2 Dp + 12
   let vr : ℕ := 2 ^ vb
   let Din := Dp + Dp / 1024 + 1

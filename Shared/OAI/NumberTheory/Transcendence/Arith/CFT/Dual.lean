@@ -5,10 +5,6 @@ public import Mathlib.GroupTheory.FiniteAbelian.Duality
 public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 public import Mathlib.Topology.Algebra.ClopenNhdofOne
 
-/-!
-# Character duality helpers
--/
-
 @[expose] public section
 noncomputable section
 
@@ -58,7 +54,6 @@ namespace Char
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
-/-- Characters trivial on a subgroup. -/
 def ann (U : Subgroup G) : Subgroup (Char G) where
   carrier := {χ | U ≤ χ.ker}
   one_mem' := fun _ _ => rfl
@@ -73,7 +68,6 @@ lemma mem_ann {U : Subgroup G} {χ : Char G} : χ ∈ ann U ↔ U ≤ χ.ker := 
 
 variable {U : Subgroup G} [U.Normal]
 
-/-- Characters lifted from a discrete quotient. -/
 def dualIncl (h : IsOpen (U : Set G)) (ψ : G ⧸ U →* (↥qbar)ˣ) : ann U :=
   let φ := (Units.coeHom _).comp (ψ.comp (QuotientGroup.mk' U))
   have hle : U ≤ φ.ker := fun g hg => by
@@ -81,7 +75,6 @@ def dualIncl (h : IsOpen (U : Set G)) (ψ : G ⧸ U →* (↥qbar)ˣ) : ann U :=
     rw [(QuotientGroup.eq_one_iff _).mpr hg, map_one, Units.val_one]
   ⟨⟨φ, Subgroup.isOpen_mono hle h⟩, hle⟩
 
-/-- Character correspondence for a discrete quotient. -/
 def dualEquiv (h : IsOpen (U : Set G)) : (G ⧸ U →* (↥qbar)ˣ) ≃* ann U where
   toFun := dualIncl h
   map_mul' _ _ := Subtype.ext (Char.ext fun _ => rfl)
@@ -111,8 +104,6 @@ namespace Char
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
-/-- Characters factoring through a cyclic quotient are powers of
-any faithful one. -/
 lemma pow_of_ker_le {χ ψ : Char G} (h : χ.ker.FiniteIndex) (hle : χ.ker ≤ ψ.ker) :
     ∃ n : ℕ, χ ^ n = ψ := by
   have hc : IsCyclic (G ⧸ χ.ker) := χ.isCyclic_quotient h
@@ -151,7 +142,6 @@ namespace Hecke
 
 variable {K : Type*} [Field K] [NumberField K]
 
-/-- Hecke characters trivial on a subgroup. -/
 def ann (U : Subgroup (Idele K)) : Subgroup (Hecke K) :=
   (Char.ann U).comap toCharHom
 
@@ -229,11 +219,6 @@ lemma simultaneous_finite [Finite A] (e : G →* A →* (↥qbar)ˣ)
 
 variable [TopologicalSpace G] [IsTopologicalGroup G]
 
-/--
-If `e` is a family of characters of `G` parametrized multiplicatively
-by a torsion group `A`, any compatible functional is evaluation at a
-point (assuming a compact set of representatives suffices).
--/
 lemma simultaneous (hA : ∀ a : A, 0 < orderOf a) (e : A →* Char G)
     (hk : ∃ s : Set G, IsCompact s ∧ ∀ x, ∃ x' ∈ s, ∀ a, e a x' = e a x)
     (y : A →* qbar) (hy : ∀ a, (∀ x, e a x = 1) → y a = 1) :

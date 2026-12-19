@@ -6,7 +6,6 @@ open Buthe Buthe.StageTwo Buthe.StageTwo.ZetaWindow
 set_option maxHeartbeats 0
 set_option maxRecDepth 65536
 
-/-- All strip zeros up to height 1184, at the first 800 issued Q80 rows. -/
 theorem certified : Certified 0 1184 (First800Rows.boxes.map simpleBox) := by
   have scan : checkBrackets 0 (1184*2^80) First800Rows.boxes = true := by decide +kernel
   apply ZetaWindow.certified (by norm_num) (by norm_num [q80])

@@ -31,7 +31,6 @@ end Rectangle
 blueprint_comment /--
 The border of a rectangle is the union of its four sides.
 -/
-/-- A `RectangleBorder` has corners `z` and `w`. -/
 @[blueprint
   (title := "RectangleBorder")
   (statement := /-- A Rectangle's border, given corners $z$ and $w$ is the union of the four
@@ -47,7 +46,6 @@ lemma Square_apply (p : ℂ) (cpos : c > 0) :
   rw [Square, Rectangle, uIcc_of_le (by simp; linarith), uIcc_of_le (by simp; linarith)]
   simp
 
-
 @[simp]
 theorem preimage_equivRealProdCLM_reProdIm (s t : Set ℝ) :
     equivRealProdCLM.symm ⁻¹' (s ×ℂ t) = s ×ˢ t :=
@@ -62,16 +60,12 @@ theorem ContinuousLinearEquiv.coe_toLinearEquiv_symm {R : Type*} {S : Type*} [Se
     ⇑e.toLinearEquiv.symm = e.symm :=
   rfl
 
-/-- The axis-parallel complex rectangle with opposite corners `z` and `w` is complex product of
-  two intervals, which is also the convex hull of the four corners. Golfed from mathlib4\#9598. -/
 lemma segment_reProdIm_segment_eq_convexHull (z w : ℂ) :
     [[z.re, w.re]] ×ℂ [[z.im, w.im]] =
       convexHull ℝ {z, z.re + w.im * I, w.re + z.im * I, w} := by
   simp_rw [← segment_eq_uIcc, ← convexHull_pair, ← convexHull_reProdIm, reProdIm]
   exact congrArg _ <| Set.ext <| by simpa [Complex.ext_iff] using by tauto
 
-/-- If the four corners of a rectangle are contained in a convex set `U`, then the whole
-  rectangle is. Golfed from mathlib4\#9598. -/
 lemma rectangle_in_convex {U : Set ℂ} (U_convex : Convex ℝ U) {z w : ℂ} (hz : z ∈ U)
     (hw : w ∈ U) (hzw : (z.re + w.im * I) ∈ U) (hwz : (w.re + z.im * I) ∈ U) :
     Rectangle z w ⊆ U := by
@@ -86,7 +80,6 @@ lemma mem_Rect {z w : ℂ} (zRe_lt_wRe : z.re ≤ w.re) (zIm_lt_wIm : z.im ≤ w
 
 lemma square_neg (p : ℂ) (c : ℝ) : Square p (-c) = Square p c := by
   simpa [Square] using! Rectangle.symm
-
 
 theorem Set.left_not_mem_uIoo {a b : ℝ} : a ∉ Set.uIoo a b :=
   fun ⟨h1, h2⟩ ↦ (left_lt_sup.mp h2) (le_of_not_ge (inf_lt_left.mp h1))
@@ -144,7 +137,6 @@ lemma rectangleBorder_subset_rectangle (z w : ℂ) : RectangleBorder z w ⊆ Rec
   · exact ⟨h.1, h.2 ▸ right_mem_uIcc⟩
   · exact ⟨h.1 ▸ right_mem_uIcc, h.2⟩
 
-/-- Note: try using `by simp` for `h`. -/
 lemma rectangle_disjoint_singleton {z w p : ℂ}
     (h : (p.re < z.re ∧ p.re < w.re) ∨ (p.im < z.im ∧ p.im < w.im) ∨
       (z.re < p.re ∧ w.re < p.re) ∨ (z.im < p.im ∧ w.im < p.im)) :

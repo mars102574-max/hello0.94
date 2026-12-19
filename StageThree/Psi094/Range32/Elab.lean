@@ -1,9 +1,6 @@
 import Lean.Elab.Term
 import Psi094.Range32.Data
 
-/-! Reify a finite list of initial patterns. This term elaborator proposes
-    Nat literals only. Its output is checked again by the kernel in each
-    Masks.Mxx, independently of the elaborator. -/
 namespace Psi094.Range32
 open Lean Elab Term Data
 set_option maxHeartbeats 0

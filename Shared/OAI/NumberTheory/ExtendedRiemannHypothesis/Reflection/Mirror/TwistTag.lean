@@ -2,19 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Tensor
 
-/-!
-# Tagging a family of tensors
-
-Here a “tag” is simply a branch label copied to a set of controls, as in
-`TensorRate.stamp`; it has nothing to do with the tags of the arithmetic
-bound.
-
-We set up calculus for such tensors. We will use this representation for
-twists (tag = choice of permutation) as well as controlled vectors: at each
-tag value there is an ordinary tensor (the payload). This is useful e.g. for
-products: combine payloads and pair the tags.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Twist
@@ -24,8 +11,6 @@ open scoped Classical
 
 variable {K S B X Y I J : Type} [Field K]
 
-/-- Tagged tensor coefficients. `t i` is the payload tensor of branch `i`; append copies of
-`i` indexed by `B`. -/
 def tag (B : Type) (t : I → X → K) : X × (B → I) → K :=
   fun z => ∑ᶠ i, if z.2 = fun _ => i then t i z.1 else 0
 
@@ -45,8 +30,6 @@ section
 
 variable [Finite X] [Finite Y] [Finite I] [Finite J] [Finite B]
 
-/-- Tag a family of payload tensors located on a common layout `L`, placing the tag
-at the sites `b`. -/
 def tagObj (b : B → S) (L : Layout S X) (t : I → X → K) : Obj K S :=
   (Raw.of (L.prod (Layout.shared b I)) (tag B t)).obj
 
@@ -70,8 +53,6 @@ lemma tagObj_ne (t : I → X → K) :
 section
 variable {b L M} {t : I → X → K} {u : I → Y → K}
 
-/-- Change payload coordinates, allowed to depend on the tag at each site holding it.
-`e` gives the reindexing even for incoherent assignments of the tag copies. -/
 lemma tagObj_control (e : (B → I) → X ≃ Y)
     (hloc : ∀ s r r' x x', (∀ c, s = b c → r c = r' c) →
       L.rel s x x' → M.rel s (e r x) (e r' x'))
@@ -152,7 +133,6 @@ lemma tagObj_prod (t : I → X → K) (u : J → Y → K) :
   simp [tag_formula _ _ _ (Classical.arbitrary B), Prod.ext_iff, forall_and,
     ite_mul, mul_ite, ← ite_and, and_comm]
 
-/-- Group branches by first tag component. -/
 lemma tagObj_group (t : I → J → X → K) :
     tagObj b L (fun ij : I × J => t ij.1 ij.2) =
       tagObj b (L.prod (Layout.shared b J)) (fun i => tag B (t i)) := by
@@ -203,7 +183,6 @@ end
 variable [Finite Y] [Finite I] [Finite B] [Nonempty B]
 variable (b : B → S) (L : Layout S X) (M : Layout S Y)
 
-/-- Apply a restriction independent of the tag. -/
 lemma tagObj_res [Fintype X] {t : I → X → K} {u : I → Y → K}
     {f : X × Y → K} (hf : (L.prod M).Pure f)
     (h : ∀ i y, u i y = ∑ x, t i x * f (x, y)) :

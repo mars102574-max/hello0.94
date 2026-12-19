@@ -3,18 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Tag.Correction
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Integer.Run
 
-/-!
-# Comparing actual splits with linear cuts
-
-This is the comparison in the manuscript's lemma "Comparison of the two computations".
-Here we compare *before* dividing by powers of `γ`. Up to the maximum degree, discrepancies
-don't reach the target region. Splits of a zero input need not be zero. Only the sum identity
-and spectral confinement are used, not uniqueness of splits.
-
-Taken together with the correction formula in the linear model, this yields the one-job tag
-claim abstracted inside the virtual spectral algebra (`trace_tag`).
--/
-
 @[expose] public section
 noncomputable section
 
@@ -24,7 +12,6 @@ open scoped Matrix.Module
 
 variable {k : Type} [Field k] {C : Type} {p : Params} {A : SpectralAlgebra k p.m} {s : Scene C}
 
-/-- Spectral confinement supplied by the walls in a fan split. -/
 def safeHold (s : Scene C) {m : ℕ} (A : SpectralAlgebra k m) (i : C) (x : A) : Prop :=
   A.spec m x ⊆ s.safe i
 
@@ -32,7 +19,6 @@ namespace Speed
 
 variable (w : Speed p s) (A)
 
-/-- Allowed discrepancy at a node of degree `n`. -/
 private def errors (n : ℕ) : Submodule k A :=
   confined A p.m (w.target n)ᶜ
 
@@ -41,7 +27,6 @@ private lemma errors_mono : Monotone (w.errors A) :=
 
 variable {A} [Fintype C] (D : Cuts A s.cone)
 
-/-- Discrepancy between the linear cut and an actual split. -/
 private lemma split_error {y : A} {ys : C → A}
     (hs : IsSplit (safeHold s A) y ys) (i : C) :
     D.proj i y - ys i ∈ w.errors A 0 := by
@@ -58,7 +43,6 @@ private lemma split_error {y : A} {ys : C → A}
     exact Submodule.zero_mem _
   exact Submodule.sub_mem _ (off h) (off (Ne.symm h))
 
-/-- One block step. -/
 private lemma block_error {x v u : A} {ys : C → A}
     (hs : IsSplit (safeHold s A) (u * x) ys)
     (hu : A.spec p.m u ⊆ s.letter)
@@ -74,7 +58,6 @@ private lemma block_error {x v u : A} {ys : C → A}
 
 variable [DecidableEq C] {L : Type}
 
-/-- Through any run, each discrepancy lies in the allowed submodule. -/
 private lemma run_error {u : L → A} (hu : ∀ l, A.spec p.m (u l) ⊆ s.letter)
     {e : Expr C L} {x y : C → A} (run : Run (safeHold s A) u e x y)
     {v : C → A} {n : ℕ} (hn : n + e.deg (fun _ ↦ 1) ≤ 2 * p.k)
@@ -110,13 +93,6 @@ private lemma run_error {u : L → A} (hu : ∀ l, A.spec p.m (u l) ⊆ s.letter
     exact ihF hn (ihG (by omega) hx) i
 
 include w D in
-/-- Tag verification of one job, inside the spectral algebra.
-
-On endpoints: each end cell of the actual output agrees with that component of the linear cut
-of the target; the cut components in other cells can't contribute.
-
-On the remaining horizontal band: all actual end-cell components are ruled out directly by
-their walls. This part does not use the comparison. -/
 theorem trace_tag {u : Letter p.B → A} {γ : k} (hγ : γ ≠ 0)
     (h : LetterConditions p s γ u) {y : A} (hy : A.spec p.m y ⊆ s.anchor)
     {f : Expr C (Letter p.B)} (hf : IsCorrection p s.time f)

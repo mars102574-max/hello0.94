@@ -2,12 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Basic
 
-/-!
-# Copy cost, triangle, and dilations
-
-Corollary 4.1, Lemma 4.3, and the prose on translations/dilations.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -18,9 +12,6 @@ open Tensor
 open Schanuel TensorPrice
 open scoped Classical
 
-/-- Corollary 4.1, allowing repeated sites.
-In the entropy display we sum also the mass-zero terms,
-using Lean's real log and our real-price convention. -/
 def CopyLaw : Prop :=
   ∀ {K S X J A : Type} [Field K]
     [Finite X] [Fintype J] [Nonempty J] [Finite A] [Nonempty A]
@@ -34,15 +25,12 @@ def CopyLaw : Prop :=
       p.width a * (-(∑ j, w j * Real.logb 2 (w j))) +
         ∑ j, w j * p (Raw.of L (t j)).obj ≤ h)
 
-/-- Lemma 4.3. -/
 def TriangleWidthLaw : Prop :=
   ∀ {K S : Type} [Field K] (p : Rates K S) (a : Fin 3 → S),
     2 * p.width a ≤ p.d (a 0) (a 1) + p.d (a 1) (a 2) + p.d (a 2) (a 0)
 
 open Filter Topology
 
-/-- The limit at infinity. We also record persistence of comparisons
-that hold at every placement in the flat. -/
 def DilationLaw : Prop :=
   ∀ {K E : Type} [Field K] [NormedAddCommGroup E] [NormedSpace ℝ E]
     (p : Rates K E), p.d = dist →

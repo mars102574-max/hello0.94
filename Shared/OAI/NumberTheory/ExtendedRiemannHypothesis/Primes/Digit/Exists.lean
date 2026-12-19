@@ -6,15 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Balance
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Principal
 import Mathlib.NumberTheory.RamificationInertia.Valuation
 
-/-!
-# Existence of digit primes
-
-* Build reduction maps by contraction of ideal powers and equality of cardinalities.
-* Representatives: round coordinates (we allow ties up instead of down;
-  no need for rounding independence since we choose one preimage per residue).
-* Use principal primes and balanced generators.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
 open NumberField IsDedekindDomain IsDedekindDomain.HeightOneSpectrum
@@ -74,7 +65,6 @@ private lemma exists_rep {n : ℕ} (f : 𝓞 K →+* ZMod n)
   rw [e]
   exact (hw.map (algebraMap _ K)).mul ht
 
-/-- There are digit primes with arbitrarily large `q`; uniformly bounded loss. -/
 public theorem exists_digit_prime_uniform (K : Type) [Field K] [NumberField K] :
     ∃ C, ∀ n, ∃ P : DigitPrime K, n < P.q ∧ P.C = C := by
   obtain ⟨B, hBpos, hB⟩ := exists_balanced_generator K

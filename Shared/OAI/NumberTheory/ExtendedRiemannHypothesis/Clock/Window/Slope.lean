@@ -4,20 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window.Newton
 public import Mathlib.Algebra.GradedMonoid
 import Mathlib.Algebra.Group.Submonoid.BigOperators
 
-/-!
-# Slope support
-
-We first record that a grading on a ring induces a grading on its polarized series, given
-weights on the colors. We use two such gradings on matrices of cells:
-
-* Here: slope support (on either side of a given threshold), graded by a degree
-  which is just the number of slots.
-* Later, for the Pot credit calculation: add a second grading by credits.
-
-We prove slope support of the two inverse factors (`fast` and `slow`) and also of the
-actual factors, defined here (`fastFactor` and `slowFactor`).
--/
-
 @[expose] public section
 noncomputable section
 
@@ -31,8 +17,6 @@ namespace Series
 
 variable {ι : Type*} [AddCommMonoid ι]
 
-/-- Given a grading of the coefficient ring and weights on the colors,
-this says all the coefficients have grade equal to the total weight plus an offset. -/
 def Graded (G : ι → AddSubgroup R) (w : Multiset α →+ ι) (d : ι) (f : Series α R) : Prop :=
   ∀ s, coeff s f ∈ G (w s + d)
 
@@ -72,7 +56,6 @@ theorem Graded.mul_left (hf : Graded G w 0 f) (hg : Graded G w d g) :
 theorem Graded.mul_right (hf : Graded G w d f) (hg : Graded G w 0 g) :
     Graded G w d (f * g) := by simpa only [add_zero] using hf.mul hg
 
-/-- If `f` has grade 0 and constant coefficient 1, so does its inverse. -/
 theorem Graded.inverse (hf : Graded G w 0 f) (h₁ : coeff 0 f = 1) (h : f * g = 1) :
     Graded G w 0 g := by
   have aux (n : ℕ) : ∃ p, Graded G w 0 p ∧ Vanishes n (g - p) := by
@@ -112,8 +95,6 @@ variable {C : Type*}
 local notation "Mat" => Matrix C C R
 local notation "Ser" => Series α Mat
 
-/-- A displacement on the allowed side. To admit the unit we also allow zero displacement
-at degree zero. -/
 def Side.possible (side : Side) (u : ℝ) (n : ℕ) (d : ℝ) : Prop :=
   side.allows u n d ∨ (n = 0 ∧ d = 0)
 
@@ -130,7 +111,6 @@ theorem Side.possible.add {side : Side} {u d d' : ℝ} {n n' : ℕ}
       exact .inl h
   · simpa using h'
 
-/-- The slope support grading. -/
 def slope (side : Side) (t : C → ℝ) (u : ℝ) (n : ℕ) : AddSubgroup Mat where
   carrier := {M | ∀ i j, M i j ≠ 0 → side.possible u n (t i - t j)}
   zero_mem' _ _ h := (h rfl).elim
@@ -163,7 +143,6 @@ instance (side : Side) (t : C → ℝ) (u : ℝ) :
     rw [← sub_add_sub_cancel (t i) (t k) (t j)]
     exact (h i k (left_ne_zero_of_mul hk)).add (h' k j (right_ne_zero_of_mul hk))
 
-/-- Slope support of a series. -/
 abbrev OnSide (side : Side) (t : C → ℝ) (u : ℝ) (n : ℕ) (f : Ser) : Prop :=
   Graded (slope side t u) Multiset.cardHom n f
 
@@ -199,10 +178,8 @@ theorem OnSide.cut_slow {t : C → ℝ} {u : ℝ} {f : Ser}
 
 variable (t : C → ℝ) (u : ℝ) (T : α → Matrix C C R)
 
-/-- Actual fast factor (inverse of `fast`). -/
 def fastFactor : Ser := expo T * slow t u T
 
-/-- Actual slow factor (inverse of `slow`). -/
 def slowFactor : Ser := fast t u T * expo T
 
 theorem fast_mul_fastFactor : fast t u T * fastFactor t u T = 1 := by

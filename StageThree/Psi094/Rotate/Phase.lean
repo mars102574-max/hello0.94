@@ -2,8 +2,6 @@ import Psi094.Rotate.Angle
 import Psi094.Rotate.Metric
 import Opt.F128
 
-/-! The checked angle uses exactly the quadratic term of the convolution.
-It works on both sides of the centre and also at the centre itself. -/
 namespace Psi094.Rotate
 open Buthe.StageTwo Buthe.StageTwo.Opt Buthe.StageTwo.Opt.OSBridge Buthe.StageTwo.Opt.OSKernel
 noncomputable section

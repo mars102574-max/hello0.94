@@ -4,45 +4,18 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Basic
 public import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.CharP.Algebra
 
-/-!
-# Depth calculus for radial probes
-
-Interface to the depth rules of ERH, ch. 14 (radial probes),
-Definition `t:probe-def`. We expose an *algebra model* rather than a
-derivation language:
-
-* Splitting is internal to this algebra; no need to keep track of
-  successive algebra extensions.
-* We require splits only of genuine signals. This suffices here.
-* A depth bound passed to the API can be an arbitrary function (not
-  necessarily PL or nonnegative). In the semantics we implement,
-  realizing `Has x f` to precision ε uses a PL witness dominating
-  `f` and 0 up to ε (or the realized signal is zero). This
-  allows, e.g., using crude, discontinuous lower bounds in the infimal
-  convolution rule.
-
-See the probe-cost interface and its implementation for how this is tied
-to actual pressure and finite priced tensors.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Probes
 
 open OAI.NumberTheory.Transcendence.Tensor
 
-/-- A depth model on signals over labels `E`, for prime `q`. The rules
-are all lower bounds for depth. `v.mono h` / `v.add w` etc. are available
-for `v`, `w` proofs of `Has`. Note `mul`, `pow` are hypotheses here: they
-need not be obvious from the algebraic structure. -/
 structure Depth (q : ℕ) (E : Type) where
   A : Type
   [ring : CommRing A]
   [algebra : Algebra (ZMod q) A]
   [nontrivial : Nontrivial A]
-  /-- Interpret a genuine signal in this model. -/
   ι : (E → ZMod q) →ₐ[ZMod q] A
-  /-- `Has x f`: signal `x` has depth at least `f`. -/
   Has : A → (Plane → ℝ) → Prop
   zero (f) : Has 0 f
   bottom (x) : Has x 0
@@ -53,8 +26,6 @@ structure Depth (q : ℕ) (E : Type) where
   mul {x y f g h} : Has x f → Has y g →
     (∀ U V, h (U + V) ≤ f U + g V) → Has (x * y) h
   pow {x f} : Has x f → ∀ j : ℕ, Has (x ^ (q ^ j)) (fun P ↦ (q : ℝ) ^ j * f (((q : ℝ) ^ j)⁻¹ • P))
-  /-- Split a genuine signal adding two PL penalties to its current depth,
-  so long as at each point at least one penalty is nonpositive. -/
   split {x f} : Has (ι x) f → ∀ g h : PL, (∀ P, min (g P) (h P) ≤ 0) →
     ∃ y, Has y (fun P ↦ f P + g P) ∧ Has (ι x - y) (fun P ↦ f P + h P)
 
@@ -105,7 +76,6 @@ theorem sum {i : Type*} {s : Finset i} {x : i → d.A}
     (h : ∀ a ∈ s, d.Has (x a) f) : d.Has (∑ a ∈ s, x a) f :=
   Finset.sum_induction x (d.Has · f) (fun _ _ ↦ Has.add_same) (d.zero f) h
 
-/-- Combine finitely many lower bounds on one signal. -/
 theorem cover_finset {i : Type*} {s : Finset i} {g : i → Plane → ℝ}
     (h : ∀ a ∈ s, d.Has x (g a))
     (hbound : ∀ P, 0 < f P → ∃ a ∈ s, f P ≤ g a P) : d.Has x f := by

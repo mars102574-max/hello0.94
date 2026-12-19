@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Adele.Ray
 public import OAI.NumberTheory.Transcendence.Arith.Place.RelativeLemmas
 
-/-!
-# Functoriality of ideles
-
-* `map` (extension): covariant, placewise.
-* `normMap` (norm): contravariant, product over places above.
-* Their functoriality, continuity, interaction with single-place
-  elements; projection formula; action on level subgroups.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -256,8 +247,6 @@ section Galois
 
 variable [Algebra K L]
 
-/-- Transport via field automorphisms. This is not a pointwise action on the
-restricted product: it also permutes the places. -/
 instance : MulDistribMulAction Gal(L/K) (Idele L) where
   smul g := map (g : L →+* L)
   one_smul _ := DFunLike.congr_fun map_id _

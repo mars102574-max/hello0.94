@@ -1,8 +1,6 @@
 import Psi094.Bezier.Kernel
 import Psi094.Interp.Sharp
 
-/-! Integer to real control values. Each row sums to D. The absolute
-row sums are less than 1.566 D, so sample errors are not excessive. -/
 namespace Psi094.Bezier
 open Finset
 set_option autoImplicit false

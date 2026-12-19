@@ -3,13 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Defs
 public import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
 
-/-!
-# Elementary price operations
-
-Basic reasoning with prices that does not need the direct sum law.
-In particular, variable reindexing and n-ary tensor products.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -123,8 +116,6 @@ lemma val_contract_le [Finite X] [Fintype Y]
     (s := Finset.univ (α := X))]
   simp
 
-/-- A general contraction principle. Pull back along a local map `f`,
-multiply pointwise by an integral pure tensor `g`, sum out `Z`. -/
 lemma val_le_of_pull_contract [Finite X] [Finite Y] [Fintype Z]
     {L : Layout S X} {M : Layout S Y} (N : Layout S Z) {T : X → K} {U : Y → K}
     (f : Y × Z → X) (g : Y × Z → K)
@@ -168,7 +159,6 @@ lemma val_pure_le_zero {L : Layout S X} {T : X → K}
   rw [← P.val_one (.subsingle S Unit)]
   exact P.val_le_of_pull_mul (L.local_const _ ()) hT hi (by simp)
 
-/-- Equality in the entry bound for simple tensors, at any maximizing entry. -/
 lemma val_pure {L : Layout S X} {T : X → K} (hT : L.Pure T)
     (x : X) (hx : ∀ y, v (T y) ≤ v (T x)) :
     P.val L T = logBot (v (T x)) := by
@@ -192,7 +182,6 @@ lemma val_delta [DecidableEq X] (L : Layout S X) (x : X) :
   · intro y; by_cases h : y = x <;> simp [h]
   · simp [logBot]
 
-/-- Price at total collapse. -/
 lemma val_atom (a : S) (T : X → K) (x : X)
     (hx : ∀ y, v (T y) ≤ v (T x)) :
     P.val (Layout.atom a X) T = logBot (v (T x)) :=
@@ -213,7 +202,6 @@ lemma real_nonneg (P : FlexPrice S (trivAV K)) (L : Layout S X) (T) :
     (P.val_nonneg L h).trans (P.val_le_real L T))
 
 end
-
 
 lemma val_tpi {I : Type} [Fintype I] {A : I → Type} [∀ i, Finite (A i)]
     (L : ∀ i, Layout S (A i)) (T) :

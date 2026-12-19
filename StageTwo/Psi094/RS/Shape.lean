@@ -2,9 +2,6 @@ module
 
 public import Psi094.RS.Weights
 
-/-! Algebraic estimates for the two pieces of the exponential remainder.
-Here E bounds the discrepancy minus its linear term and D is its modulus. -/
-
 public section
 open Complex MeasureTheory
 open scoped Real
@@ -83,4 +80,3 @@ end Narrow
 
 end
 end Zeta.RiemannSiegel
-

@@ -7,18 +7,11 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobAPI
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobExpansion
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Hecke
 
-/-!
-# Analytic continuation for the Frobenius prime weights
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes
 
 open Finset Filter Module
 open scoped Classical
 
-/-- For all `g`, the prime Dirichlet series `D_g` has a simple-pole
-meromorphic continuation to `Re s > 1/2`, with the only pole on
-`Re s ≥ 1` at 1, of residue `1/[K:ℚ]`. -/
 public theorem frobAnalytic (K : IntermediateField ℚ ℂ) [NumberField K] [IsGalois ℚ K] :
     FrobAnalytic K := by
   intro g

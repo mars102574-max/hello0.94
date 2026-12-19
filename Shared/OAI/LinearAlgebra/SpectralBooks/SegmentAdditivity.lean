@@ -3,13 +3,6 @@ import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 import Mathlib.Tactic
 
-/-! # Adding a segment to a polytope
-
-The homogeneous-flat part of the flat diagonal law glues together translated
-vertex lists along the direction of a segment. Intersecting submodularity
-controls the price of every successive translate.
--/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -70,9 +63,6 @@ private theorem price_translates_le (δ : Finset E → ℝ)
 
 variable [NormedSpace ℝ E]
 
-/-- For a translation-invariant, monotone, intersecting-submodular price which is
-subadditive for Minkowski addition and agrees with distance on pairs, adding
-a segment of displacement `v` increases the price by exactly `‖v‖`. -/
 theorem price_add_segment (δ : Finset E → ℝ)
     (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
     (htrans : ∀ (S : Finset E), S.Nonempty → ∀ v : E, δ (S + {v}) = δ S)

@@ -4,13 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Artin.Rank
 import Mathlib.LinearAlgebra.Charpoly.BaseChange
 import Mathlib.RingTheory.Flat.Basic
 
-/-! # Euler polynomials under change of coefficients
-
-Pass from a complex representation to an algebraic model over Qbar,
-and compare Euler polynomials on inertia-invariants in this model
-with their counterparts on the original representation.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -23,7 +16,6 @@ variable {k K G : Type} [Field k] [Field K] [Algebra k K]
   [CharZero k] [CharZero K]
 
 variable (k) in
-/-- Descend the character of an Artin representation to a model over the smaller field. -/
 theorem exists_character_model [CompactSpace G] [IsAlgClosed k] (B : Artin K G) :
     ∃ A : Artin k G, (A.baseChange K).character = B.character := by
   induction B using Artin.induction_on with
@@ -43,9 +35,6 @@ theorem exists_character_model [CompactSpace G] [IsAlgClosed k] (B : Artin K G) 
 variable [CompactSpace G] {A : Artin k G} {B : Artin K G}
 
 open scoped TensorProduct in
-/-- Compatibility of Euler polynomials with a model.
-
-We identify the invariant spaces by base change, intertwining the operators. -/
 theorem map_eulerWith
     (h : (A.baseChange K).character = B.character)
     (H : Subgroup G) [CompactSpace H] (g : G) (hg : g ∈ Subgroup.normalizer H) :

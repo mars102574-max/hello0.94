@@ -5,16 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Face
 
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.API
 
-/-!
-# Face applications to models
-
-Adding taps affine in fresh rows costs at least the pressure of the model
-of their linear parts: pass to the highest-degree face.
-
-Model pressures are translation invariant. For spatial translations this
-is part of the sector calculus; for intercepts it follows from homogeneity.
--/
-
 public section
 
 noncomputable section
@@ -27,8 +17,6 @@ attribute [local implicit_reducible] addRows addTaps model
 
 variable {R K L X Y I : Type} [CommRing R] [Field K] [Fintype Y] [Finite I]
   (P : Pricing R K) (t : ℝ)
-
-/-! ## Affine bound -/
 
 section
 variable [Graded.Law] [Finite L] [Finite X] (T : Bose R L X)
@@ -62,12 +50,8 @@ lemma affine_lower (z : I → Signal R L X) (w : BoseWeight K L X) :
 
 end
 
-/-! ## Model translation -/
-
 variable (r : Y → Pair) (a : I → Pair) (A : I → Y → R)
 
-/-- The total row degree equals the total tap degree on support.
-We allow an arbitrary unit of measurement. -/
 private lemma model_support (l : Unit) (d : Deg Y I)
     (hd : (model r a A).entry P 1 l d ≠ 0) (b : ℝ) :
     Finsupp.weight (fun _ => b) d.1 = Finsupp.weight (fun _ => b) d.2 := by
@@ -90,14 +74,12 @@ private lemma score_translation (s : Pair) (l : Unit) (d : Deg Y I)
 lemma model_translate [Graded.Law] (s : Pair) :
     (model (fun y => r y + s) (fun i => a i + s) A).press P t =
       (model r a A).press P t := by
-  -- First translate in space alone.
   let f (p : Pair) : Pair := ⟨p.site + s.site, p.b⟩
   let U := model (f ∘ r) (f ∘ a) A
   have hu : U.press P t = (model r a A).press P t := by
     rw [← table_pressure, ← table_pressure]
     exact (Graded.Law.press P.price).translate ((model r a A).table P t 1) s.site
   rw [← hu]
-  -- Now translate intercepts; costs agree since scores agree on support.
   apply le_antisymm
   · refine press_le_copy P t _ _ 1 1 id le_rfl (fun _ _ _ => id) (fun _ _ => rfl) ?_
     exact fun l d hd => (score_translation P t r a A s l d hd).le

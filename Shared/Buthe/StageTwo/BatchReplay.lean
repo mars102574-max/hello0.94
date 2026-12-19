@@ -4,8 +4,6 @@ import Buthe.StageTwo.EndpointCertificate
 namespace Buthe.StageTwo.HighEndpoint
 open Enclosure Set Complex ZetaWindow
 
-/-- The costly approximation and all its error terms are inputs to this Boolean
-    only through proved enclosures for this particular endpoint. -/
 structure Endpoint where
   tn : Nat
   emOrder : Nat
@@ -32,8 +30,6 @@ theorem Endpoint.sign {e : Endpoint} (h : e.HasEnclosures) (cert : e.ok = true) 
   simp only [Endpoint.ok, Bool.and_eq_true, decide_eq_true_eq] at cert
   exact sign_of_grid _ _ _ _ _ _ _ _ cert.1.1.1 (by decide) cert.1.1.2 cert.1.2 h.1 h.2.1 h.2.2 cert.2
 
-/-- One Boolean for the full group of frozen boxes. Both numeric margins, their
-    orientation and their exact Q80 coordinates are bound to each individual box. -/
 def checkRows : List Bracket → List (Endpoint × Endpoint) → Bool
   | [], [] => true
   | b :: bs, (l,r) :: rs =>

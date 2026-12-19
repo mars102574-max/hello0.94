@@ -4,20 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.TagTest
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.Saturation
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.Certificates
 
-/-!
-# Full digit circuits and digit theorem specification
-
-Similarly to the finite comparison (`Admissible`, `UnboundedGain`),
-this is quantified with an explicit constant `C` (the same symbol
-for a polynomial degree and for a constant in an estimate, for
-simplicity). Also see variations noted in the low and test definitions.
-
-This interface asks for a full circuit for any sufficiently large
-lane count (allowed to depend on everything including data which can
-vary with scale). This way we will be able to choose the same count
-simultaneously for the finite family of circuits in assembly.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -28,8 +14,6 @@ open Primes NumberField
 variable {K : Type} [Field K] [NumberField K]
 variable {sa : ScaleParams}
 
-/-- Predicate on a view `V`, low signals `lows`, and observable and
-tagged signals `o`, `z`. Corresponds to a:full. -/
 structure FullDigit (Q : DigitPrime K) (H : ColdPrice K) (J : ColdPrice (ZMod Q.q))
     (C : ℕ) {s : Scale Q.q sa} (d : Digit s) (F : Profile)
     {E : Type} [Finite E] (V : View Plane E)
@@ -47,8 +31,6 @@ structure FullDigit (Q : DigitPrime K) (H : ColdPrice K) (J : ColdPrice (ZMod Q.
     (V.withLows lows).Knows Q.q (fun e => Q.red s.N (z i e - Q.β d.j * o i e)) F
   standalone : Saturation Q J C d F (V.withLows lows) o
 
-/-- Existence of full digit circuits for each digit and profile meeting
-the aperture constraints, with uniform estimates. -/
 def HasDigitCircuits (Q : DigitPrime K) (sa : ScaleParams)
     (H : ColdPrice K) (J : ColdPrice (ZMod Q.q)) : Prop :=
   ∃ C : ℕ, ∀ᶠ s in Scale.large Q.q sa,

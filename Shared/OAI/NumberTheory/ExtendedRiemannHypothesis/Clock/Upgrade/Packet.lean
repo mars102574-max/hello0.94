@@ -10,20 +10,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Residue
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.SpectralAlgebra
 
-/-!
-# Applying job results to seed packets
-
-After bit decomposition and pad preparation, we have the inputs to all the jobs.
-We explain, for one packet and one lane, how to use job results (one job per bit).
-Scaling and summing over bits gives a packet correction with a tag-test guarantee
-that **subtracting it zeroes out** the scaled packet in a neighborhood of horizontal
-momentum 1. This uses not only job correctness, but also the bank property (a packet
-vanishes outside its output sector and within the sector agrees with a product).
-
-Job results will be obtained at some *later* state, so we allow for that already in
-this file.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Upgrade
@@ -32,8 +18,6 @@ open Birth Resonance Primes NumberField OAI.NumberTheory.Transcendence.Tensor
 
 variable {K : Type} [Field K] [NumberField K] {sa : ScaleParams}
 
-/-- Packet correction contract. Here `w` is the original packet signal (in one lane)
-and `z` the correction. -/
 structure Correct (Q : DigitPrime K) {s : Scale Q.q sa} (d : Digit s) (B : ℕ)
     {E : Type} (V : View Plane E) {ι : Type} [Finite ι]
     (lows : ι → Low Q E) (w z : E → 𝓞 K) : Prop where
@@ -44,7 +28,6 @@ structure Correct (Q : DigitPrime K) {s : Scale Q.q sa} (d : Digit s) (B : ℕ)
       (P : Momentum) (h : P.ClockHoriz) :
     A.Pass s.m (t.eval (Q.β d.j • w - z)) P
 
-/-- Inputs for a batch of jobs. -/
 structure Batch (Q : DigitPrime K) (s : Scale Q.q sa) (C n : ℕ) where
   sz : Size Q s C
   base : State
@@ -68,18 +51,14 @@ namespace Batch
 
 variable (b : Batch Q s C n)
 
-/-- Clock parameters. -/
 abbrev p : Params := b.sz.params b.valid.M_lower b.valid.M_upper
 
-/-- Starting state for all the jobs. -/
 abbrev start : State where
   E := b.base.E × b.bits.Fresh
   view := b.base.view.prod b.bits.fresh
 
-/-- Log width allowance for the scale of low letters. -/
 abbrev η : ℝ := b.p.r * Q.c
 
-/-- One job. -/
 def job (a : b.bank.W) (j : Fin n) (k : b.bits.Bit) :
     Job b.p (Q.β b.p.r) b.start.E where
   Ix := b.bank.Ix (b.bank.key a)
@@ -137,18 +116,15 @@ end
 
 variable {T : State}
 
-/-- Low signals pulled to a later stage. -/
 abbrev lows (f : Hom b.start T) (k : Bits.Idx b.bank.X n b.bits.Bit b.p) : Low Q T.E :=
   (b.bits.low k).comap f
 
-/-- Passing back to initial labels. -/
 def back (f : Hom b.start T) : T.E → b.base.E :=
   Prod.fst ∘ f
 
 lemma base_le (f : Hom b.start T) : b.base.view.comap (b.back f) ≤ T.center :=
   fun _ _ _ h => (f.map h).1.1
 
-/-- Chunk supplying the tag-one condition on a low letter. -/
 private lemma chunk (a : b.bank.W) (j : Fin n) (k : b.bits.Bit)
     (f : Hom b.start T)
     {k' : Type} [Field k'] {A : SpectralAlgebra k' s.m}
@@ -173,7 +149,6 @@ private lemma chunk (a : b.bank.W) (j : Fin n) (k : b.bits.Bit)
     Momentum.coord_smul, coord_axis, ← eq, ← EReal.coe_mul, EReal.coe_lt_coe_iff]
   exact lt_trans (by norm_num) gap
 
-/-- Peel input: pads are available after reading lows. -/
 private lemma pads (a : b.bank.W) (j : Fin n) (k : b.bits.Bit)
     (f : Hom b.start T) (i : Fin b.p.B) :
     (T.view.withLows (b.lows f)).center.Holds
@@ -185,15 +160,11 @@ private lemma pads (a : b.bank.W) (j : Fin n) (k : b.bits.Bit)
     simp only [View.center_withLows, View.comap_withLows]
     exact View.withLows_mono _ f.map)
 
-/-- Multiplier that clears the γ denominator (and applies the digit-index scaling). -/
 abbrev u (d : Digit s) : 𝓞 K := Q.quotPow d.j b.p.r b.p.d
 
-/-- Take the job results `r`, linearly combine and scale by `u`. -/
 def combine (d : Digit s) (r : b.bits.Bit → 𝓞 K) : 𝓞 K :=
   b.u d * ∑ k, b.bits.c k * r k
 
-/-- Endpoint cancellation: write scaled packet minus correction as a linear combination
-of errors, one for agreement in the seed bank and one per job. -/
 private lemma endpoint_identity
     (d : Digit s) (hd : ¬ d.low) (a : b.bank.W) (j : Fin n)
     (f : Hom b.start T) (r : T.E → b.bits.Bit → 𝓞 K) :
@@ -217,7 +188,6 @@ private lemma endpoint_identity
   rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul, rep, ← hu]
   ring
 
-/-- Packet correctness in a later state. -/
 lemma correct
     (d : Digit s) (hd : ¬ d.low) (a : b.bank.W) (j : Fin n)
     (f : Hom b.start T) (r : T.E → b.bits.Bit → 𝓞 K)
@@ -246,12 +216,12 @@ lemma correct
     have jobPass := fun k => (hr k).tag k' A t.toCoreTest ht.available
       (beta_tag_ne t _) (i k) (hi k)
     by_cases hp : (b.bank.Iw a).Endpoint P
-    · -- Inside: scaled packet and correction agree.
+    ·
       rw [b.endpoint_identity d hd]
       simp only [map_add, CoreTest.eval_smul, map_sum]
       exact ((b.valid.agree _ avail a j P hp).smul _).add
         ((A.pass_sum fun k _ => ((jobPass k).1 P hp).smul _).smul _)
-    · -- Outside: scaled packet and correction both zero.
+    ·
       rw [show b.combine d ∘ r = b.u d • ∑ k, b.bits.c k • (fun e => r e k)
           from funext fun e => by simp [combine]]
       simp only [map_sub, CoreTest.eval_smul, map_sum]

@@ -11,36 +11,14 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.PosLogEqCircleAverage
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
-/-!
-# Summability of the zeros of the Riemann `ξ`-function
-
-For every `ε > 0` the family `z ↦ (D z) ‖z‖^{-(1+ε)}` is summable, where
-`D := MeromorphicOn.divisor riemannXi ⊤` packages the zeros of `ξ` with their multiplicities;
-in particular `∑_ρ |ρ|^{-2} < ∞`, the hypothesis consumed by the canonical product
-(`zero_summability.tex`).
-
-## Main results
-
-* `logCounting_riemannXi_le` (`lem:zs_jensen`).
-* `riemannXiZeroCount` (`def:zs_count`).
-* `riemannXiZeroCount_le` (`lem:zs_count_bound`).
-* `summable_riemannXiDivisor_norm_rpow` (`lem:zs_summable_divisor`).
-* `summable_one_div_riemannZeta_zero_rpow` (`thm:zs_main` = `lem:lb_pf_summable`).
-* `summable_inv_norm_sq_riemannXiZeros` (`lem:zs_product`).
--/
 @[expose] public section
-
 
 open Complex Filter Topology MeasureTheory Set Function MeromorphicOn Metric
 open scoped ENNReal NNReal
 
-
-/-- `ξ` is meromorphic on all of `ℂ`. -/
 private theorem meromorphic_riemannXi : Meromorphic riemannXi :=
   fun z ↦ (analyticOnNhd_riemannXi z (mem_univ z)).meromorphicAt
 
-/-- Jensen bound on the integrated counting function (`lem:zs_jensen`). There is a constant
-`C_N > 0` such that for all `R ≥ 2`, `N(R) = logCounting D R ≤ C_N R log R`. -/
 theorem logCounting_riemannXi_le :
     ∃ C : ℝ, 0 < C ∧ ∀ R : ℝ, 2 ≤ R →
       Function.locallyFinsuppWithin.logCounting (MeromorphicOn.divisor riemannXi ⊤) R
@@ -65,29 +43,24 @@ theorem logCounting_riemannXi_le :
       exact mul_nonneg hCξ.le (mul_nonneg hRpos.le (Real.log_nonneg (by linarith)))
     · rw [Real.log_le_iff_le_exp (norm_pos_iff.mpr hzero), ← hx]
       exact hξ x (by rw [hx]; exact hR)
-  -- `log 2 ≤ ½ R log R` since `log 2 ≤ log R` and `(R - 2) log R ≥ 0`
   have hl2R : Real.log 2 ≤ 1 / 2 * (R * Real.log R) := by
     linarith [Real.log_le_log (show (0 : ℝ) < 2 by norm_num) hR,
       mul_nonneg (show (0 : ℝ) ≤ R - 2 by linarith)
         (Real.log_nonneg (show (1 : ℝ) ≤ R by linarith))]
   linarith
 
-/-- The divisor of `ξ` is non-negative. -/
 theorem divisor_riemannXi_nonneg : 0 ≤ MeromorphicOn.divisor riemannXi (⊤ : Set ℂ) :=
   analyticOnNhd_riemannXi.divisor_nonneg
 
-/-- The multiplicity of `ξ` at `z`, cast to `ℝ`, is non-negative. -/
 theorem divisor_riemannXi_cast_nonneg (z : ℂ) :
     (0 : ℝ) ≤ ((MeromorphicOn.divisor riemannXi ⊤ z : ℤ) : ℝ) := by
   exact_mod_cast divisor_riemannXi_nonneg z
 
-/-- `Int.toNat` loses nothing on the (non-negative) divisor of `ξ`. -/
 theorem divisor_riemannXi_toNat_cast (z : ℂ) :
     (((MeromorphicOn.divisor riemannXi ⊤ z).toNat : ℕ) : ℝ)
       = ((MeromorphicOn.divisor riemannXi ⊤ z : ℤ) : ℝ) := by
   exact_mod_cast Int.toNat_of_nonneg (divisor_riemannXi_nonneg z)
 
-/-- The divisor of `ξ` vanishes at `0`. -/
 theorem divisor_riemannXi_apply_zero : MeromorphicOn.divisor riemannXi (⊤ : Set ℂ) 0 = 0 := by
   have hanalytic : AnalyticAt ℂ riemannXi 0 := analyticOnNhd_riemannXi 0 (mem_univ 0)
   change MeromorphicOn.divisor riemannXi univ 0 = 0
@@ -96,20 +69,15 @@ theorem divisor_riemannXi_apply_zero : MeromorphicOn.divisor riemannXi (⊤ : Se
     analyticOrderAt_eq_zero.mpr (Or.inr (by rw [riemannXi_zero]; norm_num))]
   rfl
 
-/-- Zero-counting function (`def:zs_count`): the number of zeros of `ξ` in `|z| ≤ R`, counted
-with multiplicity, as the finsum of the restricted divisor. -/
 noncomputable def riemannXiZeroCount (R : ℝ) : ℝ :=
   ∑ᶠ z, ((MeromorphicOn.divisor riemannXi (Metric.closedBall 0 R) z : ℤ) : ℝ)
 
-/-- On the ball, the restricted divisor agrees value-wise with the global divisor of `ξ`. -/
 theorem divisor_riemannXi_closedBall_eq (R : ℝ) {z : ℂ} (hz : z ∈ closedBall (0 : ℂ) R) :
     MeromorphicOn.divisor riemannXi (closedBall 0 R) z = MeromorphicOn.divisor riemannXi ⊤ z := by
   rw [MeromorphicOn.divisor_apply (fun w _ ↦ meromorphic_riemannXi w) hz]
   change _ = MeromorphicOn.divisor riemannXi univ z
   rw [MeromorphicOn.divisor_apply (fun w _ ↦ meromorphic_riemannXi w) (mem_univ z)]
 
-/-- The `ℝ≥0∞`-valued sum of the multiplicities over the
-closed ball equals `ENNReal.ofReal (n(R))`. -/
 theorem tsum_toNat_divisor_closedBall (R : ℝ) :
     ∑' z : closedBall (0 : ℂ) R, ((MeromorphicOn.divisor riemannXi ⊤ (z : ℂ)).toNat : ℝ≥0∞)
       = ENNReal.ofReal (riemannXiZeroCount R) := by
@@ -131,8 +99,6 @@ theorem tsum_toNat_divisor_closedBall (R : ℝ) :
       Function.locallyFinsuppWithin.apply_eq_zero_of_notMem _ hw]
     simp
 
-/-- Pointwise counting bound (`lem:zs_count_bound`). There is a constant `C_n > 0` with
-`n(R) ≤ C_n R log R` for all `R ≥ 2`. -/
 theorem riemannXiZeroCount_le :
     ∃ C : ℝ, 0 < C ∧ ∀ R : ℝ, 2 ≤ R → riemannXiZeroCount R ≤ C * (R * Real.log R) := by
   obtain ⟨CN, hCN, hN⟩ := logCounting_riemannXi_le
@@ -140,8 +106,6 @@ theorem riemannXiZeroCount_le :
   refine ⟨4 * CN / Real.log 2, by positivity, fun R hR ↦ ?_⟩
   have hRpos : (0 : ℝ) < R := by linarith
   have h2Rabs : |2 * R| = 2 * R := abs_of_pos (by linarith)
-  -- every term of the `logCounting` finsum at radius `2R` is non-negative (at `z = 0` the
-  -- `log (2R‖z‖⁻¹)` factor itself vanishes, off `closedBall 0 (2R)` the divisor factor does)
   have hRHSnn : ∀ z : ℂ, 0 ≤ ((Function.locallyFinsuppWithin.toClosedBall (2 * R)
       (MeromorphicOn.divisor riemannXi ⊤)) z : ℝ) * Real.log (2 * R * ‖z‖⁻¹) := fun z ↦ by
     by_cases hz2R : z ∈ closedBall (0 : ℂ) (2 * R)
@@ -154,11 +118,8 @@ theorem riemannXiZeroCount_le :
           (Real.log_nonneg (by rw [le_mul_inv_iff₀ hzpos]; linarith))
     · rw [Function.locallyFinsuppWithin.apply_eq_zero_of_notMem _ (by rw [h2Rabs]; exact hz2R)]
       simp
-  -- Step 1: `log 2 * n(R) ≤ logCounting D (2R)`.
   have hkey : Real.log 2 * riemannXiZeroCount R ≤
       Function.locallyFinsuppWithin.logCounting (MeromorphicOn.divisor riemannXi ⊤) (2 * R) := by
-    -- expand `logCounting` to its defining finsum; this reaches through the bundled-hom
-    -- construction (`AddMonoidHom.coe_mk`/`ZeroHom.coe_mk`) as mathlib exposes no API lemma for it
     rw [show Function.locallyFinsuppWithin.logCounting (MeromorphicOn.divisor riemannXi ⊤) (2 * R)
           = ∑ᶠ z, ((Function.locallyFinsuppWithin.toClosedBall (2 * R)
               (MeromorphicOn.divisor riemannXi ⊤)) z : ℝ) * Real.log (2 * R * ‖z‖⁻¹)
@@ -179,7 +140,7 @@ theorem riemannXiZeroCount_le :
     · intro z
       dsimp only
       by_cases hzR : z ∈ closedBall (0 : ℂ) R
-      · -- on the ball: restricted divisor = `D z`, and `log(2R/‖z‖) ≥ log 2`
+      ·
         rw [divisor_riemannXi_closedBall_eq R hzR]
         rcases eq_or_ne z 0 with rfl | hz0
         · rw [divisor_riemannXi_apply_zero]; simp
@@ -190,10 +151,9 @@ theorem riemannXiZeroCount_le :
           have hloglow : Real.log 2 ≤ Real.log (2 * R * ‖z‖⁻¹) :=
             Real.log_le_log (by norm_num) (by rw [le_mul_inv_iff₀ hzpos]; linarith)
           linarith [mul_le_mul_of_nonneg_left hloglow (divisor_riemannXi_cast_nonneg z)]
-      · -- off the ball: restricted divisor is `0`, and the `2R`-term is non-negative
+      ·
         rw [Function.locallyFinsuppWithin.apply_eq_zero_of_notMem _ hzR, Int.cast_zero, mul_zero]
         exact hRHSnn z
-  -- Step 2: combine with the Jensen bound at radius `2R`.
   have hlog2R : Real.log (2 * R) ≤ 2 * Real.log R := by
     rw [Real.log_mul (by norm_num) (ne_of_gt hRpos)]
     linarith [Real.log_le_log (show (0 : ℝ) < 2 by norm_num) hR]
@@ -203,7 +163,6 @@ theorem riemannXiZeroCount_le :
   rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
   linarith [hkey.trans ((hN (2 * R) (by linarith)).trans hstep)]
 
-/-- Every real `> 1` sits in a dyadic shell `[2^k, 2^{k+1})` for some `k : ℕ`. -/
 private theorem exists_dyadic_shell {x : ℝ} (hx : 1 < x) :
     ∃ k : ℕ, (2 : ℝ) ^ k ≤ x ∧ x < 2 ^ (k + 1) := by
   obtain ⟨n, hn1, hn2⟩ :=
@@ -218,14 +177,11 @@ private theorem exists_dyadic_shell {x : ℝ} (hx : 1 < x) :
     by rw [← zpow_natCast (2 : ℝ) (n.toNat + 1), Nat.cast_add, Nat.cast_one,
         Int.toNat_of_nonneg hn0]; exact hn2⟩
 
-/-- Divisor-weighted summability (`lem:zs_summable_divisor`). For every real `p > 1` the family
-`z ↦ (D z) ‖z‖^{-p}` is summable. -/
 theorem summable_riemannXiDivisor_norm_rpow {p : ℝ} (hp : 1 < p) :
     Summable (fun z : ℂ ↦ ((MeromorphicOn.divisor riemannXi ⊤ z : ℤ) : ℝ) * ‖z‖ ^ (-p)) := by
   obtain ⟨Cn, hCn, hn⟩ := riemannXiZeroCount_le
   set g : ℂ → ℝ := fun z ↦ ((MeromorphicOn.divisor riemannXi ⊤ z : ℤ) : ℝ) * ‖z‖ ^ (-p) with hg
   have hgnn : ∀ z, 0 ≤ g z := fun z ↦ mul_nonneg (divisor_riemannXi_cast_nonneg z) (by positivity)
-  -- reduce to finiteness of the `ℝ≥0∞`-valued sum
   rw [show g = fun z ↦ ((Real.toNNReal (g z) : ℝ≥0) : ℝ) from
       funext fun z ↦ (Real.coe_toNNReal _ (hgnn z)).symm,
     ← ENNReal.tsum_coe_ne_top_iff_summable_coe]
@@ -237,13 +193,11 @@ theorem summable_riemannXiDivisor_norm_rpow {p : ℝ} (hp : 1 < p) :
   have hr0 : 0 < r := by rw [hreq]; positivity
   have hr1 : r < 1 := by
     rw [hreq]; exact Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by linarith)
-  -- dyadic shells and the inner disc
   set A : ℕ → Set ℂ := fun k ↦ {z | (2 : ℝ) ^ k ≤ ‖z‖ ∧ ‖z‖ < (2 : ℝ) ^ (k + 1)}
   have hcover : (univ : Set ℂ) ⊆ closedBall (0 : ℂ) 1 ∪ ⋃ k : ℕ, A k := fun z _ ↦ by
     by_cases h1 : ‖z‖ ≤ 1
     · exact Or.inl (by simpa [Metric.mem_closedBall, dist_eq_norm] using h1)
     · exact Or.inr (mem_iUnion.mpr (exists_dyadic_shell (not_le.mp h1)))
-  -- per-shell summand bound `B`, summable since `r < 1`
   set B : ℕ → ℝ := fun k ↦ 2 * Cn * Real.log 2 * (((k : ℝ) + 1) * r ^ k) with hB
   have hBnn : ∀ k, 0 ≤ B k := fun k ↦ by rw [hB]; positivity
   have hBsum : Summable B := by
@@ -252,8 +206,6 @@ theorem summable_riemannXiDivisor_norm_rpow {p : ℝ} (hp : 1 < p) :
     rw [hB]
     exact (((h1.add (summable_geometric_of_lt_one hr0.le hr1)).congr
       fun k ↦ by rw [pow_one]; ring).mul_left _)
-  -- each shell sum is dominated by `ofReal (B k)`: `‖z‖^{-p} ≤ s^k` there, and the shell holds at
-  -- most `n(2^{k+1}) ≤ Cn 2^{k+1} (k+1) log 2` zeros
   have hshell : ∀ k : ℕ, ∑' z : A k, ENNReal.ofReal (g z) ≤ ENNReal.ofReal (B k) := fun k ↦ by
     have h2k1 : (2 : ℝ) ≤ 2 ^ (k + 1) := by
       simpa using pow_le_pow_right₀ one_le_two (Nat.le_add_left 1 k)
@@ -290,7 +242,6 @@ theorem summable_riemannXiDivisor_norm_rpow {p : ℝ} (hp : 1 < p) :
           congr 1
           rw [Real.log_pow, pow_succ, hr, mul_pow]
           push_cast; ring
-  -- the inner disc carries only finitely many zeros
   have hinner : (∑' z : closedBall (0 : ℂ) 1, ENNReal.ofReal (g z)) ≠ ∞ := by
     refine (summable_of_hasFiniteSupport (Set.Finite.subset
       (((MeromorphicOn.divisor riemannXi (closedBall 0 1)).finiteSupport
@@ -300,7 +251,6 @@ theorem summable_riemannXiDivisor_norm_rpow {p : ℝ} (hp : 1 < p) :
     exact fun h0 ↦ hz (by simp only [hg]; rw [h0]; simp)
   have hBtop : (∑' k : ℕ, ENNReal.ofReal (B k)) ≠ ∞ := by
     rw [← ENNReal.ofReal_tsum_of_nonneg hBnn hBsum]; exact ENNReal.ofReal_ne_top
-  -- assemble: `ℂ = closedBall 0 1 ∪ ⋃ₖ Aₖ`
   refine ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr ⟨hinner, hBtop⟩) ?_
   calc ∑' z : ℂ, ENNReal.ofReal (g z)
       = ∑' z : (univ : Set ℂ), ENNReal.ofReal (g z) := (tsum_univ _).symm
@@ -314,15 +264,10 @@ theorem summable_riemannXiDivisor_norm_rpow {p : ℝ} (hp : 1 < p) :
         exact (ENNReal.tsum_iUnion_le_tsum (fun w ↦ ENNReal.ofReal (g w)) A).trans
           (ENNReal.tsum_le_tsum hshell)
 
-/-- Summability of the zeros of `ξ` (`thm:zs_main` = `lem:lb_pf_summable`). For every `ε > 0`
-the family `z ↦ (D z) ‖z‖^{-(1+ε)}` is summable; in particular `∑_ρ |ρ|^{-2} < ∞`. -/
 theorem summable_one_div_riemannZeta_zero_rpow {ε : ℝ} (hε : 0 < ε) :
     Summable (fun z : ℂ ↦ ((MeromorphicOn.divisor riemannXi ⊤ z : ℤ) : ℝ) * ‖z‖ ^ (-(1 + ε))) :=
   summable_riemannXiDivisor_norm_rpow (by linarith)
 
-/-- The summability hypothesis of the canonical product (`lem:zs_product`). For the multiplicity
-enumeration `ι := (z : supp D) × Fin (D z).toNat`, `ρ(z,j) := z`, the family `i ↦ ‖ρ(i)⁻¹‖²`
-is summable. -/
 theorem summable_inv_norm_sq_riemannXiZeros :
     Summable (fun i : (z : (MeromorphicOn.divisor riemannXi ⊤).support) ×
         Fin (MeromorphicOn.divisor riemannXi ⊤ (z : ℂ)).toNat ↦ ‖((i.1 : ℂ))⁻¹‖ ^ 2) := by
@@ -335,4 +280,3 @@ theorem summable_inv_norm_sq_riemannXiZeros :
     nsmul_eq_mul, divisor_riemannXi_toNat_cast]
   rw [norm_inv, inv_pow, ← Real.rpow_natCast ‖z.1‖ 2, ← Real.rpow_neg (norm_nonneg _)]
   norm_num
-

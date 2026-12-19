@@ -3,28 +3,11 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Defs
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Box
 
-/-!
-# Arithmetic data for the catalyst
-
-Chapter 11 (extraction in characteristic zero). Tables of boxes, budgets
-and shared scalars, keeping exactly the properties needed for interpolation.
-We use boxes cut out by log width (`WidthLE`) rather than basis coordinates.
-For small relative enlargement, pigeonhole among many successive boxes;
-a crude log-cardinality estimate suffices.
--/
-
 open Filter Real
 
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction
 
-/-- * `B`: amplifier copy count;
-* `W`: allowed output values;
-* `C`: shared interpolation scalars (enough points for all `B` copies);
-* `Z`: catalyst box;
-* `Z'`: enlarged box for the affine combinations.
-
-`C` and `W` are also finite subsets in the same ring to simplify notation. -/
 public structure Box (R : Type*) [CommRing R] where
   B : ℕ
   W : Finset R
@@ -49,7 +32,6 @@ instance : Nonempty b.C := b.nonempty_C.to_subtype
 instance : Nonempty b.W := b.nonempty_W.to_subtype
 instance : Nonempty b.Z := b.nonempty_Z.to_subtype
 
-/-- A catalyst plus the output times the shared scalar, in the enlarged alphabet. -/
 @[expose] def line (z : b.Z) (c : b.C) (w : b.W) : b.Z' := ⟨_, b.affine z c w⟩
 instance : Nonempty b.Z' := by
   obtain ⟨z⟩ := (inferInstance : Nonempty b.Z)
@@ -72,10 +54,6 @@ private lemma small_growth {n : ℕ} (f : ℕ → ℝ) (hn : 0 < n)
 
 variable {R : Type*} [CommRing R] [CharZero R]
 
-/-- Small-loss catalyst boxes for a width window of size `O(m)`.
-
-Only a crude log-cardinality bound is used. All resulting catalyst values in `Z`
-have log width `O(m)` as well; this lets us separate them by reduction. -/
 private theorem exists_box_aux
     (hgrowth : ∃ D : ℝ, 0 ≤ D ∧ ∀ h : ℝ, 0 ≤ h → ∃ S : Finset R,
       (∀ x, x ∈ S ↔ WidthLE x h) ∧ log S.card ≤ D * (h + 2))
@@ -85,7 +63,6 @@ private theorem exists_box_aux
       log b.C.card ≤ b.B * ε ∧ log b.Z'.card ≤ log b.Z.card + ε := by
   classical
   obtain ⟨D, hD, hD'⟩ := hgrowth
-  -- Constant A for the scalar range, K for all catalyst widths.
   let A := D * (H + 2) + 2
   have hA : 0 ≤ A := by dsimp [A]; positivity
   let K := H + A + 2
@@ -108,7 +85,6 @@ private theorem exists_box_aux
     push_cast
     nlinarith [add_one_le_exp (m : ℝ)]
 
-  -- Output box and scalar range.
   obtain ⟨W, hW, hg⟩ := hD' (H * m) (by positivity)
   have hn : W.Nonempty := ⟨0, (hW 0).mpr WidthLE.zero⟩
   let C : Finset R := (Finset.Ioc 0 ((B + 1) * W.card)).image Nat.cast
@@ -123,7 +99,6 @@ private theorem exists_box_aux
     dsimp [A]
     nlinarith
 
-  -- A chain of boxes absorbing successively more translates.
   let s (i : ℕ) := H * m + A * m + log (i + 1)
   choose Z hZ hgZ using fun i => hD' (s i) (by
     dsimp [s]
@@ -162,15 +137,6 @@ private theorem exists_box_aux
 
 open NumberField
 
-/-- For all large `m` there are boxes
-
-* serving the **whole** output width window,
-* with catalyst injective after reduction to the auxiliary prime field,
-* with log cost of the shared interpolation index at most `ε` per copy,
-* with the needed enlargement costing at most `ε` in log volume.
-
-In particular there is no dependence of the threshold on labels,
-number of lanes, prime or sensors. -/
 public theorem exists_box (K : Type*) [Field K] [NumberField K]
     (H : ℝ) (hH : 0 ≤ H) (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ m : ℕ in atTop, ∃ b : Box (𝓞 K),

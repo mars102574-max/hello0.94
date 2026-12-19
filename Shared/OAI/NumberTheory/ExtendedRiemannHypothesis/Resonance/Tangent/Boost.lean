@@ -5,17 +5,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Support
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Tactic
 import Mathlib.FieldTheory.Finite.Basic
 
-/-!
-# Frobenius and the boost
-
-The exponent in the power computation is a power of q, so *before*
-passing to the quotient we have an exact identity: the power of a
-representative plus that of the remainder recovers the genuine
-signal. (No Frobenius fixed-point property on general
-formal vectors is needed.) We check depth after this rewrite on the
-contact set of the tangent, then take the finite maximum.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -53,7 +42,6 @@ private theorem high_lower (l : Tangent p p.psi) (t : Context s D)
 
 variable [Fact q.Prime]
 
-/-- Frobenius fixes genuine vectors. -/
 theorem pow_fix (p : Params q) (D : Depth q E) (u : Sig n E (ZMod q)) :
     (lift D u) ^ p.k = lift D u := by
   obtain ⟨j, hj⟩ := p.k_pow
@@ -72,7 +60,6 @@ private theorem rem_pow :
     exact sub_pow_char_pow ..
   rw [rem, hh, pow_fix]
 
-/-- Boost for one tangent, on its contact set. -/
 theorem Context.local_boost (t : Context s D) (l : Tangent p p.psi) (ho : Pulse s o) :
     Deep p (lift D (o - s.b)) (l.contact.indicator (goal p)) := by
   obtain ⟨ro, u, a, sp, ru, hc⟩ := t.power l ho

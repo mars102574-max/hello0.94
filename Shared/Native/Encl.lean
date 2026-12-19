@@ -9,22 +9,6 @@ public import Native.Eval.Encl
 public import Enclosure.Arith
 public import Enclosure.Images
 
-/-!
-# Native enclosures: fields and arithmetic
-
-`Encl` packages the five fields of an `Enclosure.Real.IsNear` enclosure (`x ∈ ±cn/cd ± rn/rd`) as
-data, so that enclosures can be *computed* by ordinary functions and evaluated natively. Each
-operation computes candidate output fields, checks exactly the `Bool` side conditions of the
-`Enclosure` lemma it mirrors, and returns `none` if any fails; its soundness theorem then applies
-that lemma. Nothing here chooses numbers that need proofs: every choice is re-checked.
-
-* `Encl.Encloses e x`: `e` encloses `x`;
-* `negate`, `add`, `sub`, `mul`: exact field arithmetic (`Real.IsNear.add`/`mul`);
-* `recentre e Q`: round the centre down to the grid `1/Q` and inflate the radius, keeping field
-  sizes bounded (`Real.IsNear.recentre'`);
-* `inv e Q`, `sqrt e Q`: reciprocal and square root, with endpoints on the grid `1/Q`
-  (`Real.IsNear.inv_image`/`sqrt_image`).
--/
 @[expose] public section
 
 namespace Native
@@ -33,13 +17,10 @@ open Enclosure
 
 namespace Encl
 
-/-- `e` encloses `x`: `|x − ±cn/cd| ≤ rn/rd`. -/
 def Encloses (e : Encl) (x : ℝ) : Prop := Real.IsNear x e.neg e.cn e.cd e.rn e.rd
 
 theorem const_encloses (neg : Bool) (cn cd : ℕ) : (const neg cn cd).Encloses (sfrac neg cn cd) :=
   Real.IsNear.const neg cn cd
-
-/-! ### Negation, addition, subtraction -/
 
 theorem negate_encloses {e : Encl} {x : ℝ} (h : e.Encloses x) : e.negate.Encloses (-x) :=
   Real.IsNear.neg h
@@ -60,8 +41,6 @@ theorem sub_encloses {ex ey e : Encl} {x y : ℝ} (hx : ex.Encloses x) (hy : ey.
   rw [sub_eq_add_neg]
   exact add_encloses hx (negate_encloses hy) h
 
-/-! ### Multiplication -/
-
 theorem mul_encloses {ex ey e : Encl} {x y : ℝ} (hx : ex.Encloses x) (hy : ey.Encloses y)
     (h : mul ex ey = some e) : e.Encloses (x * y) := by
   simp only [mul] at h
@@ -73,8 +52,6 @@ theorem mul_encloses {ex ey e : Encl} {x y : ℝ} (hx : ex.Encloses x) (hy : ey.
     exact Real.IsNear.mul hx hy hcdx hcdy hrdx hrdy
   · cases h
 
-/-! ### Recentring onto a grid -/
-
 theorem recentre_encloses {e e' : Encl} {Q : ℕ} {x : ℝ} (hx : e.Encloses x)
     (h : recentre e Q = some e') : e'.Encloses x := by
   simp only [recentre] at h
@@ -83,8 +60,6 @@ theorem recentre_encloses {e e' : Encl} {Q : ℕ} {x : ℝ} (hx : e.Encloses x)
     cases h
     exact Real.IsNear.recentre' hx hc
   · cases h
-
-/-! ### Reciprocal and square root -/
 
 theorem invPos_encloses {e e' : Encl} {Q : ℕ} {x : ℝ} (hx : e.Encloses x)
     (h : invPos e Q = some e') : e'.Encloses x⁻¹ := by
@@ -120,11 +95,6 @@ theorem sqrt_encloses {e e' : Encl} {Q : ℕ} {x : ℝ} (hx : e.Encloses x)
     cases h
     exact Real.IsNear.sqrt_image hx hcd hrd hQ hge hlo hhi
   · cases h
-
-/-! ### Arithmetic recentred onto a grid
-
-The working forms: each operation followed by `recentre` onto the grid `1/Q`, so that repeated
-arithmetic keeps its fields bounded. -/
 
 theorem addR_encloses {ex ey e : Encl} {Q : ℕ} {x y : ℝ} (hx : ex.Encloses x)
     (hy : ey.Encloses y) (h : addR ex ey Q = some e) : e.Encloses (x + y) := by

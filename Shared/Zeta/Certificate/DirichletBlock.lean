@@ -8,7 +8,6 @@ namespace BSN
 
 open Complex Enclosure Native
 
-/-- A block starts at an actual integer index, independently of all earlier phases. -/
 noncomputable def dirichletBlockValue (s : ℂ) (start length : ℕ) : ℂ :=
   ∑ n ∈ Finset.Ico start (start + length), (n : ℂ) ^ (-s)
 

@@ -2,8 +2,6 @@ import Direct300.Kernel.Limits
 import Lean.Elab.Command
 import Direct300.Pages
 
-/-! Elaboration proposes integer endpoints. Each pair and its orientation is
-checked from the defining functions by kernel reduction. -/
 namespace Direct300.Kernel
 
 structure Row where
@@ -63,7 +61,6 @@ def emitJoin (name l r : Name) : CommandElabM Unit := do
   elabCommand (← `(def $tree : Direct300.Pages (Direct300.Kernel.Pack.rows $id) :=
     Direct300.Pages.join $ls $rs))
 
-/-- A standalone interval uses the same fixed Q80 search as a full slice. -/
 elab "direct300_window " id:ident a:num b:num : command => do
   let x := a.getNat
   let y := b.getNat

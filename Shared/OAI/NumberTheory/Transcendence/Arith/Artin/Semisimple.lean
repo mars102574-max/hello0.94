@@ -5,17 +5,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Artin.Hom
 public import OAI.NumberTheory.Transcendence.Arith.Artin.BaseChange
 public import Mathlib.RepresentationTheory.Maschke
 
-/-!
-# Semisimplicity of Artin representations
-
-Over compact groups in characteristic zero. We work with
-subrepresentations, complements, and resulting splittings.
-We also give some useful proof principles: finding a
-constituent, peeling off a summand, and induction on
-representations.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -49,7 +38,6 @@ theorem incl_injective : Function.Injective (A.incl W) := Subtype.val_injective
 
 end Subrep
 
-/-- A nonzero representation has a simple subrepresentation. -/
 theorem exists_irred (h : 0 < A.dim) :
     ∃ B : Artin k G, B.Irred ∧ ∃ f : B.Hom A, Function.Injective f := by
   induction A using (measure dim).wf.induction with
@@ -65,7 +53,6 @@ theorem exists_irred (h : 0 < A.dim) :
 
 variable [CompactSpace G] [CharZero k]
 
-/-- Semisimplicity via Maschke on a finite quotient. -/
 theorem semisimple : IsSemisimpleRepresentation A.ρ := by
   let N := A.kernel.toSubgroup
   let B := A.quotient N le_rfl
@@ -81,11 +68,9 @@ theorem exists_complement (W : Subrepresentation A.ρ) :
   exact ⟨W', disjoint_iff.mpr (congrArg Subrepresentation.toSubmodule h.inf_eq_bot),
     codisjoint_iff.mpr (congrArg Subrepresentation.toSubmodule h.sup_eq_top)⟩
 
-
 section
 variable {A B}
 
-/-- A surjective equivariant map splits. -/
 theorem exists_section (f : A.Hom B) (hf : Function.Surjective f) :
     ∃ g : B.Hom A, Function.RightInverse g f := by
   have := (isSemisimpleRepresentation_iff_isSemisimpleModule_asModule _).mp A.semisimple
@@ -119,7 +104,6 @@ theorem exists_retraction (f : A.Hom B) (hf : Function.Injective f) :
   change (e.symm (f x)).1 = x
   rw [← he, e.symm_apply_apply]
 
-
 theorem Irred.split (h : A.Irred) (hp : 0 < A.pair B) :
     ∃ C, Nonempty ((A.prod C).Iso B) := by
   obtain ⟨f,hf⟩ := h.pair_pos_iff.mp hp
@@ -134,7 +118,6 @@ theorem split_irred (h : 0 < A.dim) :
   obtain ⟨C,e,-⟩ := split_injection f hf
   exact ⟨B,C,hB,⟨e⟩⟩
 
-/-- Peel off irreducible summands. -/
 @[elab_as_elim] theorem peel {motive : Artin k G → Prop} (A : Artin k G)
     (zero : ∀ A : Artin k G, A.dim = 0 → motive A)
     (step : ∀ (A B C : Artin k G), B.Irred → (B.prod C).Iso A →
@@ -150,9 +133,6 @@ theorem split_irred (h : 0 < A.dim) :
       rw [← dim_iso _ _ e, dim_prod]
       exact Nat.lt_add_of_pos_left hB.dim_pos
 
-
-/-- A property stable under isomorphism and direct sum, true
-for zero and for irreducibles, is true for all. -/
 @[elab_as_elim] theorem induction_on {motive : Artin k G → Prop} (A : Artin k G)
     (zero : motive (null k G))
     (irred : ∀ A : Artin k G, A.Irred → motive A)
@@ -166,8 +146,6 @@ for zero and for irreducibles, is true for all. -/
   | step A B C hB e h =>
     exact iso _ _ e (prod _ _ (irred B hB) h)
 
-
-/-- If there are only scalar endomorphisms the representation is irreducible. -/
 theorem irred_of_pair_self (h : A.pair A = 1) : A.Irred := by
   have hd : 0 < A.dim := A.pair_self_pos_iff.mp (by omega)
   refine A.irred_iff.mpr ⟨hd, fun W => ?_⟩
@@ -189,7 +167,6 @@ theorem irred_of_pair_self (h : A.pair A = 1) : A.Irred := by
 theorem irred_iff_pair_self [IsAlgClosed k] : A.Irred ↔ A.pair A = 1 :=
   ⟨fun h => h.pair_self, A.irred_of_pair_self⟩
 
-
 omit [CompactSpace G] [CharZero k] in
 variable {A B} in
 theorem Irred.of_iso (h : A.Irred) (e : A.Iso B) : B.Irred := by
@@ -210,8 +187,6 @@ theorem Irred.of_iso (h : A.Irred) (e : A.Iso B) : B.Irred := by
   exact Submodule.eq_top_of_finrank_eq <|
     dim_iso _ _ ((f.ofBijective ⟨hi,h.surjective f hf⟩).trans e)
 
-
-/-- Two linear maps agreeing on the image of every constituent are equal. -/
 theorem ext_irred {V : Type} [AddCommGroup V] [Module k V] (f g : A.V →ₗ[k] V)
     (h : ∀ B : Artin k G, B.Irred → ∀ i : B.Hom A, ∀ x, f (i x) = g (i x)) :
     f = g := by
@@ -228,7 +203,6 @@ theorem ext_irred {V : Type} [AddCommGroup V] [Module k V] (f g : A.V →ₗ[k] 
     obtain ⟨⟨x,y⟩,rfl⟩ := EquivLike.surjective e v
     rw [← B.inl_add_inr C, map_add, map_add, map_add]
     exact congrArg₂ _ (h B hB i x) (DFunLike.congr_fun q y)
-
 
 end Artin
 

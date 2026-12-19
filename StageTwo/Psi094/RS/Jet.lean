@@ -1,9 +1,5 @@
 import Psi094.RS.Sinc
 
-/-! The coordinate z lies in [-1,1]. Write r = π/2,
-u = r z and w = u(2-z)/4. The equation used for the correction
-and its derivatives is D(z) f(z) = A(z), where D = sinc u and
-A = ((2-z)/4) sinc w. All derivatives here are with respect to z. -/
 namespace Psi094.RS
 open Real
 noncomputable section

@@ -2,20 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Price.Basic
 
-/-!
-# Taking roots of price upper bounds
-
-If a block (tensor power) is a sum of terms with price bounds, the
-`ShortSupply` witnesses for those terms combine over repetitions of the
-block. In the log-cardinality rate we need only pay an additional
-`bits`(index set) per block. In particular we have a price upper bound
-if blocks give arbitrarily good rates with o(block length) additional
-bits.
-
-The bookkeeping uses `Rate`: supplies along affine lines with arbitrary
-fixed overhead in cost and log-cardinality.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -94,7 +80,6 @@ theorem Rate.mono (h : Rate L T p r) (hp : p ≤ q) (hr : r ≤ d) :
   obtain ⟨c,h⟩ := h
   exact ⟨c, fun n => (h n).mono (by gcongr) (by gcongr)⟩
 
-/-- Supply along any slope pair on a finite initial segment. -/
 theorem shortSupply_initial [Finite X] (L : Layout S X) (T : X → ℂ)
     (p r : ℝ) (n : ℕ) :
     ∃ c : ℝ, 0 ≤ c ∧ ∀ i < n,
@@ -152,7 +137,6 @@ theorem TP.of_tpow [Finite X] {m : ℕ} (hm : 0 < m)
   refine TP.of_rate (fun ε hε => Rate.of_tpow hm ?_)
   exact (h.rate (ε * m) (by positivity)).mono (le_of_eq (by ring)) le_rfl
 
-/-- Pool equal letters of a word together for supply estimates. -/
 theorem ShortSupply.word [Finite X] [Fintype I]
     {Tp : I → X → ℂ} {p r c : I → ℝ}
     (h : ∀ i (n : ℕ),
@@ -195,7 +179,6 @@ theorem Rate.sum [Finite X] [Fintype I] {T : I → X → ℂ}
   exact (hz.mono le_rfl (le_of_eq (by ring))).congr
     (fun x => (Fintype.prod_sum (fun j i => T i (x j))).symm)
 
-/-- An upper bound from arbitrarily good growing blocks. -/
 theorem tp_of_blocks [Finite X]
     (h : ∀ ε : ℝ, 0 < ε →
       ∃ (n : ℕ) (I : Type) (_ : Fintype I) (U : I → (Fin n → X) → ℂ),

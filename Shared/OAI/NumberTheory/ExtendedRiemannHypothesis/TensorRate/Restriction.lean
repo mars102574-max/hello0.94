@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Wiring
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
-/-!
-# Restrictions by wiring
-
-Compare WireGeometry.Crossing, TensorPrice.relay,
-OAI/LinearAlgebra/SpectralBooks/RawPriceTransport. Here we prove
-also the explicit statements about the local maps equating labels,
-and producing diagonals this way from a tree (even allowing non-trees).
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate

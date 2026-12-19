@@ -229,8 +229,6 @@ private theorem sieveDirectSteps_spec {tcNum tShift R beta96 K du96 maxGap96 inv
         (fun m hm1 hmLt => by dsimp only [stNext] at hmLt; rw [nat_add_eq] at hmLt; exact hcov' m hm1 hmLt)
         hcur'' hpb' h
 
-/-- Soundness of monolithic `sieveDirectFull`: produces the exact bin partition + `pbOut.Good`
-    invariant required by `OSBridge.checkOSWindowFromPB_sound`! -/
 theorem sieveDirectFull_spec {tcNum tShift R beta96 K du96 maxGap96 invHalfDu48 ν halfDu96 : Nat}
     {tcR halfDuR : ℝ} {step2Neg : CN48} {pbOut : PackBundle40}
     (hR : R ≤ 8) (hK1 : 1 ≤ K) (hKLe : K ≤ 65536) (hν1 : 1 ≤ ν) (hνLe : ν ≤ 80000)

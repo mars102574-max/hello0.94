@@ -12,8 +12,6 @@ import Psi094.EM.Combine
 import Psi094.Midpoint.Total
 import Psi094.Midpoint.Sweep
 
-/-! The previous high-precision prefix, extended to 2000 with a second
-independently bracketed segment and the already proved total count. -/
 namespace Psi094.EM
 open Buthe Buthe.StageTwo Buthe.Opt.OneShotZeroBracket Buthe.Opt.Stage3ExplicitFormula
 open Buthe.Opt.Stage3BandlimitedWeighted Psi094.Midpoint

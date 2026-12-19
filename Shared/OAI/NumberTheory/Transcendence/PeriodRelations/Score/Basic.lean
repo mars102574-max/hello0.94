@@ -2,33 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Flat.Profile
 
-/-!
-# Cold score extension of a plane price
-
-Towards Schanuel, following MH §B7 “Scored tensors and the cold wire”.
-Here we extend the Tensor.Flat.Profile API for scores.
-
-Scores on a tensor format are just a function of the index. We
-particularly want scores that are sums of per-leg contributions
-(`IsScore`). For flexibility some definitions don't require `IsScore`.
-
-Main prices:
-
-* `rate`: exponential units, like Profile's `ρ`. Pairing be much less
-  than one even on nonzero tensors (negative scores).
-* `fee`: evaluated on **nonzero** tensors, the natural logarithm,
-  i.e. MH's H⁎.
-
-Scores are in nats. Beware `Profile.log` in bits.
-`Profile.overhead` on a finite set of sites is the temperature/width
-parameter, i.e. price in bits of one shared bit. So sharp (direct) sum
-rules should use exponent inverse-overhead on exponential prices;
-coarse sum incurs fee increment at most overhead × log (term count).
-
-We formulate the sector supremum using all pure masks (and score lower
-bounds on the mask's support) for simplicity.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -38,13 +11,9 @@ open scoped Classical
 
 variable {S X Y : Type}
 
-/-! ### Scores -/
-
-/-- Additive score: sum of per-site contributions (and a constant). -/
 def IsScore (L : Layout S X) (s : X → ℝ) : Prop :=
   L.Pure (fun x => Multiplicative.ofAdd (s x))
 
-/-- Scores at a power. -/
 abbrev total (s : X → ℝ) (n : ℕ) : (Fin n → X) → ℝ := fun x => ∑ i, s (x i)
 
 namespace IsScore
@@ -120,25 +89,18 @@ theorem factor (hs : IsScore L s) (A : Finset S) (hA : L.supp ⊆ A) :
 
 end IsScore
 
-/-! ### Rates -/
-
-/-- A price witnessed by a pure mask and lower bound on its scores. -/
 def Hit (v : Profile) (L : Layout Plane X) (T : X → ℂ) (s : X → ℝ)
     (r : ℝ) : Prop :=
   ∃ (M : X → ℂ) (c : ℝ), L.Pure M ∧
     (∀ x, M x ≠ 0 → c ≤ s x) ∧ r = v.ρ L (T * M) * Real.exp c
 
-/-- Organization of lower bounds on `rate`. -/
 def Bid (v : Profile) (L : Layout Plane X) (T : X → ℂ) (s : X → ℝ)
     (r : ℝ) : Prop :=
   0 ≤ r ∧ ∃ n : ℕ, 0 < n ∧ Hit v (L.pow n) (tpow T n) (total s n) (r ^ n)
 
-/-- Exponential-unit cold price with scores. -/
 def rate (v : Profile) (L : Layout Plane X) (T : X → ℂ) (s : X → ℝ) : ℝ :=
   sSup {r | Bid v L T s r}
 
-/-- Cold price with scores, for use on **nonzero** tensors.
-In natural logarithmic units. -/
 def fee (v : Profile) (L : Layout Plane X) (T : X → ℂ) (s : X → ℝ) : ℝ :=
   Real.log (rate v L T s)
 
@@ -352,7 +314,6 @@ lemma rate_pow (v : Profile) (L : Layout Plane X) (T s) (n : ℕ) :
 section Sum
 variable {I : Type} [Fintype I] {B : Finset Plane}
 
-/-- Coarse sum estimate from word bounds. -/
 lemma sum_words (hL : L.supp ⊆ B) (w : I → X → ℂ) (hr : 0 ≤ r)
     (h : ∀ n (f : Fin n → I),
       rate v (L.pow n) (Profile.word w f) (total s n) ≤ r ^ n) :
@@ -369,7 +330,6 @@ lemma sum_words (hL : L.supp ⊆ B) (w : I → X → ℂ) (hr : 0 ≤ r)
   gcongr
   exact (mask_le_rate _ _ _ _ hM hc).trans (h n f)
 
-/-- Coarse upper estimate from a decomposition. No score additivity assumptions. -/
 lemma rate_le_ticket (hL : L.supp ⊆ B) (w : I → X → ℂ) (hr : 0 ≤ r)
     (hw : ∑ i, w i = T)
     (h : ∀ i, ∃ c, (∀ x, w i x ≠ 0 → s x ≤ c) ∧ v.ρ L (w i) * Real.exp c ≤ r) :

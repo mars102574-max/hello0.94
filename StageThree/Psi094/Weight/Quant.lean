@@ -2,8 +2,6 @@ import Psi094.Weight.Poly
 import Psi094.Weight.Moments
 import Opt.OSFFTBridgeTrig
 
-/-! The 15 coefficients are fixed integers with a common scale 2^80.
-Only these constants, the midpoint and H enter the smooth weight. -/
 namespace Psi094.Weight
 open Finset Buthe.StageTwo.Opt.OSBridge
 set_option autoImplicit false

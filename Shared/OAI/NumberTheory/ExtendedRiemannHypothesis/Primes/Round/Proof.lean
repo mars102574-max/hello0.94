@@ -4,27 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round.Statement
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round.BandLift
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round.Numerics
 
-/-!
-Prime rounding proof. Apply finite sampling to the shifted logs of relevant primes.
-The resulting lifts give the two bands `L` and `core`. This finishes the transition
-from smooth weights to a single fundamental domain, uniform throughout the dilation
-band `H`.
-
-* `Round.Statement` states the passage from `Smoothed` to `BandExcess`.
-* `Round.Choice` is the finite exponential moment rounding step (`choose_options`).
-* `Round.Mesh` builds the mesh in log coordinates. We derandomize cut placement: avoid
-  cut differences nearly aligned with log-sample differences.
-* `Round.Sampling` proves `Mesh.sample`: choose one lift per mesh cell so as to
-  approximately capture the smoothed mass simultaneously at many shifts.
-* `Round.BandLift` exponentiates mesh cells and transfers mass bounds to band weights.
-* `Round.Numerics` supplies parameter choices, including checking the concentration
-  exponent.
-* This module puts the steps together.
-
-As in the manuscript the concentration step uses the strict inequality
-`(exponent of m relative to X) < 1/2`.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes
 
 open Filter Real
@@ -106,7 +85,6 @@ private theorem roundScale {b m q N : ℕ} {δ : ℝ} (hq : 1 < (q : ℝ))
   have hN : 0 < N := by exact_mod_cast hf.n_pos
   have hB : 0 < log q := log_pos hq
   have hδ := hf.trim_pos
-  -- Relevant sample: size, spacing, weights.
   obtain ⟨P, hcard, hP⟩ := primeWindow hb hX
   have hspace : ∀ p ∈ P, ∀ p' ∈ P, p ≠ p' → 1 / U ≤ |x p - x p'| := by
     intro p hp p' hp' hne
@@ -116,7 +94,6 @@ private theorem roundScale {b m q N : ℕ} {δ : ℝ} (hq : 1 < (q : ℝ))
       (fun he ↦ hne (Nat.Primes.coe_nat_injective he))
   have hbound : ∀ p ∈ P, w p ∈ Set.Icc 0 M := fun p hp ↦ ⟨hw p,
     (hw' p).trans (weight_bound hb hX hf.log_bound ((hP _).mp hp))⟩
-  -- Sample and exponentiate.
   have hmcard : N ≤ m ^ 100 := by exact_mod_cast hf.count
   have room : ((N : ℝ) * (P.card * P.card)) * (18 * δ) ≤ (log q / N / 2) / N := by
     refine le_trans ?_ hf.room
@@ -128,7 +105,6 @@ private theorem roundScale {b m q N : ℕ} {δ : ℝ} (hq : 1 < (q : ℝ))
     hM hbound hf.m_pos hf.tilt hf.union_bd
   obtain ⟨L, core, hreg, hscore⟩ := g.realize hb (zero_lt_one.trans hq) ha hmcard hδ
     hf.small hf.buffer hf.loss
-  -- Transfer the excess throughout H.
   refine ⟨L, core, hreg, ?_⟩
   intro s hs
   have hs0 := H.pos_of_mem hs
@@ -154,7 +130,6 @@ private theorem roundScale {b m q N : ℕ} {δ : ℝ} (hq : 1 < (q : ℝ))
 
 end Round
 
-/-- Uniform prime rounding; see the logical statement in `Round.Statement`. -/
 public theorem round_statement : RoundStatement := by
   intro q J hq hJ
   have hq' : 1 < (q : ℝ) := by exact_mod_cast hq

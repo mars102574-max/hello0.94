@@ -3,9 +3,6 @@ module
 public import Psi094.RS.Center
 public import Psi094.RS.Shape
 
-/-! A bound for the exponential remainder after subtracting the linear model.
-The factor S² is the same throughout the inner integration range. -/
-
 public section
 open Complex MeasureTheory
 open scoped Real
@@ -60,4 +57,3 @@ end Narrow
 
 end
 end Zeta.RiemannSiegel
-

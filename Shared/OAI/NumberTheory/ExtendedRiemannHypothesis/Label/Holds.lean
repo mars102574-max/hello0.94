@@ -12,7 +12,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 namespace View
 variable {E : Type}
 
-/-- Closure of the `Has` relation under local computation and convexity. -/
 inductive Holds (V : View Plane E) : Plane → {X : Type} → (E → X) → Prop
   | actual {s : Plane} {X : Type} {x : E → X} (h : V.Has s x) : V.Holds s x
   | combine {s : Plane} {X Y Z : Type} {x : E → X} {y : E → Y} {z : E → Z}
@@ -25,7 +24,6 @@ inductive Holds (V : View Plane E) : Plane → {X : Type} → (E → X) → Prop
 
 variable {E' X Y Z : Type}
 
-/-- Holding at each point. -/
 def HoldsOn (V : View Plane E) (S : Set Plane) (x : E → X) : Prop :=
   ∀ s ∈ S, V.Holds s x
 
@@ -73,7 +71,6 @@ lemma pull {f : E' → E} {W : View Plane E'}
     W.Holds s (fun e => x (f e)) :=
   (hx.comap f).mono h
 
-/-- Combining a finite family. -/
 lemma pi {ι : Type} [Finite ι] {X : ι → Type} {x : ∀ i, E → X i}
     (hx : ∀ i, V.Holds s (x i)) :
     V.Holds s (fun e i => x i e) := by

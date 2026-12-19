@@ -13,17 +13,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Birth.Can
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Birth.Ops
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Seed.Basic
 
-/-!
-# Upgrading seeds in an extended tensor context
-
-Use `Can` to run all the jobs. Nominal pricing ensures an error small enough to maintain
-the birth and standalone saturation estimates. With the packet corrections this gives
-a full digit jointly satisfying the tag, peel, width and pricing properties.
-
-Here we abstract over the job theorem (one job!) and bit theorem; only their
-interfaces matter.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Upgrade
 
 open Birth Resonance Primes NumberField OAI.NumberTheory.Transcendence.Tensor
@@ -31,7 +20,6 @@ open Birth Resonance Primes NumberField OAI.NumberTheory.Transcendence.Tensor
 variable {K : Type} [Field K] [NumberField K] {Q : DigitPrime K} {sa : ScaleParams}
   {H : ColdPrice K} {J : ColdPrice (ZMod Q.q)} {F : Profile} {C n : ℕ}
 
-/-- Full digit exists (in a single instance). -/
 def HasDigit (Q : DigitPrime K) (H : ColdPrice K) (J : ColdPrice (ZMod Q.q))
     (C : ℕ) {s : Scale Q.q sa} (d : Digit s) (F : Profile) (n : ℕ) : Prop :=
   ∃ (E : Type) (_ : Finite E) (_ : Nonempty E)
@@ -45,7 +33,6 @@ namespace Batch
 
 variable (b : Batch Q s C n)
 
-/-- Construct the corrections in all lanes. -/
 lemma can (jobs : JobConclusion K b.p)
     (d : Digit s) (hd : ¬ d.low) :
     Can b.start (n * (1 / d.R)) fun T f (x : T.E → b.bank.W → Fin n → 𝓞 K) =>
@@ -69,7 +56,6 @@ lemma budget (C : ℕ) (d : Digit s) (n : ℕ) :
   gcongr
   exact_mod_cast show 1 + C ≤ D C by unfold D; omega
 
-/-- The extra destinations for reading the lows, as a view. -/
 noncomputable def reads : View Plane b.start.E :=
   View.join (fun i => View.copy (b.bits.low i).dest (b.bits.low i).res)
 
@@ -91,7 +77,6 @@ lemma birth
     (hc.interval_more b.reads J).1
   linarith only [start, more, (hc.interval H).2, budget C d n]
 
-/-- The finite upgrade from a batch, given the job theorem. -/
 lemma finish [FiniteRead] (jobs : JobConclusion K b.p)
     (d : Digit s) (hd : ¬ d.low) (hF : ApertureProfile F)
     (height : ∀ i e, WidthLE (b.o i e) ((Real.log d.R) ^ C))
@@ -109,8 +94,6 @@ lemma finish [FiniteRead] (jobs : JobConclusion K b.p)
     (hx T (.id T))
     (b.bits.lowOK.pull (f := f) (fun _ _ _ h => (f.map h).1))
     (b.birth d birth₀ hf) ?_
-  -- Standalone saturation: pass to product and then pull across the job constructions.
-  -- The estimate via birth error still works in presence of the low residue copies.
   have sat : Saturation Q J C d F (b.start.view.withLows b.bits.low)
       (fun i => b.o i ∘ Prod.fst) := by
     rw [b.bits.withLows_eq]
@@ -125,8 +108,6 @@ lemma HasDigit.mono {C' : ℕ} {d : Digit s}
   obtain ⟨_, _, _, _, _, _, _, _, _, hd⟩ := h
   exact ⟨_, inferInstance, inferInstance, _, inferInstance, _, _, _, _, hd.mono le⟩
 
-/-- Except for up to two indices per momentum, there's a high wall. This is how
-we feed the bounded-overlap condition to the bit decomposition theorem. -/
 lemma walls {E : Type} {bank : SeedBank K n E} {V : View Plane E} {o : Sig n E (𝓞 K)}
     {q m : ℕ} {Z : ℝ}
     (h : bank.ValidAt q m C Z V o) (P : Plane) :
@@ -136,7 +117,6 @@ lemma walls {E : Type} {bank : SeedBank K n E} {V : View Plane E} {o : Sig n E (
   · simpa only [Nat.card_eq_fintype_card, Fintype.card_subtype] using h.overlap P
   · exact fun a ha => h.x_wall a P (by simpa using ha)
 
-/-- From high seeds to full digits. -/
 public theorem digit [FiniteRead] (bits : BitsThm) (jobs : JobThm)
     (hq : 1000000 ≤ Q.q)
     (lo : CanLowDigit Q sa H J) (seeds : CanSeed Q sa H J) :
@@ -157,7 +137,6 @@ public theorem digit [FiniteRead] (bits : BitsThm) (jobs : JobThm)
   refine (highs d hd F hF).mono fun n seed => HasDigit.mono ?_ (le_max_right _ _)
   obtain ⟨E, _, _, V, o, seed⟩ := seed
   obtain ⟨bank, valid⟩ := seed.bank
-  -- Choose clock parameters, instantiate the bit theorem.
   let p := sz.params valid.M_lower valid.M_upper
   have small : p.B ^ 500 ≤ s.b := by
     rw [show p.B = sz.B from rfl]

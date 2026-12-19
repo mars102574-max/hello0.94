@@ -5,10 +5,6 @@ public import OAI.NumberTheory.Transcendence.Schanuel.ThermalPrice.Height
 import OAI.NumberTheory.Transcendence.Tensor.Tropical.Laws
 import OAI.NumberTheory.Transcendence.Schanuel.ThermalPrice.Operator
 
-/-!
-# From obstructions on finite sets of sites to the planar height bound
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
@@ -22,7 +18,6 @@ theorem fence_plane {K} [Field K] [NumberField K] (H : Price K Plane)
     (h : ∀ {S} [Finite S] [Nonempty S] (f : S → Plane), FiniteObstruction K S (H.pull f)) :
     FiniteObstruction K Plane H := by
   intro X tX L v hn hv a ha δ hd fail
-  -- As in Tensor/Flat/Complete
   obtain ⟨S, _, _, f, g, _, eg⟩ := Tropical.finite_sites _ L.finite_supp
   let M := L.map g
   have e : M.map f = L := by

@@ -3,25 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PhaseBSlabs
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SocketCharge
 
-/-!
-# Encoding a compressed job execution by a multiset of rows
-
-At a worker (given by the key and capsule length), we have a kit.
-Rows are kit records, with one extra packet field. On a successful
-kit execution, packets decorate designated terminal records, one
-per slot (all other packet fields are blank). Each of these terminals
-also acts as an **anchor**, enforcing consistency of *all* exposed
-bits in its slot with the encoding of its key and packet.
-
-Here we give additive charges for verifying an individual worker,
-and prove faithful encoding and decoding (`Stage.emit`,
-`Stage.faithful`, `Stage.decode`).
-
-We keep the row structure flat so that the eventual variable-length
-libraries, with a huge number of workers, will still have fast
-*per-row* descriptions.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -33,7 +14,6 @@ set_option exponentiation.threshold 6000
 
 variable {s : Scale}
 
-/-- Anchor position in every slot. -/
 def first (s : Scale) : Fin (tape s) := ⟨0, s.B_pos _⟩
 
 namespace Starter
@@ -73,7 +53,6 @@ theorem slot_position (t : E.Tile) (i : Slots t.1) (b : Fin (tape s)) :
 
 def Anchor (t : E.Tile) := E.position t = some (first s)
 
-/-- Flattened row codec domain, before checking decoration off anchor. -/
 abbrev Raw := (A.Key × E.Tile) × A.Packet
 def Allowed (r : E.Raw) := ¬ E.Anchor r.1.2 → r.2 = A.blank
 
@@ -132,8 +111,6 @@ theorem faithful : Jobs.Faithful A.worker E.tag E.emit where
     exact Knit.Cfg.ext (Multiset.map_injective (f := E.decorate j)
       (fun _ _ he => E.tile_inj j.index (congrArg E.tile he)) e)
 
-/-! ## Reading fields off terminal records -/
-
 variable {n : Index s}
 
 private theorem each {x : Terminals n → Bool} {V : Type} [Finite V]
@@ -144,7 +121,6 @@ private theorem each {x : Terminals n → Bool} {V : Type} [Finite V]
   simp_rw [E.slot_position]
   exact (h.sound rfl hm).2.each _
 
-/-- Sum restricted to one position, e.g. to anchors. -/
 theorem position_sum {x : Terminals n → Bool} {m : Multiset (E.kit n).R}
     (h : (E.kit n).Valid x m) {M : Type} [AddCommMonoid M]
     (b : Fin (tape s)) (q : Slots n → Bool → M) :
@@ -169,8 +145,6 @@ theorem position_sum {x : Terminals n → Bool} {m : Multiset (E.kit n).R}
         · rw [Knit.exposes_tab.mp h.exposes a _ ((E.slot_position ..).mp ha)]
         · exact fun c _ hc => ite_eq_right fun e => hc (hu c e)
 
-/-- Read sums of anchor quantities, e.g., number of slots, hot exponent,
-or net charge at any coordinate. -/
 theorem anchor_sum (j : A.Job) (v : E.State j)
     {M : Type} [AddCommMonoid M] (g : A.Packet → M) :
     Jobs.total (fun r => if E.Anchor (E.tile r) then g (E.packet r) else 0) (E.emit j v) =
@@ -182,14 +156,6 @@ theorem anchor_sum (j : A.Job) (v : E.State j)
   funext r
   simp only [Function.comp_apply, packet, tile, decorate, Anchor]
   split <;> simp_all
-
-/-! ## Token check
-
-A token coordinate asks for a slot, position and bit value.
-Charge +1 at the terminal for that position if exposing that bit;
-subtract 1 at the slot's anchor if that is the expected bit.
-After knitting, this enforces equality of all exposed and expected bits.
--/
 
 abbrev Query (s : Scale) := Fin (tape s) × Bool
 abbrev Token (s : Scale) := Index s × Query s
@@ -255,8 +221,6 @@ theorem tokens_iff (j : A.Job)
     rw [E.token_jobs j h, e]
     simp
 
-/-! ## Checking the knitting, on padded colors -/
-
 def tint (n : Index s) (o : Socket (E.kit n).K) : Socket E.Color :=
   (⟨n, o.1⟩, ⟨n, o.2⟩)
 
@@ -309,8 +273,6 @@ theorem roots_emit (j : A.Job) (v : E.State j) : E.roots (E.emit j v) = 1 := by
   simp only [emit, Multiset.map_tab]
   rw [E.roots_eq _ f (fun _ => rfl), h.roots, Int.ofNat_one]
 
-/-! ## Combining local checks -/
-
 abbrev Local := Socket E.Color ⊕ Token s
 
 def check (r : E.Row) : E.Local → ℤ :=
@@ -329,12 +291,6 @@ theorem good_iff (m : Multiset E.Row) : E.Good m ↔ E.Balanced m ∧ E.TokensPa
 theorem good_emit (j : A.Job) (v : E.State j) : E.Good (E.emit j v) :=
   (E.good_iff _).mpr ⟨E.balanced_emit _ _, (E.tokens_iff j v.valid).mpr rfl⟩
 
-/-- Decoding from the decorated rows.
-
-1. Read the worker's records and use root count and socket balance to get a kit execution.
-2. Each terminal is present once, so read a unique packet per slot.
-3. The exposed bits agree with the packet encoding by the token inequalities.
--/
 theorem decode (w : A.Worker) (m : Multiset E.Row) (hne : m ≠ 0)
     (hp : ∀ r ∈ m, E.tag r = w) (hr : E.roots m ≤ 1) (hg : E.Good m) :
     ∃ j, A.worker j = w ∧ ∃ v, E.emit j v = m := by

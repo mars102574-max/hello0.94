@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Artin.BrauerSylow
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Line
 
-/-!
-# Clifford theory of weights
-
-A primitive irreducible representation restricts to scalars
-on any abelian normal subgroup.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -39,7 +31,6 @@ local instance action : MulAction G (CFT.Char N) where
       rw [mul_inv_rev,map_mul]
       rfl)
 
-
 omit [Finite G] in
 lemma center_le : center G ≤ MulAction.stabilizer G χ := by
   intro g hg
@@ -57,7 +48,6 @@ lemma translate (g : G) (x : A.V) (hx : x ∈ (A.restrict N).weight χ) :
   rw [← map_smul, ← e]
   change (A.ρ t.val * A.ρ g) x = (A.ρ g * A.ρ (g⁻¹*t.val*g⁻¹⁻¹)) x
   rw [← map_mul, ← map_mul, inv_inv, ← mul_assoc g, mul_inv_cancel_left]
-
 
 lemma dim_ge :
     (MulAction.stabilizer G χ).index * Module.finrank qbar ((A.restrict N).weight χ) ≤ A.dim := by

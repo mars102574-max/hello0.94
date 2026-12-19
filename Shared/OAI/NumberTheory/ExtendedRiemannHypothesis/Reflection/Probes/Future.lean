@@ -5,15 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Path
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Read
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Approx
 
-/-!
-# Free extensions of Bose worlds
-
-A future extension of a Bose world adds masks at zero cost (path budget).
-We work over all Bose systems as worlds; the connection to cost will
-only be needed at the end, for finite-row worlds. To realize splits
-and products of reaches we may need to pass to such extensions.
--/
-
 open OAI.NumberTheory.Transcendence.Tensor
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Probes
@@ -21,7 +12,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Probes
 variable {R E I J K : Type} [CommRing R]
 variable {W : Bose R E I} {V : Bose R E J} {U : Bose R E K}
 
-/-- `V` is a zero-budget path extension of `W` via `e`. -/
 public abbrev Future (W : Bose R E I) (V : Bose R E J) (e : I → J) : Prop :=
   W.Path V e 0
 
@@ -33,7 +23,6 @@ public theorem trans {e : I → J} {d : J → K}
     (h : Future W V e) (g : Future V U d) : Future W U (d ∘ e) := by
   simpa only [add_zero] using Bose.Path.trans h g
 
-/-- A mask with strictly subordinate profile is free. -/
 private theorem mask {x : Signal R E I} {v : PL} (hr : W.Read x v) (m : Mask)
     (hm : ∀ P, m.profile P < v P) : Future W (W.mask m x) Sum.inl := by
   have hz (P) : (m.profile P - v P)⁺ = 0 := posPart_eq_zero.mpr (sub_nonpos.mpr (hm P).le)
@@ -45,9 +34,6 @@ namespace Reach
 
 variable {x y : Signal R E I} {f g : Plane → ℝ} {ε δ : ℝ}
 
-/-- Decompose into a finite sum of tap-reachable signals. Each piece also
-gets the bonus of *one* of the given penalties. The family of penalties may
-be chosen arbitrarily as long as one penalty at each point is nonpositive. -/
 private theorem decompose (hx : Reach W x f ε) (h : ε < δ)
     {α : Type} [Finite α] [Nonempty α] (p : α → PL) (hp : ∀ P, ∃ i, p i P ≤ 0) :
     ∃ (J : Type) (V : Bose R E J) (e : I → J), Future W V e ∧
@@ -56,7 +42,6 @@ private theorem decompose (hx : Reach W x f ε) (h : ε < δ)
         ∀ b, ∃ i, TapReach V (z b) (fun P ↦ f P + p i P) δ := by
   rcases hx with rfl | ⟨v, hr, hv⟩
   · exact ⟨_, W, id, .refl W, Empty, inferInstance, Empty.elim, by simp, by simp⟩
-  -- Mask with one group of clauses per penalty.
   obtain ⟨m, group, hlo, hhi⟩ := Mask.exists_approx (fun i ↦ v + (p i ⊔ 0)) (sub_pos.mpr h)
   have hm (P) : m.profile P < v P := by
     obtain ⟨i, hi⟩ := hp P
@@ -73,7 +58,6 @@ private theorem decompose (hx : Reach W x f ε) (h : ε < δ)
         rw [PL.add_apply, PL.sup_apply, PL.zero_apply] at hb
         linarith only [hv P, hb]
 
-/-- Split a signal along two penalties. -/
 public theorem split (hx : Reach W x f ε) (h : ε < δ)
     (p q : PL) (hp : ∀ P, min (p P) (q P) ≤ 0) :
     ∃ (J : Type) (V : Bose R E J) (e : I → J), Future W V e ∧
@@ -95,8 +79,6 @@ public theorem split (hx : Reach W x f ε) (h : ε < δ)
     exact (hb ▸ hi b).reach
   · simpa only [↓reduceIte, sub_self] using zero
 
-/-- Multiplication of reaches. Decompose each factor to multiply
-pairs of taps instead of multiplying reads directly. -/
 public theorem mul (hx : Reach W x f ε) (hy : Reach W y g ε)
     (h : ε < δ / 2) {k : Plane → ℝ}
     (hk : ∀ P Q, k (P + Q) ≤ f P + g Q) :

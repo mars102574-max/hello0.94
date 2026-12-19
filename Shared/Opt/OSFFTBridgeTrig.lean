@@ -1,17 +1,6 @@
 import Opt.OSFFTKernel
 import Opt.FastRS
 
-/-! # Pure-`Nat` OS-FFT Kernel Bridge — Base Primitives, Trig/Log, and 1-Mul Kronecker Proofs
-
-Establishes unconditional Mathlib soundness (ZERO `sorry`, standard axioms `[propext, Classical.choice, Quot.sound]`)
-for the low-level pure-`Nat` building blocks of `Opt/OSFFTKernel.lean`:
-1. Unboxed biased `N48` / `CN48` arithmetic (`n48Add`, `n48Sub`, `n48Neg`, `n48Mul`, `CN48.mul`, `scaleCN48`).
-2. Machine-checked `Q96` constants and 64-entry `cosSinTable64` against `Opt.F128` enclosures.
-3. Pure-`ℕ` 1-mul `264`-bit complex Kronecker polynomial product (`packBottomUpAux`, `Nat.mul pkA pConv`,
-   `wConv = onesK * pConv`, `decodeSlotCN48`), and `IdxTree` chunk extraction (`buildSampleIdxTree`).
-4. Pure-`Nat` `cosSinPos48` / `cosSinNeg48`, `log1pInv96`, `log1pSigned96`, `arctan96Once`, and `correctionN48`.
--/
-
 namespace Buthe.StageTwo.Opt.OSBridge
 
 open Complex Finset Native Enclosure Zeta.RiemannSiegel
@@ -21,8 +10,6 @@ open Buthe.StageTwo.Opt.OSKernel
 set_option exponentiation.threshold 2048
 set_option maxRecDepth 262144
 set_option maxHeartbeats 0
-
-/-! ### 1. Real Scaling Constants & Pure-`Nat` Biased `N48` / `CN48` Arithmetic -/
 
 noncomputable abbrev Q48R : ℝ := (Q48 : ℝ)
 noncomputable abbrev Q96R : ℝ := ((2 ^ 96 : Nat) : ℝ)
@@ -353,8 +340,6 @@ theorem scaleCN48_approx {cs : CN48} {invSq48 : Nat}
       ((mul_le_mul hcs.2 hsAbs (abs_nonneg _) (by norm_num)).trans (by norm_num)))
     rwa [hsVal] at h
 
-/-! ### 2. Machine-Checked `Q96` Constants & 64-Entry `cosSinTable64` via `Opt.F128` -/
-
 def checkQ96Const (c96 : Nat) (f : F128) : Bool :=
   let diff : Int := ((c96 : Int) <<< 32) - f.c
   Nat.ble (diff.natAbs + f.r) (1 <<< 32)
@@ -382,7 +367,6 @@ theorem checkQ96Const_sound {c96 : Nat} {f : F128} {x : ℝ}
     exact_mod_cast hle
   linarith
 
-/-- Fast `O(64)` `cosSinTable64` verifier using ONE `cosSin128` call + `63` `C128.rotate` steps (`< 0.5 s`!). -/
 def checkCS64Step (j : Nat) (cs : F128 × F128) : Bool :=
   let tab := cosSinTable64.get j
   let dc : Int := ((tab.re : Int) <<< 80) - cs.1.c
@@ -683,8 +667,6 @@ theorem verifiedQ96Consts : VerifiedQ96Consts := by
     cs64 := hcs64
   }
 
-/-! ### 3. Pure-`Nat` 1-Mul `264`-bit Complex Kronecker Polynomial Identity -/
-
 def polyVal (base : Nat) : List Nat → Nat
   | [] => 0
   | x :: xs => x + base * polyVal base xs
@@ -975,7 +957,6 @@ theorem kron_ones_extract {K M m : Nat} {cRe cIm : Nat → Nat}
   rw [hm88, nat_land_mask, Nat.mod_eq_of_lt hlt] at hri
   exact hri
 
-/-- Exact algebraic unbiasing of `decodeSlotCN48`! -/
 theorem decodeSlotCN48_spec {K : Nat} {aRe aIm cRe cIm : Nat → Nat}
     (hBound : |∑ k ∈ range K, (((aRe k : ℝ) - (KRON_BA : ℝ)) * ((cRe k : ℝ) - (KRON_BC : ℝ)) -
         ((aIm k : ℝ) - (KRON_BA : ℝ)) * ((cIm k : ℝ) - (KRON_BC : ℝ)))| ≤ 2048 * Q60R ∧
@@ -1085,8 +1066,6 @@ theorem decodeSlotCN48_spec {K : Nat} {aRe aIm cRe cIm : Nat → Nat}
       rw [hdiffI, hBQ, ← hQ48_12]; field_simp [Q48R_pos.ne']; ring
     rw [hval, abs_div, abs_of_pos Q48R_pos]
     exact div_le_div_of_nonneg_right hb Q48R_pos.le
-
-/-! ### 4. `IdxTree` Chunk-Splitting Invariant (`buildSampleIdxTree` & `extAndCheckTree`) -/
 
 inductive IdxTree.Covers (kM1 : Nat) : Nat → Nat → List Nat → IdxTree → Prop
   | empty (lo w : Nat) : IdxTree.Covers kM1 lo w [] .empty
@@ -1391,8 +1370,6 @@ theorem buildSampleIdxTree_covers {K totalSlots : Nat} {sampleIdxs : List Nat}
   obtain ⟨W, hW⟩ := buildIdxTreeBottomUp_covers (K - 1) 16 64 outChunks (by omega) hCov'
   rw [hFlat] at hW
   exact ⟨W, hW⟩
-
-/-! ### 5. Soundness of `cosSinPos48`, `log1pInv96`, `log1pSigned96`, `arctan96Once`, `correctionN48` -/
 
 theorem cos_deg4_err {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1 / 40) :
     |Real.cos r - (1 - r ^ 2 / 2 + r ^ 4 / 24)| ≤ 192 / Q48R := by
@@ -2047,8 +2024,5 @@ theorem cosSinNeg48_spec {x96 : Nat} (hx : x96 ≤ 2 ^ 140) :
   rw [n48Neg_val hle, show -n48Val (cosSinPos48 x96).im - -Real.sin ((x96 : ℝ) / Q96R) =
     -(n48Val (cosSinPos48 x96).im - Real.sin ((x96 : ℝ) / Q96R)) by ring, abs_neg]
   exact h.2
-
-/-! ### 6. Pure-`Nat` `log1pInv96`, `log1pSigned96`, `arctan96Once`, and `correctionN48` -/
-
 
 end Buthe.StageTwo.Opt.OSBridge

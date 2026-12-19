@@ -5,19 +5,6 @@ public import Mathlib.FieldTheory.Galois.Infinite
 public import Mathlib.FieldTheory.Galois.Profinite
 public import Mathlib.NumberTheory.NumberField.Basic
 
-/-!
-# Absolute Galois groups
-
-`GQ` is the Galois group of the algebraic numbers inside `ℂ`, with its Krull topology.
-`GK K` is the subgroup fixing the algebraic numbers in a field `K` inside `ℂ`.
-
-This file provides a few reusable lemmas about the topology and a convenience API for the
-interaction between `IntermediateField ℚ ℂ` and `IntermediateField ℚ qbar`.
-
-For the `.instances` diamond between the `Algebra ℚ _` instances on intermediate fields,
-`attribute [local implicit_reducible] RingHom.codRestrict Rat.castHom` may help.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -25,8 +12,6 @@ open IntermediateField Filter
 open scoped Topology
 
 namespace OAI.NumberTheory.Transcendence
-
-/-! ### The Krull topology -/
 
 section Krull
 
@@ -45,7 +30,6 @@ theorem eventually_krull_apply_eq {x : E} (hx : IsAlgebraic F x)
     (L.mem_fixingSubgroup_iff _).mp hh x (mem_adjoin_simple_self F x)
   exact g.symm.injective (by rw [hfix, g.symm_apply_apply])
 
-/-- Criterion for convergence (or continuity) into a Galois group. -/
 theorem tendsto_krull_iff {X : Type*} {l : Filter X}
     {f : X → Gal(E/F)} {g : Gal(E/F)} :
     Tendsto f l (𝓝 g) ↔
@@ -79,12 +63,8 @@ theorem continuous_krull_iff {X : Type*} [TopologicalSpace X]
 
 end Krull
 
-/-! ### Global groups -/
-
-/-- Absolute Galois group of the rationals, using `qbar`. -/
 abbrev GQ := Gal(qbar/ℚ)
 
-/-- Restriction to the algebraic numbers. -/
 def galRes : Gal(ℂ/ℚ) →* GQ :=
   AlgEquiv.restrictNormalHom qbar
 
@@ -102,13 +82,11 @@ theorem continuous_galRes : Continuous galRes := by
 
 variable (K : IntermediateField ℚ ℂ)
 
-/-- The algebraic part of a complex field. -/
 def qPart : IntermediateField ℚ qbar := K.comap qbar.val
 
 @[simp]
 theorem mem_qPart {x : qbar} : x ∈ qPart K ↔ (x : ℂ) ∈ K := Iff.rfl
 
-/-- Subgroup of the absolute Galois group fixing the algebraic numbers in `K`. -/
 def GK : Subgroup GQ := (qPart K).fixingSubgroup
 
 theorem mem_GK {g : GQ} : g ∈ GK K ↔ ∀ x : qbar, (x : ℂ) ∈ K → g x = x :=
@@ -171,15 +149,12 @@ instance numberField_map (i : L →ₐ[ℚ] M) : NumberField (S.map i) :=
 
 end Instances
 
-/-! ### Number fields inside `ℂ` -/
-
 section Finite
 
 variable [NumberField K]
 
 theorem nf_le_qbar : K ≤ qbar := le_algebraicClosure ℚ ℂ K
 
-/-- Inclusion into the algebraic numbers. -/
 def inclQbar : K →ₐ[ℚ] qbar := inclusion (nf_le_qbar K)
 
 @[simp]
@@ -187,7 +162,6 @@ theorem coe_inclQbar (x : K) : (inclQbar K x : ℂ) = x := rfl
 
 theorem inclQbar_injective : Function.Injective (inclQbar K) := (inclQbar K).injective
 
-/-- Identification with the algebraic part. -/
 def equivQPart : K ≃ₐ[ℚ] qPart K where
   __ := (inclQbar K).codRestrict (qPart K).toSubalgebra (fun x => x.prop)
   invFun x := ⟨x.1.1, x.prop⟩
@@ -256,8 +230,6 @@ theorem GK_sup : GK (K ⊔ L) = GK K ⊓ GK L := by
 
 end Finite
 
-/-- Every identity neighborhood contains some `GK`, even imposing that its field be
-Galois and contain a given number field. -/
 theorem exists_galois_GK_subset [NumberField K] {s : Set GQ} (hs : s ∈ 𝓝 (1 : GQ)) :
     ∃ L : IntermediateField ℚ ℂ, NumberField L ∧ IsGalois ℚ L ∧ K ≤ L ∧
       (GK L : Set GQ) ⊆ s := by
@@ -271,7 +243,6 @@ theorem exists_galois_GK_subset [NumberField K] {s : Set GQ} (hs : s ∈ 𝓝 (1
   exact ⟨_, inferInstance, IsGalois.of_algEquiv (L.equivMap qbar.val),
     (GK_le_iff _ _).mp (hex.trans Set.inter_subset_right), hex.trans Set.inter_subset_left⟩
 
-/-- Every open subgroup is some `GK`. -/
 theorem exists_GK_eq (U : Subgroup GQ) (h : IsOpen (U : Set GQ)) :
     ∃ L : IntermediateField ℚ ℂ, NumberField L ∧ GK L = U := by
   let L := fixedField U
@@ -294,7 +265,6 @@ section Restrict
 
 variable [NumberField K] [Normal ℚ K]
 
-/-- Restriction to a Galois number field. -/
 def restrictK : GQ →* Gal(K/ℚ) :=
   letI := (inclQbar K).toRingHom.toAlgebra
   AlgEquiv.restrictNormalHom K

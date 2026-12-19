@@ -2,10 +2,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Polar
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
-/-!
-# Λ: ray integrals, tails and shells
--/
-
 public section
 
 open MeasureTheory OAI.NumberTheory.Transcendence.Tensor
@@ -150,9 +146,6 @@ private lemma shell_ray {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) {ρ f : Plane �
         Real.log_div (ha.trans_le hab).ne' h.ne', Real.log_div ha.ne' h.ne',
         sub_sub_sub_cancel_right]
 
-/-- Integration on a shell, for degree-one functions.
-
-No positivity lower bound on the gauge is needed. -/
 lemma shell_integral_of_integrable {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
     {ρ f : Plane → ℝ} (mρ : Measurable ρ) (mf : Measurable f) (if' : Integrable f angular)
     (hρ : ∀ r : ℝ, 0 < r → ∀ x, ρ (r • x) = r * ρ x)

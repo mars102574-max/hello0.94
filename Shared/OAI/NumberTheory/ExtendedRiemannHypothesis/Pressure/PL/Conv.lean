@@ -10,7 +10,6 @@ open scoped RealInnerProductSpace
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
-
 namespace PL
 variable {f g h k l : PL}
 
@@ -26,7 +25,6 @@ lemma FiniteConv.mono (hc : f.FiniteConv g) (hf : f ≤ h) (hg : g ≤ k) :
 lemma finiteConv_of_nonneg (hf : 0 ≤ f) (hg : 0 ≤ g) : f.FiniteConv g :=
   ⟨0, fun _ => add_nonneg (hf _) (hg _)⟩
 
-/-- Witness that `h` is the attained infimal convolution of `f` and `g`. -/
 def IsConv (f g h : PL) : Prop :=
   (∀ P Q, h (P + Q) ≤ f P + g Q) ∧
   (∀ X, ∃ P Q, P + Q = X ∧ h X = f P + g Q)
@@ -79,7 +77,6 @@ lemma IsConv.inf_left (hf : IsConv f h k) (hg : IsConv g h l) :
 lemma IsConv.inf_right (hf : IsConv h f k) (hg : IsConv h g l) :
     IsConv h (f ⊓ g) (k ⊓ l) :=
   (hf.symm.inf_left hg.symm).symm
-
 
 lemma exists_cvx_isConv (hf : f.Cvx) (hg : g.Cvx) (hc : f.FiniteConv g) :
     ∃ h, h.Cvx ∧ IsConv f g h := by
@@ -250,8 +247,6 @@ lemma finiteConv_inf'_right (hs : s.Nonempty) (f : ι → PL) :
 
 end
 
-/-- Split any pair below the convolution as two pairs at the same site,
-each below its corresponding input. This is also a converse criterion. -/
 lemma FiniteConv.split_iff (hc : f.FiniteConv g) (p : Pair) :
     p.pl ≤ f.conv g ↔ ∃ a b : ℝ, a + b = p.b ∧
       (Pair.mk p.site a).pl ≤ f ∧ (Pair.mk p.site b).pl ≤ g := by

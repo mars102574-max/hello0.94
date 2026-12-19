@@ -6,8 +6,6 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 noncomputable section
 
-/- Begin excerpt. -/
-
 namespace OAI.NumberTheory.Transcendence.CauchyBinet
 
 open Matrix Polynomial
@@ -47,8 +45,6 @@ theorem det_mul_eq_sum_principal_minors (A : Matrix n m R) (B : Matrix m n R) :
 
 end OAI.NumberTheory.Transcendence.CauchyBinet
 
-/- End excerpt. -/
-
 @[expose] public section
 
 open Set (powersetCard)
@@ -57,11 +53,9 @@ variable {m n p R S : Type*} {k l : ℕ}
 
 namespace OAI.NumberTheory.Transcendence
 
-/-- Fixed enumeration, as an equivalence with the subtype. -/
 def enumSubEquiv (I : powersetCard m k) : Fin k ≃ (I.val : Finset m) :=
   Fintype.equivOfCardEq (by simp)
 
-/-- Fixed enumeration. -/
 def enumSub (I : powersetCard m k) : Fin k ↪ m :=
   (enumSubEquiv I).toEmbedding.trans (Function.Embedding.subtype _)
 
@@ -112,7 +106,6 @@ theorem cauchyBinet [Fintype m] (A : Matrix (Fin k) m R) (B : Matrix m (Fin k) R
       ← det_submatrix_equiv_self (enumSubEquiv I) ((B * A).submatrix _ _)]
     rfl
 
-/-- Matrix of minors, indexed by `k`-element subsets with fixed enumerations `enumSub`. -/
 def compound (k : ℕ) (A : Matrix m n R) :
     Matrix (powersetCard m k) (powersetCard n k) R :=
   .of fun I J => (A.submatrix (enumSub I) (enumSub J)).det
@@ -178,8 +171,6 @@ theorem compound_inv (k : ℕ) (hA : IsUnit A.det) :
 
 end square
 
-/-! ## Jacobi -/
-
 theorem jacobi_blocks [DecidableEq m] [DecidableEq n] [Fintype m] [Fintype n]
     (A B : Matrix (m ⊕ n) (m ⊕ n) R) (h : A * B = 1) :
     A.det * B.toBlocks₁₁.det = A.toBlocks₂₂.det := by
@@ -216,7 +207,6 @@ theorem det_submatrix_equivs [DecidableEq n] [Fintype n] (r c : n ≃ m)
   ext
   simp
 
-/-- Jacobi's complementary minor identity. -/
 theorem compound_inv_apply {A : Matrix m m R} (hA : IsUnit A.det)
     (I J : powersetCard m k) :
     (Equiv.Perm.sign ((enumSubCompl h I).symm.trans (enumSubCompl h J)) : ℤ) * A.det *
@@ -228,8 +218,6 @@ theorem compound_inv_apply {A : Matrix m m R} (hA : IsUnit A.det)
 
 end Jacobi
 
-/-! ## Compound matrix action as quotient of tensor power -/
-
 theorem det_mul_expand_cols [Fintype n] [DecidableEq m] [Fintype m]
     (A : Matrix m n R) (B : Matrix n m R) :
     (A * B).det = ∑ x : m → n, (A.submatrix id x).det * ∏ i, B (x i) i := by
@@ -239,8 +227,6 @@ theorem det_mul_expand_cols [Fintype n] [DecidableEq m] [Fintype m]
 
 section exteriorQuot
 
-/-- Quotient matrix from tensor power: project a tensor of basis vectors to
-the wedge (whose coordinates are signed minors of the identity). -/
 def exteriorQuot (m : Type*) (k : ℕ) (R : Type*) [DecidableEq m] [CommRing R] :
     Matrix (powersetCard m k) (Fin k → m) R :=
   .of fun I x => ((1 : Matrix m m R).submatrix (enumSub I) x).det
@@ -281,10 +267,6 @@ theorem compound_times_exteriorQuot [Fintype n] [DecidableEq n] (k : ℕ) (A : M
 
 end exteriorQuot
 
-/-! ## Graded matrices -/
-
-/-- If nonzero entries of `A` respect weights, then so do nonzero
-entries of `A.compound k` (with induced weights). -/
 theorem compound_weight_eq {W : Type*} [AddCommMonoid W]
     {w : m → W} {v : n → W} {A : Matrix m n R}
     (h : ∀ i j, A i j ≠ 0 → w i = v j)

@@ -2,10 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Relative
 
-/-!
-# Lifts of field embeddings and conjugation
--/
-
 @[expose] public section
 noncomputable section
 
@@ -14,7 +10,6 @@ namespace OAI.NumberTheory.Transcendence
 variable {K L M : IntermediateField ℚ ℂ}
   [Algebra.IsAlgebraic ℚ K] [Algebra.IsAlgebraic ℚ L] [Algebra.IsAlgebraic ℚ M]
 
-/-- Extend a field embedding to an automorphism of our fixed algebraic closure. -/
 def GalLift (g : GQ) (i : K →+* L) : Prop :=
   ∀ x, inclAlg L (i x) = g (inclAlg K x)
 
@@ -63,7 +58,6 @@ lemma pull_mem (h : GalLift g i) (σ : GK L) :
   rw [mul_assoc, ← h.iff_mem]
   exact ((incl_iff (le_refl L)).mpr σ.prop).mul h
 
-/-- Pullback on the Galois group. -/
 def pull (h : GalLift g i) : GK L →ₜ* GK K where
   toFun σ := ⟨_, h.pull_mem σ⟩
   map_one' := Subtype.ext (by simp)

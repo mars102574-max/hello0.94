@@ -5,15 +5,6 @@ public import Mathlib.LinearAlgebra.Vandermonde
 public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
 public import OAI.NumberTheory.Transcendence.MatrixApprox.Defs
 
-/-!
-# Vandermonde transforms on finite grids
-
-`vander n z`: rows indexed by samples `i : ι`, columns powers `0,...,n-1`. Entry
-`z i ^ j` at `(i,j)`. The Lagrange matrix is inverse when there are exactly
-`n` distinct samples. We bundle this change of basis in `vanderCoord`, and
-estimate its norm. Logs in the estimates are natural.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -28,7 +19,6 @@ variable {ι R K : Type*} {n : ℕ}
 section Vander
 variable [CommSemiring R] (z : ι → R)
 
-/-- Affine Vandermonde, rectangular with arbitrary row labels. -/
 def vander (n : ℕ) (z : ι → R) : Matrix ι (Fin n) R :=
   .of fun i j => z i ^ (j : ℕ)
 
@@ -54,7 +44,6 @@ section Interp
 variable [Field K] [Fintype ι] {z : ι → K}
 
 open Classical in
-/-- Lagrange interpolation matrix. -/
 def lagrange (n : ℕ) (z : ι → K) : Matrix (Fin n) ι K :=
   .of fun j i => (Lagrange.basis univ z i).coeff j
 
@@ -113,12 +102,6 @@ end Interp
 theorem vandermonde_inv_eq_lagrange [Field K] {z : Fin n → K}
     (hz : Function.Injective z) : (vandermonde z)⁻¹ = lagrange n z :=
   inv_eq_right_inv (vander_mul_lagrange_of_le (Fintype.card_fin n).le hz)
-
-/-! ## Bounds
-
-We first bound the Lagrange coefficients for an absolute value. The parameter
-`c` in `v(x-y) ≤ c * max(v x, v y)` can be set to 2 in general or 1 if nonarchimedean.
--/
 
 section Abv
 variable [Field K] {v : AbsoluteValue K ℝ} {c : ℝ}
@@ -199,7 +182,6 @@ theorem small_vander (hh : 0 ≤ h) (hv : ∀ i, ‖z i‖ ≤ exp h) :
   exact (pow_le_pow_left₀ (norm_nonneg _) (hv i) _).trans
     (pow_le_pow_right₀ (Real.one_le_exp hh) j.isLt.le)
 
-/-- Bounds on both the nodes and their separation. -/
 structure Tame (h : ℝ) (z : ι → K) : Prop where
   nonneg : 0 ≤ h
   norm_le (i : ι) : ‖z i‖ ≤ exp h

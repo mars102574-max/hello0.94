@@ -7,7 +7,6 @@ open Psi094.Shard
 set_option autoImplicit false
 set_option maxHeartbeats 1800000
 
-/-- Both Turing integrals use steps no longer than 1/32 between gains. -/
 def fill (x y : ℕ) : List TuringStep :=
   let d := unit/32
   (List.range ((y-x+(d-1))/d)).map fun j => ⟨min (x+(j+1)*d) y, []⟩
@@ -16,7 +15,6 @@ def steps (y : ℕ) : ℕ → Psi094.Shard.Data → List TuringStep
   | x, [] => fill x y
   | x, (l,r)::rest => fill x l ++ (⟨r,[(l,r)]⟩ :: steps y r rest)
 
--- Approximate (midpoint/2)^2 by a power of two. The anchor is proved for any exponent.
 def exponent (a b : ℕ) : ℕ :=
   let u := (a+b)^2 / 16
   let k := u.log2

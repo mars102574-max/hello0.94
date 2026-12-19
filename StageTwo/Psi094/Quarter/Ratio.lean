@@ -1,8 +1,5 @@
 import Opt.OSFFTBridgeBase
 
-/-! Stable evaluation of the Riemann–Siegel correction at both removable
-singularities. The ratio is used through its product equation, so the
-verifier does not divide by a small number. -/
 namespace Psi094.Quarter
 open Real Zeta.RiemannSiegel
 set_option autoImplicit false

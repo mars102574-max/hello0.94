@@ -1,7 +1,5 @@
 import Psi094.Continuous.Sweep
 
-/-! Each cell is enclosed using just a centre and a radius for the 32
-neighbouring nodes. Either endpoint is itself a node. -/
 namespace Psi094.Continuous
 open Finset Psi094.Interp
 open Buthe Buthe.Opt.Stage3ExplicitFormula Psi094.Weight

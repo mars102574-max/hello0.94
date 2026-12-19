@@ -6,26 +6,14 @@ public import Mathlib.Algebra.Group.End
 public import Mathlib.Algebra.Ring.Equiv
 public import Mathlib.Algebra.Ring.Prod
 
-/-!
-# Vectors and the controller operation
-
-The pulse starts from one vector of independent lane signals and uses a
-controlled permutation of the lanes at every multiplication stage.
-`scramble` acts on the actual signals; `permEntry` gives its decomposition
-into sums and products. After extending scalars (for the symbolic splits in
-the tangent argument) it acts as the ring automorphism `scrambleOver`.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance
 
-/-- Vector with `n` lanes of signals on label set `E`. -/
 abbrev Sig (n : ℕ) (E R : Type) := Fin n → E → R
 
 variable {n : ℕ} {E R S : Type}
 
-/-- Re-index the vector, at label `e`, by moving each lane index `j` to `π e j`. -/
 def scramble (π : E → Equiv.Perm (Fin n)) (x : Sig n E R) : Sig n E R :=
   fun i e ↦ x ((π e).symm i) e
 
@@ -35,7 +23,6 @@ theorem scramble_apply (π : E → Equiv.Perm (Fin n)) (x : Sig n E R)
 
 variable [CommRing R] [CommRing S]
 
-/-- Pointwise homomorphism of vectors. -/
 def sigMap (f : R →+* S) : Sig n E R →+* Sig n E S :=
   (f.compLeft E).compLeft (Fin n)
 
@@ -49,7 +36,6 @@ theorem sigMap_scramble (f : R →+* S) (x : Sig n E R) :
     sigMap f (scramble π x) = scramble π (sigMap f x) := rfl
 
 variable (R) in
-/-- The controller signal for incidence of output `i` and input `j`. -/
 def permEntry (i j : Fin n) : E → R :=
   fun e ↦ if j = (π e).symm i then 1 else 0
 
@@ -107,8 +93,6 @@ private theorem rows_mul (x y : Fin n → S) (i : Fin n) :
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [mul_right_comm, proj_row, mul_right_comm, mul_assoc]
 
-/-- Extension of the permutation action, still an automorphism, when
-`φ` maps the genuine signals to some larger ring. -/
 @[no_expose] def scrambleOver (φ : (E → R) →+* S) (π : E → Equiv.Perm (Fin n)) :
     (Fin n → S) ≃+* (Fin n → S) where
   toFun x i := ∑ j, φ (permEntry R π i j) * x j
@@ -127,18 +111,15 @@ theorem scrambleOver_inv :
     scrambleOver φ π⁻¹ = (scrambleOver φ π).symm :=
   RingEquiv.ext fun _ ↦ rfl
 
-/-- Controller action is compatible with `φ`, applied pointwise. -/
 theorem map_scramble (x : Sig n E R) :
     φ.compLeft (Fin n) (scramble π x) =
       scrambleOver φ π (φ.compLeft (Fin n) x) := by
   funext i
   simp [scrambleOver_apply, scramble_apply_eq_sum]
 
-/-- Lead component of a paired pulse vector. -/
 def lead : Sig n E (R × R) →+* Sig n E R :=
   sigMap (RingHom.fst R R)
 
-/-- Full component of a paired pulse vector. -/
 def full : Sig n E (R × R) →+* Sig n E R :=
   sigMap (RingHom.snd R R)
 

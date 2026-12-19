@@ -3,20 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window.Credit
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 
-/-!
-# Spanning by correction terms
-
-Fix the parameters. We consider matrix expressions depending on a window test, i.e. a
-matrix for every test. Our goal is an integral linear combination (with bounded coefficients)
-of correction terms, representing the bit modulo a subgroup of errors (tagged + slow) for
-every test. We work throughout with the predicate that such a representation exists. This
-avoids any large explicit sums; it is easy to give bounds for the magnitudes of coefficients
-during recursive expansions.
-
-In this file we show that every fast coefficient of the relevant degrees is representable.
-The bit identity will then complete the construction (`Template.lean`).
--/
-
 @[expose] public section
 noncomputable section
 
@@ -26,7 +12,6 @@ universe u v
 
 open Series
 
-/-- Parameters for the spanning proof. `d := 2 * m * B` slots will be assigned. -/
 structure Problem (C : Type u) where
   t : C → ℝ
   a : ℝ
@@ -60,14 +45,12 @@ namespace Problem
 
 variable {C : Type u} (q : Problem C)
 
-/-- Number of slots to assign. -/
 def d : ℕ := 2 * q.m * q.B
 
 theorem k_eq : q.k = 2 * q.d := q.hk'
 
 variable [Fintype C] [DecidableEq C]
 
-/-- One window test for this problem, including the coefficient ring. -/
 structure Test where
   R : Type v
   [ring : Ring R]
@@ -77,16 +60,12 @@ structure Test where
 
 attribute [instance] Test.ring
 
-/-- A matrix for each test. -/
 abbrev Family := (x : q.Test) → Matrix C C x.R
 
-/-- The error subgroup consists of matrices with full credit, plus matrices of slow
-displacement (both of bounded degree). -/
 def err (x : q.Test) : AddSubgroup (Matrix C C x.R) :=
   x.p.grade (2 * q.k) q.m ⊔
     (x.p.grade (2 * q.k) 0 ⊓ slope .slow q.t q.a (2 * q.k))
 
-/-- A family has a representation by correction terms at a given log cost. -/
 def Good (n : ℕ) (f : q.Family) : Prop :=
   ∃ c : Term q.B → ℤ, (∀ e, (c e).natAbs ≤ 2 ^ n) ∧
     ∀ x, f x - ∑ e ∈ q.terms, c e • e.eval q.t q.a q.b x.T ∈ q.err x
@@ -136,13 +115,10 @@ theorem Good.sub (hf : q.Good n f) (hg : q.Good n g) : q.Good (n + 1) (f - g) :=
   rw [sub_eq_add_neg]
   exact hf.add hg.neg
 
-/-! ## Slot assignments -/
-
 section
 
 variable {B : ℕ}
 
-/-- Window slots assigning chunks to low and pad respectively. -/
 private def slots (r : ℕ) (l p : Multiset (Fin B)) : Multiset (Letter B) :=
   Multiset.replicate r Letter.bit + (l.map Letter.low + p.map Letter.pad)
 
@@ -175,7 +151,6 @@ end
 
 variable (q)
 
-/-- Assign `2*m` slots to every chunk. -/
 private def batch : Multiset (Fin q.B) := (2 * q.m) • Finset.univ.val
 
 omit [Fintype C] [DecidableEq C] in
@@ -186,11 +161,9 @@ omit [Fintype C] [DecidableEq C] in
 private theorem count_batch (i : Fin q.B) : q.batch.count i = 2 * q.m := by
   simp [batch, Multiset.count_nsmul, Multiset.count_eq_of_nodup (Finset.nodup _)]
 
-/-- Optional extra bit. -/
 def tailBit (extra : Bool) : q.Family :=
   fun x => if extra then x.T .bit else 1
 
-/-- The basic expression with a window coefficient. -/
 private def block (s : Multiset (Letter q.B)) (j : ℕ) (extra : Bool) : q.Family :=
   fun x =>
     coeff s (window q.t q.a q.b x.T) *
@@ -210,7 +183,7 @@ private theorem block_assigned (r j : ℕ) (extra : Bool) (hdeg : r + q.d + j + 
     q.Good 0 (q.block (slots r l p) j extra) := by
   have hcard : l.card + p.card = q.d := by rw [← Multiset.card_add, h, card_batch]
   by_cases hp : q.m ≤ p.card
-  · -- Correction case. We can mark a pad, and low cost is at most d - m.
+  ·
     obtain ⟨i, hi⟩ := Multiset.card_pos_iff_exists_mem.mp (q.hm.trans_le hp)
     obtain ⟨p, rfl⟩ := Multiset.exists_cons_of_mem hi
     apply good_of_term ⟨slots r l p, i, j, extra⟩
@@ -226,7 +199,7 @@ private theorem block_assigned (r j : ℕ) (extra : Bool) (hdeg : r + q.d + j + 
     · intro x
       rw [block, slots_pad, Term.eval, insertWindow_eq q.t x.comm _ q.hab]
       rfl
-  · -- Kept terms have many lows for every chunk, so have full credit.
+  ·
     have hlow (i) : q.m ≤ (slots r l p).count (.low i) := by
       apply le_trans _ (count_le_slots ..)
       have he := count_batch q i
@@ -267,10 +240,10 @@ private theorem block_high (i j : ℕ) (extra : Bool)
     (h : q.k ≤ i + j) (hdeg : i + j + 1 ≤ 2 * q.k) :
     q.Good q.d (q.block (Multiset.replicate i .bit) j extra) := by
   by_cases hi : q.d ≤ i
-  · -- Enough window slots for all the assignments.
+  ·
     obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le' hi
     simpa [slots, card_batch] using assign q r j extra hdeg q.batch 0 0 (by simp)
-  · -- Too many slots above speed b, so this term vanishes.
+  ·
     rw [q.k_eq] at h
     have hj : q.d < j := by omega
     apply good_of_err
@@ -290,10 +263,6 @@ private theorem block_high (i j : ℕ) (extra : Bool)
     rw [block, hz, mul_zero, zero_mul]
     exact zero_mem _
 
-/-! ## Representability of the fast coefficients -/
-
-/-- Split slots in the identity `U_a = W * U_b` (`U` denotes `fast`).
-Assign `i` to the window, `j` to `U_b`, with `n` more slots. -/
 private theorem split_fast (extra : Bool) (i j n : ℕ)
     (h : q.k ≤ i + j + n) (hdeg : i + j + n < 2 * q.k) :
     q.Good (q.d + n) fun x =>
@@ -310,8 +279,6 @@ private theorem split_fast (extra : Bool) (i j n : ℕ)
     rw [Multiset.replicate_succ, ← coeff_D, D_mul, map_add, add_mul, Pi.add_apply,
       Function.iterate_succ_apply', Function.iterate_succ_apply']
 
-/-- Fast coefficients of relevant degrees can be represented by the correction terms,
-with or without a trailing bit. -/
 theorem good_fast (extra : Bool) (n : ℕ) (h : q.k ≤ n) (hdeg : n < 2 * q.k) :
     q.Good (3 * q.k) fun x =>
       coeff (Multiset.replicate n .bit) (fast q.t q.a x.T) * q.tailBit extra x := by

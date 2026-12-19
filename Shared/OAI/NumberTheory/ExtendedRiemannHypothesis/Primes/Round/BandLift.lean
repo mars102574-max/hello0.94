@@ -3,12 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round.Sampling
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale
 
-/-!
-Exponentiate cells from the sampling argument to obtain bands. Before trimming the band
-is fundamental. After trimming it lies buffered inside the fundamental band, retaining
-almost all its length, and its prime weights dominate our scores.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round.Mesh
 
 open Finset Real
@@ -141,8 +135,6 @@ private theorem score_le_weight {g : Mesh B N} {a : Fin N → ℤ}
       exact sum_le_sum_of_subset_of_nonneg (fun _ hp ↦ (mem_filter.mp hp).2)
         (fun p _ _ ↦ hw p)
 
-/-- Make a regular band and its core from lifted mesh cells; the band weights on the core
-bound all our prime scores at trim `δ`. -/
 public theorem realize {b m q : ℕ} (hb : 0 < (b : ℝ)) (hq : 0 < (q : ℝ))
     (g : Mesh (log q) N) {a : Fin N → ℤ}
     (ha : ∀ i, -log b ≤ g.left i (a i) ∧ g.right i (a i) ≤ log b)

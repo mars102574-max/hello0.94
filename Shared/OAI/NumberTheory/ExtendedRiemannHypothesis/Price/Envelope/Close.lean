@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Height.Spec
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Envelope.Relay
 
-/-!
-# Thermalization of the height bound
-
-The height obstruction plus TP upper bound yield the desired
-product formula at each field of interest (for the very same cold
-price).
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Envelope
@@ -19,7 +11,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 
 variable {K : Subfield ℂ}
 
-/-- Wire-tight admissible prices have the full direct sum law. -/
 private def upgrade {H : ColdPrice K} {v : AbsoluteValue K ℝ} (htp : H.tpUpper)
     (p : Points H v) (hw : WireTight H p.val) : PlanePrice v where
   toFlexPrice := p.val
@@ -40,7 +31,6 @@ private def Setting.samples (C : Setting K) (htp : C.H.tpUpper)
   av_map := C.av_apply v
   upper L _ h := upper (p v).property.1 L h
 
-/-- Product formula from height and TP upper bound. -/
 public theorem thermalize (H : ColdPrice K) (height : H.height) (htp : H.tpUpper) :
     H.ProductFormulaAt (RingHom.id K) := by
   intro X _ L T hT h s t ht
@@ -48,8 +38,6 @@ public theorem thermalize (H : ColdPrice K) (height : H.height) (htp : H.tpUpper
   obtain ⟨p, hp, hw⟩ := C.exists_wire_tight L hT h
   exact ⟨C.samples htp p hw, hp⟩
 
-/-- Existence of a cold price with the product formula inequality,
-for each number field in ℂ containing `i`, from the height input. -/
 public theorem localProductFormula_of_height (h : Price.HeightInput) : Price.LocalProductFormula := by
   intro K _ hI
   obtain ⟨H, height, htp⟩ := h K hI

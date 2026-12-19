@@ -8,18 +8,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.Residue
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.MaskPrice.Join
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
 
-/-!
-# Extraction
-
-* Residue pressure decreases; the lows are recovered there.
-* Catalyst price lower bound via coverage after a *different*
-  reduction to a large auxiliary characteristic.
-* Cancel the catalyst price and take limits. This recovers one exact
-  copy, still in characteristic zero.
-* Large-scale box choice gives the final error uniformly.
-* Accumulate copies.
--/
-
 open OAI.NumberTheory.Transcendence.Tensor NumberField Filter Real
 open scoped Topology
 
@@ -106,7 +94,6 @@ private lemma copy_le [Sensors.Law] [Finite L] [Nonempty L]
   refine bar_error (c := c) (Sensors.Law.tendsto ..)
     ((Sensors.Law.tendsto ..).add_const _) ?_
   intro t ht
-  -- Cancel the per-copy catalyst cost.
   apply le_of_mul_le_mul_left _ (show (0 : ℝ) < r.b.B by exact_mod_cast r.b.pos)
   linear_combination
     amplify r P V hp hi ht +
@@ -116,7 +103,6 @@ private lemma copy_le [Sensors.Law] [Finite L] [Nonempty L]
 
 end Lane
 
-/-- Extraction theorem. -/
 public theorem law [Sensors.Law] : Law := by
   constructor
   intro K _ _ w d ε hw _ hε

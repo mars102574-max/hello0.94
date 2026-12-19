@@ -5,21 +5,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.LogPrice
 
 import OAI.NumberTheory.Transcendence.Tensor.Price.Sums
 
-/-!
-# Wire laws for tropical tensor prices
-
-* A price evaluates on wires of given endpoints proportionally to log dimension.
-* Prices in strict mode induce `LogPrice`. We prove an ordinary sum inequality
-  charging for sharing the index along a star of wires. This uses word types
-  (subexponential count) and baskets.
-* In either mode there results a family of wire metrics for the metric geometry
-  interface. For Kirszbraun we give the additional constraint of extending
-  any fixed price.
-
-We rely on `WireGeometry` results as explicit assembly hypotheses as needed.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -29,9 +14,6 @@ open WireGeometry Filter
 
 variable {S S' X Y I : Type} {m : Mode}
 
-/-! ### Wire prices -/
-
-/-- The price of a binary wire. -/
 def distOf (v : Traj S m → ℝ) : Distance S := fun a b =>
   v (ray m (Raw.edge a b (Fin 2)).obj)
 
@@ -99,8 +81,6 @@ lemma IsPrice.star_price (hv : IsPrice Tx v) (a : S) (X : Type) [Finite X] [None
   rw [Raw.star_obj, ray_prod _ (fun _ => Raw.edge_allowed _ _), hv.prod]
   simp only [hv.edge, Finset.sum_mul]
 
-/-! ### Ordinary sums -/
-
 lemma card_small_of_rate (d n : ℕ) (hd : 0 < d) (hn : 2 * d ≤ n) (X : Type) [Fintype X]
     (h : (Fintype.card X : ℝ) ≤ (2:ℝ) ^ ((2 * d : ℝ)⁻¹ * n)) : Nat.card X ≤ 2 ^ (n / d) := by
   rw [Nat.card_eq_fintype_card, ← Nat.cast_le (α := ℝ), Nat.cast_pow, Nat.cast_ofNat,
@@ -114,8 +94,6 @@ lemma card_small_of_rate (d n : ℕ) (hd : 0 < d) (hn : 2 * d ≤ n) (X : Type) 
   omega
 
 omit [Nonempty S] in
-/-- Sum labels differing by permutations or more generally layout isomorphisms.
-The representative index i need not satisfy P; P may even be empty. -/
 lemma Realizes.sum_mux (a : S)
     [Finite X] (L : Layout S X) [Fintype I] [Nonempty I]
     (U : I → X → ℂ) (hU : ∀ i, U i ≠ 0)
@@ -300,8 +278,6 @@ def logPrice (hw : IsPrice Tx w) : LogPrice S where
 
 end Strict
 
-/-! ### The family for metric geometry -/
-
 lemma IsPrice.wireLaws [PriceGeometry] (hv : IsPrice Tx v) : WireLaws (distOf v) := by
   cases m with
   | strict => exact PriceGeometry.laws (logPrice hv)
@@ -409,8 +385,6 @@ lemma IsPrice.extend_plane (hv : IsPrice Tx v) [Fintype S'] [Nonempty S']
 
 end Geometry
 
-/-! ### Upper bounds from the synthetic predicate -/
-
 abbrev Raw.wires (W : Wires S') : Raw S' :=
   .pi fun i => .edge (W.src i) (W.dst i) (W.alphabet i)
 
@@ -426,7 +400,6 @@ lemma IsPrice.wires_map (hv : IsPrice Tx v) (W : Wires S') (f : S' → S) :
   rw [ray_prod _ (fun _ => Raw.edge_allowed _ _), hv.prod]
   simp only [hv.edge]
 
-/-- A set of all the endpoints. -/
 def endpoints (W : Wires S') : Set S' :=
   Set.range W.src ∪ Set.range W.dst
 
@@ -436,7 +409,6 @@ lemma endpoints_finite (W : Wires S') : (endpoints W).Finite :=
 lemma src_mem (W : Wires S') (i) : W.src i ∈ endpoints W := .inl ⟨_, rfl⟩
 lemma dst_mem (W : Wires S') (i) : W.dst i ∈ endpoints W := .inr ⟨_, rfl⟩
 
-/-- Model a finite subset of sites by a finite type, with a retraction onto it. -/
 lemma finite_sites (A : Set Plane) (h : A.Finite) :
     ∃ (J : Type) (_ : Fintype J) (_ : Nonempty J) (q : J → Plane) (r : Plane → J),
       Function.Injective q ∧ ∀ x ∈ A, q (r x) = x := by
@@ -453,8 +425,6 @@ variable {s : ℝ} (hw : IsPrice Tx w) (hp : Function.Injective p) (hs : 0 ≤ s
 include hw hp hs hd
 variable [Finite X] {L : Layout S X} {T : X → ℂ} {c : ℝ}
 
-/-- One wire network, possibly using sites outside the terminals.
-Extend the price to all sites used, keeping the Lipschitz bound. -/
 lemma IsPrice.val_supply (hT : T ≠ 0) (h : Supply (L.map p) T c) :
     valOf w L T ≤ s * c := by
   obtain ⟨W, hcost, hres⟩ := h

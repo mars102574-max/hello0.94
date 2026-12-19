@@ -3,15 +3,12 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Place.Approx
 public import Mathlib.RingTheory.Norm.Transitivity
 
-/-! # Relative places, orders, local norms -/
-
 @[expose] public section
 noncomputable section
 
 open NumberField Function Filter
 
 namespace OAI.NumberTheory.Transcendence.Arith
-
 
 variable {F K L M : Type*} [Field F] [NumberField F]
   [Field K] [NumberField K] [Field L] [NumberField L] [Field M] [NumberField M]
@@ -54,7 +51,6 @@ namespace Place
 
 def relDeg (i : K →+* L) (w : Place L) : ℕ := w.deg / (w.comap i).deg
 
-/-- Multiplicative group embedding into the completion. -/
 def algebraUnits (v : Place K) : Kˣ →* v.Completionˣ :=
   Units.map (algebraMap _ _).toMonoidHom
 
@@ -63,11 +59,9 @@ def algebraUnits (v : Place K) : Kˣ →* v.Completionˣ :=
 
 variable {i : K →+* L} {v : Place K} {w : Place L}
 
-/-- Completion map on units. -/
 def mapUnits (h : w.comap i = v) : v.Completionˣ →* w.Completionˣ :=
   Units.map (map i h).toMonoidHom
 
-/-- Local field norm on units. -/
 def normMap (h : w.comap i = v) : w.Completionˣ →* v.Completionˣ :=
   letI := mapAlgebra i h
   Units.map (Algebra.norm v.Completion)
@@ -78,7 +72,6 @@ namespace FinPlace
 open Place
 variable (v : FinPlace K)
 
-/-- Normalized discrete valuation (positive for small elements). -/
 def ord (x : (fin v).Completionˣ) : ℤ := - (v.norm_eq_step x.ne_zero).choose
 
 lemma norm_eq (x : (fin v).Completionˣ) : ‖(x : (fin v).Completion)‖ = v.step ^ (-v.ord x) :=

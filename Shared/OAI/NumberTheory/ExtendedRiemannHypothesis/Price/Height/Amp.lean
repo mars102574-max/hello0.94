@@ -5,18 +5,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Arch
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Height.Arithmetic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
 
-/-!
-# Amplifying a two-term expansion
-
-Suppose our tensor is `E + Z` where `E` is small and `Z` cheap.
-Split its `n`th power according to the number of factors Z:
-the low part remains small, the high part remains cheap.
-
-Binary expansion with price and local size estimates: compare
-`OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Expansion`.
-We use natural logarithms, consider all finite places and split by a threshold.
--/
-
 public section
 noncomputable section
 
@@ -25,7 +13,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Height
 open OAI.NumberTheory.Transcendence Tensor Arith
 open NumberField Real
 
-/-- Price cost of a binary sum. -/
 @[expose] def toll (s : Finset Plane) : ℝ := Flat.width s * log 2
 
 variable {K X : Type} [Field K] {n : ℕ}
@@ -47,11 +34,9 @@ private def part (P : (Fin n → Bool) → Prop) [DecidablePred P] :
     (Fin n → X) → K :=
   ∑ f, if P f then tpi (fun i => cond (f i) Z E) else 0
 
-/-- Words with fewer than `n * θ` factors Z. -/
 def low (n : ℕ) (θ : ℝ) : (Fin n → X) → K :=
   part E Z (fun f => count f < n * θ)
 
-/-- Words with at least `n * θ` factors Z. -/
 def high (n : ℕ) (θ : ℝ) : (Fin n → X) → K :=
   part E Z (fun f => ¬ count f < n * θ)
 
@@ -75,8 +60,6 @@ private lemma cost_low {θ : ℝ} {f : Fin n → Bool} (hf : count f < n * θ) (
   rw [mul_add, ← mul_assoc]
   exact add_le_add le_rfl (mul_le_mul_of_nonneg_right hf.le hd)
 
-/-- The size penalty `d` from Z affects only the small fraction
-`θ`. No cost to sum words at a finite place. -/
 lemma fin_low [NumberField K] (n : ℕ) (θ : ℝ) (v : FinPlace K) (hd : 0 ≤ d)
     (hE : ∀ x, v.abv (E x) ≤ exp a)
     (hZ : ∀ x, v.abv (Z x) ≤ exp (a + d)) (x) :
@@ -115,20 +98,16 @@ private lemma arch_part (w : InfinitePlace K)
   · rw [add_comm, mul_add, exp_add, exp_nat_mul (log 2), exp_log (by norm_num)]
     simp
 
-/-- Similarly at infinity, paying an extra bit per factor for the sum. -/
 lemma arch_low (n : ℕ) (θ : ℝ) (w : InfinitePlace K) (hd : 0 ≤ d)
     (hE : archEu w E ≤ exp a) (hZ : archEu w Z ≤ exp (a + d)) :
     archEu w (low E Z n θ) ≤ exp (n * (a + θ * d + log 2)) :=
   arch_part _ _ hE hZ (fun _ hf => cost_low hf hd)
 
-/-- Crude bound to monitor growth at infinity. -/
 lemma arch_high (n : ℕ) (θ : ℝ) (w : InfinitePlace K)
     (hE : archEu w E ≤ exp a) (hZ : archEu w Z ≤ exp a) :
     archEu w (high E Z n θ) ≤ exp (n * (a + log 2)) :=
   arch_part (d := 0) _ _ hE (by simpa) (by simp)
 
-/-- The high part enjoys a price saving proportional to the threshold
-and the saving on Z, less a bit of width per factor. -/
 lemma val_high (n : ℕ) (θ : ℝ) {s : Finset Plane}
     {H : ColdPrice K} {L : Layout Plane X}
     (hs : s.Nonempty) (hL : L.supp ⊆ s)

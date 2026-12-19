@@ -2,17 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.CapacitySpec
 
-/-!
-# Contracting a restriction at a new site
-
-In extending a plane price by one site (named `none`) we have to ensure consistency
-with all restrictions. A restriction from any tensor to a tensor supported on the
-old sites factors through a contraction at the new site. When the input is a product of
-a diagonal on `none` plus the control sites, and a wire from `none` to `tip` (along with
-an arbitrary bystander on old sites), each such contraction is exactly a controlled
-vector tensor (with bystander).
--/
-
 noncomputable section
 
 open OAI.NumberTheory.Transcendence Tensor Schanuel TensorPrice
@@ -56,7 +45,6 @@ lemma splitPure {k : ((A × X) × Y) → K}
   rw [hk]
   simp_rw [eq, Finset.prod_mul_distrib, ← mul_assoc]
 
-/-- Contract out one unused site in a restriction. -/
 lemma contractRes [Fintype A] [Finite X] {T : A × X → K} {U : Y → K}
     (h : ((Layout.atom none A).prod (L.map some)).Res T (M.map some) U) :
     ∃ u : A → K, L.Res (fun x => ∑ a, T (a, x) * u a) M U := by
@@ -76,7 +64,6 @@ variable (S : Finset Plane) (m d : Type)
 def controlLayout : Layout Plane ((S → m) × d) :=
   (Layout.shared Subtype.val m).prod (Layout.atom tip d)
 
-/-- Permute the formats to expose `none`. -/
 def exposeEquiv (X : Type) :
     ((X × (Option S → m)) × (d × d)) ≃
     (m × d) × (X × ((S → m) × d)) where
@@ -122,7 +109,6 @@ lemma supply_eq [Finite m] [Finite d] (R : Raw K Plane) :
     simp only [shared, wire, h, mul_ite, mul_one, mul_zero, ← ite_and]
     exact if_congr and_comm rfl rfl
 
-/-- Contracting `none` leaves a controlled vector tensor on the plane. -/
 public theorem contract [Fintype m] [Fintype d] {r x : Obj K Plane}
     (h : (Obj.map some r *
         (Raw.label K (Option.map (Subtype.val : S → Plane)) m).obj *
@@ -151,10 +137,6 @@ lemma bits_words (n : ℕ) : bits (Fin n → Fin 2) = n := by
   rw [bits_fun]
   norm_num [bits_eq]
 
-/-- Consistency or witness: if a lower-priced supply restricts to a higher-priced target
-in the `add_point` test, there are expensive controlled vectors (even in large
-dimension). To meet the dimension cutoff we first power the restriction and then add
-a fixed number of padding wires, which amortizes their prescribed price into the gap. -/
 public theorem of_inconsistent {S : Finset Plane} {p : Price K Plane} {M : ℝ}
     {x y : Obj K Plane} {a b : ℕ} (hx : x ≠ 0)
     (h : (Obj.map some y *

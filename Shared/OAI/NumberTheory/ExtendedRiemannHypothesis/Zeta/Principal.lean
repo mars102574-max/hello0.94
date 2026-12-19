@@ -6,26 +6,12 @@ import OAI.NumberTheory.Transcendence.Arith.Adele.Ideal
 import OAI.NumberTheory.Transcendence.Arith.CFT.Dual
 import OAI.NumberTheory.Transcendence.Arith.Thesis.LTheory
 
-/-!
-# Principal primes
-
-Here we source the principal degree-one primes used in Chapter 2. Rather than
-using the Hilbert class field, we use character orthogonality and the analytic
-theory of Hecke L-functions via `OAI.NumberTheory.Transcendence.Arith.PrimeDensity` directly.
-
-Application to an annihilator modeled on
-`OAI.NumberTheory.Transcendence.Arith.CFT.UpperNorm.assemblyStep` in
-`Transcendence.Arith.Prime.Chebotarev`.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
 open Filter OAI.NumberTheory.Transcendence.Arith PrimeDensity CFT
 
 variable {K : Type} [Field K] [NumberField K]
 
-/-- In the idèle group, every open subgroup containing the principal idèles
-also contains uniformizers for infinitely many degree-one primes. -/
 private lemma frequently_varpi_mem (U : Subgroup (Idele K)) (hu : IsOpen (U : Set (Idele K)))
     (hd : Idele.diag.range ≤ U) :
     ∃ᶠ v : FinPlace K in cofinite, v.deg = 1 ∧ varpi v ∈ U := by

@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Momentum
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Basic
 
-/-!
-# Continuous extension of piecewise linear profiles to momentum space
--/
-
 public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.PL
@@ -35,12 +31,10 @@ private lemma exists_extension (f : PL) :
     obtain ⟨G,cG,hG⟩ := hg
     exact ⟨_, cF.inf cG, by simp [hF,hG, EReal.coe_strictMono.monotone.map_min]⟩
 
-/-- Extension to momentum space. -/
 def eval (f : PL) : Momentum → EReal := (exists_extension f).choose
 
 @[fun_prop] lemma continuous_eval (f : PL) : Continuous f.eval :=
   (exists_extension f).choose_spec.1
-
 
 @[simp high] lemma eval_of (f : PL) (x : Plane) : f.eval (of x) = f x :=
   (exists_extension f).choose_spec.2 x

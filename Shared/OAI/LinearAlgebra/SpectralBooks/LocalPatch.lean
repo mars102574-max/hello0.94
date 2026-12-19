@@ -1,16 +1,6 @@
 import OAI.LinearAlgebra.SpectralBooks.PatchIncrement
 import OAI.LinearAlgebra.SpectralBooks.WidthPartition
 
-/-!
-# Local comparison at a site of a convex Euclidean patch
-
-To estimate the increment when a new site separates from an old one, shrink
-the configuration about the old site. The contracted points lie in its convex
-hull. On dividing by the step size, the prices of the contracted configurations
-converge to the tangent mean widths. Taking the dilation to infinity isolates
-the directions that support the original site.
--/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -25,8 +15,6 @@ section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-/-- Normalized prices of translated and contracted finite configurations have
-the specified Gaussian mean width as their tangent price at `y`. -/
 def HasTangentMeanWidth (δ : Finset E → ℝ) (y : E) : Prop :=
   ∀ (U : Finset E) (hU : U.Nonempty),
     Tendsto (fun h : ℝ ↦ δ (U.image (fun w ↦ y + h • w)) / h)
@@ -42,8 +30,6 @@ variable (δ : Finset E → ℝ)
 include hmono hsub hhull
 
 omit [BorelSpace E] in
-/-- At a fixed dilation `M`, the price increment at a site is bounded to
-first order by the width increment of the centered dilate. -/
 theorem eventually_price_increment_div_le_dilated {y : E} (hy : y ∈ S) (v : E)
     (htangent : HasTangentMeanWidth δ y) {M : ℝ} (hM : 0 < M) {ε : ℝ} (hε : 0 < ε) :
     let U := (centeredSites S y).image (M • ·)
@@ -70,8 +56,6 @@ theorem eventually_price_increment_div_le_dilated {y : E} (hy : y ∈ S) (v : E)
   simp only [Finset.image_insert, ← sub_div] at hbound
   exact (div_le_div_of_nonneg_right hinc hh.1.le).trans hbound.le
 
-/-- Upper right marginal price at a site in terms of the positive part of the
-motion projected onto directions supporting that site. -/
 theorem eventually_price_increment_div_le_normalCone {y : E} (hy : y ∈ S)
     (v : E) (htangent : HasTangentMeanWidth δ y) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ h in 𝓝[>] (0 : ℝ), (δ (insert (y + h • v) S) - δ S) / h ≤

@@ -4,13 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Move
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Convex
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 
-/-!
-# Convexity in site placement with views
-
-Convenience API in terms of `Price.cost`, and the subadditive form
-for cold prices.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -31,7 +24,6 @@ theorem cost_translation (p : PlanePrice v) (V : View Plane X) (T : X → K) (z 
   rw [cost_map, p.val_translation]
   rfl
 
-/-- Convexity stated in `WithBot` form (if any terms are bot, all are). -/
 theorem cost_convex (p : PlanePrice v) (V : View S X) (T : X → K)
     (f g : S → Plane) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
     p.cost (V.map (a • f + b • g)) T ≤

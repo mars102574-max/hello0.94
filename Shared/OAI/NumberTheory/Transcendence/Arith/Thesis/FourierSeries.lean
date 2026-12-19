@@ -4,13 +4,6 @@ public import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 import Mathlib.MeasureTheory.Function.L2Space
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.Unfold
 
-/-! # Absolutely convergent Fourier series on compact quotients
-
-An orthogonal separating family of unitary functions, closed under multiplication
-and inverse, is enough. We also formulate the zero evaluation on a compact quotient
-with fundamental domain.
--/
-
 public section
 noncomputable section
 

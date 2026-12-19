@@ -3,16 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Bridge
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Split
 
-/-!
-# Local operations on taps
-
-We bound the pressure with certain taps (held classical values, row variables,
-products and sums) in terms of the pressure with just the taps needed
-to produce them. We use the coefficient-level branching rule. In every
-case except addition we can make deterministic requests. Addition branches
-by binomial expansion.
--/
-
 public section
 
 noncomputable section
@@ -21,16 +11,11 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Bose
 
 open OAI.NumberTheory.Transcendence.Tensor Graded
 
--- To reduce tap-index type projections
 attribute [local implicit_reducible] addTap addTaps
 
 variable {R K L X : Type} [CommRing R] [Field K]
   (T : Bose R L X) (P : Pricing R K) (t : ℝ) (w : BoseWeight K L X)
 
-/-! ## Single-tap formulas -/
-
-/-- Payload series: the coefficients at fixed tap degrees.
-Ignores the row part of its argument. -/
 private def payload (l : L) (d : Deg X T.I) : MvPowerSeries X K :=
   w l * series P l (T.powers d.2)
 
@@ -70,8 +55,6 @@ end
 
 variable [Graded.Law] [Finite L] [Finite X]
 
-/-! ## Held values -/
-
 lemma press_addTap_C (a : Pair) {z : L → R} (hz : T.label.center.Has a.site z)
     (ha : a.b = 0 ∨ z = 0) :
     (T.addTap a (Signal.C z)).press P t w ≤ T.press P t w := by
@@ -96,8 +79,6 @@ lemma press_addTap_C (a : Pair) {z : L → R} (hz : T.label.center.Has a.site z)
       · rw [Pi.zero_apply, zero_pow hn, map_zero, mul_zero] at h
         exact (h rfl).elim
 
-/-! ## Row variables -/
-
 omit [Graded.Law] [Finite L] [Finite X] in
 lemma score_row_single (x : X) (n : ℕ) :
     T.score t (Finsupp.single x n, 0) = -(n * (T.row x).b / t) := by
@@ -106,7 +87,6 @@ lemma score_row_single (x : X) (n : ℕ) :
 lemma press_addTap_row (x : X) :
     (T.addTap (T.row x) (Signal.var x)).press P t w ≤ T.press P t w := by
   classical
-  -- Request the row degree less the tapped power; if negative, output zero.
   refine press_le_pull P t _ _ w w
     (fun e => (e.1 - Finsupp.single x (splitTap e).2, (splitTap e).1.2))
     (fun _ e => if (splitTap e).2 ≤ e.1 x then 1 else 0) le_rfl ?_ ?_ ?_ ?_
@@ -143,8 +123,6 @@ lemma press_addTap_row (x : X) :
     · rw [map_zero, mul_zero] at h
       exact (h rfl).elim
 
-/-! ## Products -/
-
 variable (x y : Signal R L X)
 
 lemma press_addTap_mul (s : Plane) (a b : ℝ) :
@@ -164,11 +142,8 @@ lemma press_addTap_mul (s : Plane) (a b : ℝ) :
     rw [score_split, score_addTap, score_addTap]
     simp only [mul_add, add_div, add_assoc, le_refl]
 
-/-! ## Sums -/
-
 lemma press_addTap_add (a : Pair) :
     (T.addTap a (x + y)).press P t w ≤ ((T.addTap a x).addTap a y).press P t w := by
-  -- Branch on the exponent chosen for x, using a binomial multiplier.
   have hk {n j : ℕ} {c : K} (h : c * P.map (n.choose j) ≠ 0) : j ∈ Finset.range (n + 1) := by
     rw [Finset.mem_range, Nat.lt_succ_iff]
     by_contra! hj

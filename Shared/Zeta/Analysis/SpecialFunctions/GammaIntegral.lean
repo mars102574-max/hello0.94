@@ -13,26 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
-/-!
-# Euler's integral with a complex rate
-
-Mathlib's `Complex.integral_cpow_mul_exp_neg_mul_Ioi` evaluates `∫_0^∞ t^{a-1} e^{-rt} dt` as
-`(1/r)^a Γ(a)` only for a *real* rate `r > 0`. This file extends it to a *complex* rate `b` with
-`Re b > 0` (`riemann_siegel_zero.tex`, `lem:rsz_gamma_cplx`).
-
-## Main results
-
-* `Real.integrableOn_rpow_mul_exp_neg_mul_Ioi`: the real majorant `t^c e^{-δt}` is integrable;
-* `Complex.integrableOn_cpow_mul_exp_neg_mul_Ioi`: absolute convergence for `Re b > 0`;
-* `Complex.integral_cpow_mul_exp_neg_mul_Ioi'`: `∫_0^∞ t^{a-1} e^{-bt} dt = (1/b)^a Γ(a)`, the
-  strict generalisation of `Complex.integral_cpow_mul_exp_neg_mul_Ioi` to a complex rate;
-* `Complex.integral_cpow_neg_mul_exp_neg_mul_Ioi`: the reindexed form
-  `∫_0^∞ ρ^{-s} e^{-bρ} dρ = Γ(1-s) b^{s-1}`;
-* `Real.integral_rpow_neg_mul_exp_neg_mul_Ioi`: its real counterpart
-  `∫_0^∞ ρ^{-c} e^{-rρ} dρ = Γ(1-c) r^{c-1}`.
--/
 @[expose] public section
-
 
 open Filter MeasureTheory Set Topology
 
@@ -40,8 +21,6 @@ open scoped Real
 
 namespace Real
 
-/-- The real majorant of Euler's integrand, `t ↦ t^c e^{-δt}`, is integrable on `(0, ∞)` for
-`c > -1` and `δ > 0`. -/
 theorem integrableOn_rpow_mul_exp_neg_mul_Ioi {c δ : ℝ} (hc : -1 < c) (hδ : 0 < δ) :
     IntegrableOn (fun t : ℝ ↦ t ^ c * exp (-δ * t)) (Ioi 0) := by
   simpa using integrableOn_rpow_mul_exp_neg_mul_rpow hc one_pos hδ
@@ -50,8 +29,6 @@ end Real
 
 namespace Complex
 
-/-- Euler's integrand with a complex rate is absolutely integrable on `(0, ∞)` when the rate has
-positive real part. -/
 theorem integrableOn_cpow_mul_exp_neg_mul_Ioi {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) :
     IntegrableOn (fun t : ℝ ↦ (t : ℂ) ^ (a - 1) * exp (-(b * t))) (Ioi 0) := by
   refine (Real.integrableOn_rpow_mul_exp_neg_mul_Ioi (by linarith : (-1 : ℝ) < a.re - 1) hb).mono'
@@ -62,13 +39,11 @@ theorem integrableOn_cpow_mul_exp_neg_mul_Ioi {a b : ℂ} (ha : 0 < a.re) (hb : 
     rw [norm_mul, norm_cpow_eq_rpow_re_of_pos (mem_Ioi.1 ht), norm_exp]
     simp [mul_re, neg_mul]
 
-/-- **Euler's integral with a complex rate.** -/
 theorem integral_cpow_mul_exp_neg_mul_Ioi' {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) :
     ∫ t : ℝ in Ioi 0, (t : ℂ) ^ (a - 1) * exp (-(b * t)) = (1 / b) ^ a * Gamma a := by
   set F : ℂ → ℂ := fun z ↦ ∫ t : ℝ in Ioi 0, (t : ℂ) ^ (a - 1) * exp (-(z * t)) with hF
   set G : ℂ → ℂ := fun z ↦ (1 / z) ^ a * Gamma a with hG
   have hUopen : IsOpen {z : ℂ | 0 < z.re} := isOpen_lt continuous_const continuous_re
-  -- differentiation under the integral sign, uniformly on a ball where `Re z ≥ (Re z₀)/2`
   have hFdiff : ∀ z ∈ {z : ℂ | 0 < z.re}, DifferentiableAt ℂ F z := by
     intro b₀ hb₀
     have hb₀' : 0 < b₀.re := hb₀
@@ -124,7 +99,6 @@ theorem integral_cpow_mul_exp_neg_mul_Ioi' {a b : ℂ} (ha : 0 < a.re) (hb : 0 <
     DifferentiableOn.analyticOnNhd (fun z hz ↦ (hFdiff z hz).differentiableWithinAt) hUopen
   have hGan : AnalyticOnNhd ℂ G {z : ℂ | 0 < z.re} :=
     DifferentiableOn.analyticOnNhd (fun z hz ↦ (hGdiff z hz).differentiableWithinAt) hUopen
-  -- the two sides already agree on the positive reals `1 + ε/2`, which accumulate at `1`
   have hone : (1 : ℂ) = ((1 : ℝ) : ℂ) := by norm_num
   have hagree : ∃ᶠ z in 𝓝[≠] (1 : ℂ), F z = G z := by
     rw [Filter.frequently_iff]
@@ -145,8 +119,6 @@ theorem integral_cpow_mul_exp_neg_mul_Ioi' {a b : ℂ} (ha : 0 < a.re) (hb : 0 <
   exact hFan.eqOn_of_preconnected_of_frequently_eq hGan
     (convex_halfSpace_re_gt 0).isPreconnected (by simp) hagree hb
 
-/-- **Euler's integral with a complex rate, reindexed**, with the principal branch of the power
-(`riemann_siegel_zero.tex`, `lem:rsz_gamma_cplx`). -/
 theorem integral_cpow_neg_mul_exp_neg_mul_Ioi {s b : ℂ} (hs : s.re < 1) (hb : 0 < b.re) :
     ∫ ρ : ℝ in Ioi 0, (ρ : ℂ) ^ (-s) * exp (-(b * ρ)) = Gamma (1 - s) * b ^ (s - 1) := by
   have ha : 0 < (1 - s).re := by simpa using hs
@@ -162,8 +134,6 @@ end Complex
 
 namespace Real
 
-/-- **Euler's integral in real form**, the real counterpart of
-`Complex.integral_cpow_neg_mul_exp_neg_mul_Ioi`. -/
 theorem integral_rpow_neg_mul_exp_neg_mul_Ioi {c r : ℝ} (hc : c < 1) (hr : 0 < r) :
     ∫ ρ in Ioi (0 : ℝ), ρ ^ (-c) * exp (-(r * ρ)) = Gamma (1 - c) * r ^ (c - 1) := by
   have hint : ∫ ρ in Ioi (0 : ℝ), (ρ : ℂ) ^ (-(c : ℂ)) * Complex.exp (-((r : ℂ) * ρ))

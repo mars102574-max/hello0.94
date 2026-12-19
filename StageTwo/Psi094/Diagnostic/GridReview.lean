@@ -1,10 +1,5 @@
 import Opt.Stage3GVPointwiseEndToEnd
 
-/-!
-A diagnostic for the single-grid, full-list use of the screened-leaves theorem.
-This is a necessary-condition test. It does not disprove the Chebyshev bound.
--/
-
 namespace GridReview
 
 open Complex Buthe Buthe.Opt.Stage3BandlimitedFormula Buthe.Opt.Stage3BandlimitedMain
@@ -13,12 +8,10 @@ open Buthe.Opt.Stage3GVPointwiseEndToEnd
 
 noncomputable section
 
-/-- The part of the list in the test band, counted with multiplicity. -/
 def bandWeight (H : ℝ) (b : ZeroBox) : ℝ :=
   if 9000000000 ≤ boxClampedMid H b ∧ boxClampedMid H b ≤ 16000000000
   then (b.multiplicity : ℝ) else 0
 
-/-- The two summands in hD2 or hD8 at σ = 2, before the factor 2. -/
 def moment (K : ℝ → ℝ → ℂ → ℂ) (H : ℝ) (p : ℕ) (b : ZeroBox) : ℝ :=
   (b.multiplicity : ℝ) * |boxClampedMid H b| ^ p *
       ‖K 2 H ((1 / 2 : ℂ) + (boxClampedMid H b : ℂ) * I)‖
@@ -71,8 +64,6 @@ lemma moment_lower {H : ℝ} (hlo : 20000000000 ≤ H) (hhi : H ≤ 40000000000)
     simp only [List.map_cons, List.sum_cons, add_mul]
     linarith only [ht, ih]
 
-/-- Even the minimum allowed interpolation padding exceeds the entire shifted
-    range of the encoded samples. Both channels must have a common bound D. -/
 lemma step_moment {H : ℝ} {d : ℕ} {D : ℝ} {bs : List ZeroBox} {p : ℕ}
     (hlo : 20000000000 ≤ H) (hhi : H ≤ 40000000000) (hd : d ≤ 30)
     (hm : 10000000000 ≤ (bs.map (bandWeight H)).sum)
@@ -161,7 +152,6 @@ theorem full_list_rejected {H d L B C : ℕ} {bs : List ZeroBox} {D2 D8 : ℝ}
 
 open Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedWeighted
 
-/-- Count the multiplicities of all boxes intersecting [10^10, 1.5 · 10^10]. -/
 def intersectWeight (b : ZeroBox) : ℝ :=
   if b.lower ≤ 15000000000 ∧ 10000000000 ≤ b.upper then b.multiplicity else 0
 
@@ -227,10 +217,6 @@ lemma account_list {H T : ℝ} (hlo : 20000000000 ≤ H) (hhi : H ≤ 4000000000
     simp only [List.map_cons, List.sum_cons]
     exact ⟨add_nonneg h.1 h'.1, by linarith only [h.2, h'.2]⟩
 
-/-- The count premise is external to this check. All other assumptions are
-    taken from or weakened from the single-grid certificate interface.
-    Its grid depth is at most 21. The exclusion below holds even through depth 30.
-    Sigma = 2 is enough, since the interface requires every 1 < sigma ≤ 2. -/
 theorem single_grid_obstruction {H d L B C : ℕ} {bs : List ZeroBox} {D2 D8 : ℝ}
     (hlo : 20000000000 ≤ (H : ℝ)) (hhi : (H : ℝ) ≤ 40000000000)
     (hd0 : 10 ≤ d) (hd : d ≤ 30)

@@ -5,14 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Data
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.WidthLaw
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.PriceLaws
 
-/-!
-# Width increment across reflected pages
-
-Given prices on the two-page space with extremal tip separation, use the
-isometric strip, the flat law, and the mixed-increment comparison
-(ERH manuscript `t:cross`).
--/
-
 @[expose] public section
 
 noncomputable section
@@ -23,20 +15,15 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror
 
 open CAT OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
 
-/-- The reveal site on page two. -/
 def revealSite : Plane := !₂[-1, 1]
 
-/-- Its reflection into the other page. -/
 def reflected : Plane := !₂[-1, -1]
 
 lemma reflY_reflected : reflY reflected = revealSite := by
   ext i; fin_cases i <;> simp [reflected, revealSite]
 
-/-- Point on the axis used in the mixed increment. -/
 def axisSite (T : ℝ) : Plane := !₂[T - 1, 0]
 
-/-- The lower bound supplied by the mixed increment: the increment of `axisSite T`
-over `K₁`, minus its increment over `K₀` union the reflected reveal site. -/
 def mixed (T : ℝ) (K₀ K₁ : Finset Plane) :=
   Flat.width (insert (axisSite T) K₁) - Flat.width K₁ -
     (Flat.width (insert (axisSite T) (insert reflected K₀)) -
@@ -53,7 +40,6 @@ lemma MirrorData.controls (h : MirrorData T K₀ K₁ S) : Controls S := by
 
 variable {K : Type} [Field K] [WidthLaw]
 
-/-- Mixed increment comparison in a CAT(0) price space with two pages. -/
 private lemma mixed_le_of_isometry {X : Type} [MetricSpace X] [Space X] [DecidableEq X]
     (h : MirrorData T K₀ K₁ S) (p : Price K X) (hd : p.d = dist)
     {f g : Plane → X} (hf : Isometry f) (hg : Isometry g)
@@ -65,7 +51,6 @@ private lemma mixed_le_of_isometry {X : Type} [MetricSpace X] [Space X] [Decidab
     strip_chart hf hg (by linarith : a < 0) (by linarith : 0 < b)
       (hag _ ha') (hag _ hb') htip
 
-  -- Width calculations in the unfolded strip.
   have hD : axisSite T ∈ vertical a b := by
     change T - 1 ∈ Set.Icc _ _
     constructor <;> linarith
@@ -88,7 +73,6 @@ private lemma mixed_le_of_isometry {X : Type} [MetricSpace X] [Space X] [Decidab
     Finset.image_insert, him, upper _ hD (by simp [axisSite]),
     ← WidthLaw.plane_image p f (by rw [hd]; exact hf.dist_eq), Finset.image_insert]
 
-  -- Submodularity across the two pages.
   let V := g revealSite
   let D := f (axisSite T)
   have hs : insert V (K₀.image f) ⊆ insert V (K₁.image f) :=
@@ -97,7 +81,6 @@ private lemma mixed_le_of_isometry {X : Type} [MetricSpace X] [Space X] [Decidab
     WidthLaw.mono p (Finset.insert_subset_insert _ (Finset.subset_insert _ _))
   linarith only [WidthLaw.increment p (Finset.insert_nonempty _ _) hs D, hm]
 
-/-- Mixed increment comparison on `Pages`. -/
 theorem mixed_le [PriceHull] (h : MirrorData T K₀ K₁ S)
     (p : Price K Plane) (hd : p.d = dist) (q : Price K (Pages S))
     (h₁ : q.pull (page1 S) = p) (h₂ : q.pull (page2 S) = p)

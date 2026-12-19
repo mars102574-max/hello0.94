@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.UniformBounds
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Menu
 
-/-!
-# Asymptotic order from price comparisons after arbitrary site maps
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
@@ -18,8 +14,6 @@ set_option maxHeartbeats 50000
 
 variable {K S : Type} [Field K] [NumberField K]
 
-/-- Finance a lower target via an upper budget at arbitrarily
-negative mass, via an extended menu. -/
 def PriceComparison (lo hi : Price K S → ℝ) : Prop :=
   ∀ a : ℝ,
     ∃ (J : ℕ) (_ : 0 < J),
@@ -33,7 +27,6 @@ def Finance (D Y : Menu K S) : Prop :=
 
 universe u
 
-/-- Crude finance of a menu, with no discount. -/
 theorem crude (d : Menu K S) :
     ∃ a, ∀ {T} {I : Type u} (P : WeightedPrices K T I) (i : S → T),
       UniformBound P (Menu.map i d) a (fun p => ((P.price p).pull i).pay d) := by

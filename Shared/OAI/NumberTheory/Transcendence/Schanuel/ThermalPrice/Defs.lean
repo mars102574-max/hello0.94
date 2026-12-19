@@ -14,13 +14,10 @@ open scoped Classical Matrix
 section
 variable {X Y : Type}
 
-/-- Euclidean length -/
 def eu [Fintype X] (x : X → ℂ) : ℝ := ‖WithLp.toLp 2 x‖
 
-/-- Read matrix as (output × input) coefficient tensor -/
 def vec {R : Type*} (M : Matrix X Y R) (p : X × Y) := M p.1 p.2
 
-/-- Operator norm bound (valid irrespective of matrix norm scopes) -/
 def Op [Fintype X] [Fintype Y] (M : Matrix X Y ℂ) (b : ℝ) : Prop :=
   0 ≤ b ∧ ∀ u : Y → ℂ, eu (M *ᵥ u) ≤ b * eu u
 
@@ -52,7 +49,6 @@ structure Thermal (t : ℝ) where
 
 variable {t : ℝ}
 
-/-- Address a price coordinate. -/
 structure Coord where
   X : Type
   [fin : Finite X]
@@ -67,11 +63,8 @@ def Thermal.eval (P : Thermal t) (c : Coord) : ℝ := P.ρ c.layout c.val
 instance : TopologicalSpace (Thermal t) :=
   TopologicalSpace.induced Thermal.eval inferInstance
 
-/-- Log nat, default 0 -/
 def Thermal.log (P : Thermal t) {X : Type} [Finite X] [Nonempty X] (L : Layout Plane X) (x : X → ℂ) := Real.log (P.ρ L x)
 
-/-- Thermal upper bounds relative to a profile `v`, an embedding `σ`,
-and a subfield `K`. Only the values of σ on K matter. -/
 structure ProfileBound (P : Thermal t) (v : Profile) (σ : ℂ → ℂ) (K : Subfield ℂ) : Prop where
   upper {X} [Fintype X] [Nonempty X] (L : Layout Plane X) {x : X → ℂ} (hx : ∀ i, x i ∈ K) :
     P.ρ L (σ ∘ x) ≤ v.ρ L x * eu (σ ∘ x) ^ t

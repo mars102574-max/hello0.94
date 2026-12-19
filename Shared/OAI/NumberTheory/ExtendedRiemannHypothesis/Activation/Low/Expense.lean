@@ -12,19 +12,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensor.Read
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Holds
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.TapPL
 
-/-!
-# Low sensor expenses
-
-Apply the accounts via the grouped envelope bound, with one group per low
-signal. We get:
-
-* the excess normalized pressure after installing the sensors, at most the
-  total charge plus n;
-* the archimedean estimate r:lowarch, here in terms of the pressure drop
-  possible when lowering intercepts, in the presence of arbitrary additional
-  sensors.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation
@@ -45,10 +32,6 @@ private lemma bar_empty (V : View Plane L) (P : Pricing R A) :
   filter_upwards [barFilter_pos] with t ht
   exact (P.maskPrice_empty ht V _ _).symm
 
-/-- Grouped allowance for comparing sensor costs: in passing from
-reference T to S, profiles in S are paid to the extent that they
-exceed existing reads in T. One allowance per group (sensors on
-a common signal) suffices, by the envelope principle. -/
 private lemma grouped
     (S T : Sensors R L) (V : View Plane L) (P : Pricing R A)
     {ι : Type} [Fintype ι] (x : ι → L → R) (g : ι → Plane → ℝ)
@@ -91,7 +74,6 @@ variable (ht : r.Tuned (log Q.q) B b) (hok : LowOK V n lows M B)
 
 include hok
 
-/-- Read common to all comparison systems, on a given low signal. -/
 private lemma read_support [Finite E] (S : Sensors (𝓞 K) E) (i : ι) :
     (S.bose V).Read (Signal.C (lows i).x) (lows i).cell.support :=
   Bose.Read.sup' _ (fun _ hx => .tap (.holds
@@ -113,7 +95,6 @@ private lemma entropy_sum :
 variable [Mask.Law] [Sensors.Law] [Finite E] [Nonempty E] {A : Type} [Field A]
 variable (P : Pricing (𝓞 K) A)
 
-/-- Installation cost of low sensors. -/
 lemma cost :
     (r.sensors lows).bar V P ≤ P.price.center V + charge lows + n := by
   choose g hn hi hc hg using fun i =>
@@ -126,8 +107,6 @@ lemma cost :
     rw [Finset.sum_add_distrib]
     exact add_le_add_right (error ht hok) _
 
-/-- The low sensors are charged for archimedean expenses with any allowance
-at least n times (b² times the budget + 1). -/
 lemma charged {U : ℝ} (hU : b ^ 2 * (n * M) + n ≤ U) :
     (r.sensors lows).Charged V P U := by
   have hb : 0 ≤ b := by linarith only [ht.large]

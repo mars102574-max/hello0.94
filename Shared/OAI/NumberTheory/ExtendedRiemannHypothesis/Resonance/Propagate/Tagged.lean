@@ -4,32 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Propagate.Ban
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Geometry.Rigid
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Momentum
 
-/-!
-# Tags on regions in the plane
-
-To propagate tags in the pulse circuit we want to reuse *the same*
-induction and geometry as in probe-depth and knowledge propagation.
-This means we want a calculus for regions of the **plane**, even
-though tags are needed for momenta in the compactification.
-
-We define `Tagged A i x U` for an arbitrary region `U` in the plane.
-For regions described by linear constraints we can recover statements
-in terms of the compactification; `Tracks U u` relates membership
-in `U` to a test `u` on a (compactified) momentum `P`, via eventual
-agreement along the rigid approximation filter converging to `P`.
-
-* `Tracks.tagged_iff`: `Tagged A i x U` then means precisely passing the tag
-  on all (compactified) momenta satisfying `u`.
-* `Tagged.mul`: a product rule to show `Tagged A ...` on such a region.
-  All the required geometric checks are in the plane. This works
-  because rigid approximation respects *simultaneous* realizability
-  in the plane of a momentum-addition triple.
-* `Window.tracks_band`: a band has a test `u` as above, given by
-  the same inequalities on the now extended horizontal coordinate.
-
-For background on rigid approximation, see `Clock.Geometry.Rigid`.
--/
-
 @[expose] public section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Propagate
 
@@ -38,12 +12,9 @@ open OAI.NumberTheory.Transcendence.Tensor
 
 variable {k : Type} [Field k] {m : ℕ}
 
-/-- Pass tag `i` at every momentum where `U` occurs frequently
-along rigid approximation. -/
 def Tagged (A : SpectralAlgebra k m) (i : ℕ) (x : A) (U : Set Plane) : Prop :=
   ∀ P : Momentum, ∀ᶠ p in P.rigid, p ∈ U → A.Pass i x P
 
-/-- Rigid-approximation compatibility of a region and a test. -/
 def Tracks (U : Set Plane) (u : Momentum → Prop) : Prop :=
   ∀ P : Momentum, ∀ᶠ p in P.rigid, p ∈ U ↔ u P
 
@@ -74,10 +45,6 @@ lemma Tagged.union (h : Tagged A i x U) (h' : Tagged A i x V) :
     Tagged A i x (U ∪ V) :=
   fun P => ((h P).and (h' P)).mono fun _ hp hmem => Or.elim hmem hp.1 hp.2
 
-/-- A recipe to reach the joint tag of a product on a target `W` away from the origin:
-use a tag of each operand, known respectively on `U` and `V`. If the operand tags
-are at the cutoff outside `X` and `Y` respectively, only decompositions with momenta
-in `X` and `Y` need to be treated. -/
 lemma Tagged.mul {X Y : Set Plane} {w : Momentum → Prop}
     (hx : Tagged A i x U) (hy : Tagged A j y V)
     (hx' : Tagged A m x Xᶜ) (hy' : Tagged A m y Yᶜ)
@@ -93,14 +60,11 @@ lemma Tagged.mul {X Y : Set Plane} {w : Momentum → Prop}
     rw [h.1, h.2, Momentum.sumsTo_zero_right] at hadd
     rw [hadd, ← Momentum.of_zero, Momentum.rigid_of, eventually_pure] at hwP
     exact hne hwP
-  -- Realize with simultaneous implications giving cutoff tags
-  -- outside X,Y and target tags on U,V.
   obtain ⟨p, q, ⟨hX, hU⟩, ⟨hY, hV⟩, hW⟩ :=
     hadd.realize ((hx' Px).and (hx Px)) ((hy' Py).and (hy Py)) hwP
   obtain ⟨hp', hq'⟩ := hgeom p q hW
     (of_not_not fun h => hX h (A.spec_subset_last _ ha))
     (of_not_not fun h => hY h (A.spec_subset_last _ hb))
-  -- The factor tags have to fit in budgets a,b.
   have hi : i ≤ a := le_of_not_gt fun h => hU hp' (A.spec_mono h ha)
   have hj : j ≤ b := le_of_not_gt fun h => hV hq' (A.spec_mono h hb)
   exact (add_le_add hi hj).not_gt (hab hn)

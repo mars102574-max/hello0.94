@@ -6,18 +6,6 @@ namespace Buthe.StageTwo.Opt
 
 open Complex Finset Native Enclosure DirichletInterpolation SharedBand HighEndpoint ZetaWindow
 
-/-! # Fast 128-bit Few-Block Mid-Log Band + Downcast Adapter + Single-`rfl` Page Verifier
-
-Provides two zero-`sorry` Dirichlet head-sum evaluators feeding into `Opt.FastEndpoint`:
-1. **`FewBlockBand` (Mid-Log Anchored)**: pulls out the mid-log phase `exp(-i * μ * δ)` so
-   log-spread is cut in half; covers `[1, 467)` on `|δ| ≤ 4.5` in just **4 blocks** (vs 191 in v4),
-   and builds band coefficients via multiplicative factorization `n = p * m` (only primes call `log`/`cosSin`).
-2. **`DowncastBand` (Drop-in v4 Packet Adapter)**: downcasts existing 244-bit `Hello094Packets`
-   to 128-bit and short-circuits singleton blocks (`stop = first + 1`) with zero polynomial work.
--/
-
-/-! ### Part 1: Mid-Log Anchored Few-Block Band -/
-
 noncomputable def midCoeff (center mu : ℝ) (first stop k : Nat) : ℂ :=
   ∑ n ∈ Ico first stop, (n : ℂ) ^ (-(1 / 2 + I * center)) *
     (-I * ((Real.log n - mu : ℝ) : ℂ)) ^ k
@@ -83,7 +71,6 @@ theorem mid_block_error (center delta mu u : ℝ) (first stop K : Nat) (pos : 0 
               rw [one_mul]; exact DirichletInterpolation.exp_tail _ u K z small
     _ = _ := by simp
 
-/-- Monotonicity of `log` makes the spread bound hold for all `n ∈ [first, stop)` from endpoints alone! -/
 theorem log_spread_of_endpoints {first stop : Nat} {mu halfSpread : ℝ} (hpos : 0 < first)
     (hlo : mu - halfSpread ≤ Real.log first)
     (hhi : Real.log (stop - 1) ≤ mu + halfSpread) :
@@ -97,8 +84,6 @@ theorem log_spread_of_endpoints {first stop : Nat} {mu halfSpread : ℝ} (hpos :
     have hns' : (n : ℝ) ≤ ((stop - 1 : Nat) : ℝ) := by exact_mod_cast (show n ≤ stop - 1 by omega)
     exact Real.log_le_log hnpos (by simpa [Nat.cast_sub (by omega : 1 ≤ stop)] using hns')
   rw [abs_le]; constructor <;> linarith
-
-/-! ### Packed 128-bit Mid-Log Block & Weights -/
 
 abbrev B128_BOUND : Nat := 2 ^ (BITS + 20)
 abbrev B128_STRIDE : Nat := 2 * (BITS + 21) + 8
@@ -114,12 +99,11 @@ structure MidBlock where
   stop : Nat
   deg : Nat
   mu : F128
-  truncRad : Nat       -- certified upper bound on `(stop - first) * radius u deg * Q`
+  truncRad : Nat
   re : PackedVec128
   im : PackedVec128
   deriving Repr
 
-/-- Build weights `δ^k / k!` for `0 ≤ k < deg`. -/
 def weights128Aux (off : F128) : Nat → Nat → F128 → List F128
   | 0, _, _ => []
   | n + 1, k, a => a :: weights128Aux off n (k + 1) ((a.mul off).divNat (k + 1))
@@ -144,7 +128,6 @@ def weightVec128 (deg : Nat) (off : F128) : Option PackedW128 :=
   let ws := weights128Aux off deg 0 (F128.ofInt 1)
   if fits128 B128_BOUND ws then some (packW128 B128_STRIDE B128_BOUND ws) else none
 
-/-- Certificate that a `MidBlock` is valid for center `centerR`, anchor `muR`, on offsets `|δ| ≤ maxDelta`. -/
 structure MidBlock.ValidAt (centerR maxDelta muR : ℝ) (b : MidBlock) : Prop where
   hPos : 0 < b.first
   hLe : b.first ≤ b.stop
@@ -254,7 +237,6 @@ theorem evalMidBlock_encloses {centerR maxDelta muR delta : ℝ} {b : MidBlock}
   · exact F128.encloses_of_abs_le hVal.1 ((Complex.abs_re_le_norm _).trans herr) huRad
   · exact F128.encloses_of_abs_le hVal.2 ((Complex.abs_im_le_norm _).trans herr) huRad
 
-/-- Evaluate a list of `MidBlock`s at BOTH endpoints `(lo, hi)` using ONLY ONE `cosSin128` per block! -/
 def sumMidBlocksPair (offL deltaLR : F128) (wL wR : PackedW128) (acc : C128 × C128) :
     List MidBlock → Option (C128 × C128)
   | [] => some acc
@@ -332,10 +314,9 @@ theorem sumMidBlocksPair_encloses {cn lo hi : Nat} {maxDelta : ℝ} {deg : Nat}
     exact ih (acc := (C128.add acc.1 (evalMidBlock b rotL wL), C128.add acc.2 (evalMidBlock b rotR wR)))
       hrest haccL' haccR' hnext
 
-/-- Complete Few-Block Band bundle: one `rfl` checks an entire page of boxes! -/
 structure FastBand where
   cn : Nat
-  maxDeltaQ80 : Nat     -- max allowed `|p - cn|` in Q80 units
+  maxDeltaQ80 : Nat
   deg : Nat
   blocks : List MidBlock
   ctx : TailCtx
@@ -415,11 +396,6 @@ theorem checkPageFast_sound {band : FastBand} (hb : band.Valid) {boxes : List Br
   intro b hmem
   exact checkBoxFast_sound hb hbsLen hbsGood (hall b hmem)
 
-/-! ### Part 2: Drop-In 128-bit Downcast + Singleton-Collapsed Adapter for Existing `Hello094Packets`! -/
-
-/-- A 128-bit block derived from v4's `SharedBand.BlockSpec`:
-    - `singleton`: for `stop = first + 1` (covers all `n = 1..64`!), stores ONLY `c_0` — ZERO Kronecker dot product!
-    - `poly`: for multi-frequency blocks (`n ≥ 65`), stores 128-bit Kronecker packed degree-48 coefficients! -/
 inductive DowncastBlock where
   | oneTerm (first : Nat) (anchor : F128) (val : C128)
   | polyBlock (first stop : Nat) (anchor : F128) (re im : PackedVec128)
@@ -849,7 +825,6 @@ def checkPageDowncast (band : DowncastBand) (boxes : List Bracket) : Bool :=
   let bs := bernTable128.take band.ctx.M
   boxes.all (checkBoxDowncast band bs)
 
-/-- Multi-band page checker: selects the first band matching each box! -/
 def checkPageMultiDowncast (bands : List DowncastBand) (boxes : List Bracket) : Bool :=
   boxes.all fun b => bands.any fun band =>
     checkBoxDowncast band (bernTable128.take band.ctx.M) b

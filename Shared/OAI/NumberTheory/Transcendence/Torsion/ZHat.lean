@@ -4,14 +4,6 @@ public import Mathlib.NumberTheory.Padics.ProperSpace
 public import Mathlib.Topology.Instances.ZMod
 public import Mathlib.Topology.Instances.AddCircle.Defs
 
-/-!
-# Profinite integers
-
-We use the product of the p-adic integers, with its product topology.
-Here we develop its reduction maps and their inverse-limit property.
-Also records our name `QZ` for rational numbers mod 1.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -19,16 +11,13 @@ namespace OAI.NumberTheory.Transcendence
 
 instance zhatFact (p : Nat.Primes) : Fact p.val.Prime := ⟨p.2⟩
 
-/-- Profinite integers -/
 abbrev ZHat := ∀ p : Nat.Primes, ℤ_[p.val]
 
-/-- Rational numbers modulo one (subspace topology) -/
 abbrev QZ := AddCircle (1 : ℚ)
 
 namespace ZHat
 open Function Topology Filter
 
-/-- Coordinate projection. -/
 def proj (p : Nat.Primes) : ZHat →+* ℤ_[p.val] :=
   Pi.evalRingHom _ _
 
@@ -85,7 +74,6 @@ lemma exists_mod (m : ℕ) (h : m ≠ 0) :
     rw [Nat.cast_mul]
     exact hab.mul_dvd (hf x h₁) (hg x h₂)
 
-/-- Reduction modulo `m` -/
 def mod (m : ℕ) [NeZero m] : ZHat →+* ZMod m :=
   (exists_mod m (NeZero.ne _)).choose
 
@@ -153,7 +141,6 @@ lemma eq_of_mod {x y : ZHat} (h : ∀ m : ℕ, [NeZero m] → mod m x = mod m y)
   refine PadicInt.ext_of_toZModPow.mp (fun k => ?_)
   rw [← mod_prime_pow, ← mod_prime_pow, h]
 
-/-- Directed compactness helper indexed by positive integers. -/
 lemma exists_all_pnat {X : Type*} [TopologicalSpace X] [CompactSpace X]
     (s : ℕ+ → Set X) (hc : ∀ m, IsClosed (s m)) (hne : ∀ m, (s m).Nonempty)
     (hd : ∀ (m n : ℕ+), m.val ∣ n.val → s n ⊆ s m) :
@@ -173,7 +160,6 @@ lemma exists_of_compatible (f : ∀ m : ℕ+, ZMod m)
   change mod m x = f m
   rw [← cast_mod d, show mod n x = f n from hx, h _ _ d]
 
-/-- Inverse limit constructor. -/
 def lift (f : ∀ m : ℕ+, ZMod m)
     (h : ∀ m n : ℕ+, m.val ∣ n.val → (f n).cast = f m) : ZHat :=
   (exists_of_compatible f h).choose

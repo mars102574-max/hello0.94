@@ -7,20 +7,11 @@ module
 
 public import Enclosure.BinarySplit.Functions.Arctan
 
-/-!
-# Certified dyadic bound for `π` via Machin's formula
-
-From Machin's `π = 16·arctan(1/5) − 4·arctan(1/239)`: bound each arctan factor to precision `1/D`
-(`arctan_dyadic_bound`) and combine with weights `16, −4` to get `π` to precision `1/E`.
--/
 @[expose] public section
-
 
 namespace BSN
 open Enclosure
 
-/-- Machin combiner for `π`: from enclosures (denominator `Q`, precision `1/D`) of `arctan(1/5)`
-and `arctan(1/239)`, conclude `π` at precision `1/E` when `20·E ≤ D`, centre `P = 16·c₁ − 4·c₂`. -/
 theorem pi_combine (c₁ c₂ Q D E P : ℕ)
     (hD : Nat.ble 1 D) (hE : Nat.ble 1 E) (hDE : (Nat.mul 20 E).ble D)
     (hP : (P.add (Nat.mul 4 c₂)).beq (Nat.mul 16 c₁))
@@ -29,7 +20,6 @@ theorem pi_combine (c₁ c₂ Q D E P : ℕ)
     Real.IsNear Real.pi false P Q 1 E := by
   rw [Real.IsNear, sfrac_false_div, Nat.cast_one] at h₁ h₂ ⊢
   simp only [Nat.ble_eq, Nat.beq_eq, Nat.add_eq, Nat.mul_eq] at hDE hP
-  -- `Nat.cast_one` above also rewrote the `↑1` numerators inside the arctan arguments
   have harg5 : ((1 : ℝ) / ((5 : ℕ) : ℝ)) = 5⁻¹ := by norm_num
   have harg239 : ((1 : ℝ) / ((239 : ℕ) : ℝ)) = 239⁻¹ := by norm_num
   rw [harg5] at h₁

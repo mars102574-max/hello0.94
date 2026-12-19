@@ -2,12 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Shift
 
-/-!
-# Algebra of row translations
-
-Basic identities for shifting signals and weights.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.SeriesBlocks

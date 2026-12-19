@@ -1,7 +1,5 @@
 import Psi094.Quarter.Analytic
 
-/-! A pure Nat extension of correctionN48. The error bound is unchanged.
-Use integer arithmetic near each quarter and the checked quotient elsewhere. -/
 namespace Psi094.Quarter
 open Zeta.RiemannSiegel
 open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge

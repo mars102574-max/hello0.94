@@ -3,17 +3,12 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.GalLift
 public import OAI.NumberTheory.Transcendence.Arith.Local.Place
 
-/-!
-# Local data under lifts
--/
-
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.GalLift
 
 open Arith Local
-
 
 variable {K L : IntermediateField ℚ ℂ} {σ : GQ} {i : K →+* L} {p : ℕ} [Fact p.Prime]
   (ι : qbar →+* Qpbar p)

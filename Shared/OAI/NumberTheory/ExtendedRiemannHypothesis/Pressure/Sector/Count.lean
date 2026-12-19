@@ -3,14 +3,6 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Word
 
-/-!
-# Counting sector totals
-
-The number of possible total degrees in a linear bound is subexponential,
-by the product structure. Thus the logarithmic overhead of summing
-contributions indexed by totals is negligible once normalized by length.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded

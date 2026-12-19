@@ -29,7 +29,6 @@ lemma bound {K : Type} [Field K] {S : Finset Plane} (hS : Controls S)
   rw [← Finset.image_image, ← Finset.image_insert, WidthLaw.image, WidthLaw.image, hg]
   exact hw.trans (by rw [WidthLaw.image, hq])
 
-/-- Lower bound of ERH `t:capacity`. -/
 theorem controlledVectors (add : AddPoint) : ControlledVectors := by
   intro K _ hn S hS p hd ε hε N
   by_contra contra

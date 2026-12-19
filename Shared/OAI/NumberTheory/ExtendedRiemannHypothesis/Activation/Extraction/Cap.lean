@@ -2,12 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Basic
 
-/-!
-# Capping a mask with another clause
-
-This adds the third clause for the independent signal (catalyst).
--/
-
 @[expose] public section
 noncomputable section
 
@@ -15,7 +9,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Mask
 
 variable (M : Mask) (a : Pair) (ha : M.profile 0 < a.b)
 
-/-- Include the affine clause `a`. -/
 def cap (ha : M.profile 0 < a.b) : Mask where
   Y := Option M.Y
   I := M.I

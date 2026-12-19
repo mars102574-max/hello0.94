@@ -6,26 +6,6 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/-!
-# The catalog for a compression round
-
-Let the width parameter be `w`, and write `W = 2*w` for the patch width.
-
-* Parts touching a terminal or having any positive temperature are left
-  geometrically alone. They cool by one degree, with zero exponent increment.
-* All others use the patch expansion. Deposit heat on the alternatives
-  near either extreme of the exponent window. The logarithmic state
-  count at temperature `h` stays within a bound linear in `(h+1)*w`.
-* Introduce four new charges: volume before replacement, negative previous
-  exponent coordinate, scaled low count, and new exponent. On accepted inputs
-  of bounded volume the new gate then implements exactly the `Clip` filter.
-* The volume accounting ensures shrinkage, to be applied when the high and
-  low tails are sparse.
-
-Here we set this up and check all the local bounds. Global (bundle) estimates
-are handled separately.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -34,9 +14,6 @@ namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Grammar
 
 open CutDeck
 
-/-- Fixed parameters across all rounds. `K` is both part cap
-and maximal temperature. `a` is the targeted volume shrink factor.
-`M` comes from the patch rule. -/
 structure Params where
   a : ℕ
   K : ℕ
@@ -44,39 +21,28 @@ structure Params where
   apos : 0 < a
   kpos : 0 < K
 
-/-- Patch width. -/
 def patchBits (w : ℕ) := 2*w
 
 namespace Params
 
 variable (p : Params)
 
-/-- Cut parameter. -/
 def rate := 12*p.a
 
-/-- Volume contribution of a record will be `q` to the power of its temperature. -/
 def q := 4*p.a*(p.K+1)
 
-/-- Damage allowance for a high or low alternative. -/
 def damage := 48*p.a*p.K * p.q^p.K
 
-/-- Density denominator for each exceptional tail. -/
 def B := 2*p.damage
 
-/-- Wide state-count and message budget multiplier. -/
 def F := 1000*(p.K+1)
 
-/-- Factor cost multiplier including slack for unions over configurations
-and boundary data. -/
 def C := p.F*(12*p.K) + 2*p.F + 4
 
-/-- Low patch window. -/
 def L := max (8*p.B*(p.C+2)) (2*p.M+1)
 
-/-- High patch window. -/
 def H := 2*p.B*p.L
 
-/-- Common wide bit bound. -/
 def bits (w : ℕ) := p.F * patchBits w
 
 theorem qpos : 0 < p.q :=
@@ -105,11 +71,8 @@ theorem low_le_one (w : ℕ) (e : ℤ) : p.low w e ≤ 1 := by unfold low; split
 
 end Params
 
-/-! ## Gate extension -/
-
 variable {D : Type}
 
-/-- Limits and slopes bounded; exponent coordinate always clips positive exponents. -/
 structure GateOK (G : CostGate D) (S : ℕ) : Prop where
   slope (d : D) : |G.slope d| ≤ 1
   limit (d : D) : |G.limit d| ≤ S
@@ -160,7 +123,6 @@ def gate (w N : ℕ) (G : CostGate D) : CostGate (Extended D) where
 def tariff (w : ℕ) (G : CostGate D) (old : D → ℤ) (m : ℕ) (e : ℤ) :=
   four old m (-old G.τ) (p.B * p.low w e) (old G.τ + e)
 
-/-- Budget paid for exponent depth in this round. -/
 def depth (w N : ℕ) := 2*p.L * patchBits w * N
 
 theorem gate_ok {w N S : ℕ} {G : CostGate D}
@@ -214,11 +176,8 @@ theorem accept_sum :
 
 end
 
-/-! ## Single-window bounds -/
-
 variable {b : ℕ} {U : CutDeck b D p.rate p.K} {w Z n : ℕ}
 
-/-- Estimate on the volume coming from one part. -/
 def allowance (d : U.Desc) (w : ℕ) (e : ℤ) : ℕ :=
   d.mass p.q + 4*p.a*p.K*d.terms + p.rate*d.k +
     p.damage * (p.low w e + p.high w e)
@@ -387,8 +346,6 @@ private theorem fresh_bounds : p.AltBounds w (fresh p d hd t ht) where
 
 end
 
-/-! ## Catalog assembly -/
-
 def CanPatch (w : ℕ) := Patch.CanExpand p.K p.M p.L p.H (patchBits w)
 
 private theorem alternatives (h : Ready U w Z n) (patch : p.CanPatch w) (d : U.Desc) :
@@ -409,7 +366,6 @@ private theorem alternatives (h : Ready U w Z n) (patch : p.CanPatch w) (d : U.D
   exact ⟨c, fun i => fresh p d hd (t i) (ht i), hc,
     fun i => fresh_bounds p d hd (t i) (ht i), he⟩
 
-/-- Conditions relating an old deck, its catalog, and the gate. -/
 structure Correct (w Z n : ℕ) (G : CostGate D) (A : U.Catalog (Extended D)) : Prop where
   ready : Ready U w Z n
   count (d : U.Desc) : A.count d ≤ 2^(2 * patchBits w)
@@ -425,9 +381,6 @@ theorem catalog (h : Ready U w Z n) (patch : p.CanPatch w) (G : CostGate D) :
   exact ⟨⟨c,a, fun d i => p.tariff w G d.cost (d.mass p.q) (a d i).e⟩,
     h,hc,ha,he,fun _ _ => rfl⟩
 
-/-! ## Updating local invariants -/
-
-/-- Enough charge headroom on the old side to cleanly state the update. -/
 def buffer (w : ℕ) := p.K*p.q^p.K + p.B + (p.H+p.M)*patchBits w
 
 namespace Correct
@@ -551,8 +504,6 @@ theorem well [HasOpenLift] (hw : 12*p.K ≤ w) (hz : p.buffer w ≤ Z) :
       positivity
   records := h.records hw
 
-/-! ## Factor bounds for clipping -/
-
 omit h in
 private theorem factor_bound {s : ℕ} (W : Window b s) (r : W.V → LocalRule)
     (hs : ∀ v, (r v).Small (p.bits w)) (hc : Nat.card W.V ≤ 12*p.K) (y) :
@@ -577,15 +528,9 @@ theorem factor_count (d : U.Desc) : Fintype.card (A.J d) ≤ 2^(p.C * patchBits 
 
 end Correct
 
-/-! ## Joint use of local bounds -/
-
 variable {I : Type} [Fintype I]
     {N S : ℕ} {G : CostGate D} {j : ℤ}
 
-/-- Joint numerical estimate. `I` indexes all parts, `Y` indexes data
-assignments. Both old and new evaluations are expressed as sums over
-data, and factor over parts. Assume the old charge passes and the
-volume is within budget. -/
 theorem joint_value [DecidableEq I] {Y : Type} [Fintype Y]
     {J : I → Type} [∀ i, Fintype (J i)]
     (q : I → D → ℤ) (m : I → ℕ) (e : (i : I) → J i → ℤ)
@@ -622,7 +567,6 @@ theorem joint_value [DecidableEq I] {Y : Type} [Fintype Y]
     ring_nf
     omega
 
-/-- Joint expense accounting. -/
 theorem joint_shrink (m k t m' : I → ℕ) (d : ℤ) (e : I → ℤ)
     (hw : 0 < w) (hc : Fintype.card I ≤ N)
     (hm : ∑ i, m i ≤ N)

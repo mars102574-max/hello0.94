@@ -5,10 +5,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Local.ModCyc
 public import OAI.NumberTheory.Transcendence.Arith.ArchCyc
 import Mathlib.NumberTheory.PrimesCongruentOne
 
-/-!
-# Auxiliary cyclotomic characters
--/
-
 @[expose] public section
 noncomputable section
 
@@ -21,7 +17,6 @@ section
 variable (K : IntermediateField ℚ ℂ)
 variable {m : ℕ} (φ : (ZMod m)ˣ →* qbar)
 
-/-- A cyclotomic character. -/
 def cycChar : GalChar K where
   toMonoidHom := φ.comp ((modCyc m).comp (GK K).subtype)
   isOpen_ker := ((isLocallyConstant_modCyc m) {x | φ x = 1}).preimage continuous_subtype_val

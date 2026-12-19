@@ -15,12 +15,6 @@ public import Enclosure.Defs
 public import Enclosure.BinarySplit.Defs
 public import Enclosure.BinarySplit.Functions.Arctan
 
-/-!
-# Native `arctan`
-
-`arctanRat u v D`: `arctan(u/v)` to `1/D` for `u < v`, by binary splitting
-(`BSN.arctan_dyadic_bound`).
--/
 @[expose] public section
 
 namespace Native

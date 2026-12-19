@@ -4,21 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.MaskCost
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.Convexity
 import Mathlib.Analysis.Convex.Continuous
 
-/-!
-# The cost of finite reads: convexity, zeros, nonnegativity
-
-Foundational parts of `t:read`. The rest (closed-form baseline,
-profile dependence, etc.) is in the finite read lemmas.
-
-The convexity is stated for the single scale of a read in a fixed
-context, as needed; underlying it is joint convexity of raw cost
-for placement (`Price.convexOn_center`) together with linearity
-of each baseline cost individually.
-
-We also prove the nonnegativity result for reads without assuming
-a full label at the origin, with arbitrary coefficients.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -27,8 +12,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 
 variable {ι E G K : Type} [Finite ι] [AddCommGroup G] [Field K]
   {v : AbsoluteValue K ℝ}
-
-/-! ## Adding copies to the base before reading -/
 
 lemma View.sup_read (V W : View Plane E) (x : E → G) (s : ι → Finset Plane) :
     (V ⊔ W).read x s = V.read x s ⊔ W.comap Shares.base :=
@@ -57,9 +40,6 @@ end Price
 
 open scoped Classical
 
-/-! ## Scaling -/
-
-/-- Scale each set of holding sites. -/
 def scaleSites (s : ι → Finset Plane) (r : ℝ) : ι → Finset Plane :=
   fun i => (s i).image (r • ·)
 
@@ -122,9 +102,6 @@ lemma convexOn_maskCost (V : View Plane E) (x : E → G) (s : ι → Finset Plan
 
 variable [Nonempty ι]
 
-/-! ## Secant bound -/
-
-/-- Reading at scale 0 incurs no cost at all, if `x` known at the center. -/
 private lemma at_zero (V : View Plane E) (T : E → K) (x : E → G)
     (s : ι → Finset Plane) (hx : V.Has 0 x) :
     p.cost (V.read x (scaleSites s 0)) (T ∘ Shares.base) = p.cost V T := by
@@ -139,7 +116,6 @@ private lemma read_ne_bot (V : View Plane E) (T : E → K) (x : E → G)
   rw [← scaleSites_one s, V.read_scaleSites]
   exact (p.cost_sup_map_eq_bot ..).not.mpr h
 
-/-- Nonnegativity by interpolation if copies available at a small scale. -/
 private lemma secant (V : View Plane E) (T : E → K) (x : E → G)
     (s : ι → Finset Plane) (hx : V.Has 0 x) (h : p.cost V T ≠ ⊥)
     (i : ι) (t : ℝ) (ht : t ∈ Set.Ioc (0 : ℝ) 1)
@@ -153,8 +129,6 @@ private lemma secant (V : View Plane E) (T : E → K) (x : E → G)
       p.baseline_image_smul G s ht.1.le, ← lift_unbotD h,
       ← WithBot.coe_add, WithBot.unbotD_coe, WithBot.unbotD_coe] at hc
   exact le_of_mul_le_mul_left (by linarith only [hc]) ht.1
-
-/-! ## Shrink the extra copies -/
 
 open Filter Topology
 
@@ -183,10 +157,8 @@ private lemma shrink (V : View Plane E) (T : E → K) (x : E → G)
     (fun z hz => (View.has_copies hz x).mono le_sup_right))
   exact add_le_add_left (WithBot.unbotD_mono h hm) _
 
-/-- Nonnegativity, for arbitrary contexts. -/
 lemma le_cost_read_aux (V : View Plane E) (T : E → K) (x : E → G) (s : ι → Finset Plane) :
     p.cost V T + ↑(p.baseline G s) ≤ p.cost (V.read x s) (T ∘ Shares.base) := by
-  -- Reduce to the case the signal is already available at the center.
   let W := V ⊔ View.copy 0 x
   have hw : W.Has 0 x := (View.has_copy _ _).mono le_sup_right
   have e : W.read x s = V.read x s := by

@@ -13,40 +13,6 @@ public import PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Log.Dyadic
 public import PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Log.PosLog
 public import Mathlib.Analysis.SpecialFunctions.Log.Summable
 
-/-!
-# Divisor summability from logarithmic growth
-
-Dyadic shell summability for the zero divisor of an entire function with a logarithmic growth
-bound. This is the zero-counting input for Tao's finite-order Hadamard theorem, not the
-factorization conclusion itself.  It is step 1 of the intrinsic Hadamard pipeline
-(`divisorCanonicalProduct`, `hadamard_factorization_of_growth`, `hadamard_factorization_of_order`).
-
-## Main results
-
-* `divisorMassClosedBall₀_le_of_growth` : zero mass in a ball is `O((1 + R)^ρ)` under
-  log-growth of order `ρ`
-* `summable_norm_inv_pow_divisorZeroIndex₀_of_growth` : growth implies convergence of the
-  canonical product
-* `jensen_formula_logCounting_eq_circleAverage_sub_log_trailingCoeff` : Hadamard alias for Jensen's
-  formula (see also
-  `Function.locallyFinsuppWithin.logCounting_divisor_eq_circleAverage_sub_const_of_differentiable`)
-
-Jensen's formula and log-counting growth bounds live in
-`Analysis.Complex.ValueDistribution.LogCounting`.
-
-Tao Notes 1 enters here through Theorem 2 (Jensen's formula), Proposition 8 (zero counting from
-growth), and the convergence input corresponding to Exercise 19 for the genus `⌊ρ⌋` canonical
-product.
-
-## References
-
-* [tao246bComplexAnalysis], Theorem 2 and Proposition 8 (disk formulation; compare
-  `divisorMassClosedBall₀` and `logCounting`)
-* [MR886677], §1 for disk automorphisms and disk canonical factors used in the counting background
-* [boas1954] and [levin1980] for the Jensen/counting estimates feeding the classical Hadamard
-  product theorem
--/
-
 @[expose] public section
 
 noncomputable section
@@ -56,20 +22,11 @@ open scoped BigOperators Topology
 
 namespace Complex.Hadamard
 
-/-!
-### Lindelöf summability
-
-A bound on `log (1 + ‖f z‖)` controls `logCounting` of the divisor and yields summability of
-`‖a‖⁻¹^(m+1)` for the divisor-indexed canonical product.
--/
-
 open scoped Real
 
-/-- The total multiplicity of the nonzero divisor of `f` in the closed ball of radius `R`. -/
 noncomputable def divisorMassClosedBall₀ (f : ℂ → ℂ) (R : ℝ) : ℝ :=
   Function.locallyFinsuppWithin.massClosedBall₀ (MeromorphicOn.divisor f (Set.univ : Set ℂ)) R
 
-/-- Hadamard-facing alias for Jensen's formula on the zero divisor. -/
 theorem jensen_formula_logCounting_eq_circleAverage_sub_log_trailingCoeff {f : ℂ → ℂ}
     (hf : Differentiable ℂ f) {R : ℝ} (hR : R ≠ 0) :
     Function.locallyFinsuppWithin.logCounting (MeromorphicOn.divisor f (Set.univ : Set ℂ)) R
@@ -226,13 +183,8 @@ lemma exists_r0_le_norm_divisorZeroIndex₀_val {f : ℂ → ℂ}
       exact this (hzero p)
     exact le_of_not_gt this
 
-/-!
-### Dyadic-shell summability for divisor-indexed zeros
--/
-
 open scoped BigOperators
 
-/-- The number of divisor indices in a closed ball is bounded by the divisor mass there. -/
 lemma card_ball_le_divisorMassClosedBall₀
     {f : ℂ → ℂ} (hf : Differentiable ℂ f) {R : ℝ} (hR : 0 < R) :
     (Nat.card {p : divisorZeroIndex₀ f (Set.univ : Set ℂ) // ‖divisorZeroIndex₀_val p‖ ≤ R} : ℝ)
@@ -329,8 +281,6 @@ lemma card_ball_le_divisorMassClosedBall₀
     _ = divisorMassClosedBall₀ f R := by
       rfl
 
-/-- A finite family of divisor indices contained in a closed ball has cardinality bounded by the
-divisor mass of that ball. -/
 lemma card_subtype_le_divisorMassClosedBall₀_of_norm_le
     {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     {s : Set (divisorZeroIndex₀ f (Set.univ : Set ℂ))} [Fintype s]
@@ -564,7 +514,6 @@ theorem summable_norm_inv_rpow_divisorZeroIndex₀_of_growth {f : ℂ → ℂ} {
         ‖divisorZeroIndex₀_val p‖⁻¹ ^ τ) hnonneg (s := S) hS)
   exact (hpart.2 ⟨hSk_summable, hshell_summable⟩)
 
-/-- Natural-power form of the divisor summability theorem. -/
 theorem summable_norm_inv_pow_divisorZeroIndex₀_of_growth {f : ℂ → ℂ} {ρ : ℝ}
     (hρ : 0 ≤ ρ) (hf : Differentiable ℂ f) (hnot : ∃ z : ℂ, f z ≠ 0)
     (hgrowth : ∃ C > 0, ∀ z : ℂ, Real.log (1 + ‖f z‖) ≤ C * (1 + ‖z‖) ^ ρ) :

@@ -8,22 +8,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.Interpol
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.MaskPrice.API
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.CenteredPrice
 
-/-!
-# Shared-index amplification estimate
-
-Work at finite scale. For the desired copy, combine each original system
-with a catalyst, then take powers. These are the target labels. The source
-labels also have an auxiliary interpolation index (one across the whole
-power).
-
-* Source classical information: add copies of the interpolation index
-  at the desired site and extremes of the small range, and copy the
-  masked output vector (the values `z' = z + c*w`) at the desired site.
-* Source masks: then supply the catalyst masks too at no extra cost.
-* Decode the target information via interpolation.
-* Apply additivity.
--/
-
 open OAI.NumberTheory.Transcendence.Tensor Real
 noncomputable section
 
@@ -31,8 +15,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction
 
 variable {R K L : Type} [CommRing R] [Field K]
 
-/-- A single proposed copy: the system, box data and signal,
-site to copy to, bound on relevant sensor sites. -/
 public structure Lane (R L : Type) [CommRing R] where
   S : Sensors R L
   b : Box R
@@ -48,7 +30,6 @@ variable (P : Pricing R K) (t : ℝ)
 
 @[expose] public section
 
-/-- Sensors relevant for recovering the copy, used to define the catalyst. -/
 abbrev Relevant :=
   {i : r.S.I // r.S.z i = (fun l => (r.w l : R)) ∧ (r.S.tent i).Small r.d}
 
@@ -57,13 +38,10 @@ def catalyst (i : r.Relevant) := (r.S.tent i).catalyst r.s
 theorem catalyst_neg (i : r.Relevant) : (r.catalyst i).profile 0 < 0 :=
   (r.S.tent i).catalyst_neg r.s
 
-/-- Price of the independent catalyst system. -/
 def catalystPrice :=
   P.maskPrice t ⊥ r.catalyst (fun _ (z : r.b.Z) => (z : R))
 
 end
-
-/-! ### Labels -/
 
 private abbrev Target := Fin r.b.B → L × r.b.Z
 private abbrev Source := r.Target × r.b.C
@@ -101,10 +79,6 @@ private lemma src_has :
   simp only [← View.copy_le_iff, ← sup_le_iff, ← sup_assoc]
   exact le_rfl
 
-/-! ### Masks and prices at the stages of the construction -/
-
-/-- Amplified masks and signals: original sensors on the label component.
-Also used on source via projection. -/
 private def original : Fin r.b.B × r.S.I → Mask :=
   fun i => r.S.masks i.2
 
@@ -113,7 +87,6 @@ private def originalSignal : Fin r.b.B × r.S.I → r.Target → R :=
 
 private lemma original_neg (i) : (r.original i).profile 0 < 0 := r.S.neg _
 
-/-- Augment by catalyst masks on `Z`. -/
 private def combined : Fin r.b.B × (r.S.I ⊕ r.Relevant) → Mask :=
   fun i => Sum.elim r.S.masks r.catalyst i.2
 
@@ -164,7 +137,6 @@ include hp in
 private lemma rawPrice_src :
     r.rawPrice P t (r.src V) ≤ r.b.B * r.S.price V P t +
       (2 * |r.d| + ‖r.s‖) * log r.b.C.card + r.b.B * (‖r.s‖ * log r.b.Z'.card) := by
-  -- Four copy-cost bounds.
   have step {J : Type} [Finite J] {U : View Plane r.Source} {p : Plane} {g : r.Source → J}
       (a : ℝ) (h : r.rawPrice P t U ≤ a) :
       r.rawPrice P t (U ⊔ View.copy p g) ≤ a + ‖p‖ * log (Nat.card J) :=
@@ -178,7 +150,6 @@ include hp hi in
 private lemma interpolate :
     r.finalPrice P t V ≤ r.fullPrice P t V := by
   classical
-  -- Translate the interpolation identity to the coefficient field.
   obtain ⟨D, hD⟩ := exists_decoder (I := Fin r.b.B)
     (f := fun w : r.b.W => P.map w) (hi.comp Subtype.val_injective)
     (s := fun c : r.b.C => P.map c) (hi.comp Subtype.val_injective)
@@ -217,8 +188,6 @@ private lemma full_le :
 
 include hp hi
 
-/-- Amplification inequality. One catalyst per copy; the cost for
-the interpolation index is incurred only once. -/
 public lemma amplify :
     r.b.B * (r.S.price (V ⊔ View.copy r.s r.w) P t + r.catalystPrice P t) ≤
       r.b.B * r.S.price V P t + (2 * |r.d| + ‖r.s‖) * log r.b.C.card +

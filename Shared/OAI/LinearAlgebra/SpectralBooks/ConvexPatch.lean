@@ -1,8 +1,6 @@
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Topology.Order.LiminfLimsup
 
-/-! # Recovering a convex dilation profile from its one-sided slopes -/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -25,8 +23,6 @@ private theorem convexPatch_tendsto_increment {f : ℝ → ℝ} {t : ℝ}
   simpa only [Function.comp_def, slope_def_field, add_sub_cancel_left] using
     ((hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi).1 hd).comp hshift
 
-/-- The last real-variable step of the flat diagonal law. Here `f t` is the price
-of the configuration dilated by `t` and `W` is its normalized mean width. -/
 theorem convexPatch_price_eq_of_increment_limsup {f : ℝ → ℝ} {W : ℝ}
     (hconv : ConvexOn ℝ (Icc 0 1) f) (hcont : ContinuousOn f (Icc 0 1)) (hzero : f 0 = 0)
     (htangent : Tendsto (fun h ↦ f h / h) (𝓝[>] 0) (𝓝 W))
@@ -54,8 +50,6 @@ theorem convexPatch_price_eq_of_increment_limsup {f : ℝ → ℝ} {W : ℝ}
     Ioo_subset_Icc_self (by rw [closure_Ioo (zero_ne_one : (0 : ℝ) ≠ 1)])
   simpa using hclosed (right_mem_Icc.mpr zero_le_one)
 
-/-- Version of the convex patch argument using an eventual epsilon bound for
-each interior difference quotient. -/
 theorem convexPatch_price_eq_of_eventually_increment_le {f : ℝ → ℝ} {W : ℝ}
     (hconv : ConvexOn ℝ (Icc 0 1) f) (hcont : ContinuousOn f (Icc 0 1)) (hzero : f 0 = 0)
     (htangent : Tendsto (fun h ↦ f h / h) (𝓝[>] 0) (𝓝 W))

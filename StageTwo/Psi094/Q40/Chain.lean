@@ -10,7 +10,6 @@ set_option exponentiation.threshold 2048
 set_option maxRecDepth 262144
 set_option maxHeartbeats 0
 
-
 open Buthe.StageTwo.Opt.OSChunked (directFreqEntry)
 open Buthe.StageTwo.Opt.OSV4 (directFreqEntryV4)
 open Buthe.StageTwo.Opt.OSV4Bridge (directFreqEntryV4_eq eq_of_bluesteinCoreBeq)
@@ -79,8 +78,6 @@ theorem checkSieveFinish_sound {R beta96 : Nat} {step2Neg : CN48} {stIn : SieveS
   cases hs : sieveDirectFinish R beta96 step2Neg stIn with
   | none => rw [hs] at h; cases h
   | some pb => rw [hs] at h; exact congrArg some (eq_of_packBundleBeq h)
-
-/-! ### 2. Exact Write-Only Append-Log Commutation & Algebraic Chunk Chaining -/
 
 private theorem pushBin_prependOrderChunks_aux (old chunksRev : List Nat)
     (cond flush : Bool) (ch sR sI l1 : Nat) :
@@ -519,8 +516,6 @@ theorem stripChunks_prependChunks (old : PackBundle40) (st : SieveState) :
       cases s0; cases s1; cases s2; cases s3; cases s4; cases s5; cases s6; cases s7
       rfl
 
-/-- Master chunk-chaining combinator: combines a completed prefix `st0 -> st1` (`a` steps)
-    with a stripped chunk `st1.stripChunks -> st2` (`b` steps) into `a + b` steps! -/
 theorem sieveDirectSteps_chain {tcNum tShift R beta96 : Nat} {step2Neg : CN48}
     {du96 maxGap96 invHalfDu48 a b : Nat} {st0 st1 st2 : SieveState}
     (h1 : sieveDirectSteps tcNum tShift R beta96 step2Neg du96 maxGap96 invHalfDu48 a st0 = some st1)
@@ -532,7 +527,6 @@ theorem sieveDirectSteps_chain {tcNum tShift R beta96 : Nat} {step2Neg : CN48}
   rw [sieveDirectSteps_prependChunks, h2]
   rfl
 
-/-- Chain the final stripped `sieveDirectFinish` onto a completed `ν`-step sieve! -/
 theorem sieveDirectFull_of_chain {tcNum tShift R beta96 : Nat} {step2Neg : CN48}
     {du96 maxGap96 invHalfDu48 ν K halfDu96 : Nat} {stEnd : SieveState} {pbFin : PackBundle40}
     (hSteps : sieveDirectSteps tcNum tShift R beta96 step2Neg du96 maxGap96 invHalfDu48 ν
@@ -547,7 +541,6 @@ theorem sieveDirectFull_of_chain {tcNum tShift R beta96 : Nat} {step2Neg : CN48}
   rw [sieveDirectFinish_prependChunks, hFin]
   rfl
 
-/-! ### 3. Soundness of `directSmallLog96`, `directFreqEntry`, and `sieveDirectFull` -/
 theorem sieveDirectStepsV4_sound {tcNum tShift R beta96 : Nat} {step2Neg : CN48}
     {du96 maxGap96 invHalfDu48 : Nat} :
     ∀ (count : Nat) (st : SieveState) (prevS : Nat) (stOut : SieveState) (sOut : Nat),

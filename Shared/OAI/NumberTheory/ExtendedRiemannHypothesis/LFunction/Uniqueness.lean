@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.LFunction.EulerFactors
 import OAI.NumberTheory.Transcendence.Arith.Thesis.Mero
 
-/-!
-# Euler denominators and L-functions in Corollary 1.2 are uniquely specified
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis

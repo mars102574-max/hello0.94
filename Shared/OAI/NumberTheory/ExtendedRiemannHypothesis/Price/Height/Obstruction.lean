@@ -8,33 +8,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Height.Arithmetic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
 import OAI.NumberTheory.Transcendence.Arith.Place.Value
 
-/-!
-# From archimedean to finite-place obstruction
-
-Suppose we have a purely archimedean obstruction to exponential
-savings (`ArchOnly`). We upgrade to `ColdPrice.height`: finite
-places, with cheap perturbations, enter the height inequality.
-
-Idea. If height is violated at a high power, we can patch perturbations
-for the different finite places by scalar linear combinations.
-We now have an integral tensor T, and a cheaper Z, so that T-Z
-at finite places and T at infinity fit some rates with negative
-mean. We want to:
-
-* Rescale T-Z to be integral, with (rescaled) T archimedean-small;
-* Amplify the expansion T-Z at infinity to violate `ArchOnly`.
-
-But: Z can have uncontrolled size at infinity. So *first* we
-amplify at finite places, using T = (T-Z) + Z. This trades a small
-change in rates for a situation with control (at worst exponential
-size at infinity, with price gap growing linearly).
-
-* `Pair.amplify`: the first (finite-place) amplification.
-* `Pair.endgame`: the second (archimedean) amplification.
-* `Pair.obstruction`: putting these together.
-* `archOnly_height`: applying this to prove the height obstruction.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Height
 
 open Real NumberField Filter Topology
@@ -63,15 +36,11 @@ private lemma arch_tpow_le (n : ℕ) {w : InfinitePlace K} {a : ℝ} (ha : archE
   rw [archEu_tpow, exp_nat_mul]
   exact pow_le_pow_left₀ (archEu_nonneg ..) ha _
 
--- Threshold condition used in both amplifications, so that
--- the price saving absorbs the costs of binary sums.
 private lemma gap_gt (hθ : θ ∈ Set.Ioo 0 1) {b : ℝ} (hb : 0 ≤ b)
     (hg : 2 * b + 1 ≤ θ * g) : b < g :=
   lt_of_mul_lt_mul_left (by
     linarith only [hg, hb, mul_le_mul_of_nonneg_right hθ.2.le hb]) hθ.1.le
 
-/-- Subtracting a tensor with price cheaper by more than
-the binary toll changes price by at most that toll. -/
 private lemma stability (hs : S.Nonempty) (hL : L.supp ⊆ S) (hb : 0 ≤ toll S)
     (hp : H.val L T = ↑h) (hz : H.val L Z ≤ ↑(h - g)) (hg : toll S < g) :
     ↑(h - toll S) ≤ H.val L (T - Z) ∧ H.val L (T - Z) ≤ ↑(h + toll S) := by
@@ -91,8 +60,6 @@ private lemma stability (hs : S.Nonempty) (hL : L.supp ⊆ S) (hb : 0 ≤ toll S
 
 variable [NumberField K]
 
-/-- A tensor under consideration, with a cheap perturbation Z.
-Finite-place bounds are estimated *with* the perturbation. -/
 private structure Pair (H : ColdPrice K) (L : Layout Plane X)
     (T Z : X → K) (r : Place K → ℝ) (h g : ℝ) : Prop where
   price : H.val L T = ↑h
@@ -100,8 +67,6 @@ private structure Pair (H : ColdPrice K) (L : Layout Plane X)
   fin (v : FinPlace K) (x : X) : v.abv ((T - Z) x) ≤ exp (r (.fin v))
   arch (w : InfinitePlace K) : archEu w T ≤ exp (r (.inf w))
 
-/-- Taking the nth power, achieve price gap n, with only
-a small penalty per factor on the rates. -/
 private lemma Pair.amplify (p : Pair H L T Z r h g)
     (hs : S.Nonempty) (hL : L.supp ⊆ S)
     (hθ : θ ∈ Set.Ioo 0 1) (hgap : 2 * toll S + 1 ≤ θ * g)
@@ -112,7 +77,6 @@ private lemma Pair.amplify (p : Pair H L T Z r h g)
   arch w := arch_tpow_le n ((p.arch w).trans (exp_le_exp.mpr
     (le_add_of_nonneg_right (mul_nonneg hθ.1.le (abs_nonneg _)))))
   fin v x := by
-    -- Bound low part, using integrality to control Z.
     have he := tpow_split (T - Z) Z n θ
     rw [sub_add_cancel] at he
     rw [he, add_sub_cancel_right]
@@ -132,14 +96,6 @@ private lemma Pair.amplify (p : Pair H L T Z r h g)
     refine (val_high n θ hs hL (hb.trans hg.le) hu hz).trans (WithBot.coe_le_coe.mpr ?_)
     linarith only [mul_le_mul_of_nonneg_left hgap (Nat.cast_nonneg n)]
 
-/-- The final contradiction. Z is under some control at infinity too
-(with a penalty D on rates). We require the mean of the rates negative
-with a margin to cover:
-* the θ-fraction of this penalty;
-* a bit of summation;
-* one nat saved;
-* cost of rescaling.
--/
 private lemma Pair.endgame (p : Pair H L T Z r h g) (ho : ArchOnly H)
     (hs : S.Nonempty) (hL : L.supp ⊆ S)
     (hθ : θ ∈ Set.Ioo 0 1) (hgap : 2 * toll S + 1 ≤ θ * g)
@@ -149,7 +105,6 @@ private lemma Pair.endgame (p : Pair H L T Z r h g) (ho : ArchOnly H)
   have hg := gap_gt hθ hb hgap
   have hexpensive := (stability hs hL hb p.price p.cheap hg).1
   have hnz : T - Z ≠ 0 := fun e => by simp [e] at hexpensive
-  -- Allocate extra saving at infinity.
   let extra := θ * D + log 2 + 1
   obtain ⟨c, hc, hi, hw⟩ := rescale hnz (hr.add (hasMean_arch extra)) hμ (by
     simpa [Gauge.arch] using p.fin)
@@ -157,7 +112,6 @@ private lemma Pair.endgame (p : Pair H L T Z r h g) (ho : ArchOnly H)
   have hy : h - toll S ≤ H.real L Y := by
     refine WithBot.coe_le_coe.mp (le_trans ?_ (H.val_le_real L Y))
     rwa [val_smul_eq H L hc]
-  -- Violate ArchOnly by amplifying Y = cT + (-cZ).
   apply ho L (T := Y) (smul_ne_zero hc hnz) hi
   intro n
   refine ⟨_, _, (show Y = c • T + (-c) • Z by simp [Y, smul_sub, sub_eq_add_neg]) ▸
@@ -182,7 +136,6 @@ private lemma Pair.endgame (p : Pair H L T Z r h g) (ho : ArchOnly H)
     exact WithBot.coe_le_coe.mpr
       (mul_le_mul_of_nonneg_left (by linarith only [hy, hgap]) (Nat.cast_nonneg n))
 
--- Small thresholds and large powers.
 private lemma small (hμ : μ < 0) (x : ℝ) : ∃ t ∈ Set.Ioo (0 : ℝ) 1, μ + t * x < 0 := by
   have h₁ : ∀ᶠ t in 𝓝[>] (0 : ℝ), t ∈ Set.Ioo 0 1 := Ioo_mem_nhdsGT zero_lt_one
   have ht : Tendsto (fun t => μ + t * x) (𝓝[>] 0) (𝓝 (μ + 0 * x)) :=
@@ -202,15 +155,11 @@ private lemma arch_bound (r : Place K → ℝ) (E Z : X → K) :
   refine ⟨max d 0, le_max_right .., fun w => le_trans ?_ (add_one_le_exp _)⟩
   linarith only [hd (Set.mem_range_self w), le_max_left d 0]
 
-/-- Already a contradiction if, with a suitable small threshold,
-rates can endure the first amplification with mean still negative. -/
 private lemma Pair.obstruction (p : Pair H L T Z r h g) (ho : ArchOnly H)
     (hs : S.Nonempty) (hL : L.supp ⊆ S)
     (hθ : θ ∈ Set.Ioo 0 1) (hgap : 2 * toll S + 1 ≤ θ * g)
     (hi : ∀ x, IsIntegral ℤ (T x))
     (hr : HasMean (fun v => r v + θ * |r v|) μ) (hμ : μ < 0) : False := by
-  -- Choose a second threshold to handle even the (possibly huge)
-  -- growth rate at infinity, then n large enough to absorb fixed costs.
   obtain ⟨D, hD, hw⟩ := arch_bound r (T - Z) Z
   obtain ⟨θ', hθ', hμ'⟩ := small hμ (D + log 2)
   obtain ⟨n, hgap', hn⟩ := ((large hθ'.1 (2 * toll S + 1)).and
@@ -226,8 +175,6 @@ private lemma Pair.obstruction (p : Pair H L T Z r h g) (ho : ArchOnly H)
   linarith only [mul_nonneg (Nat.cast_nonneg n)
     (mul_nonneg hθ.1.le (abs_nonneg (r (.inf w))))]
 
-/-- The purely archimedean obstruction implies the height property
-with all finite places. Same field, same price. -/
 public theorem archOnly_height (ho : ArchOnly H) : H.height := by
   classical
   intro X _ L T hT hi s a δ hδ hfreq
@@ -238,12 +185,9 @@ public theorem archOnly_height (ho : ArchOnly H) : H.height := by
   have rout (v : FinPlace K) (hv : v ∉ s) : r (.fin v) = 0 := dite_eq_right hv
   have hr := hasMean_of_support s rout
   simp_rw [rin] at hr
-  -- Suppose the mean is negative.
   apply le_of_not_gt
   intro hneg
   obtain ⟨θ, hθ, hsmall⟩ := small hneg (mean fun v => |r v|)
-  -- Choose a power at which all the approximants are available,
-  -- also large enough to absorb the loss from gluing them.
   let S := insert 0 L.finite_supp.toFinset
   have hs : S.Nonempty := Finset.insert_nonempty ..
   have hL : L.supp ⊆ S := by simp [S]
@@ -255,7 +199,6 @@ public theorem archOnly_height (ho : ArchOnly H) : H.height := by
   have hL' := (L.supp_pow n).trans hL
   have hi' (x) : IsIntegral ℤ (tpow T n x) :=
     IsIntegral.prod _ (fun i _ => hi (x i))
-  -- Glue finite-place approximants by scalar linear combinations.
   choose Z hz hf using ha
   obtain ⟨d, hd⟩ := glue (Z := Z) (r := fun v => n * r (.fin v))
     (fun v hv => by rw [rout v hv, mul_zero]) hi' (by simpa only [rin])
@@ -267,7 +210,6 @@ public theorem archOnly_height (ho : ArchOnly H) : H.height := by
       dsimp only [C]
       ring
     · exact fun w => arch_tpow_le n (exp_log (archEu_pos w hT)).symm.le
-  -- Apply the obstruction.
   have hr' := hr.add (hr.light.abs.hasMean.const_mul θ)
   refine p.obstruction ho hs hL' hθ hgap hi' ?_
     (mul_neg_of_pos_of_neg (Nat.cast_pos.mpr hn) hsmall)

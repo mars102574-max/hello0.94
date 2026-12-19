@@ -3,16 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Defs
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Geometry.RigidBase
 
-/-!
-# Transfer of finite geometry to compactified momenta
-
-The rigid approximation filter `P.rigid` on the plane remembers about a momentum `P` not
-just each finite tuple of linear coordinates approximately, but all its comparisons with
-real numbers (including equalities). In `RigidBase`, finite-dimensionality implies this
-filter is nontrivial. Moreover when `P + Q = R` in the closed-relation sense, they admit
-joint rigid realizations as well (`SumsTo.realize`).
--/
-
 @[expose] public noncomputable section
 
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
@@ -23,7 +13,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Momentum
 
 open RigidApprox
 
-/-- Rigid approximation of a momentum `P` by points in the plane. -/
 def rigid (P : Momentum) : Filter Plane :=
   approx (fun u x ↦ (of x).coord u) P.coord
 
@@ -36,7 +25,6 @@ theorem tendsto_rigid_coord (P : Momentum) (u : Plane) :
     Tendsto (fun x ↦ (of x).coord u) P.rigid (atValue (P.coord u)) :=
   tendsto_rigid_iff.mp tendsto_id u
 
-/-- Rigid approximation strengthens ordinary approximation. -/
 theorem tendsto_rigid_of (P : Momentum) : Tendsto of P.rigid (𝓝 P) :=
   tendsto_subtype_rng.mpr (tendsto_pi_nhds.mpr fun u ↦
     (P.tendsto_rigid_coord u).mono_right (atValue_le _))
@@ -51,7 +39,6 @@ instance rigid_neBot (P : Momentum) : P.rigid.NeBot := by
   obtain ⟨l, _, hl⟩ := exists_tendsto_range P.prop
   exact approx_neBot (innerₗ Plane) (x := id) (l := l) (tendsto_pi_nhds.mp hl)
 
-/-- On a finite momentum the filter imposes exact equality. -/
 theorem rigid_of (x : Plane) : (of x).rigid = pure x := by
   have h : ∀ᶠ y in (of x).rigid, ∀ i : Fin 2, y i = x i := by
     refine eventually_all.mpr fun i ↦ ?_
@@ -64,7 +51,6 @@ theorem rigid_of (x : Plane) : (of x).rigid = pure x := by
   change ∀ᶠ y in (of x).rigid, y = x
   exact h.mono fun _ hy ↦ by ext i; exact hy i
 
-/-- Simultaneous rigid approximation for a family of linear images. -/
 theorem exists_tendsto_rigid_family {E I : Type*}
     [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E]
     (f : I → E →ₗ[ℝ] Plane) {l : Filter E} [l.NeBot] {P : I → Momentum}
@@ -76,7 +62,6 @@ theorem exists_tendsto_rigid_family {E I : Type*}
   · exact tendsto_pi_nhds.mp (tendsto_subtype_rng.mp (h k.1)) k.2
   · exact tendsto_obs (fun k x ↦ ↑(obs k x)) _ (i,u)
 
-/-- Simultaneous rigid approximation of summands and sum. -/
 theorem SumsTo.exists_tendsto_rigid {P Q R : Momentum} (h : SumsTo P Q R) :
     ∃ l : Filter (Plane × Plane), l.NeBot ∧
       Tendsto Prod.fst l P.rigid ∧ Tendsto Prod.snd l Q.rigid ∧
@@ -97,7 +82,6 @@ theorem SumsTo.exists_tendsto_rigid {P Q R : Momentum} (h : SumsTo P Q R) :
   obtain ⟨m, hm, hm'⟩ := exists_tendsto_rigid_family _ ht
   exact ⟨m, hm, hm' (some false), hm' (some true), hm' none⟩
 
-/-- Simultaneous realization of predicates true in rigid approximation. -/
 theorem SumsTo.realize {P Q R : Momentum} (h : SumsTo P Q R) {p q r : Plane → Prop}
     (hp : ∀ᶠ x in P.rigid, p x) (hq : ∀ᶠ y in Q.rigid, q y) (hr : ∀ᶠ z in R.rigid, r z) :
     ∃ x y : Plane, p x ∧ q y ∧ r (x + y) := by
@@ -106,7 +90,6 @@ theorem SumsTo.realize {P Q R : Momentum} (h : SumsTo P Q R) {p q r : Plane → 
     ((hf.eventually hp).and ((hg.eventually hq).and (hs.eventually hr))).exists
   exact ⟨x, y, hxy⟩
 
-/-- A predicate whose truth is stable under rigid approximation. -/
 def Stable (p : Momentum → Prop) : Prop :=
   ∀ P : Momentum, ∀ᶠ x in P.rigid, p (of x) ↔ p P
 
@@ -118,7 +101,6 @@ theorem eventually {P : Momentum} (h : Stable p) (hp : p P) :
     ∀ᶠ x in P.rigid, p (of x) :=
   (h P).mono fun _ hx ↦ hx.mpr hp
 
-/-- For a stable predicate, universal truth can be checked on the plane. -/
 theorem lift (h : Stable p) (hp : ∀ x : Plane, p (of x)) (P : Momentum) : p P := by
   obtain ⟨x, hx⟩ := (h P).exists
   exact hx.mp (hp x)
@@ -157,8 +139,6 @@ theorem ball {ι : Type*} (s : Finset ι) {r : ι → Momentum → Prop}
   (all (fun i : s ↦ h i i.prop)).congr (fun _ ↦ Subtype.forall)
 end Stable
 
-/-- An observable whose comparisons to ordinary real numbers are stable.
-Examples include linear coordinates and polytopal support functions. -/
 structure StableObs (f : Momentum → EReal) : Prop where
   le (x : ℝ) : Stable (fun P ↦ f P ≤ ↑x)
   ge (x : ℝ) : Stable (fun P ↦ ↑x ≤ f P)
@@ -215,12 +195,10 @@ theorem finset_sup' {ι : Type*} {s : Finset ι} (hs : s.Nonempty) {f : ι → M
 
 end StableObs
 
-/-- Comparison of an inner product against a real threshold in rigid approximation. -/
 theorem eventually_inner_le_iff (P : Momentum) (u : Plane) (b : ℝ) :
     ∀ᶠ x in P.rigid, ⟪u,x⟫ ≤ b ↔ P.coord u ≤ ↑b :=
   ((stableObs_coord u).le b P).mono fun _ h ↦ EReal.coe_le_coe_iff.symm.trans h
 
-/-- Comparison of an inner product against a real threshold in rigid approximation. -/
 theorem eventually_inner_ge_iff (P : Momentum) (u : Plane) (b : ℝ) :
     ∀ᶠ x in P.rigid, b ≤ ⟪u,x⟫ ↔ ↑b ≤ P.coord u :=
   ((stableObs_coord u).ge b P).mono fun _ h ↦ EReal.coe_le_coe_iff.symm.trans h

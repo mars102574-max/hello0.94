@@ -5,14 +5,6 @@ public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import Mathlib.Data.ZMod.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Marginal.WittInterpolation
 
-/-!
-# The marginal interpolation
-
-We construct the kernels from t:marginal. We use selector polynomials
-instead of taking moments then inverting Vandermonde, and implement
-degree arguments by naturality in the coefficient ring.
--/
-
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Marginal
 
@@ -25,7 +17,6 @@ local notation "W" => TruncatedWittVector q e F
 local notation "G" => ZMod (q ^ e)
 local notation "τ" => teich q e
 
-/-- Selector for an added signal after substitution. -/
 private def slope (n : ℕ) (u x z : W) : Polynomial F :=
   sel n (τ X * map C u + map C x - map C z)
 
@@ -36,7 +27,6 @@ private theorem eval_slope (u x z : W) (t : F) :
   rw [map_sel, map_sub, map_add, map_mul, map_teich, spec, spec, spec]
   simp
 
-/-- The central substitution, with degeneration parameter t. -/
 private def point (g : Grid q e n F) (t : F) (x u : Fin n → A → G) (a : A) : W :=
   g.vec u a + τ t⁻¹ * g.vec x a
 
@@ -65,8 +55,6 @@ private theorem at_point (g : Grid q e n F)
 variable [DecidableEq A] [Fintype I] [Fintype J]
 variable (F) [IsAlgClosed F] [CharP F q]
 
-/-- Marginal interpolation kernels for integer signals. The excess number
-of fresh inputs can be chosen constant. -/
 public theorem kernels (L : I → (A → G) → G) (M : J → (A → G) → G)
     (hL : ∀ i, ∃ c : A → ℤ, ∀ v, L i v = ∑ a, c a • v a)
     (hM : ∀ j, ∃ c : A → ℤ, ∀ v, M j v = ∑ a, c a • v a) :
@@ -92,15 +80,14 @@ public theorem kernels (L : I → (A → G) → G) (M : J → (A → G) → G)
     simp only [eval_mul, eval_prod, eval_C, eval_slope]
     have h := hk (point g t x u) (Sum.elim (fun _ => 1) (fun _ => τ t))
       (Sum.elim (fun i => τ t⁻¹ * g.enc (L i ∘ x) + g.enc (o i)) (fun j => g.enc (p j)))
-    -- On the big grid, both factors can locally use their signal of y.
     simp only [Fintype.prod_sum_type, Sum.elim_inl, Sum.elim_inr, one_mul,
       fun i => pack g' (hl i), fun j => pack g' (hm j)] at h
     rw [h]
     apply congrArg₂ (· * ·)
-    · -- Old signal: the divergent contribution cancels.
+    ·
       refine Finset.prod_congr rfl fun i _ => ?_
       rw [at_point g (hl i), ← sub_sub, add_sub_cancel_right]
-    · -- Added signal: the growing term gives x, the other is scaled by [t].
+    ·
       refine Finset.prod_congr rfl fun j _ => ?_
       rw [at_point g (hm j), mul_add, ← mul_assoc, ← map_mul, mul_inv_cancel₀ ht, map_one,
         one_mul]

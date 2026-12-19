@@ -13,30 +13,6 @@ public import Mathlib.Analysis.Normed.Group.Bounded
 public import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
-/-!
-# Weierstrass elementary factors
-
-We define the Weierstrass elementary factors
-`E_m(z) = (1 - z) * exp (∑_{k=1}^m z^k / k)` (as `Complex.weierstrassFactor`) and prove basic
-properties and estimates
-
-## Main definitions
-
-* `Complex.partialLogSum m z`: the truncation of `-log (1 - z)`, defined via `Complex.logTaylor`
-* `Complex.logTail m z`: the tail `∑_{k>m} z^k / k` as a `tsum` starting at `m + 1`
-* `Complex.weierstrassFactor m z`: the elementary factor `E_m(z)`
-
-## Main results
-
-* `Complex.weierstrassFactor_sub_one_pow_bound`: `‖E_m(z) - 1‖ ≤ 4‖z‖^(m+1)` for `‖z‖ ≤ 1 / 2`
-* `Complex.weierstrassFactor_eq_exp_neg_tail`: on `‖z‖ < 1` with `z ≠ 1`,
-  `E_m z = exp (-logTail m z)`
-* `Complex.norm_partialLogSum_le_nat_mul_max_one_norm_pow`: a crude bound on the truncated
-  logarithm series
-* `Complex.log_norm_weierstrassFactor_ge_log_norm_one_sub_nat_mul_max_one_norm_pow`: a crude lower
-  bound for `log ‖E_m(z)‖` used in minimum-modulus arguments
--/
-
 public section
 
 noncomputable section
@@ -46,9 +22,6 @@ open Set
 
 namespace Complex
 
-/-! ## The Weierstrass factor -/
-
-/-- The Weierstrass elementary factor `E_m`. -/
 def weierstrassFactor (m : ℕ) (z : ℂ) : ℂ :=
   (1 - z) * exp (partialLogSum m z)
 
@@ -148,7 +121,6 @@ lemma deriv_weierstrassFactor_div_at_self_ne_zero (m : ℕ) {a : ℂ} (ha : a �
     deriv (fun z : ℂ ↦ weierstrassFactor m (z / a)) a ≠ 0 := by
   simp [deriv_weierstrassFactor_div_at_self, ha]
 
-/-- The elementary factor `z ↦ E_m (z / a)` has a simple zero at `a`. -/
 theorem analyticOrderAt_weierstrassFactor_div_self (m : ℕ) {a : ℂ} (ha : a ≠ 0) :
     analyticOrderAt (fun z : ℂ => weierstrassFactor m (z / a)) a = (1 : ℕ∞) := by
   set F : ℂ → ℂ := fun z => weierstrassFactor m (z / a)
@@ -185,12 +157,10 @@ theorem analyticOrderAt_weierstrassFactor_div_self (m : ℕ) {a : ℂ} (ha : a �
   rw [weierstrassFactor_def]
   simp [hlin, mul_assoc]
 
-/-- The natural-valued analytic order of `z ↦ E_m (z / a)` at `a` is `1`. -/
 theorem analyticOrderNatAt_weierstrassFactor_div_self (m : ℕ) {a : ℂ} (ha : a ≠ 0) :
     analyticOrderNatAt (fun z : ℂ => weierstrassFactor m (z / a)) a = 1 := by
   simp [analyticOrderNatAt, analyticOrderAt_weierstrassFactor_div_self (m := m) ha]
 
-/-- For `‖z‖ < 1` and `z ≠ 1`, `E_m(z) = exp(-logTail_m(z))`. -/
 lemma weierstrassFactor_eq_exp_neg_tail (m : ℕ) {z : ℂ} (hz : ‖z‖ < 1) (hz1 : z ≠ 1) :
     weierstrassFactor m z = exp (-logTail m z) := by
   unfold weierstrassFactor
@@ -205,9 +175,6 @@ lemma weierstrassFactor_eq_exp_neg_tail (m : ℕ) {z : ℂ} (hz : ‖z‖ < 1) (
       _ = -logTail m z := by ring
   simp [hsum]
 
-/-! ## Power bound -/
-
-/-- For `‖z‖ ≤ 1 / 2`, `‖E_m(z) - 1‖ ≤ 4‖z‖^(m+1)`. -/
 theorem weierstrassFactor_sub_one_pow_bound {m : ℕ} {z : ℂ} (hz : ‖z‖ ≤ 1 / 2) :
     ‖weierstrassFactor m z - 1‖ ≤ 4 * ‖z‖ ^ (m + 1) := by
   by_cases hm : m = 0
@@ -251,12 +218,6 @@ theorem weierstrassFactor_sub_one_pow_bound {m : ℕ} {z : ℂ} (hz : ‖z‖ �
       ‖exp (-logTail m z) - 1‖ ≤ 2 * ‖logTail m z‖ := h_exp_sub_one
       _ ≤ 2 * (2 * ‖z‖ ^ (m + 1)) := by gcongr
       _ = 4 * ‖z‖ ^ (m + 1) := by ring
-
-/-!
-## Lower bounds on `Real.log ‖weierstrassFactor m z‖`
-
-Auxiliary inequalities for minimum-modulus / Cartan-type arguments in Hadamard factorization.
--/
 
 lemma log_norm_weierstrassFactor_ge_log_norm_one_sub_sub (m : ℕ) (z : ℂ) :
     Real.log ‖1 - z‖ - ‖partialLogSum m z‖ ≤ Real.log ‖weierstrassFactor m z‖ := by
@@ -318,8 +279,6 @@ lemma log_norm_weierstrassFactor_ge_log_norm_one_sub_nat_mul_max_one_norm_pow
           exact norm_partialLogSum_le_nat_mul_max_one_norm_pow m z
     _ ≤ Real.log ‖weierstrassFactor m z‖ :=
       log_norm_weierstrassFactor_ge_log_norm_one_sub_sub m z
-
-/-! ## Locally uniform convergence of products of scaled factors -/
 
 private lemma eventually_le_norm_div_two_of_summable_inv_pow {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0) :

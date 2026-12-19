@@ -6,16 +6,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensor.Mask
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Read
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Basic
 
-/-!
-# Reading a capped tent on an independent label
-
-Given a small sensor on `w`, the shared index `c` available over its
-sites by convexity of taps, and a copy of `z + c*w` at the cap site,
-we obtain a read of `z` with the capped profile. We multiply by `c`
-facetwise, **not** invoking any multiplicative closure assumption
-on reads.
--/
-
 open OAI.NumberTheory.Transcendence.Tensor
 noncomputable section
 
@@ -51,7 +41,6 @@ private lemma mask_mul {M : Mask} {j : M.Y → X} {w c : Signal R L X}
 
 namespace Activation.Tent
 
-/-- The catalyst mask: cap the tent with one affine clause. -/
 @[expose] public def catalyst (u : Tent) (s : Plane) : Mask :=
   u.mask.cap ⟨s, 0⟩ u.mask_neg
 

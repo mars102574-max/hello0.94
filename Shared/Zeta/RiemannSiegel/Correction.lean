@@ -12,35 +12,7 @@ public import Zeta.RiemannSiegel.Defs
 public import Zeta.RiemannSiegel.ModelShift
 public import Zeta.RiemannSiegel.Moment
 
-/-!
-# The Riemann–Siegel correction function
-
-The half shift `Zeta.RiemannSiegel.modelIntegral_add_half` and the unit shift
-`Zeta.RiemannSiegel.modelIntegral_add_modelIntegral_add_one` are incompatible in a useful way:
-iterating the half shift twice computes `M(p + 1)` from `M(p)` with coefficient `e^{4πip}`, whereas
-the unit shift computes it with coefficient `−1`. At each fixed `p` these are two linear equations
-in the two unknowns `M(p)` and `M(p + 1)`, so eliminating `M(p + 1)` determines `M(p)`
-algebraically (`riemann_siegel_first.tex`, `thm:rsf_model_closed` and `rem:rsf_why_algebraic`).
-
-The resulting closed form is stated in product form: the coefficient `1 + e^{4πip}` vanishes
-exactly where `cos (2πp)` does, and there the right-hand side vanishes with it. For the same reason
-the correction function `Ψ` of `def:rsf_correction`, which carries the whole of the first-order
-correction to Hardy's function, is defined through `M`; it equals the classical quotient
-`cos (2π(p² − p − 1/16)) / cos (2πp)` wherever `cos (2πp) ≠ 0`.
-
-## Main results
-
-* `Zeta.RiemannSiegel.two_mul_cos_mul_modelIntegral`:
-  `2 cos(2πp) M(p) = e^{2πi(p² − p)} + √2 e^{5iπ/8} sin(πp)`;
-* `Zeta.RiemannSiegel.correction`: the correction function `Ψ(p) = 2 Re(e^{−iπ/8} M(p))`;
-* `Zeta.RiemannSiegel.cos_mul_correction`: `cos(2πp) Ψ(p) = cos(2π(p² − p − 1/16))`;
-* `Zeta.RiemannSiegel.abs_correction_le`: `|Ψ(p)| ≤ e^{π/4}` on `[0, 1]`;
-* `Zeta.RiemannSiegel.iteratedDeriv_three_correction`: `Ψ''' = 2 Re(e^{−iπ/8} M''')`;
-* `Zeta.RiemannSiegel.neg_iteratedDeriv_three_correction_div_eq`: the linear Riemann–Siegel
-  coefficient `C₁(p) = −Ψ'''(p)/(96π²)` as a combination of the moments `N₁` and `N₃`.
--/
 @[expose] public section
-
 
 open Complex
 
@@ -48,10 +20,6 @@ open scoped Real
 
 namespace Zeta.RiemannSiegel
 
-/-- The closed form of the model integral (`riemann_siegel_first.tex`,
-`thm:rsf_model_closed`): `2 cos(2πp) M(p) = e^{2πi(p² − p)} + √2 e^{5iπ/8} sin(πp)`. It is stated in
-product form because the factor `1 + e^{4πip}` eliminated in its proof vanishes exactly where
-`cos (2πp)` does. -/
 theorem two_mul_cos_mul_modelIntegral (p : ℂ) :
     2 * cos (2 * π * p) * modelIntegral p (1 / 2)
       = exp (2 * π * I * (p ^ 2 - p))
@@ -61,7 +29,6 @@ theorem two_mul_cos_mul_modelIntegral (p : ℂ) :
   have hsinv : ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ = ((Real.sqrt 2 : ℝ) : ℂ) / 2 := by
     rw [inv_eq_one_div, div_eq_div_iff (ofReal_ne_zero.2 (by positivity)) two_ne_zero]
     linear_combination -hs
-  -- the two functional equations, the half shift being applied at `p` and at `p + 1/2`
   have h1 := modelIntegral_add_half p
   have h2 := modelIntegral_add_half (p + 1 / 2)
   have h3 := modelIntegral_add_modelIntegral_add_one p
@@ -78,9 +45,6 @@ theorem two_mul_cos_mul_modelIntegral (p : ℂ) :
   rw [h2p] at h1
   set E : ℂ := exp ((π : ℂ) * I * p) with hEdef
   have hE0 : E ≠ 0 := exp_ne_zero _
-  -- Eliminating `M(p + 1/2)` and `M(p + 1)` leaves a single linear equation in `M(p)`. The two
-  -- trailing terms of this and of the final combination are there because `ring` treats `I` and
-  -- `(√2)⁻¹` as atoms: `I² = -1` and `1/√2 = √2/2` have to be supplied explicitly.
   have hkey : (1 + E ^ 4) * modelIntegral p (1 / 2)
       = exp (2 * (π : ℂ) * I * p ^ 2)
         + E ^ 3 * exp ((π / 8 : ℝ) * I) * (((Real.sqrt 2 : ℝ) : ℂ) / 2)
@@ -89,7 +53,6 @@ theorem two_mul_cos_mul_modelIntegral (p : ℂ) :
       + (E ^ 3 * exp ((π / 8 : ℝ) * I) - exp ((π / 8 : ℝ) * I) * E) * hsinv
       + (E ^ 4 * modelIntegral p (1 / 2) + (exp ((π / 8 : ℝ) * I) * E
         - E ^ 3 * exp ((π / 8 : ℝ) * I)) * ((Real.sqrt 2 : ℝ) : ℂ)⁻¹) * Complex.I_sq
-  -- the trigonometric factors, cleared of inverses by the factor `E²`
   have hDE : exp (-(2 * (π : ℂ) * I * p)) * E ^ 2 = 1 := by
     rw [← h2p, ← exp_add, neg_add_cancel, exp_zero]
   have hFE : exp (-((π : ℂ) * I * p)) * E = 1 := by
@@ -115,9 +78,6 @@ theorem two_mul_cos_mul_modelIntegral (p : ℂ) :
     - (((Real.sqrt 2 : ℝ) : ℂ) * sin ((π : ℂ) * p) * E ^ 2) * h5
     - (((Real.sqrt 2 : ℝ) : ℂ) * exp ((π / 8 : ℝ) * I) * (E - E ^ 3) / 2) * Complex.I_sq
 
-/-- The closed form of the correction function (`riemann_siegel_first.tex`,
-`cor:rsf_correction_closed`): `cos(2πp) Ψ(p) = cos(2π(p² − p − 1/16))`, so that
-`Ψ(p) = cos(2π(p² − p − 1/16))/cos(2πp)` wherever the quotient is defined. -/
 theorem cos_mul_correction (p : ℝ) :
     Real.cos (2 * π * p) * correction p = Real.cos (2 * π * (p ^ 2 - p - 1 / 16)) := by
   have hG : exp (-((π / 8 : ℝ) * I)) * ((Real.sqrt 2 : ℂ) * exp ((5 * π / 8 : ℝ) * I))
@@ -130,7 +90,6 @@ theorem cos_mul_correction (p : ℝ) :
   have hQ : exp (-((π / 8 : ℝ) * I)) * exp (2 * (π : ℂ) * I * ((p : ℂ) ^ 2 - (p : ℂ)))
       = exp (((2 * π * (p ^ 2 - p - 1 / 16) : ℝ) : ℂ) * I) := by
     rw [← exp_add]; congr 1; push_cast; ring
-  -- multiply the closed form by `e^{-iπ/8}`, in which the sine term becomes purely imaginary
   have key : 2 * ((Real.cos (2 * π * p) : ℝ) : ℂ) *
       (exp (-((π / 8 : ℝ) * I)) * modelIntegral (p : ℂ) (1 / 2))
       = exp (((2 * π * (p ^ 2 - p - 1 / 16) : ℝ) : ℂ) * I)
@@ -140,7 +99,6 @@ theorem cos_mul_correction (p : ℝ) :
       show ((π : ℂ)) * (p : ℂ) = ((π * p : ℝ) : ℂ) by push_cast; ring, ← ofReal_sin] at h
     linear_combination exp (-((π / 8 : ℝ) * I)) * h + hQ +
       ((Real.sin (π * p) : ℝ) : ℂ) * hG
-  -- the real part of the left side is `cos(2πp) Ψ(p)`, that of the sine term is zero
   have hL : (2 * ((Real.cos (2 * π * p) : ℝ) : ℂ) *
       (exp (-((π / 8 : ℝ) * I)) * modelIntegral (p : ℂ) (1 / 2))).re
       = Real.cos (2 * π * p) * correction p := by
@@ -157,11 +115,6 @@ theorem cos_mul_correction (p : ℝ) :
     simp only [Complex.mul_I_re, Complex.ofReal_im, neg_zero, add_zero]
   rw [← hL, ← hR, key]
 
-/-- The classical quotient form of `Ψ` is defined at every rational height: for rational
-`q > 0` the Riemann–Siegel fractional part `p = √(q/2π) − ⌊√(q/2π)⌋₊` never lands on `1/4` or
-`3/4`, so `cos(2πp) ≠ 0` and `cos_mul_correction` may be divided through. Indeed `cos(2πp) = 0`
-forces `p = (2k+1)/4`, hence `√(q/2π) = M/4` is rational and `π = 8q/M²`, contradicting
-`irrational_pi`. -/
 theorem cos_two_pi_fract_sqrt_ne_zero (q : ℚ) (hq : 0 < q) :
     Real.cos (2 * Real.pi *
         (Real.sqrt ((q : ℝ) / (2 * Real.pi)) - ⌊Real.sqrt ((q : ℝ) / (2 * Real.pi))⌋₊)) ≠ 0 := by
@@ -193,7 +146,6 @@ theorem cos_two_pi_fract_sqrt_ne_zero (q : ℚ) (hq : 0 < q) :
     linarith [h2]
   exact irrational_pi ⟨8 * q / (M : ℚ) ^ 2, hpiRat⟩
 
-/-- The correction function is bounded by `e^{π/4}` on the unit interval. -/
 theorem abs_correction_le {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) :
     |correction p| ≤ Real.exp (π / 4) := by
   have hunit : ‖exp (-((π / 8 : ℝ) * I))‖ = 1 := by simp [Complex.norm_exp]
@@ -209,8 +161,6 @@ theorem abs_correction_le {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) :
     _ ≤ Real.exp (π / 4) :=
         Real.exp_le_exp.2 (by nlinarith [Real.pi_pos, mul_nonneg h0 (sub_nonneg.2 h1)])
 
-/-- The third derivative of the correction function in terms of the model integral
-(`riemann_siegel_first.tex`, `lem:rsf_moment_deriv`): `Ψ''' = 2 Re(e^{−iπ/8} M''')`. -/
 theorem iteratedDeriv_three_correction (p : ℝ) :
     iteratedDeriv 3 correction p
       = 2 * (exp (-((π / 8 : ℝ) * I)) *
@@ -226,9 +176,6 @@ theorem iteratedDeriv_three_correction (p : ℝ) :
   rw [hcorr, (hM.const_mul (2 * exp (-((π / 8 : ℝ) * I)))).iteratedDeriv_re_of_complex 3 p,
     iteratedDeriv_const_mul_field, mul_assoc, h2]
 
-/-- The linear Riemann–Siegel coefficient as a moment combination
-(`riemann_siegel_first.tex`, `lem:rsf_c1`):
-`C₁(p) = −Ψ'''(p)/(96π²) = 2 Re(e^{−iπ/8}(−N₁/2 − (2πi/3) N₃))`. -/
 theorem neg_iteratedDeriv_three_correction_div_eq (p : ℝ) :
     -iteratedDeriv 3 correction p / (96 * π ^ 2)
       = 2 * (exp (-((π / 8 : ℝ) * I)) *
@@ -265,8 +212,6 @@ private theorem differentiable_iteratedDeriv_modelCorrection (k : ℕ) :
   | zero => simpa using differentiable_modelCorrection
   | succ n ih => rw [iteratedDeriv_succ]; exact ih.deriv
 
-/-- Every iterated derivative of `Ψ` is differentiable: it is the real part along `ℝ` of the
-corresponding derivative of an entire function. -/
 theorem differentiable_iteratedDeriv_correction (k : ℕ) :
     Differentiable ℝ (iteratedDeriv k correction) := by
   have hre : iteratedDeriv k (fun x : ℝ ↦ (modelCorrection (x : ℂ)).re)
@@ -276,7 +221,6 @@ theorem differentiable_iteratedDeriv_correction (k : ℕ) :
   exact fun x ↦
     ((differentiable_iteratedDeriv_modelCorrection k _).hasDerivAt.real_of_complex).differentiableAt
 
-/-- `Ψ` is differentiable. -/
 theorem differentiable_correction : Differentiable ℝ correction := by
   simpa using differentiable_iteratedDeriv_correction 0
 
@@ -293,7 +237,6 @@ private theorem hasDerivAt_deriv_correction (p : ℝ) :
     HasDerivAt (iteratedDeriv 1 correction) (iteratedDeriv 2 correction p) p :=
   hasDerivAt_iteratedDeriv_correction 1 p
 
-/-- The angle `φ = 2π(p² − p − 1/16)` and its derivative, as a `HasDerivAt`. -/
 private theorem hasDerivAt_phase (p : ℝ) :
     HasDerivAt (fun x : ℝ ↦ 2 * π * (x ^ 2 - x - 1 / 16)) (2 * π * (2 * p - 1)) p := by
   have : HasDerivAt (fun x : ℝ ↦ x ^ 2 - x - 1 / 16) (2 * p - 1) p := by
@@ -308,12 +251,6 @@ private theorem hasDerivAt_sin_two_pi (p : ℝ) :
     HasDerivAt (fun x : ℝ ↦ Real.sin (2 * π * x)) (Real.cos (2 * π * p) * (2 * π)) p := by
   simpa using (((hasDerivAt_id p).const_mul (2 * π)).sin)
 
-/-! ### The product-form identities
-
-`C·Ψ⁽ᵏ⁾ = …`, obtained by differentiating `cos_mul_correction` repeatedly. Each is a product-rule
-step and holds for every `p`; the divided forms follow by `eq_div_iff` where `C ≠ 0`. -/
-
-/-- `C·Ψ' = R₁ − C'·Ψ`. -/
 theorem cos_mul_iteratedDeriv_one (p : ℝ) :
     Real.cos (2 * π * p) * iteratedDeriv 1 correction p
       = -Real.sin (2 * π * (p ^ 2 - p - 1 / 16)) * (2 * π * (2 * p - 1))
@@ -328,7 +265,6 @@ theorem cos_mul_iteratedDeriv_one (p : ℝ) :
   have hu := hprod.unique (hasDerivAt_phase p).cos
   linarith [hu]
 
-/-- `C·Ψ'' = R₂ − 2C'·Ψ' − C''·Ψ`. -/
 theorem cos_mul_iteratedDeriv_two (p : ℝ) :
     Real.cos (2 * π * p) * iteratedDeriv 2 correction p
       = (-Real.cos (2 * π * (p ^ 2 - p - 1 / 16)) * ((2 * π * (2 * p - 1)) * (2 * π * (2 * p - 1)))
@@ -352,7 +288,6 @@ theorem cos_mul_iteratedDeriv_two (p : ℝ) :
   simp only [Pi.neg_apply] at hu
   linear_combination hu
 
-/-- `C · Ψ⁗₃ = R₃ − 3C'·Ψ'' − 3C''·Ψ' − C'''·Ψ`, the third-derivative product form. -/
 theorem cos_mul_iteratedDeriv_three (p : ℝ) :
     Real.cos (2 * π * p) * iteratedDeriv 3 correction p
       = (-(-Real.sin (2 * π * (p ^ 2 - p - 1 / 16)) * (2 * π * (2 * p - 1)))

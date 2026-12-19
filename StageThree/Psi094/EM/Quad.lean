@@ -1,8 +1,5 @@
 import Psi094.EM.Bracket
 
-/-! Head length 4095. The reciprocal square root is obtained by taking
-the enclosed square root of the reciprocal. Zones share the same grid
-checker and differ only in their Euler–Maclaurin parameters. -/
 namespace Psi094.EM.Quad
 open Complex Finset Buthe Buthe.StageTwo Buthe.StageTwo.Opt Native Enclosure ZetaWindow HighEndpoint
 open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge

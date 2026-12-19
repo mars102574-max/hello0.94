@@ -9,23 +9,14 @@ public import Enclosure.BinarySplit.Tactic.Recognizer
 public meta import Enclosure.BinarySplit.Tactic.Engine
 public meta import Enclosure.BinarySplit.Functions.Sin
 
-/-!
-# `sin` certificate builders
-
-The metaprogram side of `Functions.Sin`: term-count search and the even/odd certificate builders.
--/
 @[expose] public section
-
 
 namespace BSN
 open Enclosure
 
-/-- Least `M` satisfying the sin tail guard at index `4M+1`. -/
 private meta def sinTermCount (u v D : ℕ) : ℕ := trigTermCountAux u v 0 1 (u * (2 * D)) v
 
 open Lean Elab Term Meta in
-/-- The sin enclosure through `sin_poly_bound`, or `none` when its conditions fail (the analogue
-of `mkCosPosPoly`). -/
 meta def mkSinPosPoly (u v D : ℕ) : MetaM (Option (Expr × Bool × ℕ × ℕ)) := do
   let Q := dyadicDenom D
   unless u < 22 * v do return none
@@ -47,13 +38,8 @@ meta def mkSinPosPoly (u v D : ℕ) : MetaM (Option (Expr × Bool × ℕ × ℕ)
     #[lit u, lit v, lit Q, lit D, lit cn, reflBoolTrue], false, cn, Q)
 
 open Lean Elab Term Meta in
-/-- `(proof, neg, cn, Q)` with `proof : Real.IsNear (sin (↑u/↑v)) neg cn Q 1 D`, from
-`mkSinPosPoly` when it applies, else from `mkEvenOddCertCore`. -/
 meta def mkSinPos (u v D : ℕ) : MetaM (Expr × Bool × ℕ × ℕ) := do
   if let some r ← mkSinPosPoly u v D then return r
-  -- `max 1` keeps `M ≥ 1` (needed for `sin_dyadic_bound`'s `hM`); only affects `u = 0`, where
-  -- `sinTermCount` returns `0`. Every convergence/tail guard is monotone in `M`, so `M = 1` is
-  -- safe.
   let M := max 1 (sinTermCount u v D)
   mkEvenOddCertCore ``sinEvenP ``sinEvenQ ``sinOddP ``sinOddQ
     (sinEvenP u) (sinEvenQ v) (sinOddP u) (sinOddQ v) u v M D

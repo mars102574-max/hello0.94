@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Law
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Pure
 
-/-!
-# Decoding through a shared label
-
-A specialization of the sector kernel comparison with the degrees,
-row/tap geometry and coefficients kept exactly unchanged. A site
-decodes a new copy via a local map combined with contraction of an
-auxiliary label, also allowing arbitrary coefficients at the center.
--/
-
 open OAI.NumberTheory.Transcendence.Tensor
 open scoped Classical
 
@@ -19,8 +10,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded
 
 variable {K L C X I J : Type} [Field K] [Finite L] [Fintype C] [Finite X] [Finite I]
 
-/-- Decode a new copy of `g` at `s` by summing over an auxiliary label `c`.
-`A` is used at the center, `D` at the copy site. -/
 public theorem pressure_decode [Law]
     {v : AbsoluteValue K ℝ} (p : PlanePrice v) (hp : ∀ x, v x ≤ 1)
     (a : Graded K (L × C) X I) (b : Graded K L X I)

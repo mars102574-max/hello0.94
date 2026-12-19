@@ -1,7 +1,5 @@
 import Psi094.Final.Stream
 
-/-! Check half-open index ranges. The recursion splits at the midpoint,
-so no list of all the indices is constructed. Exhausted fuel fails closed. -/
 namespace Psi094.Final.Eval
 open Buthe
 set_option autoImplicit false

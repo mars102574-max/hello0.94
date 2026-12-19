@@ -3,13 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
 
-/-!
-# Assigning places and tags at a surplus
-
-Select finite places for the two bands, with a different tag and different
-Frobenius rule for each band. This file just verifies the weight accounting.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High
@@ -44,9 +37,6 @@ private lemma accounting (B : Band) (g : Gal(K/ℚ)) (x : ℝ)
   rw [(mem_frobPlaces.mp hv).1, h v (Finset.mem_biUnion.mpr ⟨p, hp, hv⟩)]
   ring
 
-/-- Select the places above primes from each of the two bands.
-The core uses the given Frobenius and tag `m`; the boost uses identity
-Frobenius and tag `1`. -/
 public lemma select_places (core boost : Band) (hd : Disjoint core.carrier boost.carrier)
     (g : Gal(K/ℚ)) (m : ℕ) (x : ℝ) :
     ∃ (D : Finset (FinPlace K)) (tag : FinPlace K → ℕ),

@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Price.Basic
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
 
-/-!
-# Local and global estimates
-
-For the height obstruction we use all Archimedean embeddings, charging
-log Frobenius norm there, and just one extra column, dyadic, charging
-(integral) levels of entrywise divisibility, localized away from odd
-denominators. All rates in bits.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
@@ -19,10 +10,8 @@ namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
 open Tensor
 variable {K : Type} [Field K]
 
-/-- Archimedean and dyadic columns. -/
 abbrev LocalIndex (K : Type) [Field K] := Option (K →+* ℂ)
 
-/-- At most 2^a in dyadic absolute value, using coarse integer thresholds. -/
 def DyadicBound (a : ℝ) (x : K) : Prop :=
   ∃ (k : ℤ), k ≤ a ∧ ∃ d : ℕ, Odd d ∧ IsIntegral ℤ (x * 2 ^ k * d)
 
@@ -104,7 +93,6 @@ section
 
 variable [NumberField K]
 
-/-- Mean tax, averaging Archimedean with dyadic. -/
 def tax (u : LocalIndex K → ℝ) : ℝ :=
   (∑ σ : K →+* ℂ, (u (some σ) + u none)) / (2 * Fintype.card (K →+* ℂ))
 
@@ -167,7 +155,6 @@ theorem two_add (a b : ℝ) : (2:ℝ) ^ (a+b) = 2 ^ a * 2 ^ b := Real.rpow_add (
 theorem two_mono {a b : ℝ} (h : a ≤ b) : (2:ℝ) ^ a ≤ 2 ^ b :=
   Real.rpow_le_rpow_of_exponent_le (by norm_num) h
 
-/-- Log-Frobenius (or dyadic divisibility) bound. -/
 def LocalBound (t : LocalIndex K) (v : X → K) (a : ℝ) : Prop :=
   match t with
   | none => ∀ x, DyadicBound a (v x)
@@ -235,7 +222,6 @@ theorem add (h : LocalBound t v a) (k : LocalBound t w a) :
 
 end LocalBound
 
-/-- Integral throughout. -/
 def IntegralEntries (v : X → K) := ∀ x, IsIntegral ℤ (v x)
 
 omit [Fintype X] [Fintype Y] in

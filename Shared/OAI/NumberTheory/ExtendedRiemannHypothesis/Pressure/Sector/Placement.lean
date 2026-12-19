@@ -6,13 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Presentation
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Convex
 
-/-!
-# Placement of degree legs
-
-Joint convexity and translation invariance follow sectorwise. Keep
-placements of classical label information fixed.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded
@@ -21,7 +14,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 
 variable {K S L X I : Type} [Finite X] [Finite I]
 
-/-- As in `sectorView`, temporarily with abstract sites. -/
 private def placed (V : View S L) (r : X → S) (t : I → S) (n : ℕ) (d : Deg X I) :
     View S ((Fin n → L) × Word n d) :=
   let loc (J : Type) [Finite J] (a : J → S) : View S (J →₀ ℕ) :=

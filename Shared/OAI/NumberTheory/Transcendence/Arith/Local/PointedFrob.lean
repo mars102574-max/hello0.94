@@ -3,12 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Local.Pointed
 public import OAI.NumberTheory.Transcendence.Arith.Local.Frob
 
-/-!
-# Conjugacy and pointed Frobenius
-Specify `arithFrobAt`; generation; conjugacy package allowing a change of
-point above a given place.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -54,7 +48,6 @@ lemma decompAt_le [NumberField K] {H : Subgroup (GK K)} (hH : IsClosed (H : Set 
 
 end Local.IsGeoFrobK
 
-/-- Conjugation by σ from pointed data ι to κ. -/
 def ConjFrob (ι : qbar →+* Qpbar p) (κ : qbar →+* Qpbar q) (σ : GK K) : Prop :=
   ∀ g, IsGeoFrobK K ι g ↔ IsGeoFrobK K κ (MulAut.conj σ g)
 
@@ -103,7 +96,6 @@ lemma decomp (t : GK K) :
     t ∈ decompAt K ι ↔ MulAut.conj σ t ∈ decompAt K κ :=
   ⟨h.decomp_one_way, fun ht => by
     simpa only [map_inv, MulAut.inv_apply_self] using h.symm.decomp_one_way ht⟩
-
 
 end ConjFrob
 

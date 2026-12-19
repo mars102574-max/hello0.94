@@ -2,14 +2,6 @@ import Mathlib.Analysis.Convex.Hull
 import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 import Mathlib.Tactic
 
-/-! # Consequences of convexity of placed diagonal prices
-
-A finite list of synchronized straight-line interpolations is recorded by its
-finite set of endpoint pairs. Duplicates at an occupied site have no effect
-on the diagonal price. In a homogeneous flat, the midpoint inequality for
-all pairs of vertices implies subadditivity for Minkowski addition.
--/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -18,14 +10,11 @@ open scoped Pointwise
 
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] [DecidableEq E]
 
-/-- Joint convexity of diagonal prices along synchronized straight lines. -/
 def JointlyConvexPrice (δ : Finset E → ℝ) : Prop :=
   ∀ (P : Finset (E × E)), P.Nonempty → ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → a + b = 1 →
     δ (P.image fun p ↦ a • p.1 + b • p.2) ≤
       a * δ (P.image Prod.fst) + b * δ (P.image Prod.snd)
 
-/-- On a homogeneous flat, interpolating a list indexed by the full product of
-two vertex sets gives the subadditive inequality for their Minkowski sum. -/
 theorem price_add_le_of_jointConvex (δ : Finset E → ℝ) (hjoint : JointlyConvexPrice δ)
     (hscale : ∀ (S : Finset E), S.Nonempty → ∀ r : ℝ, 0 < r →
       δ (S.image (r • ·)) = r * δ S) (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty) :
@@ -41,7 +30,6 @@ theorem price_add_le_of_jointConvex (δ : Finset E → ℝ) (hjoint : JointlyCon
   linarith
 
 omit [Module ℝ E] in
-/-- Adding a singleton gives a translate, and adding its negative translates back. -/
 theorem price_translate_of_add_le (δ : Finset E → ℝ)
     (hsubadd : ∀ (S T : Finset E), S.Nonempty → T.Nonempty → δ (S + T) ≤ δ S + δ T)
     (hsingle : ∀ x : E, δ {x} = 0) (S : Finset E) (hS : S.Nonempty) (v : E) :
@@ -53,8 +41,6 @@ theorem price_translate_of_add_le (δ : Finset E → ℝ)
     simpa only [add_assoc, Finset.singleton_add_singleton, add_neg_cancel, hsingle, add_zero,
       show ({0} : Finset E) = 0 by rfl] using h
 
-/-- Adjoining a point in the convex hull leaves a monotone, jointly convex
-diagonal price unchanged. -/
 theorem price_insert_of_mem_convexHull (δ : Finset E → ℝ) (hjoint : JointlyConvexPrice δ)
     (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
     (S : Finset E) (hS : S.Nonempty) {z : E} (hz : z ∈ convexHull ℝ (S : Set E)) :
@@ -78,7 +64,6 @@ theorem price_insert_of_mem_convexHull (δ : Finset E → ℝ) (hjoint : Jointly
         (mul_le_mul_of_nonneg_left hx ha) (mul_le_mul_of_nonneg_left hy hb)
       _ = _ := by rw [← add_mul, hab, one_mul]
 
-/-- Adjoining a finite family of points in the convex hull preserves price. -/
 theorem price_union_of_subset_convexHull (δ : Finset E → ℝ) (hjoint : JointlyConvexPrice δ)
     (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
     (S T : Finset E) (hS : S.Nonempty) (hT : (T : Set E) ⊆ convexHull ℝ (S : Set E)) :

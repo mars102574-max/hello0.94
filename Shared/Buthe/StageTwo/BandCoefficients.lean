@@ -14,8 +14,6 @@ def Rect.Contains (Q : ℕ) (a : Rect) (z : ℂ) : Prop :=
 private def nextPower (Q : ℕ) (gap : Fx) (v : Rect) : Rect :=
   (Fx.mulExact Q v.2 gap, (Fx.mulExact Q v.1 gap).neg)
 
-/-- Add all K derivatives of one frequency in one pass. The log, phase and
-    inverse square root are computed just once for this row. -/
 def addPowers (Q : ℕ) (gap : Fx) (v : Rect) : List Rect → List Rect
   | [] => []
   | c :: cs => (c.1.add v.1, c.2.add v.2) :: addPowers Q gap (nextPower Q gap v) cs
@@ -86,8 +84,6 @@ private def sweep (cn cd W K first start : ℕ) (H anchor : Fx) :
     let (gap,v) ← frequency cn cd W (start+len) H anchor
     return addPowers (dyadic W) gap v cs
 
-/-- A page can be computed independently while keeping the frequency anchor
-    and height centre of the whole coefficient packet. -/
 def coefficientPage (cn cd W K first start len : ℕ) : Option (List Rect) := do
   let Q := dyadic W
   let H ← (Fx.ofEncl Q piEncl).map (Fx.divNat 2)

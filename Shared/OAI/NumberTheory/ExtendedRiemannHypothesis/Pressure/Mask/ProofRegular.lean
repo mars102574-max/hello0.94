@@ -3,17 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.ProofModel
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Measure.Hinge
 
-/-!
-# Regular models and finiteness
-
-A regular model has strictly lower intercept on a tapped form
-than on each row it uses, with the exception that we allow equal
-pairs (both site and intercept must agree). To bound pressure from
-above we can tap the constituent coordinates instead, reducing to
-independent scalar models. Those are finite by the increment principle
-and finiteness of a single wire.
--/
-
 @[expose] public noncomputable section
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis.Bose MeasureTheory OAI.NumberTheory.Transcendence.Tensor
@@ -22,7 +11,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.BoseInsertion
 
 variable {R K L X Y I J : Type} [CommRing R] [Field K]
 
-/-- Comparison of pairs for regularity. -/
 def Below (a b : Pair) : Prop := a = b ∨ a.b < b.b
 
 lemma Below.le {a b : Pair} (h : Below a b) : a.b ≤ b.b := by
@@ -32,8 +20,6 @@ lemma Below.le {a b : Pair} (h : Below a b) : a.b ≤ b.b := by
 
 lemma Below.refl (a : Pair) : Below a a := .inl rfl
 
-/-- Regular placements respect the dependency of each form
-on the row coordinates. -/
 def Regular (r : Y → Pair) (a : I → Pair) (A : I → Y → R) : Prop :=
   ∀ i y, A i y ≠ 0 → Below (a i) (r y)
 
@@ -54,7 +40,6 @@ lemma wire (c d : Pair) (hd : d.b < 0) :
   simpa only [scalar, cost, Pair.add_b, Pair.add_site, add_sub_cancel_left] using
     S.law.wire c (c + d) (by simpa using hd)
 
-/-- A joint list of linear taps costs no more than the separate lists. -/
 lemma cost_join (r : Y → Pair) (a : I → Pair) (A : I → Y → R)
     (b : J → Pair) (B : J → Y → R) :
     S.cost r (Sum.elim a b) (Sum.elim A B) ≤ S.cost r a A + S.cost r b B := by

@@ -1,8 +1,6 @@
 import OAI.LinearAlgebra.SpectralBooks.Width
 import OAI.LinearAlgebra.SpectralBooks.GaussianAbsolute
 
-/-! # Gaussian mean width of segments and triangles -/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -46,8 +44,6 @@ private theorem integral_precomp_neg (f : E → ℝ) (hf : AEStronglyMeasurable 
       (integral_map e.continuous.aemeasurable (by simpa only [he] using hf)).symm
     _ = _ := by rw [he]
 
-/-- The Gaussian mean width of three vertices equals their half-perimeter, allowing
-repeated or collinear vertices. -/
 theorem meanWidth_triangle [DecidableEq E] (a b c : E) :
     meanWidth {a, b, c} (Finset.insert_nonempty _ _) =
       (dist a b + dist b c + dist c a) / 2 := by
@@ -77,7 +73,6 @@ theorem meanWidth_triangle [DecidableEq E] (a b c : E) :
     normalized_integral_abs_inner (a - b), normalized_integral_abs_inner (b - c),
     normalized_integral_abs_inner (c - a)]
 
-/-- A segment has normalized mean width equal to its length. -/
 theorem meanWidth_pair [DecidableEq E] (a b : E) :
     meanWidth {a, b} (Finset.insert_nonempty _ _) = dist a b := by
   simpa [dist_comm b a] using meanWidth_triangle a b b

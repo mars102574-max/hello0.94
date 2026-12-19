@@ -1,7 +1,5 @@
 import Psi094.RS.Approx
 
-/-! One common integer denominator for the main sum at Q96 and the
-full correction. All final comparisons are strict. -/
 namespace Psi094.RS.Horner
 set_option autoImplicit false
 set_option maxHeartbeats 2600000

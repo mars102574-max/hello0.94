@@ -5,14 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window.Definition
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Formula.Packed
 import OAI.NumberTheory.Transcendence.Arith.Scl
 
-/-!
-# Assemble the correction formula
-
-Apply the calculus to the template term-by-term. We score_approx one round on
-integer coefficients and one round on their sum. Finally we check the
-mass and leaf estimates, taking more rounds than necessary for simplicity.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Formula
@@ -21,7 +13,6 @@ open Window Series
 
 variable (p : Setup)
 
-/-- Number of Newton rounds used to construct the formula. -/
 private def rounds : ℕ := p.B ^ 2
 
 private theorem covers : 2 * p.k < 2 ^ rounds p := by
@@ -107,7 +98,6 @@ private theorem solve
   rw [he]
   exact hcand T
 
-/-- Formula theorem from the template theorem. -/
 public theorem of_template
     (template : ∀ {C : Type} [Fintype C] [DecidableEq C] {t : C → ℝ} {a b : ℝ}
       {B m k : ℕ},

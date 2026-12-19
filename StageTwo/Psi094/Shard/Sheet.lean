@@ -1,7 +1,5 @@
 import Psi094.EM.Bracket
 
-/-! Interface for workers. The claims are invariant under reassociation of
-the windows. The precise count of zeros with multiplicity comes later. -/
 namespace Psi094.Shard
 set_option autoImplicit false
 set_option maxRecDepth 262144

@@ -5,10 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Law
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Increment
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Proof
 
-/-!
-# Proof of the Bose laws
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Bose
 
 attribute [local instance] Graded.law

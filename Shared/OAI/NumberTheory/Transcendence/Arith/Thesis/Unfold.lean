@@ -5,12 +5,6 @@ public import Mathlib.MeasureTheory.Measure.Haar.Basic
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import OAI.NumberTheory.Transcendence.MixedTate.Rankin.Domain
 
-/-! # Unfolding along a discrete subgroup
-
-Existence of exact measurable fundamental domain (using `MixedTate.Rankin.exact_tile`).
-Unfolding the periodization of an integrable function.
--/
-
 public section
 noncomputable section
 

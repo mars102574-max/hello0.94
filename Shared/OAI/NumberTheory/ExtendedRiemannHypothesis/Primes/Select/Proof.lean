@@ -3,33 +3,12 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Select.Statement
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Select.Dominance
 
-/-!
-# Weighted excess via a dominant pole
-
-We apply the dominance lemma from `Primes.Select.Dominance` to the finite
-Gaussian explicit formula. The quantitative parameters are tailored to the
-integer scales of `Primes.Scale` and to the subsequent rounding step.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes
 namespace Selection
 
 noncomputable section
 
 open Filter Real Set Topology
-
-/-! ### The exponents
-
-Take `δ = 50 / (2 J + 100)`, so at log scale `T = log(m^2 b^100)`,
-
-* `δ T = 50 log b`,
-* `log m = (1/2 - δ) T`.
-
-This allows log dilations in `[0, log b]` and a cutoff radius of
-`(log b)/2` in the finite explicit formula. With this choice the
-dominant contribution from the pole set can exceed both the error
-term and the excess margin `2 b / m`.
--/
 
 def delta (J : ℕ) : ℝ := 50 / (2 * J + 100)
 
@@ -71,9 +50,6 @@ lemma scale_limit (J : ℕ) :
     (tendsto_pow_atTop (α := ℝ) (show J * 2 + 100 ≠ 0 by omega)).comp
       tendsto_natCast_atTop_atTop
 
-/-! ### Producing a band -/
-
-/-- Fill a dilation band with interior-disjoint windows from consecutive blocks on log scale. -/
 lemma pack {lo hi L ℓ : ℝ} (hlo : 0 < lo) (hwidth : lo < hi) (hL : 0 < L) (hℓ : 0 < ℓ) :
     ∃ c : ℝ, 0 < c ∧ ∀ (b m : ℕ) (T : ℝ) (P : ℝ → Prop), 1 ≤ b →
       1 / c ≤ log m → log m ≤ T → hi * T ≤ log b →
@@ -90,7 +66,6 @@ lemma pack {lo hi L ℓ : ℝ} (hlo : 0 < lo) (hwidth : lo < hi) (hL : 0 < L) (h
   intro b m T P hb hm hmT hTb hblock
   have hlogm : 0 < log m := lt_of_lt_of_le (by positivity) hm
   have hT := hlogm.trans_le hmT
-  -- How many blocks fit?
   let n := ⌈c * log m⌉₊
   have hn : (n : ℝ) ≤ 2 * c * log m := by
     linarith [Nat.ceil_lt_add_one (show 0 ≤ c * log m by positivity),
@@ -103,7 +78,6 @@ lemma pack {lo hi L ℓ : ℝ} (hlo : 0 < lo) (hwidth : lo < hi) (hL : 0 < L) (h
         gcongr
         exact (le_div_iff₀ (by positivity)).mp hcL
       _ = _ := by ring
-  -- Place the windows.
   let t (i : Fin n) := lo * T + (i.val : ℝ) * L
   have htlo (i : Fin n) : lo * T ≤ t i := le_add_of_nonneg_right (by positivity)
   have hthi (i : Fin n) : t i + L ≤ hi * T := by
@@ -138,7 +112,6 @@ lemma pack {lo hi L ℓ : ℝ} (hlo : 0 < lo) (hwidth : lo < hi) (hL : 0 < L) (h
         obtain ⟨j, -, rfl⟩ := Finset.mem_map.mp hz'
         exact (lt_or_gt_of_ne (ne_of_apply_ne _ h)).imp hsep hsep }
   have hcard : H.card = n := by simp [Band.card, H]
-  -- Verify excess predicate and band requirements.
   have hgood : ∀ s ∈ H.carrier, log s ∈ Icc 0 (log b) ∧ P (log s) := by
     intro s hs
     have hpos := H.pos_of_mem hs
@@ -170,11 +143,9 @@ end Selection
 
 open Selection Filter Real Set Topology
 
-/-- Weighted excess by selection of the dominant pole contribution. -/
 public theorem selects : Selects := by
   intro G _ w r d hexp hmain hconj hreal hpole
   obtain ⟨g₀, ρ, hρ₀, hρ₁, hρ⟩ := hpole
-  -- For all sufficiently large J we can use ρ as the witness.
   have hsmall := delta_limit.eventually
     (gt_mem_nhds (show (0 : ℝ) < 1 / 1000 by norm_num))
   have hsmall' := delta_limit.eventually
@@ -185,8 +156,6 @@ public theorem selects : Selects := by
   have hρδ : 1 / 2 + 10 * δ < ρ.re := by
     change δ < _ at hδ₂
     linarith
-  -- Get the explicit formula at period log q for one sufficiently small
-  -- c > 0 so that ρ's score is high.
   let B := -1 / 2 + 6 * δ
   have hnear : ∀ᶠ c in 𝓝[>] (0 : ℝ), B < score c ρ 0 := by
     have hc : Continuous (fun c => score c ρ 0) := by unfold score; fun_prop
@@ -196,7 +165,6 @@ public theorem selects : Selects := by
   obtain ⟨c, hc, hscore, S, hρS, _, hS, hnz, hexp⟩ :=
     ((eventually_mem_set.mpr self_mem_nhdsWithin).and (hnear.and hexp)).exists
   obtain ⟨A, hA, hAc, _, hexp⟩ := hexp (log q) (log_pos (by exact_mod_cast hq))
-  -- Apply dominance lemma. No sign choice outside this lemma.
   let C (g : G) (z : ℂ) := r g z * A z
   have hd := dominant_windows hc (div_pos hδ (show (0 : ℝ) < 50 by norm_num)) hρS hscore C
     (fun z hz => (hnz z hz).imp fun g hg => mul_ne_zero hg (hA _ hz))
@@ -211,7 +179,6 @@ public theorem selects : Selects := by
       simp only [he] at h
       simp only [C, ← Finset.sum_mul, h, zero_mul])
   obtain ⟨g, lo, hi, L, ℓ, hlo, hwidth, hhi, hL, hℓ, hd⟩ := hd
-  -- Pack the good windows into regular bands.
   obtain ⟨k, hk, hpack⟩ := pack hlo hwidth hL hℓ
   refine ⟨g, k, hk, ?_⟩
   have hm : Tendsto (fun b : ℕ => log ((b ^ J : ℕ) : ℝ)) atTop atTop :=
@@ -232,7 +199,6 @@ public theorem selects : Selects := by
   obtain ⟨H, hH, hgood⟩ := hpack b m T _ (by omega) hm₁ hmT hhiT hd
   obtain ⟨W, hW, hlip, hper, hbound⟩ := hexp
   refine ⟨H, hH, W, hW, hlip, hper, ?_⟩
-  -- The dominant signal more than absorbs the error.
   intro s hs
   obtain ⟨⟨hs₀, hslog⟩, hsum⟩ := hgood s hs
   refine le_trans ?_ (hbound g (log s) _ (by rw [abs_of_nonneg hs₀]; linarith) (by linarith))

@@ -9,13 +9,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Gain
 import OAI.NumberTheory.ExtendedRiemannHypothesis.SpectralPrice.TensorPrice
 import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
-/-!
-# The mirror bound, from unfolding and the twist theorem
-
-The lower bound is obtained as in `t:mirrorgain` (without explicit evaluation).
-For downstream use we prove `MirrorBound`.
--/
-
 noncomputable section
 
 open OAI.NumberTheory.Transcendence Tensor Schanuel TensorPrice OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -36,7 +29,6 @@ omit [WidthLaw] [PriceHull] in
 lemma not_number_field : ¬ NumberField K := fun _ => not_finite K
 
 include hu in
-/-- The unfolding lower bound on the doubled diagonal (in bits). -/
 lemma lower (h : MirrorData T K₀ K₁ S) (p : TensorPrice.Price K Plane) (hd : p.d = dist)
     {t : Obj K (Pages S) → ℝ} (ht : Twist.Laws p t) :
     (mixed T K₀ K₁ + Flat.width K₁) * bits K ≤ t (Raw.label K (sites K₁ S) K).obj := by
@@ -60,8 +52,6 @@ lemma pos_log_q {q : ℕ} [Fact q.Prime] : 0 < Real.log q :=
 variable (htwist : Twist.Statement)
 include hu htwist
 
-/-- The limit exists and is bounded below by the truncated angular integral,
-for the normalized mirror cost `Cₙ / (n log q)`. -/
 lemma mirror_limit {q : ℕ} [Fact q.Prime] (J : PlanePrice (trivAV (ZMod q)))
     {T : ℝ} {K₀ K₁ S : Finset Plane} (h : MirrorData T K₀ K₁ S) :
     ∃ z,
@@ -87,8 +77,6 @@ lemma mirror_limit {q : ℕ} [Fact q.Prime] (J : PlanePrice (trivAV (ZMod q)))
     (truncated_le_mixed h).trans (le_sub_iff_add_le.mpr ?_), ?_⟩
   · exact (le_div_iff₀ (by rw [bq]; positivity)).mpr (lower hu h p hd ht)
 
-  -- The limit formula for the twist gives exactly convergence of the revealed cost,
-  -- after converting bits to nats and subtracting both independent diagonal prices.
   apply (((lim (Subtype.val : K₁ → Plane) _ hb (ZMod q)).div_const
     (bits (ZMod q))).sub_const (Flat.width K₁)).congr'
   filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
@@ -101,7 +89,6 @@ lemma mirror_limit {q : ℕ} [Fact q.Prime] (J : PlanePrice (trivAV (ZMod q)))
   field_simp
   ring
 
-/-- Mirror bound from unfolding and twist. -/
 public theorem mirrorBound_of : MirrorBound := by
   intro q _ J T K₀ K₁ S h
   obtain ⟨z, hz, ht⟩ := mirror_limit hu htwist J h

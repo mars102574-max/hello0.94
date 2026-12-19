@@ -9,14 +9,6 @@ import Mathlib.Analysis.Fourier.FourierTransformDeriv
 import Mathlib.Analysis.Calculus.ContDiff.Bounds
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
-/-!
-# Gaussian and Hermite waves
-
-For the real place calculations in Tate's thesis and the diagonal
-restriction of Eisenstein series. The Fourier convention throughout
-is the negative-sign one.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -41,7 +33,6 @@ theorem gaussian_decay {a : ℝ} (ha : 0 < a) (n : ℕ) :
 section
 variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] {a : ℝ}
 
-/-- Real Gaussian as Schwartz function. -/
 def realSchwartz (ha : 0 < a) : 𝓢(E, ℝ) where
   toFun x := Real.exp (-a*‖x‖^2)
   smooth' := Real.contDiff_exp.comp
@@ -68,18 +59,10 @@ def realSchwartz (ha : 0 < a) : 𝓢(E, ℝ) where
         ring
       _ ≤ _ := by gcongr; exact hc _ (norm_nonneg _)
 
-/-- Gaussian as complex-valued Schwartz function. -/
 def schwartz (ha : 0 < a) : 𝓢(E, ℂ) :=
   SchwartzMap.postcompCLM Complex.ofRealCLM (realSchwartz E ha)
 
 end
-
-/-! ## A Hermite recursion
-
-The same family works simultaneously for Fourier, Mellin and hyperbolic
-orbit integrals. Use a monic recurrence at variance `a` so no square roots
-enter.
--/
 
 def a : ℝ := (2*π)⁻¹
 
@@ -131,7 +114,6 @@ theorem H_deriv (x : ℝ) :
 
 def gaussian (x : ℝ) := Real.exp (-π*x^2)
 
-/-- Hyperbolic wave. -/
 def G (y x : ℝ) := H k (x+y) * (gaussian x * gaussian y)
 
 theorem G_neg (y x : ℝ) : G k (-y) (-x) = (-1)^k * G k y x := by
@@ -238,8 +220,6 @@ theorem G_fourier (y b : ℝ) :
 
 end Fourier
 
-/-! ## Mellin transform -/
-
 open Set
 
 theorem radial_gaussian_mellin {b : ℝ} (hb : 0 < b) {s : ℂ} (hs : 0 < s.re) :
@@ -260,8 +240,6 @@ theorem radial_gaussian_mellin {b : ℝ} (hb : 0 < b) {s : ℂ} (hs : 0 < s.re) 
   norm_num
   ring
 
-/-- Recover an even function's integral if its positive-axis
-integral is nonzero (which implies integrability). -/
 theorem even_integral {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : ℝ → E} {a : E}
     (he : ∀ x, f (-x) = f x) (ha : ∫ x in Ioi 0, f x = a) (hne : a ≠ 0) :
@@ -275,7 +253,6 @@ theorem even_integral {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   have hi : Integrable f := by simpa using hi₂.union hi₁
   exact ⟨hi, by simpa [ha,hb] using (integral_add_compl (s := Ioi 0) measurableSet_Ioi hi).symm⟩
 
-/-- Meromorphic factor by recurrence. -/
 def J : ℕ → ℂ → ℂ
   | 0 => Complex.Gammaℝ
   | 1 => fun s => Complex.Gammaℝ (s+1)
@@ -371,7 +348,6 @@ theorem J_meromorphic (s : ℂ) : MeromorphicAt (J k) s := by
     exact ((ih' _).comp_analyticAt (g := (·+1)) (by fun_prop)).sub
       (MeromorphicAt.mul (by fun_prop) (ih _))
 
-/-- Good parity at an integer argument. -/
 def Par (k : ℕ) (s : ℂ) := ∃ t : ℤ, s + k = 2*t + 1
 
 namespace Par
@@ -454,7 +430,6 @@ theorem J_special (hk : 0 < k) : J k (1-k) = 2^k / 2 := by
     rw [show (k:ℂ)+1+1 = k+2 by ring]
     linear_combination -h'
 
-/-- Companion Gaussian integral for a complex place. -/
 theorem complex_mellin {s : ℂ} (hs : 0 < s.re) :
     2 * ∫ z : ℂ, (Real.exp (-(2*π)*‖z‖^2):ℂ) * (‖z‖:ℂ)^(2*(s-1))
       = π * Complex.Gammaℂ s := by

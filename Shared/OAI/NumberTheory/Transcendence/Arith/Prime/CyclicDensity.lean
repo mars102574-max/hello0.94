@@ -6,15 +6,6 @@ import OAI.NumberTheory.Transcendence.Arith.Prime.PrimeIdeal
 import OAI.NumberTheory.Transcendence.Arith.Local.Frob
 import OAI.NumberTheory.Transcendence.Arith.Local.Place
 
-/-!
-# Natural Chebotarev for cyclic tests
-
-Real weights on the subgroups, summed on generated cyclic subgroups.
-Reduce to indicators of membership in a subgroup. Symmetrize the
-Frobenius data under conjugation; then for subgroup indicators, counting
-uses degree-one places. Apply the prime ideal theorem.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Arith.Prime.PIT
@@ -54,7 +45,6 @@ end HasMean
 
 namespace Cyclic
 
-/-- Decompose a function on a finite poset. -/
 theorem expand {S : Type} [PartialOrder S] [Fintype S] (w : S → ℝ) :
     ∃ c : S → ℝ, ∀ s, ∑ t, (if s ≤ t then c t else 0) = w s := by
   let U (s : S) := Finset.univ.filter (s ≤ ·)

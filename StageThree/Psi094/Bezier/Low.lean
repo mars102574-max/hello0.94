@@ -1,7 +1,5 @@
 import Psi094.Bezier.Pair
 
-/-! Both frozen signs now give a bound with the original σ-dependent
-coefficients, including the actual midpoint allowance of the prefix. -/
 namespace Psi094.Bezier
 open Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedWeighted
 open Buthe.Opt.Stage3Bandlimited Buthe.Opt.Stage3BandlimitedMain

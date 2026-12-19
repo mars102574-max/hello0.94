@@ -8,18 +8,6 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 public import OAI.NumberTheory.Transcendence.Arith.Adelic.Defs
 public import OAI.NumberTheory.Transcendence.Tensor.Price
 
-/-!
-# Paper 1, thm:S (two-gate sensor principle)
-
-See the final declaration `SensorPrinciple`.
-
-We also prove a different, single-gate variant (Tensor.Sensor) in the
-library. The present statement is to include, specifically, the result as
-given in the paper (including its constants). Here and below the word
-"include" allows strengthening.
-
--/
-
 @[expose] public section
 
 noncomputable section
@@ -28,8 +16,6 @@ namespace OAI.NumberTheory.Transcendence.Tensor.SensorTwo
 
 open OAI.NumberTheory.Transcendence.Arith
 open scoped Kronecker
-
-/-! ## Parameters and geometry -/
 
 abbrev lg := Real.logb 2
 
@@ -51,7 +37,6 @@ def γ : ℝ := p.G / lg p.k
 def s : ℝ := (2:ℝ)^(-12 * (p.P+10) * p.G)
 def R : ℝ := 10^6 * p.P * p.A / p.η
 
-/-- We allow real scale, b and h. -/
 structure Valid : Prop where
   bread : 1 ≤ p.b
   hexchange : 0 ≤ p.h
@@ -87,13 +72,6 @@ abbrev Leg (I : Label) := { s // s ∈ I.val }
 scoped instance (I : Label) : Nonempty (Leg I) :=
   I.val.nonempty_coe_sort.mpr (Finset.card_pos.mp (lt_of_lt_of_le (by decide) I.property))
 
-/-- Half-perimeter of the label, by shapes (at the stated small positive slope).
-
-* At most three sites: maximum half-perimeter of inscribed triangle
-  (allow degenerate, including repeated vertices).
-* Four or five: a triangle if missing a chord end, trapezoid if missing
-  a rail end, rectangle otherwise.
--/
 def perimeter (γ : ℝ) (I : Label) : ℝ :=
   if I.val.card ≤ 3 then
     Finset.univ.sup' Finset.univ_nonempty fun t : Leg I × Leg I × Leg I =>
@@ -105,11 +83,6 @@ def perimeter (γ : ℝ) (I : Label) : ℝ :=
   else
     1 + ht γ
 
-/-! ## Copy format -/
-
-/-- One alphabet per set of sites: this just combines all labels there,
-using the product basis. The two gates are indexed by `i : Bool` (`false`
-left, `true` right). Out/In on memory refer to outer/inner port. -/
 structure Shape (p : Levels) where
   N : ℝ
   M : ℝ
@@ -129,7 +102,6 @@ abbrev Local (x : Site) := ∀ I : { I : Label // x ∈ I.val }, s.Symbol I.val
 
 def atSite (e : s.Entry) (x : Site) : s.Local x := fun I => e I.val ⟨x, I.property⟩
 
-/-- Entry in product of shared labels. -/
 def Y (e : s.Entry) : ℂ := ∏ I, if ∀ i j, e I i = e I j then 1 else 0
 
 def price : ℝ := ∑ I, perimeter p.γ I * lg (s.alphabet I)
@@ -159,7 +131,6 @@ abbrev Memory := ∀ i, s.Out i × s.In i
 abbrev Seam := s.StatePair × s.Memory
 abbrev Route := s.Seam × (Bool → Fin p.J)
 
-/-- Indices available to the stop besides external indices. -/
 def Plug : Site → Type
   | chord i => s.State i
   | rail i => s.Out i × Fin p.J
@@ -171,7 +142,6 @@ def plug (r : s.Route) : ∀ x, s.Plug x
   | hub => fun i => ((r.1.2 i).2, r.2 i)
 
 abbrev Stops (R : Type) := ∀ x, s.Local x → s.Plug x → R
-/-- Both gates with outer ports as row. -/
 abbrev Gates (R : Type) := ∀ i, Matrix (s.Row i) (s.Col i) R
 
 section
@@ -188,9 +158,6 @@ def output (g : s.Gates R) (t : s.Stops R) : s.Entry → R :=
 
 end
 
-/-! ## Cell-sum seam test -/
-
-/-- Cell sizes (ignore zero-sized terms). -/
 structure Cell where
   n : ℕ
   r : ℕ
@@ -232,8 +199,6 @@ def cells (l : s.Cells) {R : Type} [CommSemiring R] (f : ∀ i, s.Fill (l.c i) R
 def Terminal {K : Type} [Field K] (g : s.Gates K) : Prop :=
   ∃ l f, s.seam g = s.cells l f
 
-/-! ## Families and height charges -/
-
 structure Family (E : Type) [Field E] where
   Param : Type
   [finite : Finite Param]
@@ -260,9 +225,6 @@ def Height (m : ℕ) (H : ℝ) : Prop :=
       else ∀ t, v.abv ((F.gates i a b).coeff t) ≤ (2:ℝ)^(h v.base)
 end Family
 
-/-! ## Good operation and tree of transfers -/
-
-/-- Gauges from a new family to current coordinates. -/
 structure Gauge (K : Type) [Field K] where
   outer (i) : (Matrix (s.State i) (s.State i) K)ˣ
   inner : (Matrix s.Mid s.Mid K)ˣ
@@ -276,17 +238,14 @@ def gauge {K : Type} [Field K] (h : s.Gauge K) (g : s.Gates K) : s.Gates K :=
     ((h.outer i).val ⊗ₖ (1 : Matrix (s.Out i) (s.Out i) K)) * g i *
     (s.right h i ⊗ₖ (1 : Matrix (s.In i) (s.In i) K))
 
-/-- Rank cost at most r. -/
 def Cost {K : Type} [Field K] (r : ℝ) (g : s.Gates K) : Prop :=
   ∀ i, (g i).rank ≤ r * (s.N * s.M)
 
-/-- A current copy is the new one plus rank correction plus small error. -/
 def Close {K : Type} [NormedField K] (r prec : ℝ) (g g' : s.Gates K) : Prop :=
   ∃ c, s.Cost r c ∧ ∀ i a b, ‖g i a b - (g' i a b + c i a b)‖ ≤ (2:ℝ)^(-prec)
 
 variable {E : Type} [Field E]
 
-/-- Good operation (pad a missing summand by a copy with zero stop). -/
 def Good (r : ℝ) (F : s.Family E) : Prop :=
   ∃ (σ : E →+* ℂ)
     (x : Bool → F.Param → ℂ)
@@ -296,7 +255,6 @@ def Good (r : ℝ) (F : s.Family E) : Prop :=
     4 * ∑ e, ‖s.Y e - (∑ i, s.output (F.specialize σ (x i) + c i) (t i) e)‖ ^ 2
       ≤ ∑ e, ‖s.Y e‖ ^ 2
 
-/-- Continuation after simultaneous test. `pre` is rank charge so far. -/
 def Move {K : Type} [NormedField K] (more : ℝ → s.Family E → Prop)
     (j : ℕ) (pre prec : ℝ) (g : Bool → s.Gates K) : Prop :=
   ∃ r : ℝ, 0 ≤ r ∧ pre + r ≤ p.s ∧ (
@@ -310,11 +268,6 @@ def threshold (m : ℕ) : ℝ := (2:ℝ)^((m:ℝ)^((3:ℝ)/4))
 
 variable [NumberField E]
 
-/-- One transfer test stage.
-
-We ask only for simultaneous tests on two ordinary integer parameter
-tuples. H and d are even allowed to vary with the test. `j` counts the
-bridge, if taken (1-based). -/
 def Stage (m degree j : ℕ) (more : ℝ → s.Family E → Prop)
     (pre : ℝ) (F : s.Family E) : Prop :=
   F.Degree degree ∧
@@ -332,17 +285,6 @@ def Tree (m degree : ℕ) : ℕ → ℕ → ℝ → s.Family E → Prop
 
 end Shape
 
-/-- The two-gate sensor principle (paper 1, thm:S), allowing the
-strengthenings:
-
-* use just pairs of integer parameter tuples for the transfer test;
-* no size conditions called "controlled" are needed;
-* places can span different base places and their numbers needn't stay bounded;
-* no uniform upper bound for height charges or positive lower bound
-  for masses;
-* terminal moves allowed at finite places too;
-* number field may be arbitrary and vary;
-* only lower inequality on target price needed. -/
 def SensorPrinciple : Prop :=
   ∀ (p : Levels), p.Valid → ∀ (degree depth : ℕ),
     ∀ᶠ m in Filter.atTop, ∀ (s : Shape p), s.Valid m →

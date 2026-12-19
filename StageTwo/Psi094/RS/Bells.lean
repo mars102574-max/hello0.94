@@ -2,9 +2,6 @@ module
 
 public import Zeta.RiemannSiegel.InnerSharp
 
-/-! A rational even polynomial dominates the central and outer estimates.
-Integrating its two Gaussian weights gives a dimensionless constant. -/
-
 @[expose] public section
 open Complex MeasureTheory
 open scoped Real
@@ -68,4 +65,3 @@ end Narrow
 
 end
 end Zeta.RiemannSiegel
-

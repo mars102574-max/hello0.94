@@ -4,16 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Low.Near
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Low.Tune
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
 
-/-!
-# Low sensors: the profiles
-
-Place straight tents along a logarithmic net in the frequency band. Some
-tent reaches the required depth at each point near the band. Conversely a
-tent is positive only in a slight enlargement of its corresponding interval.
-
-Here we use a mesh of size `η²` and a relative slope increase of `4η`.
--/
-
 public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.LowSensors.Resolution
@@ -23,8 +13,6 @@ open Primes Real Set
 variable (r : Resolution)
 
 private lemma mesh_pos : 0 < r.η ^ 2 := pow_pos r.pos _
-
-/-! ### Logarithmic net -/
 
 private lemma grid {a b x d : ℝ} (hd : 0 < d) (ha : a ≤ x) (hb : x ≤ b) :
     ∃ i : Fin (⌊(b - a) / d⌋₊ + 1), |x - (a + i.val * d)| ≤ d := by
@@ -36,7 +24,6 @@ private lemma grid {a b x d : ℝ} (hd : 0 < d) (ha : a ≤ x) (hb : x ≤ b) :
   dsimp
   exact abs_le.mpr ⟨by linarith, by linarith⟩
 
-/-- One sensor index per grid point per interval. -/
 def Index (B : Band) : Type :=
   Σ I : B.intervals, Fin (⌊(log I.val.2 - log I.val.1) / r.η ^ 2⌋₊ + 1)
 
@@ -86,8 +73,6 @@ private lemma net (hx : x ∈ B.carrier) :
     (log_le_log (B.pos_of_mem hx) hhi)
   exact ⟨⟨⟨I, hI⟩, i⟩, by simpa only [center, log_exp] using hi⟩
 
-/-! ### Low sensor tents -/
-
 variable {v s : ℝ}
 
 lemma factor_le : 1 + 4 * r.η ≤ 3 / 2 := by linarith [r.small]
@@ -97,7 +82,6 @@ private lemma slope_lt (hv : 0 < v) : (1 + 4 * r.η) * v < v / r.η := by
   apply mul_lt_of_lt_one_left hv
   nlinarith [r.pos, r.small]
 
-/-- Tent centered at the grid point indexed by `j`. -/
 def tent (hv : 0 < v) (j : r.Index B) : Tent :=
   Tent.near (mul_pos (by have := r.pos; positivity) hv) (r.slope_lt hv) (r.center_pos j)
 
@@ -112,7 +96,6 @@ lemma ceiling (j : r.Index B) (s : ℝ) :
   rw [tent, Tent.W_near]
   exact sub_le_self _ (mul_nonneg (div_pos hv r.pos).le (abs_nonneg _))
 
-/-- Low sensor coverage persists across a neighborhood of the band. -/
 lemma reach (hx : x ∈ B.carrier) (hs : 0 < s) (h : |log s - log x| ≤ r.η ^ 2) :
     ∃ j : r.Index B, v * s ≤ (r.tent hv j).W s := by
   obtain ⟨j, hj⟩ := r.net hx

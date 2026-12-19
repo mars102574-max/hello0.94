@@ -4,20 +4,12 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Soup
 public import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Algebra.BigOperators.Fin
 
-/-!
-# Cable assemblies
-
-Genus control when gluing panels along the cables of the host architecture
-(processors at vertices of the hypercube).
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale
 open Map
 
 variable (s : Scale)
-
 
 theorem neighbor_induct {P : s.pid → Prop} (p : s.pid) (base : P p)
     (step : ∀ q i, P q → P (s.neighbor q i)) (q : s.pid) : P q := by
@@ -80,7 +72,6 @@ def joinCables : Map (Sigma V) :=
   Map.join G (s.cableStub hp) (s.cableStub_injective hp) (fun p _ => (hp p).flip_root _)
     s.cableFlip s.cableFlip_involutive
 
-
 theorem joinCables_flip_stub (p : s.pid) (i : Fin s.L) (j : Fin s.n) :
     (s.joinCables hp).flip (embedDart p (s.cableStub hp p (i,j))) =
       embedDart (s.neighbor p i) (s.cableStub hp (s.neighbor p i) (i,j.rev)) :=
@@ -115,12 +106,6 @@ theorem not_mem_cableStub_iff (p : s.pid) (d : Dart (V p)) :
   · rintro h ⟨ij,rfl⟩
     have := h rfl _ ((hp p).terminal_root _)
     simp [cableTerm] at this
-
-
-/-! A block of vectors summed over the entire width of a cable contributes
-one linear test (on the horizontal component of the flow). With those
-tests zero, the area decouples into contributions from the individual
-cables, which cancel between the two ends. -/
 
 private theorem blocks_aux (l : List (List Plane)) (h : ∀ m ∈ l, m.sum.1 = 0) :
     l.flatten.sum.1 = 0 ∧ area l.flatten = (l.map area).sum := by
@@ -165,7 +150,6 @@ private theorem area_rev_neg {n : ℕ} (f g : Fin n → Plane)
     simp [Fin.rev]
     omega
   rw [← neg_neg (area (List.ofFn g)), ← area_reverse, he, area_map_neg]
-
 
 theorem joinCables_limited [∀ p, Finite (V p)] : (s.joinCables hp).Limited (s.N*s.L) := by
   let d (pi : s.pid × Fin s.L) (j : Fin s.n) :=

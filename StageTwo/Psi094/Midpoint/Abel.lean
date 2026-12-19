@@ -1,8 +1,5 @@
 import Psi094.Midpoint.Transfer
 
-/-! Partial summation for the true count. Only the upper count at the
-right end of a cell enters its integral cost. In particular, counting
-uncertainty does not accumulate as a fixed charge per cell. -/
 namespace Psi094.Midpoint
 open Finset Complex Psi094.Tail
 noncomputable section

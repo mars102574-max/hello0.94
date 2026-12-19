@@ -2,15 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Basic
 
-/-!
-# Convex decomposition and recession
-
-Every PL function is a difference of convex PL functions (finite maxima of affine
-pairs), hence also a finite minimum of convex PL functions. A positively homogeneous
-`f` admits such decompositions with all functions positively homogeneous; to see this we
-define recession (`f` at infinity) by replacing each pair by its linear part.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -41,7 +32,6 @@ lemma cvx_sup' {s : Finset ι} (hs : s.Nonempty) {f : ι → PL}
 lemma cvx_sup'_pl {s : Finset Pair} (hs : s.Nonempty) :
     (s.sup' hs Pair.pl).Cvx := ⟨_, _, rfl⟩
 
-/-- Generate convex PL by taking max of pairs. -/
 @[elab_as_elim]
 lemma Cvx.induction {motive : ∀ f : PL, f.Cvx → Prop} (hf : f.Cvx)
     (pair : ∀ p : Pair, motive p.pl p.cvx)
@@ -115,7 +105,6 @@ lemma Cvx.convexOn (hf : f.Cvx) : ConvexOn ℝ Set.univ f := by
     linear_combination -p.b * e
   | sup _ _ _ _ h k => exact h.sup k
 
-/-- Add a convex function to make `f` convex. -/
 lemma exists_cvx_add (f : PL) : ∃ g : PL, g.Cvx ∧ (f + g).Cvx := by
   have join {f g u v : PL} (hu : u.Cvx) (hv : v.Cvx) (hf : (f + u).Cvx) (hg : (g + v).Cvx) :
       ((f ⊔ g) + (u + v)).Cvx := by
@@ -138,7 +127,6 @@ lemma exists_cvx_sub (f : PL) : ∃ g h : PL, g.Cvx ∧ h.Cvx ∧ f = g - h := b
   obtain ⟨g,hg,hf⟩ := f.exists_cvx_add
   exact ⟨_, _, hf, hg, (add_sub_cancel_right ..).symm⟩
 
-/-- Finite minimum of convex functions. -/
 lemma exists_inf'_cvx (f : PL) :
     ∃ (s : Finset PL) (hs : s.Nonempty), (∀ g ∈ s, Cvx g) ∧ f = s.inf' hs id := by
   classical
@@ -157,14 +145,12 @@ lemma exists_inf'_cvx (f : PL) :
       rw [le_sub_comm]
       exact Finset.inf'_le (fun p => g - p.pl) hp
 
-/-- Induction by convex generators and min. -/
 @[elab_as_elim]
 lemma inf_induction {motive : PL → Prop} (f : PL)
     (base : ∀ f : PL, f.Cvx → motive f)
     (inf : ∀ f g, motive f → motive g → motive (f ⊓ g)) : motive f := by
   obtain ⟨s, hs, h, rfl⟩ := f.exists_inf'_cvx
   exact Finset.inf'_induction _ _ (fun _ h _ k => inf _ _ h k) (fun _ hi => base _ (h _ hi))
-
 
 lemma homog_zero : Homog 0 := fun _ _ _ => by simp
 
@@ -209,8 +195,6 @@ lemma homog_sum {s : Finset ι} {f : ι → PL} (hf : ∀ i ∈ s, (f i).Homog) 
     (∑ i ∈ s, f i).Homog :=
   Finset.sum_induction _ _ (fun _ _ => Homog.add) homog_zero hf
 
-/-! ### Recession -/
-
 open Filter Topology
 
 def IsRec (f g : PL) : Prop :=
@@ -251,7 +235,6 @@ lemma exists_isRec (f : PL) : ∃ g, IsRec f g := by
   | sup _ _ h k => exact ⟨_, h.choose_spec.sup k.choose_spec⟩
   | inf _ _ h k => exact ⟨_, h.choose_spec.inf k.choose_spec⟩
 
-/-- Linear-growth profile at infinity. -/
 def recession (f : PL) : PL := f.exists_isRec.choose
 
 lemma isRec_recession (f : PL) : IsRec f f.recession := f.exists_isRec.choose_spec
@@ -276,7 +259,6 @@ lemma recession_add (f g : PL) : (f + g).recession = f.recession + g.recession :
   simpa only [rescale_apply, add_apply, add_div] using
     (f.isRec_recession P).add (g.isRec_recession P)
 
-/-- Recession preserves lattice operations. -/
 def recessionLat : LatticeHom PL PL where
   toFun := recession
   map_sup' := recession_sup
@@ -307,7 +289,6 @@ lemma Homog.exists_cvx_add (hf : f.Homog) :
   refine ⟨_, hg.recession, g.homog_recession, ?_⟩
   simpa only [recession_add, hf.recession_eq] using hfg.recession
 
-/-- Homogeneous specialization: finite max of linear pairs. -/
 lemma Cvx.exists_lin (hf : f.Cvx) (hf' : f.Homog) :
     ∃ (s : Finset Plane) (hs : s.Nonempty), f = s.sup' hs (fun x => (Pair.mk x 0).pl) := by
   classical

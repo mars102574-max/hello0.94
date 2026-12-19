@@ -1,6 +1,5 @@
 import Psi094.Tail.Terms
 
-/-! Evaluate a positive strip by subtracting normalized prefixes. -/
 namespace Psi094.Omit
 open Complex Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedFormula
 open Buthe.Opt.Stage3BandlimitedMain Buthe.Opt.Stage3ContourBounds Buthe.Opt.OAIRHBridge
@@ -67,4 +66,3 @@ theorem second (hab : a ≤ b) (hH : 0 < H) (hx : 0 < x) (σ : ℝ) :
 #print axioms second
 end
 end Psi094.Omit
-

@@ -2,24 +2,6 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
-/-!
-# Dominant exponential
-
-Selection sublemma for a:weighted in the manuscript (dominance and phase part). We work with a
-*finite* list of terms
-`C g z * exp((z-1)(T-u) + (c T / 2)(z-1)^2)`,
-indexed by `z ∈ S`. `T` is large, `u` can vary in `[0, radius * T]`, and `g` is a choice.
-At one distinguished `z`, the real part of the exponent at `u=0` exceeds a target.
-
-Real exponents completely order the terms (up to conjugation) for generic `u/T`. Here we use
-generic `u/T` rather than generic `c`, so that there is no difficulty if the selection of
-the finite list `S` depends on `c`. Thus on an interval of `u/T` we have uniform strict
-dominance by a single `z` (possibly paired with its conjugate), exceeding the target.
-Then by choosing `g` we can get positivity of the leading contribution (and hence of
-the whole sum) on a regularly spaced family of intervals of `u`. For a real leader
-we use that its amplitudes `C g z` can't all have negative sign.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Selection
 
 noncomputable section
@@ -27,11 +9,9 @@ noncomputable section
 open Filter Real Set Topology
 open scoped ComplexConjugate
 
-/-- Exponent in the explicit formula. -/
 @[expose] public def phase (c T u : ℝ) (z : ℂ) : ℂ :=
   (z - 1) * (T - u) + c * T / 2 * (z - 1) ^ 2
 
-/-- Real part of the exponent divided by `T`, as a function of `u/T`. -/
 @[expose] public def score (c : ℝ) (z : ℂ) (v : ℝ) : ℝ :=
   (z.re - 1) * (1 - v) + c / 2 * ((z.re - 1) ^ 2 - z.im ^ 2)
 
@@ -46,8 +26,6 @@ lemma score_cont (c : ℝ) (z : ℂ) : Continuous (score c z) := by
   unfold score
   fun_prop
 
-/-- For generic small positive `v`, the scores distinguish all the given distinct
-points (except conjugates). -/
 lemma scores_tie (hc : 0 < c) :
     ∀ᶠ v in 𝓝[>] (0 : ℝ), ∀ z ∈ S, ∀ w ∈ S,
       score c z v = score c w v → z = w ∨ z = conj w := by
@@ -70,7 +48,6 @@ lemma scores_tie (hc : 0 < c) :
     filter_upwards [h'.filter_mono nhdsWithin_le_nhds] using fun v hv e =>
       (sub_ne_zero.mp hv e).elim
 
-/-- Find a leader and a whole interval of `u/T` on which it has a strict lead. -/
 lemma leading_score (hc : 0 < c) {B radius : ℝ} (hr : 0 < radius)
     {ρ : ℂ} (hρ : ρ ∈ S) (hB : B < score c ρ 0) :
     ∃ z ∈ S, ∃ a b gap, 0 < a ∧ a < b ∧ b < radius ∧ 0 < gap ∧
@@ -129,7 +106,6 @@ lemma cos_interval_pos {γ : ℝ} (hγ : 0 < γ) :
   have : 1 / 2 < cos (-γ * (u - x)) := hinterval ⟨by linarith, by linarith⟩
   exact this.le
 
-/-- Good-phase windows of positive length in every sufficiently long block. -/
 lemma phase_windows (c : ℝ) (z A : ℂ) (harg : z.im = 0 → A.arg = 0) :
     ∃ L ℓ : ℝ, 0 < L ∧ 0 < ℓ ∧ ∀ T t : ℝ, ∃ x, t ≤ x ∧ x + ℓ ≤ t + L ∧
       ∀ u ∈ Icc x (x + ℓ), 1 / 2 ≤ cos (A.arg + (phase c T u z).im) := by
@@ -158,8 +134,6 @@ lemma leading_term (A e : ℂ) (hcos : 1 / 2 ≤ cos (A.arg + e.im)) :
   simpa [Complex.exp_re, mul_assoc, mul_comm, mul_left_comm, div_eq_mul_inv] using
     mul_le_mul_of_nonneg_left hcos (mul_nonneg (norm_nonneg A) (exp_pos e.re).le)
 
-/-- Once the coefficient and leader are fixed and nonzero, strict dominance of the score
-implies that the real exponential sum beats the target for good phases. -/
 lemma sum_lower_bound {z : ℂ} (hz : z ∈ S) (C : ℂ → ℂ) (hnz : C z ≠ 0)
     (hconj : C (conj z) = conj (C z)) {B gap : ℝ} (hgap : 0 < gap) :
     ∀ᶠ T : ℝ in atTop, ∀ u : ℝ,
@@ -174,7 +148,6 @@ lemma sum_lower_bound {z : ℂ} (hz : z ∈ S) (C : ℂ → ℂ) (hnz : C z ≠ 
       tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr hgap))
     exact (hl.const_mul (1 + K)).eventually (ge_mem_nhds (by rw [mul_zero]; positivity))
   filter_upwards [hsmall, eventually_gt_atTop 0] with T hsmall hT u hB hrest hcos
-  -- The minor terms are down by an exponential factor compared to `lead`.
   let lead := exp (phase c T u z).re
   let minor := exp (-gap * T) * lead
   have lead_nn : 0 ≤ lead := (exp_pos _).le
@@ -199,7 +172,6 @@ lemma sum_lower_bound {z : ℂ} (hz : z ∈ S) (C : ℂ → ℂ) (hnz : C z ≠ 
     apply le_trans (le_trans (neg_le_abs _) (Complex.abs_re_le_norm _))
     rw [norm_mul, Complex.norm_exp, re_phase _ _ _ _ hT.ne']
     exact mul_le_mul_of_nonneg_left (minor_bound (hrest _ hmem hne hwz)) (norm_nonneg _)
-  -- Thus the sum meets the target.
   have hlast : minor + K * minor ≤ ‖C z‖ / 2 * lead := by
     simpa [minor, mul_assoc, add_mul] using mul_le_mul_of_nonneg_right hsmall lead_nn
   rw [← Finset.add_sum_erase _ _ hz]
@@ -226,9 +198,6 @@ lemma choose_coefficient {z : ℂ} (C : G → ℂ → ℂ) (hnz : ∃ g, C g z �
   obtain ⟨k, hk⟩ := hpos
   exact ⟨k, fun e => by simp [e] at hk, fun _ => Complex.arg_eq_zero_iff.mpr ⟨hk.le, him _⟩⟩
 
-/-- A regularly spaced family of windows with large real part of the exponential sum.
-For all large `T`, in every block of some fixed length `L` contained in `[a*T,b*T]`
-there is a good window of fixed positive length `ℓ`. -/
 public theorem dominant_windows (hc : 0 < c) {B radius : ℝ} (hr : 0 < radius)
     {ρ : ℂ} (hρ : ρ ∈ S) (hB : B < score c ρ 0)
     (C : G → ℂ → ℂ) (hnz : ∀ z ∈ S, ∃ g, C g z ≠ 0)

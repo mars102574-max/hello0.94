@@ -9,14 +9,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.Charge
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Momentum
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Seed.Extract
 
-/-!
-# Completing the digits
-
-Combine the pulse price estimates with low propagation or extraction
-of seed geometry. We get the low and high halves, the latter before
-further splitting.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -28,16 +20,6 @@ open Primes
 
 variable {K : Type} [Field K] [NumberField K]
 
-/-!
-## Low signals and low digits
-
-In a low digit circuit, before or after extensions, we take one low
-signal per lane: the full input value. Its residue is exactly `A`.
-We check the size conditions and that the total charge is the toll
-for copying the label vector `A`. With the low propagation theorem
-and the required price estimates, we get a full circuit.
--/
-
 section
 
 variable (Q : DigitPrime K) (p : Params Q.q)
@@ -45,7 +27,6 @@ variable {sa : ScaleParams} (s : Scale Q.q sa) {n : ℕ}
 
 namespace Initial
 
-/-- One low signal per lane. -/
 def lows (l : Fin n) : Low Q (Labels Q.q n) where
   x := full (input Q) l
   h := height Q
@@ -67,7 +48,6 @@ lemma lows_res (l : Fin n) (e : Labels Q.q n) :
     (lows Q p s l).res e = e.2 l :=
   res_snd Q l e
 
-/-- Destination of copies in the low case. -/
 def destinations {q : ℕ} (p : Params q) : Finset Plane :=
   {(10 * p.k : ℝ) • axis}
 
@@ -81,7 +61,6 @@ lemma lows_view {E : Type} (V : View Plane E) (f : E → Labels Q.q n) :
 
 variable {Q p s} {d : Digit s}
 
-/-- Budget term after bounding the angular integral over the whole circle. -/
 private lemma budget_bound (h : Tuned Q p d) (hl : d.low) (l : Fin n) :
     (lows Q p s l).budget ≤ s.m * (s.b : ℝ) ^ 10 := by
   have hb : (2 : ℝ) ≤ s.b := by exact_mod_cast s.b_ge
@@ -134,7 +113,6 @@ open NumberField
 
 variable {Q p} (r : Realization Q p n)
 
-/-- Low signals in the extended state. -/
 def lows (l : Fin n) : Low Q r.T.E :=
   (Initial.lows Q p s l).comap r.f
 
@@ -160,13 +138,11 @@ lemma lows_residual (l : Fin n) (e : r.T.E) :
 
 variable {s}
 
-/-- Low activation output signal built from full values. -/
 def z (d : Digit s) : Sig n r.T.E (𝓞 K) :=
   fun l e ↦ Q.quotPow d.j 1 p.k * full r.out l e
 
 variable {H : ColdPrice K} {J : ColdPrice (ZMod Q.q)} {d : Digit s} {F : Profile}
 
-/-- A successful realization gives a full circuit at a low digit. -/
 theorem fullDigit (lowProp : LowPropagation) (h : Tuned Q p d)
     (hl : d.low) (hf : ApertureProfile F) (hp : r.Priced H J d) :
     FullDigit Q H J exponent d F r.T.view (r.lows s) r.o (r.z d) where
@@ -194,15 +170,12 @@ end Realization
 
 end
 
-/-! ## High seeds -/
-
 namespace Realization
 
 variable {Q : DigitPrime K} {n : ℕ} {p : Params Q.q}
 variable {sa : ScaleParams} {s : Scale Q.q sa} {d : Digit s} {F : Profile}
 variable {H : ColdPrice K} {J : ColdPrice (ZMod Q.q)}
 
-/-- A successful realization gives a raw seed at a high digit. -/
 theorem rawSeed (r : Realization Q p n) (h : Tuned Q p d)
     (hl : ¬ d.low) (hf : ApertureProfile F) (hp : r.Priced H J d) :
     IsRawSeed Q H J exponent d F r.T.view r.o where
@@ -215,11 +188,8 @@ theorem rawSeed (r : Realization Q p n) (h : Tuned Q p d)
 
 end Realization
 
-/-! ## Result -/
-
 open Reflection.Mirror
 
-/-- Both halves (high seeds before further splitting). -/
 theorem digits (hm : MirrorBound) (hc : Construction)
     (lowProp : LowPropagation) (hs : PulseSaturation)
     (Q : DigitPrime K) (hq : 10 ^ 6 ≤ Q.q) (sa : ScaleParams)

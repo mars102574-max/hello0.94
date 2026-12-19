@@ -4,18 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Cell
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Width
 import Mathlib.Analysis.Normed.Module.Normalize
 
-/-!
-# Walls for binary splits
-
-As in the manuscript we use pointed triangles, with long axial and
-shorter transverse directions. For normal `n` of a halfspace, we want
-support *outside* the halfspace (also on boundary), so place two tips
-in the `-n` direction with opposite transverse shifts.
-
-The width-defect estimate at the heart of the fan split is proved
-using a second difference of norm. This avoids explicit arc estimates.
--/
-
 noncomputable section
 
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
@@ -37,7 +25,6 @@ private def axial (Q : ℝ) (v : Plane) : Plane :=
 private def transverse (Q : ℝ) (v : Plane) : Plane :=
   (3 * Q ^ 10) • perp (NormedSpace.normalize v)
 
-/-- Wall for the halfspace with (inner) normal `v`. -/
 public def wall (Q : ℝ) (v : Plane) : Cell :=
   triangle (axial Q v) (transverse Q v)
 
@@ -53,7 +40,6 @@ private lemma wall_neg (Q : ℝ) (v : Plane) :
     wall Q (-v) = triangle (-axial Q v) (-transverse Q v) := by
   simp [wall, axial, transverse, perp_neg]
 
-/-- Specific wall tips for the gap split. -/
 public lemma gap_tips (Q : ℝ) :
     ∃ v : Plane, v ≠ 0 ∧
       seg !₂[3 * Q ^ 10, -(Q ^ 210)] ≤ wall Q v ∧
@@ -74,8 +60,6 @@ public lemma gap_tips (Q : ℝ) :
       ext i; fin_cases i <;> simp [v, perp]
     rw [← this, wall_neg, triangle]
     exact le_sup_right
-
-/-! ## Support -/
 
 private lemma norm_le_components (P : Plane) {n : Plane} (hn : ‖n‖ = 1) :
     ‖P‖ ≤ |⟪n, P⟫| + |⟪perp n, P⟫| := by
@@ -98,7 +82,6 @@ private lemma triangle_support (a b P : Plane) :
 
 variable {Q : ℝ} {v : Plane}
 
-/-- The wall has large support on failure of the strict halfspace test. -/
 public lemma wall_support (hQ : 1 ≤ Q) (hv : v ≠ 0)
     {P : Plane} (hp : ⟪v, P⟫ ≤ 0) :
     Q * ‖P‖ ≤ (wall Q v).support P := by
@@ -118,12 +101,6 @@ public lemma wall_support (hQ : 1 ≤ Q) (hv : v ≠ 0)
   · exact (le_self_pow₀ (n := 10) hQ (by decide)).trans
       (le_mul_of_one_le_left (by positivity) (by norm_num))
 
-/-! ## Width defect -/
-
-/-- At fixed momentum, let `x,y` be the evaluations of the two tips, `a` of
-their midpoint. The two triangle supports and consequently the change in width
-modularity are controlled using only these three numbers: the defect is at
-most the second-difference expression `x₊ + y₊ - 2a₊`. -/
 private lemma overlap_bound (u x y a : ℝ) (hu : 0 ≤ u) (e : x + y = a + a) :
     let h := max u (max (max x 0) (max y 0))
     let k := max u (max (max (-x) 0) (max (-y) 0))
@@ -159,8 +136,6 @@ private lemma defect_set (U : Cell) (a b : Plane) :
   rw [inner_add_left, inner_sub_left]
   ring
 
-/-- The norm second difference at `a` with step `b`, bounded by a quadratic
-using the parallelogram law. -/
 private lemma defect_norm (a b : Plane) :
     (‖a + b‖ + ‖a - b‖ - (‖a‖ + ‖a‖)) * ‖a‖ ≤ ‖b‖ ^ 2 := by
   linarith [parallelogram_law_with_norm ℝ a b,
@@ -176,7 +151,6 @@ private lemma transverse_norm (Q : ℝ) (hv : v ≠ 0) :
   rw [transverse, norm_smul, perp_norm, NormedSpace.norm_normalize hv,
     Real.norm_of_nonneg (by positivity), mul_one]
 
-/-- Width defect bound for the two children at the cut. -/
 public lemma wall_defect (hQ : 0 < Q) (hv : v ≠ 0) (U : Cell) :
     let A := U ⊔ wall Q v
     let B := U ⊔ wall Q (-v)
@@ -198,7 +172,6 @@ public lemma wall_defect (hQ : 0 < Q) (hv : v ≠ 0) (U : Cell) :
       field_simp
       ring
 
-/-- Cost scale of a single additional wall. -/
 public lemma wall_width (hQ : 1 ≤ Q) (hv : v ≠ 0) (U : Cell) :
     (U ⊔ wall Q v).width - U.width ≤ 8 * Q ^ 210 := by
   let a := axial Q v

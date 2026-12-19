@@ -2,13 +2,6 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
-/-!
-# Logarithmic intervals
-
-Small distances between logarithms control distances multiplicatively, and conversely.
-Throughout, the scale variable is positive.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation
@@ -17,7 +10,6 @@ open Real
 
 variable {s t r z : ℝ}
 
-/-- The closed interval centered on `exp z` in logarithmic coordinates. -/
 lemma mem_log_Icc :
     s ∈ Set.Icc (exp (z - r)) (exp (z + r)) ↔ 0 < s ∧ |log s - z| ≤ r := by
   constructor

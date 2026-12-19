@@ -11,37 +11,12 @@ public import PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Log.PosLog
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Exp
 
-/-!
-# Exponential bounds from logarithmic growth
-
-Pointwise comparisons between `log (1 + ‖f x‖)`, `‖f x‖`, and `exp (C * r(x)^τ)` for
-`r(x) ≥ 1`. Used in finite-order entire function theory and Hadamard factorization.
-
-Also includes the real floor midpoint lemma used to match Weierstrass genus `⌊ρ⌋`.
-
-## Main results
-
-* `Real.log_norm_le_log_one_add_norm`, `Real.log_nonneg_mul_inv_norm_of_norm_le` : norm/log
-  comparisons for growth bounds
-* `Real.norm_le_exp_mul_rpow_of_log_growth`, `Real.log_growth_of_norm_le_exp_mul_rpow` :
-  convert between log-growth and exp bounds
-* `Real.sq_le_exp_const_mul_rpow` : absorb a quadratic factor into any positive exponential
-  `rpow` margin
-* `Real.exists_between_self_and_floor_add_one_same_floor` : genus-preserving midpoint exponent
-* `Real.log_norm_le_of_log_one_add_growth_on_sphere` : sphere log-growth bound for Jensen's formula
-
-## Tags
-
-logarithm, exponential growth, finite order, Hadamard factorization
--/
-
 @[expose] public section
 
 namespace Real
 
 variable {α E : Type*} [SeminormedAddCommGroup E]
 
-/-- For nonzero norm, `log ‖w‖ ≤ log (1 + ‖w‖)`. -/
 theorem log_norm_le_log_one_add_norm (w : E) :
     Real.log ‖w‖ ≤ Real.log (1 + ‖w‖) := by
   by_cases h0 : ‖w‖ = 0
@@ -51,7 +26,6 @@ theorem log_norm_le_log_one_add_norm (w : E) :
 
 variable {F : Type*} [NormedAddCommGroup F]
 
-/-- If `‖z‖ ≤ r`, then `log (r * ‖z‖⁻¹) ≥ 0`. -/
 theorem log_nonneg_mul_inv_norm_of_norm_le {z : F} {r : ℝ} (hz : ‖z‖ ≤ r) :
     0 ≤ Real.log (r * ‖z‖⁻¹) := by
   by_cases hz0 : z = 0
@@ -62,7 +36,6 @@ theorem log_nonneg_mul_inv_norm_of_norm_le {z : F} {r : ℝ} (hz : ‖z‖ ≤ r
       simpa [div_eq_mul_inv] using this
     exact Real.log_nonneg this
 
-/-- If `z ≠ 0` and `‖z‖ ≤ R`, then `log 2 ≤ log (2R * ‖z‖⁻¹)`. -/
 theorem log_two_le_log_two_mul_mul_inv_norm_of_norm_le {z : F} {R : ℝ} (hz0 : z ≠ 0)
     (hz : ‖z‖ ≤ R) :
     Real.log 2 ≤ Real.log ((2 * R) * ‖z‖⁻¹) := by
@@ -73,7 +46,6 @@ theorem log_two_le_log_two_mul_mul_inv_norm_of_norm_le {z : F} {R : ℝ} (hz0 : 
     simpa [div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm] using this
   exact Real.log_le_log (by norm_num) hle2
 
-/-- An exponential bound with exponent `ρ` weakens to any larger exponent on bases at least `1`. -/
 theorem norm_le_exp_mul_rpow_of_exponent_le
     {f : α → E} {r : α → ℝ} {C ρ τ : ℝ} (hC : 0 ≤ C) (hr : ∀ x, 1 ≤ r x) (hρτ : ρ ≤ τ)
     (hbound : ∀ x, ‖f x‖ ≤ Real.exp (C * (r x) ^ ρ)) : ∀ x, ‖f x‖ ≤ Real.exp (C * (r x) ^ τ) := by
@@ -81,8 +53,6 @@ theorem norm_le_exp_mul_rpow_of_exponent_le
   refine (hbound x).trans (Real.exp_le_exp.2 ?_)
   exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le (hr x) hρτ) hC
 
-/-- A logarithmic growth bound gives a pointwise exponential norm bound after weakening the
-exponent. -/
 theorem norm_le_exp_mul_rpow_of_log_growth
     {f : α → E} {r : α → ℝ} {C ρ τ : ℝ} (hC : 0 ≤ C) (hr : ∀ x, 1 ≤ r x) (hρτ : ρ ≤ τ)
     (hlog : ∀ x, Real.log (1 + ‖f x‖) ≤ C * (r x) ^ ρ) : ∀ x, ‖f x‖ ≤ Real.exp (C * (r x) ^ τ) := by
@@ -93,7 +63,6 @@ theorem norm_le_exp_mul_rpow_of_log_growth
     (hlog x).trans (mul_le_mul_of_nonneg_left hpow hC)
   exact Real.le_exp_of_log_one_add_le (norm_nonneg (f x)) hlogτ
 
-/-- Convert a pointwise exponential norm bound into a logarithmic growth bound. -/
 theorem log_growth_of_norm_le_exp_mul_rpow
     {f : α → E} {r : α → ℝ} {C τ : ℝ} (hC : 0 < C) (hτ : 0 ≤ τ)
     (hr : ∀ x, 1 ≤ r x) (hbound : ∀ x, ‖f x‖ ≤ Real.exp (C * (r x) ^ τ)) :
@@ -111,7 +80,6 @@ theorem log_growth_of_norm_le_exp_mul_rpow
   have hlog2_nonneg : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   nlinarith [hlog, hX, hlog2_nonneg]
 
-/-- A pointwise exponential bound with real exponent can be weakened to a natural exponent. -/
 theorem exists_norm_le_exp_mul_pow_of_rpow_bound
     {f : α → E} {r : α → ℝ} {τ : ℝ} {n : ℕ} (hr : ∀ x, 1 ≤ r x) (hτn : τ < (n : ℝ))
     (hbound : ∃ C > 0, ∀ x, ‖f x‖ ≤ Real.exp (C * (r x) ^ τ)) :
@@ -126,7 +94,6 @@ theorem exists_norm_le_exp_mul_pow_of_rpow_bound
   have hpow : (r x) ^ (n : ℝ) = (r x) ^ n := Real.rpow_natCast (r x) n
   simpa [hpow] using hweak x
 
-/-- A quadratic polynomial factor is absorbed by any positive exponential `rpow` margin. -/
 theorem sq_le_exp_const_mul_rpow {b r : ℝ} (hb : 0 < b) (hr : 1 ≤ r) :
     r ^ 2 ≤ exp ((4 / b) * r ^ b) := by
   have hrpos : 0 < r := zero_lt_one.trans_le hr
@@ -156,13 +123,11 @@ theorem sq_le_exp_const_mul_rpow {b r : ℝ} (hb : 0 < b) (hr : 1 ≤ r) :
   rw [← exp_log hsq_pos]
   exact exp_le_exp.2 hlog_sq
 
-/-- If `r ≤ 2 * max x 1`, then `1 + r ≤ 3 * (1 + x)`. -/
 theorem one_add_le_three_mul_one_add_of_le_two_mul_max {x r : ℝ} (hx : 0 ≤ x)
     (hr : r ≤ 2 * max x 1) :  1 + r ≤ 3 * (1 + x) := by
   have hmax : max x 1 ≤ 1 + x := max_le_iff.2 ⟨by linarith, by linarith⟩
   nlinarith
 
-/-- A multiplicative radius comparison gives the corresponding exponential `rpow` comparison. -/
 theorem exp_mul_rpow_le_exp_mul_rpow_of_le_mul
     {A B x y τ : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hx : 0 ≤ x) (hy : 0 ≤ y)
     (hτ : 0 ≤ τ) (hxy : x ≤ B * y) : Real.exp (A * x ^ τ) ≤ Real.exp ((A * B ^ τ) * y ^ τ) := by
@@ -172,7 +137,6 @@ theorem exp_mul_rpow_le_exp_mul_rpow_of_le_mul
     simpa using (Real.mul_rpow (x := B) (y := y) (z := τ) hB hy)
   simpa [mul_assoc] using mul_le_mul_of_nonneg_left (hpow.trans_eq hsplit) hA
 
-/-- A midpoint between `ρ` and `⌊ρ⌋ + 1` has the same natural floor as `ρ`. -/
 theorem exists_between_self_and_floor_add_one_same_floor {ρ : ℝ} (hρ : 0 ≤ ρ) :
     ∃ τ : ℝ, ρ < τ ∧ τ < (Nat.floor ρ + 1 : ℝ) ∧ 0 ≤ τ ∧ Nat.floor τ = Nat.floor ρ := by
   set m : ℕ := Nat.floor ρ
@@ -189,7 +153,6 @@ theorem exists_between_self_and_floor_add_one_same_floor {ρ : ℝ} (hρ : 0 ≤
 
 open Metric Complex
 
-/-- On the sphere of radius `|R|`, a log `(1 + ‖f‖)` growth bound controls `log ‖f‖`. -/
 theorem log_norm_le_of_log_one_add_growth_on_sphere {f : ℂ → ℂ} {C ρ R : ℝ}
     (hC : ∀ z : ℂ, log (1 + ‖f z‖) ≤ C * (1 + ‖z‖) ^ ρ) {z : ℂ}
     (hz : z ∈ sphere (0 : ℂ) |R|) : log ‖f z‖ ≤ C * (1 + |R|) ^ ρ := by

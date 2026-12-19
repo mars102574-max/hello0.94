@@ -4,12 +4,6 @@ public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Extraction
 import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Energy
 
-/-!
-# Crossing for tensor prices
-
-Generalize the complex crossing decomposition in `Tensor.WireGeometry` to an arbitrary field.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Crossing
@@ -39,12 +33,9 @@ def Cut.eval [Fintype R] (f : Cut K X Y R) (q : Quad X Y) : K :=
 def Works [Fintype R] [Fintype R'] (f : Cut K X Y R) (g : Cut K X Y R') :=
   tmul (W K X) (W K Y) = f.eval + g.eval ∘ rev
 
-/-! ## The shifted decomposition -/
-
 variable (K)
 open OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Fermion
 
-/-- Predicate on dimension rates and scale, with all the types existential. -/
 def CutSizes (x y r r' : ℝ) (n : ℕ) :=
   ∃ (X Y R R' : Type) (_ : Fintype X) (_ : Fintype Y) (_ : Fintype R) (_ : Fintype R')
     (f : Cut K X Y R) (g : Cut K X Y R'),
@@ -83,8 +74,6 @@ theorem nonempty_of_bits_eq {x : ℝ} {n : ℕ} (hn : 0 < n) (hx : 0 < x)
   rw [bits_subsingleton] at he
   exact (mul_pos hx (by exact_mod_cast hn)).ne he
 
-/-! ## A charge calculus (compare TP) -/
-
 variable {K} {S : Type} (P : Price K S)
 
 def Charge [Finite X] (L : Layout S X) (T : X → K) (p : ℝ) : Prop :=
@@ -115,7 +104,6 @@ theorem Charge.mul {T' : X → K} (h : Charge P L T p) (k : Charge P L T' q) :
 
 theorem Charge.add [Finite S] {T' : X → K} (h : Charge P L T p) (k : Charge P L T' q) :
     Charge P L (T+T') (max p q + P.width id) := by
-  -- Cf. proof of TensorPrice.Price.logPrice
   obtain ⟨j,b⟩ := P.summation L (fun b : Bool => if b then T else T') id (by simp)
   simp only [bits_bool,mul_one,Fintype.sum_bool,↓reduceIte,Bool.false_eq_true] at b
   apply b.trans
@@ -134,7 +122,6 @@ theorem at_charge {a : S} (h : L.At a T) : Charge P L T 0 := by
 
 variable {P}
 
-/-- Send an argument. -/
 theorem Charge.send [Fintype Y] [Nonempty Y] {a b : S} {T : X × Y → K}
     (h : Charge P (L.prod (.atom b Y)) T p) {f : X → Y} (hf : L.At a f) :
     Charge P L (fun x => T (x,f x)) (p + P.d a b * bits Y) := by

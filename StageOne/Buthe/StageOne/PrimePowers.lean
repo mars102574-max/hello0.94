@@ -2,11 +2,9 @@ import Buthe.StageOne
 
 namespace Buthe.StageOne
 
-/-- A prime in the divisor sense, independently of the trial-division code. -/
 def IsPrime (p : Nat) : Prop :=
   2 ≤ p ∧ ∀ d, d ∣ p → d = 1 ∨ d = p
 
--- Name the actual private constants of the frozen leaf module without rebuilding it.
 local macro "oddFactor" : term => return Lean.mkIdent <| .str (.str (.num `_private.Psi_Slice_Test_01 0) "PsiSlice") "firstOddFactor"
 local macro "powerTest" : term => return Lean.mkIdent <| .str (.str (.num `_private.Psi_Slice_Test_01 0) "PsiSlice") "purePower"
 
@@ -126,7 +124,6 @@ private theorem prime_div_power {p q k : Nat} (pp : IsPrime p) (qp : IsPrime q)
     have := Nat.eq_one_of_dvd_one d
     omega
 
-/-- The executable returns p exactly on positive powers of a prime p. -/
 theorem primePowerBase_iff {n p : Nat} (hp : 0 < p) :
     PsiSlice.primePowerBase n = p ↔ IsPrime p ∧ ∃ k : Nat, n = p^(k+1) := by
   rw [executable_eq]

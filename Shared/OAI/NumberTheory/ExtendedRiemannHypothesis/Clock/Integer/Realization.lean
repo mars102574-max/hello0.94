@@ -7,24 +7,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Integer.Estimates
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Width
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Birth.Can
 
-/-!
-# Realizing a clock job
-
-See the ERH manuscript, “Integral realization and estimates”. We construct only the
-Correction output, as an integral signal `r`. See `Clock.realization`. The construction is
-given in terms of the `Expr` syntax and independent of the specific formula synthesis method.
-
-Initially we split the anchor into its cells, producing an integral vector. We run the
-formula on that vector, using one split for each letter occurrence: each `block` operation
-reads one whole vector component, multiplies by the letter, splits, and extracts one
-component of the resulting vector. This agrees with the manuscript's prescription for
-applying a letter after single-cell selection. Finally we sum over end cells.
-
-Apart from controlling widths with a charge invariant, we must budget birth errors. We
-use `Birth.Can`, so that composition adds errors; all postconditions persist at later
-stages. The total error allowance for the formula depends just on the number of leaves.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock
 
 open Birth NumberField Real
@@ -33,7 +15,6 @@ namespace Realization
 
 variable {C R : Type} [Fintype C] [CommRing R]
 
-/-- Core operation: split an integral signal of controlled log-width. -/
 def CanSplit (p : Params) (hold : (S : State) → C → (S.E → R) → Prop) : Prop :=
   ∀ (S : State) (x : S.E → R) {h : ℝ}, 0 ≤ h → h ≤ Q p → (∀ i, WidthLE (x i) h) →
     Can S (1 / Q p) fun T f (xs : T.E → C → R) =>
@@ -42,8 +23,6 @@ def CanSplit (p : Params) (hold : (S : State) → C → (S.E → R) → Prop) : 
 
 variable [DecidableEq C] {p : Params} {η : ℝ} {hold : (S : State) → C → (S.E → R) → Prop}
 
-/-- Run an expression. The log-width invariant: we are granted enough allowance for
-the input and the entire charge; this sum bounds the log-width of the output. -/
 theorem canRun (hsplit : CanSplit p hold) (hη : 0 ≤ η)
     (e : Expr C (Letter p.B))
     {h : ℝ} (hh : 0 ≤ h) (hbudget : h + charge p η e ≤ Q p)
@@ -61,7 +40,6 @@ theorem canRun (hsplit : CanSplit p hold) (hη : 0 ≤ η)
     rw [Function.comp_apply, zsmul_eq_mul, add_comm]
     exact (WidthLE.intCast (charge_diag p η z keep c)).mul (hx _ _)
   | block dst src l =>
-    -- Spend the letter cost, then score_approx the overhead to split.
     rw [charge_block, ← add_assoc] at hbudget ⊢
     have hp := hsplit S (letters l * fun i => x i src) (by positivity)
       (le_trans (le_add_of_nonneg_right (overhead_nonneg p)) hbudget)
@@ -82,7 +60,6 @@ theorem canRun (hsplit : CanSplit p hold) (hη : 0 ≤ η)
       rw [heq]
       exact .block hs
   | add a b ia ib =>
-    -- Evaluate the two branches, each fitting by charge_add.
     have hab := charge_add p hη h a b
     have ha := exp_le_exp.mp ((le_add_of_nonneg_right (exp_pos _).le).trans hab)
     have hb := exp_le_exp.mp ((le_add_of_nonneg_left (exp_pos _).le).trans hab)
@@ -93,7 +70,6 @@ theorem canRun (hsplit : CanSplit p hold) (hη : 0 ≤ η)
     rintro T f z ⟨⟨hu, hurun⟩, ⟨hv, hvrun⟩⟩
     exact ⟨fun i c => (hu i c).add_of_le (hv i c) hab, hurun.add hvrun⟩
   | mul a b ia ib =>
-    -- Run b, then run a on its already-computed vector output.
     rw [charge_mul, add_comm (charge p η a), ← add_assoc] at hbudget ⊢
     have hb := (le_add_of_nonneg_right (charge_nonneg p hη a)).trans hbudget
     rw [Expr.leaves, Nat.cast_add, add_mul, add_comm (_ * (1 / Q p))]
@@ -109,13 +85,6 @@ end Realization
 open Realization
 open Fan (Bin)
 
-/-- Realize a correction formula on the integral letters.
-
-* A wall cell is picked for each bin of the fan, tall off its open sector.
-* At birth error at most `p.tol`, we can obtain an integral `r` and a full trace,
-  with split outputs held in the corresponding walls.
-* Here `η` accounts for the log-width of `γ` in a low letter `γ b + A`.
-  At most `d - m` such charges accumulate, fewer than the full scaled degree `d`. -/
 public theorem realization (hsplit : Fan.SplittingThm) (K : Type) [Field K] [NumberField K] :
     ∃ B₀ : ℕ, ∀ p : Params, B₀ ≤ p.B →
       ∀ {n} (fan : Fan n)
@@ -133,7 +102,6 @@ public theorem realization (hsplit : Fan.SplittingThm) (K : Type) [Field K] [Num
   obtain ⟨B₀, hB₀⟩ := exists_nat_ge C
   refine ⟨B₀, ?_⟩
   intro p hp n fan hcard t e he ends η hη hη' S letters y hl hy
-  -- Fix walls and specialize the fan lemma to split from the origin.
   have hCQ := (hB₀.trans (Nat.cast_le.mpr hp)).trans (base_le_Q p)
   have hn : n ≤ Fintype.card (Bin n) := by simp
   obtain ⟨wall, hwall, hw⟩ := (hC _ hCQ).split fan
@@ -149,7 +117,6 @@ public theorem realization (hsplit : Fan.SplittingThm) (K : Type) [Field K] [Num
     refine hcan.weaken ?_
     rintro U g v ⟨hs, hv, hvw⟩
     exact ⟨hvw, ⟨by funext i; rw [Finset.sum_apply]; exact hs i, hv⟩⟩
-  -- Split anchor, run, sum end cells.
   refine (canSplit S y (Nat.cast_nonneg _) (base_le_Q p) hy).bind _ (birth p he.leaves) ?_
   intro T f x hx
   have hwidth := width_with_charge p hη he

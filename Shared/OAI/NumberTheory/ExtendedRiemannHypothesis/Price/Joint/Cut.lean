@@ -5,16 +5,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.Order.AbsoluteValue.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Exterior
 
-/-!
-# The two-crossing decomposition, with bounds on both slopes
-
-The tensor identity in the paper at `r:jointplacement`, packaged in the form needed
-for both separate convexity and coupling. The two terms of the decomposition
-have a cut bound (`HasCut`), one with slope `c`, the other (flipped) with slope
-`-c`. See also `OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Crossing` for similar
-arguments with charged cuts.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint
 
 open OAI.NumberTheory.Transcendence.Tensor Real
@@ -23,12 +13,6 @@ variable {A Y R K : Type} [Field K] [Fintype A]
 
 @[expose] public section
 
-/-- Relative to input tensor `T`, the output `U` has the following diagram.
-Its legs `i` and `s` attach to one vertex, and leg `t` to another. Also at
-this second vertex: the `j` leg of tensor `T`. The wire connecting the two
-vertices has alphabet `B`; the vertices apply integral maps.
-
-Additionally we have the size bound `d * log (#B / #R) ≤ c` (the shift). -/
 def HasCut (v : AbsoluteValue K ℝ) (T : A × Y → K)
     (U : (A × Y) × (R × R) → K) (d c : ℝ) : Prop :=
   ∃ (B : Type) (_ : Fintype B) (_ : Nonempty B) (f g : A → R → B → K),
@@ -36,7 +20,6 @@ def HasCut (v : AbsoluteValue K ℝ) (T : A × Y → K)
     d * (log (Nat.card B) - log (Nat.card R)) ≤ c ∧
     ∀ i y s t, U ((i,y),s,t) = ∑ j, T (j,y) * (∑ k, f i s k * g j t k)
 
-/-- Swap the legs of the additional wire. -/
 def flipWire {X : Type} (U : X × (R × R) → K) : X × (R × R) → K :=
   fun z => U (z.1,z.2.swap)
 
@@ -54,9 +37,6 @@ lemma v_contract {Q b : ℕ} (j : Fin Q) (u : Level Q b) (s : Level Q (b+1)) :
   unfold contract
   split <;> simp [sign]
 
-/-- The two terms sum to `T` times an extra wire. Each term has
-an integral cut diagram; in one, the two legs of the extra wire are
-swapped. -/
 public theorem cut [Nonempty A] (T : A × Y → K) {d c : ℝ}
     (h : |c| < d * log (Nat.card A)) :
     ∃ (R : Type) (_ : Fintype R) (_ : Nonempty R)

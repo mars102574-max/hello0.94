@@ -42,8 +42,6 @@ lemma linearIsometrySphere_cone_preimage (f : E ≃ₗᵢ[ℝ] F)
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
   [MeasurableSpace E] [BorelSpace E] [MeasurableSpace F] [BorelSpace F]
 
-/- The Haar-induced sphere measure is preserved by every linear isometry.
-No surface-measure normalization or Jacobian identity is assumed. -/
 theorem linearIsometrySphere_measurePreserving (f : E ≃ₗᵢ[ℝ] F) :
     MeasurePreserving (linearIsometrySphereHomeomorph f)
       (volume : Measure E).toSphere (volume : Measure F).toSphere := by

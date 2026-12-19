@@ -4,14 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Basic
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Conv
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.FinSup
 
-/-!
-# Tap/read calculus
-
-Elementary sums and powers of reads and tapped reads. In particular in
-characteristic `p`, we can raise an arbitrary read to a `p`-power.
-Also, closure of tapped reads under maxima and products.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -22,8 +14,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 
 variable {R L X : Type} [CommRing R] {T : Bose R L X}
   {x y : Signal R L X} {f g : PL} {ι : Type*}
-
-/-! ## Sums and comparisons -/
 
 lemma Read.sup' {s : Finset ι} (hs : s.Nonempty) {f : ι → PL}
     (h : ∀ i ∈ s, T.Read x (f i)) : T.Read x (s.sup' hs f) :=
@@ -65,14 +55,11 @@ lemma sum {s : Finset ι} {z : ι → Signal R L X} (hf : f.Cvx)
 lemma mono (hx : T.Tapped x f) (hg : g.Cvx) (h : g ≤ f) : T.Tapped x g :=
   ⟨hg, fun _ ha => hx.2 _ (ha.trans h)⟩
 
-/-- A tapped read implies a read. -/
 lemma read (hx : T.Tapped x f) : T.Read x f := by
   obtain ⟨⟨s, hs, rfl⟩, h⟩ := hx
   exact .sup' hs fun _ ha => .tap (h _ (Finset.le_sup' _ ha))
 
 end Tapped
-
-/-! ## Powers -/
 
 lemma Taps.one (s : Plane) : T.Taps 1 ⟨s, 0⟩ := by
   rw [← map_one (Signal.C (R := R) (L := L) (X := X))]
@@ -100,9 +87,6 @@ lemma Tapped.pow (hx : T.Tapped x f) {n : ℕ} (hn : 0 < n) :
   simpa only [Pair.rescale_rescale, mul_inv_cancel₀ h.ne', Pair.rescale_one] using
     (hx.2 _ ha').pow_rescale n
 
-/-- Raise a read to a Frobenius power, rescaling the profile.
-The restriction on powers, not needed for tapped reads, is to ensure
-compatibility with the sum rule. -/
 lemma Read.frob (hx : T.Read x f) (p j : ℕ) [Fact p.Prime] [CharP R p] :
     T.Read (x ^ p ^ j) (f.rescale ((p : ℝ) ^ j)⁻¹) := by
   have hp := (Fact.out : p.Prime).pos
@@ -125,8 +109,6 @@ lemma Read.frob (hx : T.Read x f) (p j : ℕ) [Fact p.Prime] [CharP R p] :
     simp only [PL.sup_apply, PL.rescale_apply, max_div_div_right hn.le, le_refl]
   | mono _ h hx => exact hx.mono (PL.rescale_mono _ hn.le h)
 
-/-! ## Maxima and products of tapped reads -/
-
 lemma Taps.tapped {a : Pair} (hx : T.Taps x a) : T.Tapped x a.pl := by
   refine ⟨a.cvx, fun b hb => ?_⟩
   obtain ⟨e, h⟩ := (b.pl_le_iff a).mp hb
@@ -134,8 +116,6 @@ lemma Taps.tapped {a : Pair} (hx : T.Taps x a) : T.Tapped x a.pl := by
   rw [e]
   exact hx.lower h
 
-/-- A finite set of taps gives all taps under the corresponding profile.
-Uses the downward convex hull characterization. -/
 lemma tapped_sup'_pl {s : Finset Pair} (hs : s.Nonempty) (h : ∀ a ∈ s, T.Taps x a) :
     T.Tapped x (s.sup' hs Pair.pl) :=
   ⟨PL.cvx_sup'_pl hs, fun _ ha =>
@@ -166,7 +146,6 @@ lemma Read.finSup [Finite ι] [Nonempty ι] {f : ι → PL}
     (h : ∀ i, T.Read x (f i)) : T.Read x (finSup f) :=
   finSup_induction (fun _ _ => Read.sup) h
 
-/-- Products of tapped reads, via splitting an affine minorant. -/
 lemma Tapped.mul (hx : T.Tapped x f) (hy : T.Tapped y g)
     (hc : f.FiniteConv g) : T.Tapped (x * y) (f.conv g) := by
   refine ⟨hx.1.conv hy.1 hc, fun a ha => ?_⟩

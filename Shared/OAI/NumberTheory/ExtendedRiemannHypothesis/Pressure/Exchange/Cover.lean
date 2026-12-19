@@ -4,17 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Exchange.Law
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Exchange.SimpleMask
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Affine
 
-/-!
-# From tag coverage to eligible simple masks
-
-For the tag pressure inequality we want masks eligible for a specific
-lowering `n * β`. We advance the construction of those masks out of the
-coverage witnesses `LocalData.TagCover`, over a system that has the
-minus profiles available. Their profiles will be
-* high enough to give access to the plus profiles via reads, and
-* low enough that lowering makes them free (under an existing read).
--/
-
 @[expose] public section
 noncomputable section
 
@@ -24,7 +13,6 @@ open Pressure.Exchange
 
 variable {R K L X : Type} [CommRing R] [Field K]
 
-/-- Eligibility for the tag pressure inequality. -/
 structure Bose.Eligible (T : Bose R L X) (p : ℕ) (z : Signal R L X)
     (F : SimpleMask) (n : ℕ) : Prop where
   read : T.Read z 0
@@ -36,7 +24,6 @@ namespace LocalData
 
 variable {p : ℕ}
 
-/-- The mask lowered according to its tag. -/
 abbrev lower (D : LocalData R K p) (F : SimpleMask) (n : ℕ) : Mask :=
   F.mask.shift (-(n * D.beta))
 
@@ -46,7 +33,6 @@ lemma lower_profile (D : LocalData R K p) (F : SimpleMask) (n : ℕ) (P) :
 
 variable {D : LocalData R K p} {T : Bose R L X} {z : Signal R L X}
 
-/-- The covering family for a signal. -/
 lemma TagCover.exists_eligible {f g : PL} (hf : D.TagCover T z f g)
     (hz : T.Read z 0) (hf0 : f 0 < 0) :
     ∃ (ι : Type) (_ : Finite ι) (F : ι → SimpleMask) (n : ι → ℕ),

@@ -4,27 +4,12 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Topology.Instances.EReal.Lemmas
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
-/-!
-## Rigid approximation of linear observations
-
-Consider the extended-real compactification of a finite-dimensional real vector space
-obtained by observing some family of linear coordinates. Every point has a **rigid**
-approximating net: each coordinate *finite* at the point can be imposed exactly. Indeed
-the projection onto the finite-valued coordinates of a given point takes values in a
-finite-dimensional space, so we can correct an approximating net into such a net via
-a continuous linear section.
-
-This will allow direct transfer of polyhedral predicates (including rules on sums of
-momenta) from finite to compactified momentum space.
--/
-
 @[expose] public section
 
 open Filter Topology
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.RigidApprox
 
-/-- Extended reals approaching `t`; exactly equal to `t` if finite. -/
 noncomputable def atValue (t : EReal) : Filter EReal :=
   𝓝 t ⊓ principal {u | t ≠ ⊥ → t ≠ ⊤ → u = t}
 
@@ -37,7 +22,6 @@ theorem eventually_eq (x : ℝ) : ∀ᶠ u in atValue x, u = ↑x := by
       (mem_principal_self _)
   exact h.mono fun _ hu ↦ hu (EReal.coe_ne_bot _) (EReal.coe_ne_top _)
 
-/-- Both comparisons against an ordinary real eventually agree with the limit ones. -/
 theorem eventually_cmp (t : EReal) (x : ℝ) :
     ∀ᶠ u in atValue t, (u ≤ ↑x ↔ t ≤ ↑x) ∧ (↑x ≤ u ↔ ↑x ≤ t) := by
   rcases lt_trichotomy t (x : EReal) with h|h|h
@@ -52,7 +36,6 @@ theorem eventually_cmp (t : EReal) (x : ℝ) :
 
 variable {E I α : Type*}
 
-/-- Rigid approximation to a tuple `t` of extended-real values of observations. -/
 noncomputable def approx (obs : I → E → EReal) (t : I → EReal) : Filter E :=
   ⨅ i, comap (obs i) (atValue (t i))
 
@@ -68,11 +51,9 @@ theorem tendsto_obs (obs : I → E → EReal) (t : I → EReal) (i : I) :
 
 variable [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E]
 
-/-- Rigid approximation is possible as soon as topological approximation is. -/
 theorem approx_neBot (obs : I → E →ₗ[ℝ] ℝ) {x : α → E} {l : Filter α} [l.NeBot]
     {t : I → EReal} (h : ∀ i, Tendsto (fun j ↦ ↑(obs i (x j))) l (𝓝 (t i))) :
     (approx (fun i x ↦ ↑(obs i x)) t).NeBot := by
-  -- Project onto those coordinates finite at t.
   let F := {i // t i ≠ ⊥ ∧ t i ≠ ⊤}
   let y : F → ℝ := fun i ↦ (t i.val).toReal
   have hy (i) : (↑(y i) : EReal) = t i.val := EReal.coe_toReal i.property.2 i.property.1
@@ -90,7 +71,6 @@ theorem approx_neBot (obs : I → E →ₗ[ℝ] ℝ) {x : α → E} {l : Filter 
       tendsto_subtype_rng.mpr hp
     simpa only [sub_self] using (tendsto_const_nhds (x := z)).sub hp'
   obtain ⟨s, hs⟩ := p.rangeRestrict.exists_rightInverse_of_surjective p.range_rangeRestrict
-  -- Correct the approximating net using the linear section.
   refine Tendsto.neBot (f := fun j ↦ x j + s (δ j)) (x := l)
     (tendsto_approx.mpr fun i ↦ tendsto_inf.mpr ⟨?_, tendsto_principal.mpr (.of_forall ?_)⟩)
   · have hc : Tendsto (fun j ↦ (obs i (s (δ j)) : EReal)) l (𝓝 (0 : ℝ)) := by

@@ -3,15 +3,7 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Patch
 import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.PriceLaws
 import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.CopyLaw
 import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Placement
--- For widths of finite sets and their submodularity (`Rates.wid`):
 import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.FlatLaw
-
-/-!
-# Widths: discharging `WidthLaw` via TensorRate
-
-Uses the same pair and triple calculation as `TensorRate.Rates.wid_laws`
-(`TensorRate.FlatLaw`), here globally.
--/
 
 noncomputable section
 
@@ -28,7 +20,6 @@ private lemma eq_width [PriceCorrespondence] {K X I : Type} [Field K] [Finite I]
     wid p A = p.width f :=
   (rates p).wid_eq id f hf
 
-/-- Our width API follows from TensorRate. -/
 theorem widLaw_of_rates [PriceCorrespondence] [Placements] [LabelCopyBound]
     (tri : TriangleWidthLaw) (fl : FlatLaw) : WidthLaw where
   eq_width := eq_width

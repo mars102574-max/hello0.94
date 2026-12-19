@@ -4,30 +4,12 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Disk
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchLocal
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchCrossing
 
-/-!
-# Patch rule
-
-Every bounded-size patch with an arbitrary order on its designated legs
-can be replaced by a short signed sum of disk patches of size linear
-in the number of legs, with dyadic factors.
-
-Ordinarily the replacement respects a narrow width cap; exceptionally,
-at the edges of the exponent window, greater widths are permitted.
-Unlike `CrossingRule`, `PatchRule` asks for exact equality. This is
-convenient when composing many replacements.
-
-This is a modular variant of the patch theorem in OpenAI,
-*Exponential approximate stabilizer rank and Pauli tests for product
-states*.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 
 namespace Patch
 
-/-- Replacement summand with `s` legs. -/
 structure Piece (s : ℕ) where
   n : ℕ
   size : n ≤ 3*s
@@ -44,7 +26,6 @@ namespace Piece
 
 variable {s : ℕ}
 
-/-- Integer-valued partition function, without the factor of `2^e`. -/
 def eval (t : Piece s) : (Fin s → ℕ × ℕ) → ℤ :=
   t.G.partition t.rule t.leg
 
@@ -56,7 +37,6 @@ structure Bounds (t : Piece s) (K M L H w : ℕ) : Prop where
 
 end Piece
 
-/-- All patches of size ≤ K and width w expand within given budgets. -/
 def CanExpand (K M L H w : ℕ) : Prop :=
   ∀ {V : Type} [Finite V] (_ : Nat.card V ≤ K)
     (G : Map V) (r : V → LocalRule) (_ : ∀ v, (r v).Small w)
@@ -77,7 +57,6 @@ def PatchRule : Prop :=
     ∀ L H : ℕ, 2*M < L → 2*M < H →
       ∀ᶠ w in Filter.atTop, Patch.CanExpand K M L H w
 
-/-- Assembly node supplying the patch rule from the crossing rule. -/
 def CrossingImpliesPatch : Prop :=
   CrossingRule → PatchRule
 

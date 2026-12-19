@@ -1,7 +1,5 @@
 import Psi094.Tail.Count
 
-/-! Right-closed strip counts agree with the indexed family in the explicit
-formula, even if a zero lies exactly on either boundary. -/
 namespace Psi094.Tail
 open Complex Buthe Buthe.StageTwo
 open Buthe.Opt.Stage3ContourBounds Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.OAIRHBridge
@@ -69,4 +67,3 @@ theorem strip_eq_count {a b : ℕ} (h : a ≤ b) :
 #print axioms positive_count
 #print axioms strip_eq_count
 end Psi094.Tail
-

@@ -3,22 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Probes.Forced
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Probes.Depth
 
-/-!
-# A model for probe depth
-
-The main lemma `exists_depth` constructs a depth algebra for forced
-bounds, i.e., whose depth claims on genuine signals are exactly
-`Forced`.
-
-We need an algebra containing all necessary splits. To do this we
-take all split requests `Slot` as indeterminates at once. We force as
-before but now with annotated worlds providing a substitution for
-these indeterminates. To force a depth claim, for each desired output
-precision we can select some finite set of splits and assume that the
-substitution correctly implements these splits to some input precision.
-This is conservative by the filling lemma.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Probes
 
 open OAI.NumberTheory.Transcendence.Tensor
@@ -33,10 +17,6 @@ abbrev Poly (T : View Plane E) (X : Batch q E) :=
 abbrev Eval (T : View Plane E) (X : Batch q E) (I : Type) :=
   Poly T X →ₐ[ZMod q] Signal (ZMod q) E I
 
-/-! ## Worlds with evaluation -/
-
-/-- World and evaluation are valid with respect to some finite
-constraints, up to ε. -/
 structure Valid (W : Bose (ZMod q) E I) (φ : Eval T X I)
     (σ : Finset (Slot T X)) (ε : ℝ) : Prop where
   based : Based T X W ε
@@ -63,13 +43,9 @@ theorem valid_of_filled (h : Based T X W ε) (hσ : ∀ s ∈ σ, ∃ y, s.Fille
   rw [MvPolynomial.aevalTower_X]
   exact hz s hs
 
-/-! ## Forcing -/
-
 abbrev Claim (T : View Plane E) (X : Batch q E) :=
   {I : Type} → Bose (ZMod q) E I → Eval T X I → Prop
 
-/-- A claim can always be realized in some future provided enough
-constraints and accuracy. -/
 def Can (P : Claim T X) : Prop :=
   ∃ σ, ∃ ε > 0, ∀ {I : Type} (W : Bose (ZMod q) E I) (φ : Eval T X I),
     Valid W φ σ ε →
@@ -98,13 +74,9 @@ theorem Can.imp (hp : Can P)
 
 variable {p r : Poly T X} {f g k : Plane → ℝ}
 
-/-- Starred forcing on the full polynomial algebra. -/
 def Deep (p : Poly T X) (f : Plane → ℝ) : Prop :=
   ∀ δ > 0, Can (fun W φ ↦ Reach W (φ p) f δ)
 
-/-- Realize two depth claims simultaneously. We can first realize one,
-then realize the other starting from the world we found for the first:
-the validity and reach conditions persist. -/
 theorem Deep.both (hp : Deep p f) (hr : Deep r g) (hδ : 0 < δ) :
     Can (fun W φ ↦ Reach W (φ p) f δ ∧ Reach W (φ r) g δ) := by
   classical
@@ -120,9 +92,6 @@ theorem Deep.both (hp : Deep p f) (hr : Deep r g) (hδ : 0 < δ) :
   rw [comp_comp]
   exact ⟨h₁.rename hd.embeds, h₂⟩
 
-/-- Conservativity. For a genuine signal, starred forcing is exactly
-ordinary forcing, because we can realize any required finite set
-of slot constraints in advance. -/
 theorem deep_C_iff {x : E → ZMod q} :
     Deep (T := T) (X := X) (MvPolynomial.C x) f ↔ Forced T X x f := by
   constructor
@@ -144,8 +113,6 @@ theorem deep_C_iff {x : E → ZMod q} :
     refine ⟨J, V, e, he, ?_⟩
     dsimp only
     rwa [(hv.future he).constant]
-
-/-! ## Depth rules -/
 
 theorem Deep.zero : Deep (0 : Poly T X) f := by
   intro δ hδ
@@ -200,8 +167,6 @@ theorem Deep.mul (hp : Deep p f) (hr : Deep r g)
   rw [comp_comp, AlgHom.comp_apply, map_mul ((Signal.rename e).comp φ)]
   exact h₃
 
-/-- Each indeterminate and complementary split half have the desired
-bounds: require this slot for forcing. -/
 theorem deep_X (s : Slot T X) :
     Deep (MvPolynomial.X s) (fun P ↦ s.f P + s.left P) ∧
     Deep (MvPolynomial.C s.x - MvPolynomial.X s) (fun P ↦ s.f P + s.right P) := by
@@ -231,7 +196,6 @@ end Model
 
 open Model
 
-/-- A depth algebra realizing exactly forced bounds on genuine signals. -/
 public theorem exists_depth [Fact q.Prime] [Finite E] [Nonempty E]
     (T : View Plane E) (X : Batch q E) :
     ∃ D : Depth q E, ∀ x f, D.Has (D.ι x) f ↔ Forced T X x f :=

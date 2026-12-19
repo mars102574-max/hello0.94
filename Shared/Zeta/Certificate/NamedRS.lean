@@ -11,16 +11,7 @@ public import Zeta.Certificate.Cpow
 public import Zeta.Certificate.HardyZ
 public import Zeta.Certificate.Named
 
-/-!
-# Named Riemann–Siegel enclosures
-
-The Riemann–Siegel counterpart of `Zeta.Certificate.Named`: the cutoff, the main-sum step builders
-(`mainSumStepNear`, `mainSumPairNear`), the named enclosures of `hardyZApproximantRS`,
-`hardyZApproximantRS₀` and their error bounds, and the tactics `hardy_sign_change_rs` and
-`hardy_error_ok_rs`.
--/
 @[expose] public section
-
 
 namespace BSN
 open Enclosure
@@ -29,18 +20,12 @@ open Complex Complex.Stirling
 
 open Lean Meta
 
-/-! ### The Riemann-Siegel Hardy `Z` approximants -/
-
-/-- The Riemann–Siegel cutoff `⌊√(t/2π)⌋₊` at `t = tn/td`, in exact ℕ arithmetic against the π
-bounds `floor_sqrt_eq_dec` uses; `none` when `t` is too close to a `2πk²` boundary to decide. -/
 meta def cutoffRS? (tn td : Nat) : Option Nat :=
   let k := Nat.sqrt (100000000000000000000 * tn / (628318530717958647694 * td))
   [k, k + 1].find? fun n ↦
     Nat.ble (628318530717958647694 * (n * n) * td) (100000000000000000000 * tn) &&
       Nat.blt (100000000000000000000 * tn) (628318530717958647692 * ((n + 1) * (n + 1)) * td)
 
-/-- Reciprocal of an enclosure of either sign: `mkInvImageNear` supports only a positive centre,
-so a negative one is inverted through `x⁻¹ = -((-x)⁻¹)`. -/
 meta def mkInvSignedNear (S : RNear) (D : ℕ) : MetaM RNear := do
   if S.neg then
     let inv ← negNear (← mkInvImageNear (← negNear S) D)
@@ -49,13 +34,9 @@ meta def mkInvSignedNear (S : RNear) (D : ℕ) : MetaM RNear := do
   else
     mkInvImageNear S D
 
-/-- `(√n)⁻¹` to `1/D`, sealed as an aux lemma once per `(n, D)` and memoized in
-`invSqrtNatCache`. -/
 meta def mkInvSqrtNatSealed (n D : ℕ) : MetaM RNear :=
   memoCachedNear invSqrtNatCache (n, D) do mkInvImageNear (← mkSqrtNatNear n D) D
 
-/-- Round an enclosure onto exactly `·/B` (centre floored, radius ceiled, no `gcd` reduction
-unlike `roundFieldsAt`), through `Real.IsNear.recentre`. -/
 meta def recentreExactNear (r : RNear) (B : ℕ) : MetaM RNear := do
   if r.cd == B && r.rd == B then return r
   let cnF := (r.cn * B) / r.cd
@@ -64,11 +45,8 @@ meta def recentreExactNear (r : RNear) (B : ℕ) : MetaM RNear := do
   let den := r.rd * (r.cd * B)
   mkRecentreNear r cnF B ((num * B + den - 1) / den) B
 
-/-- The main sum's shared denominator `B` at working precision `D`: a power of two with three bits
-of headroom over the trig-argument grid. -/
 meta def mainSumDenom (D : ℕ) : ℕ := 2 ^ ((2 * D).log2 + argRecentreGuard + 3)
 
-/-- `π` on its own grid `M = B·2²⁴` (its error is multiplied by `k`), sealed once per module. -/
 meta def mkPiNearMain (B : ℕ) : MetaM RNear := do
   let M := B * 2 ^ 24
   sealedConst "π main sum" M do
@@ -77,8 +55,6 @@ meta def mkPiNearMain (B : ℕ) : MetaM RNear := do
     let π₀ : RNear := { proof := pf, x := mkPiE, neg := false, cn := P, cd := Q, rn := 1, rd := E }
     recentreExactNear π₀ M
 
-/-- The per-term choices of a main-sum step: the phase reduction (`nφ`, `k`, `u`), the in-range
-certificate (`pI`, `nI`, `cI`) and the quadrant's sign lemmas. -/
 meta structure MainSumTerm where
   nφ : Bool
   k : ℕ
@@ -93,9 +69,6 @@ meta structure MainSumTerm where
   hquad : Name
   gE : Expr
 
-/-- The per-term choices of a main-sum step for the log enclosure `L`: the phase centre reduced by
-`k·π/2` at `πM`, the remainder `u/B`, and the in-range `cos`/`sin` certificate of `u/B` at
-`1/DI = 2/B`. -/
 meta def mainSumTermNear (θ L πM : RNear) (tn td B : ℕ) : MetaM MainSumTerm := do
   let sgn (neg : Bool) (n : ℕ) : Int := if neg then -(n : Int) else n
   let (M, Pc, DI) := (πM.cd, πM.cn, B / 2)
@@ -114,19 +87,13 @@ meta def mainSumTermNear (θ L πM : RNear) (tn td B : ℕ) : MetaM MainSumTerm 
            hquad := #[``cos_quad_nat0, ``cos_quad_nat1, ``cos_quad_nat2, ``cos_quad_nat3][j]!,
            gE := mkConst (if j % 2 == 0 then ``Real.cos else ``Real.sin) }
 
-/-- One main-sum step through `mainSumRS_step`: from the enclosure `S` of `mainSumRS θ t (b-1)`,
-the phase `θ`, the sealed `log b`/`(√b)⁻¹` and the `π` enclosure `πM`, all on the shared denominator
-`B` (`πM` on `M`), the enclosure of `mainSumRS θ t b` on `B`. Every numeral condition holds by
-construction, so the checks are `reflBoolTrue`. -/
 meta def mainSumStepNear (S θ logN invS πM : RNear) (tE htE : Expr) (tn td b B : ℕ) :
     MetaM RNear := do
   let sgn (neg : Bool) (n : ℕ) : Int := if neg then -(n : Int) else n
   let (M, Pc, rπ, DI) := (πM.cd, πM.cn, πM.rn, B / 2)
   let d ← mainSumTermNear θ logN πM tn td B
-  -- the new centre `(Sc·B + Ac·Cc)/B²`, floored onto `·/B`
   let numX : Int := sgn S.neg S.cn * (B : Int) + (invS.cn : Int) * sgn d.nC d.cI
   let cRi := Int.fdiv numX B
-  -- the radius, rounded up onto `·/B`
   let radNum := (S.rn + invS.rn + 1) * B * td * (2 * M)
     + invS.cn * (2 * M * (td * (θ.rn + 3) + tn * logN.rn) + d.k * rπ * (td * B))
   let radDen := B * td * (2 * M)
@@ -146,19 +113,15 @@ meta def mainSumStepNear (S θ logN invS πM : RNear) (tE htE : Expr) (tn td b B
   return { proof, x := mkApp3 (mkConst ``mainSumRS) θ.x tE (natLitShared b),
            neg := decide (cRi < 0), cn := cRi.natAbs, cd := B, rn := rR, rd := B }
 
-/-- Two main-sum steps at once through `mainSumRS_step2`: from `S` enclosing `mainSumRS θ t (b₁-1)`,
-enclose `mainSumRS θ t (b₁+1)`, with one floored centre and one radius check for the pair. -/
 meta def mainSumPairNear (S θ L₁ A₁ L₂ A₂ πM : RNear) (tE htE : Expr) (tn td b₁ B : ℕ) :
     MetaM RNear := do
   let sgn (neg : Bool) (n : ℕ) : Int := if neg then -(n : Int) else n
   let (M, Pc, rπ, DI) := (πM.cd, πM.cn, πM.rn, B / 2)
   let d₁ ← mainSumTermNear θ L₁ πM tn td B
   let d₂ ← mainSumTermNear θ L₂ πM tn td B
-  -- the new centre `(Sc·B + A₁c·C₁c + A₂c·C₂c)/B²`, floored onto `·/B`
   let numX : Int := sgn S.neg S.cn * (B : Int) + (A₁.cn : Int) * sgn d₁.nC d₁.cI
     + (A₂.cn : Int) * sgn d₂.nC d₂.cI
   let cRi := Int.fdiv numX B
-  -- the radius of both terms, rounded up onto `·/B`
   let radNum := (S.rn + A₁.rn + A₂.rn + 1) * B * td * (2 * M)
     + A₁.cn * (2 * M * (td * (θ.rn + 3) + tn * L₁.rn) + d₁.k * rπ * (td * B))
     + A₂.cn * (2 * M * (td * (θ.rn + 3) + tn * L₂.rn) + d₂.k * rπ * (td * B))
@@ -181,9 +144,6 @@ meta def mainSumPairNear (S θ L₁ A₁ L₂ A₂ πM : RNear) (tE htE : Expr) 
   return { proof, x := mkApp3 (mkConst ``mainSumRS) θ.x tE (lit (b₁ + 1)),
            neg := decide (cRi < 0), cn := cRi.natAbs, cd := B, rn := rR, rd := B }
 
-/-- The named `riemannSiegelThetaApproximant 2 0 t` at `t = tn/td`, through the real closed form
-`riemannSiegelThetaApproximant_two_zero_mk`, with the logs taken at `8D` since they are multiplied
-by `t/4` and `t/2`. Needs `t ≥ 1`, which every Riemann–Siegel endpoint satisfies. -/
 meta def mkThetaNamedRS (tE htE : Expr) (tn td D : ℕ) : MetaM RNear := do
   unless td ≤ tn do throwError "mkThetaNamedRS: needs t ≥ 1, got {tn}/{td}"
   let S := td * td + 4 * tn * tn
@@ -209,35 +169,26 @@ meta def mkThetaNamedRS (tE htE : Expr) (tn td D : ℕ) : MetaM RNear := do
   let lhs := mkAppN (mkConst ``riemannSiegelThetaApproximant) #[natLitShared 2, natLitShared 0, tE]
   ofEqNearHe lhs he raw
 
-/-- `2π` and `(2π)⁻¹` at precision `D`, each sealed once per module (`sealedConst`). -/
 meta def mkTwoPiSealed (D : ℕ) : MetaM (RNear × RNear) := do
   let piN ← sealedConst "π" D (mkPiNear D)
   let twoPi ← sealedConst "2π" D (mulNear (← mkConstNear 2 1) piN)
   let invTwoPi ← sealedConst "(2π)⁻¹" D (mkInvImageNear twoPi D)
   return (twoPi, invTwoPi)
 
-/-- The named `T = t/2π` at the endpoint `tn/td`, from the sealed `(2π)⁻¹`. -/
 meta def mkTNamedRS (tE htE : Expr) (tn td D : ℕ) : MetaM RNear := do
   let (_, invTwoPi) ← mkTwoPiSealed D
   let T ← mulNear (← mkConstNear tn td) invTwoPi
   let heT := mkAppN (mkConst ``t_div_two_pi_mk) #[tE, natLitShared tn, natLitShared td, htE]
   withPhase "RS: rename t/(2π)" (ofEqNearHe (← lemmaLhs heT) heT T)
 
-/-- Main-sum steps between seals of the running sum. Sealing bounds the nesting depth of the
-accumulated term, which the kernel checks against `maxRecDepth`. -/
 meta def mainSumSealEvery : ℕ := 128
 
-/-- Extra precision for the first-order term, which divides by `cos 2πp` four times and so loses
-bits when `p` is near `1/4` or `3/4`. -/
 meta def c1ExtraBits (tn td ν : ℕ) : ℕ :=
   let pi := 3.141592653589793
   let p  := Float.sqrt (tn.toFloat / (td.toFloat * 2 * pi)) - ν.toFloat
   let c  := (Float.cos (2 * pi * p)).abs
   if c ≥ 1.0 then 0 else 4 * (Float.log2 (1.0 / c)).ceil.toUInt64.toNat
 
-/-- The named enclosure of the Riemann–Siegel approximant at the endpoint `tn/td`: the full
-`hardyZApproximantRS` when `withC₁`, else the linear-free `hardyZApproximantRS₀`, which skips the
-whole `C₁` block. -/
 meta def mkHardyZNamedRS (tE htE : Expr) (tn td D : ℕ) (withC₁ : Bool := true) :
     MetaM RNear := do
   let θ ← withPhase "RS: theta" (mkThetaNamedRS tE htE tn td D)
@@ -251,10 +202,8 @@ meta def mkHardyZNamedRS (tE htE : Expr) (tn td D : ℕ) (withC₁ : Bool := tru
   let (twoPi, _) ← mkTwoPiSealed D
   let T ← mkTNamedRS tE htE tn td D
   let heT := mkAppN (mkConst ``t_div_two_pi_mk) #[tE, natLitShared tn, natLitShared td, htE]
-  -- `√T` once: `C₀`, `T^{-1/4}` and the `C₁` assembly all start from it
   let sqrtT ← mkSqrtImageNear T D
   let S ← withPhase "RS: main sum" do
-      -- every step input on the shared denominator `B`: θ per endpoint, the rest sealed per file
       let B := mainSumDenom D
       let θB ← recentreExactNear θ B
       let πM ← mkPiNearMain B
@@ -268,8 +217,6 @@ meta def mkHardyZNamedRS (tE htE : Expr) (tn td D : ℕ) (withC₁ : Bool := tru
         let invSqrtN ← withPhase "RS: inv sqrt" (sealedConst s!"1/√{n} main sum" B
           (do recentreExactNear (← mkInvSqrtNatSealed n D) B))
         return (logN, invSqrtN)
-      -- two terms per step (one rounding and one radius check per pair), a single step for an odd
-      -- leftover; the running sum sealed every `mainSumSealEvery` steps
       let mut n := 2
       let mut steps := 0
       while n ≤ ν do
@@ -334,7 +281,6 @@ meta def mkHardyZNamedRS (tE htE : Expr) (tn td D : ℕ) (withC₁ : Bool := tru
     let φ'' ← sealedConst "4π" D₁ (mulNear (← mkConstNear 4 1) piN₁)
     let φ₂' ← mulNear φ' φ'
     let φ₃' ← mulNear φ₂' φ'
-    -- each trig image / product below is built once and shared by every derivative that uses it
     let cosφ ← mkCosImageNear φ D₁
     let sinφ ← mkSinImageNear φ D₁
     let R₀ := cosφ
@@ -386,20 +332,14 @@ meta def mkHardyZNamedRS (tE htE : Expr) (tn td D : ℕ) (withC₁ : Bool := tru
       (← subNear S (← mulNear Cmul (← addNear C₀ (← mulNear C₁ (← mkInvImageNear sqrtT D)))))
 
 open Elab Term in
-/-- `hardyZNamedRS% tn td D` : an enclosure of the named `hardyZApproximantRS (tn/td)`. -/
 elab "hardyZNamedRS% "  tnn:num tdn:num Dn:num : term => do
   let tn := tnn.getNat; let td := tdn.getNat
   let tE := sfracExpr false tn td
   let htE := mkApp2 (Expr.const ``Eq.refl [1]) (mkConst ``Real) tE
   return (← mkHardyZNamedRS tE htE tn td Dn.getNat).proof
 
-/-- Benchmark: the named Riemann–Siegel Hardy `Z` value at `t = 150`. -/
 example := hardyZNamedRS% 1500 10 100000000
 
-/-! ### The named error bound and the certificate tactics -/
-
-/-- The named enclosure of `hardyZErrorBoundRS` (or, when `!withC₁`, of `hardyZErrorBoundRS₀`,
-which adds the dropped linear term's `13/10·T^{-3/4}`) at the endpoint `tn/td`. -/
 meta def mkErrStrongNamedRS (tE htE : Expr) (tn td D : ℕ) (withC₁ : Bool := true) :
     MetaM RNear := do
   let T ← mkTNamedRS tE htE tn td D
@@ -419,9 +359,6 @@ meta def mkErrStrongNamedRS (tE htE : Expr) (tn td D : ℕ) (withC₁ : Bool := 
     #[tE, natLitShared tn, natLitShared td, htE, reflBoolTrue, reflBoolTrue]
   ofEqNearHe (← lemmaLhs herr) herr err
 
-/-- The cached enclosure of `hardyZApproximantRS t` (or `hardyZApproximantRS₀ t` when `!withC₁`),
-stated at the canonical application and memoized per `(t, D)` in `hardyZNamedCacheRS`
-(`hardyZNamedCacheRS₀`). -/
 meta def mkHardyZCachedRS (tE htE : Expr) (tn td D : ℕ) (withC₁ : Bool := true) :
     MetaM RNear :=
   memoCachedNearAt (if withC₁ then hardyZNamedCacheRS else hardyZNamedCacheRS₀) (tn, td, D) tE do
@@ -430,32 +367,18 @@ meta def mkHardyZCachedRS (tE htE : Expr) (tn td D : ℕ) (withC₁ : Bool := tr
       #[tE]
     ofEqNearAt xC (mkReflR r.x) r
 
-/-- A resolved Riemann–Siegel Hardy-`Z` site: the subject expression `x` and the endpoint
-`tE = sfrac false tn td` with its proof `htE`. Filled by parsing the goal (`resolveHardyZSiteRS`)
-or straight from a row (`build_certs`). -/
 structure HardyZSiteRS where
-  /-- The subject expression the enclosure is transported onto. -/
   x : Expr
-  /-- Height numerator. -/
   tn : ℕ
-  /-- Height denominator. -/
   td : ℕ
-  /-- Proof `tE = sfrac false tn td`. -/
   htE : Expr
-  /-- The endpoint expression `sfrac false tn td`. -/
   tE : Expr
-  /-- Proof `x = hardyZApproximantRS tE`: `fstVal_mkZIRS`/`sndVal_mkZIRS` in the `build_certs`
-  path, a reflexivity in the goal-facing path. -/
   he : Expr
 
-/-- The default working precision for a site, scaled with the height since enclosure noise grows
-about linearly in `t`. -/
 meta def siteDRS (s : HardyZSiteRS) (D? : Option ℕ) : ℕ :=
   D?.getD (100000000 * max 1 (s.tn / (30 * s.td)))
 
 open Elab Tactic Term in
-/-- Parse a subject expression `x` (reducing to `hardyZApproximantRS t`) into its resolved
-`HardyZSiteRS`; rejects a nonpositive `t`. -/
 meta def resolveHardyZSiteRS (x : Expr) (who : String) : MetaM HardyZSiteRS := do
   let x' ← headTo x ``hardyZApproximantRS
   let args := x'.getAppArgs
@@ -463,18 +386,14 @@ meta def resolveHardyZSiteRS (x : Expr) (who : String) : MetaM HardyZSiteRS := d
     throwError "{who}: expected `hardyZApproximantRS t`, got {x}"
   let (tneg, tn, td, htE, tE) ← recognizeRat' args[0]!
   if tneg || tn == 0 then throwError "{who}: t must be positive"
-  -- the goal-facing subject already reduces to `hardyZApproximantRS tE`, so the transport is a
-  -- reflexivity (the cached enclosure is stated at exactly this application)
   return { x, tn, td, htE, tE, he := mkReflR (mkAppN (mkConst ``hardyZApproximantRS) #[tE]) }
 
-/-- The named enclosure of one site's Hardy-`Z` value, transported onto the site's subject `x`. -/
 meta def mkHardyZSiteNearRS (s : HardyZSiteRS) (D? : Option ℕ := none) (withC₁ : Bool := true) :
     MetaM RNear := do
   let r ← withPhase s!"Zeta.hardyZ enclosure t={s.tn}/{s.td}"
     (mkHardyZCachedRS s.tE s.htE s.tn s.td (siteDRS s D?) withC₁)
   ofEqNearAt s.x s.he r
 
-/-- Core of `hardy_sign_change_rs` on two resolved sites: a proof of `sa.x * sb.x < 0`. -/
 meta def hardySignChangeSitesRS (sa sb : HardyZSiteRS) (D? : Option ℕ := none)
     (withC₁ : Bool := true) : MetaM Expr := do
   let mkSide (s : HardyZSiteRS) : MetaM (RNear × Expr) := do
@@ -487,15 +406,11 @@ meta def hardySignChangeSitesRS (sa sb : HardyZSiteRS) (D? : Option ℕ := none)
   let (rb, bE) ← mkSide sb
   mulNegOfSignsNear "hardy_sign_change_rs" ra aE rb bE
 
-/-- Goal-facing `hardy_sign_change_rs` core: parse both product factors into sites, then delegate
-to `hardySignChangeSitesRS`. -/
 meta def hardySignChangeCoreRS (a b : Expr) (D? : Option ℕ := none) : MetaM Expr := do
   hardySignChangeSitesRS (← resolveHardyZSiteRS a "hardy_sign_change")
     (← resolveHardyZSiteRS b "hardy_sign_change") D?
 
 open Elab Tactic Term in
-/-- `hardy_sign_change_rs` closes `hardyZApproximantRS tl * hardyZApproximantRS tr < 0`, with `t`
-in any recognised rational surface form; each factor may sit behind a reducible wrapper. -/
 elab "hardy_sign_change_rs" : tactic => do
   let ty ← (← getMainGoal).getType
   let_expr LT.lt _ _ lhs _ := ty
@@ -505,9 +420,6 @@ elab "hardy_sign_change_rs" : tactic => do
   let pf ← hardySignChangeCoreRS a b
   liftMetaFinishingTactic (·.assign pf)
 
-/-- The error bound (`hardyZErrorBoundRS`, or `…RS₀` when `!withC₁`) at a batch's lowest endpoint
-`sn/sd`, enclosed and sealed once per batch (memo `errBoundLoCacheRS`). Returns the endpoint
-expression `sfrac false sn sd` and the enclosure, named at the bound applied to it. -/
 meta def mkErrBoundLoRS (sn sd D : ℕ) (withC₁ : Bool) : MetaM (Expr × RNear) := do
   let sE := mkSfracR false sn sd
   let r ← memoCachedNear errBoundLoCacheRS (sn, sd, D, withC₁) do
@@ -515,10 +427,6 @@ meta def mkErrBoundLoRS (sn sd D : ℕ) (withC₁ : Bool) : MetaM (Expr × RNear
     mkErrStrongNamedRS sE hsE sn sd D withC₁
   return (sE, r)
 
-/-- Core of `hardy_error_ok_rs` on a resolved site `s` and a bound `bnd` (the error bound at
-`s.tE`): a proof of `‖s.x‖ > bnd`. With `lo? = some (sn, sd)`, the batch's lowest endpoint, the
-bound is first tried at `sn/sd` and moved up by antitonicity (`norm_gt_hardyZErrorBoundRS_of_le`),
-falling back to the endpoint's own bound when the margin is too small. -/
 meta def hardyErrOkSiteRS (s : HardyZSiteRS) (bnd : Expr) (D? : Option ℕ := none)
     (withC₁ : Bool := true) (lo? : Option (ℕ × ℕ) := none) : MetaM Expr := do
   let D := siteDRS s D?
@@ -539,19 +447,15 @@ meta def hardyErrOkSiteRS (s : HardyZSiteRS) (bnd : Expr) (D? : Option ℕ := no
   let rE ← withPhase s!"errStrong enclosure t={s.tn}/{s.td}"
     (cachedNear (mkErrStrongNamedRS s.tE s.htE s.tn s.td D withC₁))
   let he ← ofEqNearAt bnd (mkReflR rE.x) rE
-  -- meta-check the margin before emitting the kernel condition
   unless normGtMarginOk hx he do
     throwError "hardy_error_ok_rs: at {s.tE}, the error bound is not below |Z̃| at working \
       precision {D}"
   return mkNormGtOfIsNear s.x bnd hx he
 
-/-- Goal-facing `hardy_error_ok_rs` core: parse the subject `x` into a site, then delegate to
-`hardyErrOkSiteRS`. -/
 meta def hardyErrOkCoreRS (x bnd : Expr) (D? : Option ℕ := none) : MetaM Expr := do
   hardyErrOkSiteRS (← resolveHardyZSiteRS x "hardy_error_ok") bnd D?
 
 open Elab Tactic Term in
-/-- `hardy_error_ok_rs` closes `‖hardyZApproximantRS t‖ > hardyZErrorBoundRS t`. -/
 elab "hardy_error_ok_rs" : tactic => do
   let ty ← (← getMainGoal).getType
   let_expr GT.gt _ _ lhs rhs := ty

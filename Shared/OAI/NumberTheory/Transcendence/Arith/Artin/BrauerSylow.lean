@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Artin.BrauerGlue
 
-/-!
-# Subgroup connectivity via Sylow normalizers
-
-Inspired by Lemke Oliver and Smith (arXiv:2405.08383 §2).
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -21,9 +14,7 @@ variable {G Q : Type} [Group G] [Group Q]
   {q : G →* Q} {P : Subgroup G → Prop} (r : Propagation q P)
   {p : ℕ} [Fact p.Prime]
 
-
 include r in
-/-- Propagate to non-full subgroups by enlarging. -/
 lemma Propagation.nonfull (B : Subgroup G) (hB : B.map q = ⊤) (hb : P B)
     (H : Subgroup G) (hz : center G ≤ H) (h : H.map q ≠ ⊤) : P H := by
   let K := (H.map q).comap q
@@ -37,18 +28,15 @@ lemma Propagation.nonfull (B : Subgroup G) (hB : B.map q = ⊤) (hb : P B)
   obtain ⟨b,hb,rfl⟩ := show x ∈ B.map q by rw [hB]; trivial
   exact ⟨b,⟨hb,show q b ∈ H.map q from map_comap_le _ _ hx⟩,rfl⟩
 
-
 variable [Finite G] [IsMulCommutative Q]
 
 open scoped IsMulCommutative in
-/-- Frattini: Sylow normalizers hit abelian quotients. -/
 lemma normalizer_map (q : G →* Q) (S : Sylow p G) :
     q.range ≤ (normalizer S).map q := by
   let N := (S.map q).comap q
   rw [q.range_eq_map, ← S.normalizer_sup_eq_top' (show S ≤ N from le_comap_map _ _),
     Subgroup.map_sup]
   exact sup_le le_rfl ((map_comap_le _ _).trans (Subgroup.map_mono le_normalizer))
-
 
 include r in
 lemma Propagation.via_normalizer
@@ -66,7 +54,6 @@ lemma Propagation.conjugacy (S : Sylow p G) (h : P (normalizer S)) (S' : Sylow p
   obtain ⟨g,rfl⟩ := MulAction.exists_smul_eq G S' S
   exact r.twist g (fun x hx => (le_normalizer_map (H := S') (MulAut.conj g).toMonoidHom)
     ⟨_,hx,rfl⟩) h
-
 
 include r in
 lemma Propagation.of_sylow
@@ -92,7 +79,6 @@ lemma Propagation.of_sylow
       exact fun hd => U.not_dvd_index ((m.dvd_iff dvd_rfl).mpr hd)
     · exact r.via_normalizer H (center_le_normalizer _) hH U
         (ih _ lt (U.isPGroup'.map _) (fun he => hz (lt.le.trans he)))
-
 
 theorem glues_of_central
     (hq : Function.Surjective q) (hz : center G ≠ ⊤)
@@ -124,7 +110,6 @@ theorem glues_of_central
 
   · exact r.nonfull _ hs hb H h hf
 
-/-- Condition coming from a faithful primitive representation. -/
 def Centrality (G : Type) [Group G] : Prop :=
   ∀ H : Subgroup G, H.Normal → IsMulCommutative H → H ≤ center G
 
@@ -150,7 +135,6 @@ lemma Centrality.not_nil (h : Centrality G) (hz : center G ≠ ⊤) :
   have he := h H inferInstance (f.isMulCommutative_of_isCyclic_of_ker_le_center hf)
   obtain ⟨g,rfl⟩ := QuotientGroup.mk'_surjective (center G) x
   exact QuotientGroup.eq_one_iff _ |>.mpr (he (show q g ∈ T from mem_zpowers _))
-
 
 open scoped IsMulCommutative in
 lemma Centrality.glues (h : Centrality G) (hz : center G ≠ ⊤)

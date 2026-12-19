@@ -5,29 +5,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Host
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.GrammarKnit
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DiskCable
 
-/-!
-# Kit on a hypercube as a loom
-
-Take a single compiled slab (a kit) for the local tensors of a host.
-Unpack configurations of this kit placed at each processor. The goal
-is one single loom for this large assembly.
-
-* Vertex records are kit records stamped with a header (processor, input
-  bit at that processor, pin).
-* Besides carrying kit charges/exponents (with affine corrections), they
-  mark inputs. We input the pid and bit via the root (terminal 0).
-* The map weaves each kit, also matching across cables at terminals.
-  In particular **cable data never needs to be named all at once**
-  anywhere in this loom description.
-* A configuration should describe a full "deal": a joint call (pin and
-  wiring) and a kit configuration at each processor, satisfying the
-  global cost gate.
-
-This file implements the loom and bookkeeping on deals; correctness of
-weaving is established separately.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -41,7 +18,6 @@ variable (s : Scale)
 
 abbrev headerLen := s.headerCodec.len
 
-/-- Number of terminals each processor. -/
 abbrev arity := s.headerLen + s.L*s.n
 
 def headerBit (h : s.Header) (i : Fin s.headerLen) : Bool :=
@@ -81,13 +57,11 @@ theorem ask_inj : Function.Injective s.ask := by
   · funext i j
     simpa using congrFun h (s.cable i j)
 
-/-- Joint pin, wiring. -/
 abbrev Call := s.Pin × s.Wiring
 
 def header (x : s.Input) (c : s.Call) (p : s.pid) : s.Header :=
   (p, x p, c.1)
 
-/-- Invocation at one processor. -/
 def invoke (x : s.Input) (c : s.Call) (p : s.pid) : s.Invoc :=
   (s.header x c p, c.2.val p)
 
@@ -103,7 +77,6 @@ theorem query_inj (x : s.Input) : Function.Injective (s.query x) := by
   · exact congrArg (fun u => u.1.2.2) (h' s.origin)
   · exact Subtype.ext (funext fun p => congrArg Prod.snd (h' p))
 
-/-- Exponent from the pin. -/
 def shift (i : s.Pin) : ℤ := -(i.val : ℤ)
 
 theorem shift_nonpos (i : s.Pin) : s.shift i ≤ 0 := by simp [shift]
@@ -121,8 +94,6 @@ namespace Bus
 attribute [instance] finite
 
 variable {s : Scale} (B : Bus s)
-
-/-! ## Loom definition -/
 
 abbrev Record := s.Header × B.kit.R
 
@@ -174,8 +145,6 @@ abbrev loom : Loom s where
   exp r := B.bonus s.shift r + B.kit.charge r.2 B.gate.τ
   weight r := B.kit.wt r.2
   weight_bound _ := B.kit.cheap _
-
-/-! ## Deals -/
 
 abbrev Deal (x : s.Input) :=
   Σ c : s.Call, ∀ p, B.kit.Cfg (s.query x c p)
@@ -290,11 +259,6 @@ theorem checks_iff (hb : B.Bounded) (t : B.Deal x) :
   obtain ⟨size,lo,hi⟩ := hb _ _ h
   rw [← B.sum_exp] at lo hi
   exact ⟨B.inputs t, (B.accepted_iff _).mp h, by simpa [records, Multiset.card_sum], lo, hi⟩
-
-/-! ## Correctness condition
-
-If deals always weave uniquely and conversely can be extracted from any
-configuration, we get both regularity and correctness of evaluation. -/
 
 structure Correct : Prop where
   neat (x : s.Input) (t : B.Deal x) :

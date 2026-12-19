@@ -4,20 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Artin.BrauerInterpolate
 public import OAI.NumberTheory.Transcendence.Arith.Artin.BrauerRelation
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Span
 
-/-!
-# Integral Brauer induction from nilpotent subgroups
-
-By `Interpolate`, to show 1 is in the character span it suffices,
-for each g and p, to give some linear combination with algebraic
-integer coefficients whose value at g is a natural number prime to p.
-This is exactly `relation`; the relevant multiplicative closure
-comes from the projection formula.
-
-As usual once 1 is in the span so is every character, again by
-projection formula.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -49,7 +35,6 @@ lemma nil_mul_char {x} (hx : x ∈ nilSpan k G) (A : Artin k G) :
   change B.character * A.character ∈ nilSpan k G
   rw [← character_tensor]
   exact mem_charSpan (h.tensor A)
-
 
 lemma nil_mul {x y} (hx : x ∈ nilSpan k G) (hy : y ∈ nilSpan k G) :
     x * y ∈ nilSpan k G :=

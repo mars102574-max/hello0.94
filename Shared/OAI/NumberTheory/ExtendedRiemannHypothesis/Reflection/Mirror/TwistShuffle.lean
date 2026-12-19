@@ -3,16 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.TwistTag
 public import Mathlib.GroupTheory.Perm.Basic
 
-/-!
-# Powers with lanes shuffled
-
-The payload of a twist is a tensor power, but with lanes independently
-permuted at each site. We implement these permutations for arbitrary
-layouts. Importantly the *same* restriction applies before and after
-shuffling: the restriction kernel for a power can be constructed to
-respect all independent lane permutations.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Twist
@@ -27,8 +17,6 @@ variable {S T N X Y : Type} (L : Layout S X) (M : Layout S Y)
 abbrev repeated (L : Layout S X) (N : Type) : Layout S (N → X) :=
   Layout.pi (fun _ => L)
 
-/-- Pull a sequence of coordinates back through a site-dependent lane permutation.
-Lane `n` receives its `s`-component from lane `π s n`. -/
 def pullLanes (π : S → Perm N) (x : N → X) : N → X :=
   fun n => (L.glue (x n) (fun s => x (π s n))).choose
 
@@ -50,7 +38,6 @@ lemma pull_pull (π σ : S → Perm N) (x : N → X) :
   exact L.trans (pull_rel L π _ s n)
     (L.trans (pull_rel L σ x _ _) (L.symm (pull_rel L (σ * π) x s n)))
 
-/-- As an equivalence. -/
 abbrev pullEquiv (π : S → Perm N) : Perm (N → X) where
   toFun := pullLanes L π
   invFun := pullLanes L π⁻¹
@@ -104,7 +91,6 @@ lemma pull_intertwine {N' : Type} (a : N' → N) {π : S → Perm N} {σ : S →
 
 variable {K : Type} [Field K] [Fintype N]
 
-/-- Payload of a lane-shuffled tensor power. -/
 def shuffle (t : X → K) (π : S → Perm N) : (N → X) → K :=
   fun x => ∏ n, t (pullLanes L π x n)
 
@@ -131,11 +117,6 @@ lemma shuffle_pure {t : X → K} (ht : L.Pure t) (π : S → Perm N) (x : N → 
   intro s _
   exact Fintype.prod_equiv (π s) _ _ (fun n => hf s _ _ (pull_rel L _ _ _ n))
 
-/-- Monotonicity under restriction for the twist construction.
-
-A single restriction works for powers shuffled by every `π`. Therefore
-we can apply it in all branches of the tagged tensor, even after merging
-some sites via a common map `g`. -/
 lemma shuffle_res {t : X → K} {u : Y → K} [Finite X] [Finite Y]
     {B I : Type} [Finite B] [Nonempty B] [Finite I]
     (h : L.Res t M u) (π : I → S → Perm N)
@@ -146,7 +127,6 @@ lemma shuffle_res {t : X → K} {u : Y → K} [Finite X] [Finite Y]
   rw [Layout.res_iff] at h
   obtain ⟨f, hf, e⟩ := h
   let d (z : (N → X) × (N → Y)) := ∏ n, f (z.1 n, z.2 n)
-  -- Power the restriction kernel (as for Layout.res_tpi).
   have hd : ((repeated L N).prod (repeated M N)).Pure d := by
     let v n (z : (N → X) × (N → Y)) := (z.1 n, z.2 n)
     have hv (n) : ((repeated L N).prod (repeated M N)).Local (L.prod M) (v n) :=
@@ -179,7 +159,6 @@ lemma shuffle_map (t : X → K) (f : S → T) (π : T → Perm N) :
   funext x
   rw [shuffle, shuffle, pull_map]
 
-/-- Separate payloads for a product. -/
 lemma shuffle_prod {B I : Type} [Finite B] [Nonempty B] [Finite I] [Finite X] [Finite Y]
     (t : X → K) (u : Y → K)
     (π : I → S → Perm N) (g : S → T) (b : B → T) :

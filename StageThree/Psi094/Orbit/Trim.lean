@@ -1,8 +1,5 @@
 import Psi094.Orbit.Pack
 
-/-! Proof that the one word operation divides each digit by 2^48.
-The mask is applied after shifting. In particular, no bits from a
-neighbouring digit can survive the division. -/
 namespace Psi094.Orbit
 open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge
 set_option autoImplicit false

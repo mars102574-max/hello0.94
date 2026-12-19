@@ -1,8 +1,5 @@
 import Psi094.Interp.Slope
 
-/-! 32 nodes for every fractional position in the central cell.
-The normalized inverse-distance weights give the binomial derivative
-identity exactly. The negative mass is bounded by an integer table. -/
 namespace Psi094.Continuous
 open Finset Psi094.Interp
 set_option autoImplicit false

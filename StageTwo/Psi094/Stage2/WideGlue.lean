@@ -1,7 +1,5 @@
 import Psi094.Stage2.Wide
 
-/-! Use one proof for arbitrary numbers and positions of ordinary and
-    touching intervals, including those only needed for Turing bounds. -/
 namespace Psi094.Stage2.WideGlue
 open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge
 open Buthe.Opt.OSFFTSincNarrow Psi094.Stage2.Wide

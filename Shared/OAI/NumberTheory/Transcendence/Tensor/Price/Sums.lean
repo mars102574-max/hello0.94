@@ -2,16 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Price.Power
 
-/-!
-# Adding price bounds
-
-Expand a block power of a sum and group the words by type. Within one type
-the terms are restrictions of a common resource (in fact permutations), so
-we can use `TP.sum_res`. This charges width times the log of the type class
-size. There are just subexponentially many types, so the block criterion lets
-us combine without further loss.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -55,7 +45,6 @@ theorem eventually_bits_types (I : Type) [Finite I] {ε : ℝ} (hε : 0 < ε) :
   rw [bits_le_iff, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow]
   exact hn
 
-/-- Kraft length of a word is at least log size of its type class. -/
 theorem bits_wordType_fiber [Fintype I] (f : Fin n → I)
     (ℓ : I → ℝ) (hℓ : ∑ i, (2:ℝ)^(-ℓ i) ≤ 1) :
     bits {g // wordType g = wordType f} ≤ ∑ j, ℓ (f j) := by
@@ -90,7 +79,6 @@ theorem bits_wordType_fiber [Fintype I] (f : Fin n → I)
 variable {S X : Type} [Dist S] {L : Layout S X}
 
 omit [Dist S] in
-/-- Products of the same type are mutual restrictions by local permutation. -/
 theorem res_of_wordType_eq [Finite X] {f g : Fin n → I} (h : wordType f = wordType g)
     (L : Layout S X) (T : I → X → ℂ) :
     (L.pow n).Res (tpi fun j => T (f j)) (L.pow n) (tpi fun j => T (g j)) := by
@@ -105,7 +93,6 @@ theorem res_of_wordType_eq [Finite X] {f g : Fin n → I} (h : wordType f = word
 
 variable [Finite X] {w p q : ℝ}
 
-/-- Assign each summand a length. Pay width times length. -/
 theorem tp_sum_length [Fintype I] {T : I → X → ℂ}
     (hw : Width L.supp w)
     (ℓ : I → ℝ) (hℓ : ∑ i, (2:ℝ)^(-ℓ i) ≤ 1)
@@ -138,7 +125,6 @@ theorem tp_sum_length [Fintype I] {T : I → X → ℂ}
     exact (Fintype.prod_sum (fun j i => T i (x j))).trans
       (Fintype.sum_fiberwise wordType (fun f => U f x)).symm
 
-/-- Uniform sum bound. -/
 theorem TP.sum [Fintype I] {T : I → X → ℂ}
     (hw : Width L.supp w) (h : ∀ i, TP L (T i) p) :
     TP L (fun x => ∑ i, T i x) (p + w * bits I) := by
@@ -147,7 +133,6 @@ theorem TP.sum [Fintype I] {T : I → X → ℂ}
     Real.rpow_neg (by norm_num : (0:ℝ) ≤ 2), ← div_eq_mul_inv]
   exact (div_le_one (by positivity)).mpr (card_le_rpow_bits _)
 
-/-- Sharp sum bound, in exponential form. -/
 theorem TP.sum_sharp [Fintype I] {T : I → X → ℂ} {p : I → ℝ}
     (hw : Width L.supp w) (hw0 : 0 < w)
     (h : ∀ i, TP L (T i) (p i))

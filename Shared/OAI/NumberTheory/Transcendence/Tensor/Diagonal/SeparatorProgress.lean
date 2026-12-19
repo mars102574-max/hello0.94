@@ -3,29 +3,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorSpec
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 
-/-!
-# Merging parts by heavy arcs
-
-Given a connected partition p (i.e., each part is connected), merge according
-to a star forest on the quotient, via an idempotent f on part names. Each
-merger must use an arc whose weight (number of parallel edges) is "heavy" for
-the source: at least a constant fraction of its load, where
-
-    load = boundary degree + size / Q.
-
-This ensures the loads are controlled (hence sizes are, too). Choose the stars
-greedily, in descending load order, each part becoming a center just if no
-earlier center has enough parallel edges to it. Then all arcs between distinct
-centers are light for *both* endpoints. A layer-cake argument exploits sparsity
-of simple minors to bound the total weight of these arcs by a small fraction of
-all crossing darts plus error. The incident weight at non-centers is controlled
-by progress: charging it to the heavy merging arcs. Thus the cross-edge count
-decreases geometrically to a floor.
-
-Here we prove the requisite estimates for one round. To keep everything
-integral the `load` definition is scaled by Q throughout.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
@@ -89,7 +66,6 @@ def degree (G : Map V) (p : V → I) (i) := ∑ j, wt G p i j
 
 def load (G : Map V) (p : V → I) (Q : ℕ) (i) := Q * degree G p i + vol p i
 
-/-- Predicate isolating the sufficient properties of a round. -/
 structure Step (G : Map V) (p : V → I) (Q : ℕ) (f : I → I) : Prop where
   idem : ∀ i, f (f i) = f i
   heavy : ∀ i, f i ≠ i → load G p Q i < (1024 * Q) * wt G p i (f i)
@@ -353,8 +329,6 @@ theorem Step.progress (h : Step G p Q f) (hp : G.Part p) {m}
   rw [mul_add] at rem
   dsimp only
   omega
-
-/-! ## Iterating -/
 
 private theorem decay (x : ℕ → ℕ) (F b : ℕ)
     (h : ∀ i < 4096 * b, x i + 4096 * x (i+1) ≤ 4096 * x i + F) :

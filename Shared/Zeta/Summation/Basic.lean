@@ -8,26 +8,7 @@ module
 public import Mathlib.NumberTheory.ZetaValues
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
-/-!
-# The Euler–Maclaurin summation formula
-
-The Euler–Maclaurin summation formula for a function `f : ℝ → E` valued in a real Banach space
-`E` (blueprint `euler_maclaurin.tex`). The Bernoulli kernel acts on the integrand as a *real*
-scalar, so the real- and complex-valued formulas are one and the same theorem; the file
-`Zeta/Summation/Complex.lean` carries only the `ℂ`-flavoured restatement.
-
-## Main definitions
-
-- `eulerMaclaurinRemainder`: the periodized-Bernoulli remainder `R_p(f; a, b)`.
-
-## Main results
-
-- `eulerMaclaurin_sum_eq`: the Euler–Maclaurin summation formula with that remainder.
-
-The tower lemmas leading to `eulerMaclaurin_sum_eq` are `private`.
--/
 @[expose] public section
-
 
 open MeasureTheory
 
@@ -35,16 +16,11 @@ open scoped Nat
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
-
-/-- Per-interval Euler–Maclaurin step: the trapezoidal rule with remainder on the unit
-interval `[n, n+1]`, for real `n`:
-`∫ₙⁿ⁺¹ f = (f n + f (n+1))/2 - ∫ₙⁿ⁺¹ B₁(x - n) · f'(x) dx`. -/
 private theorem integral_interval_eq {f f' : ℝ → E} {n : ℝ}
     (hf : ∀ x ∈ Set.uIcc n (n + 1), HasDerivAt f (f' x) x)
     (hf' : IntervalIntegrable f' volume n (n + 1)) :
     ∫ x in n..(n + 1), f x
       = (2⁻¹ : ℝ) • (f n + f (n + 1)) - ∫ x in n..(n + 1), bernoulliFun 1 (x - n) • f' x := by
-  -- Integration by parts with `u = B₁(· - n)`, `u' = 1`, `v = f`, `v' = f'`.
   have hu : ∀ x ∈ Set.uIcc n (n + 1),
       HasDerivAt (fun y ↦ bernoulliFun 1 (y - n)) ((fun _ ↦ (1 : ℝ)) x) x := by
     intro x _
@@ -57,7 +33,6 @@ private theorem integral_interval_eq {f f' : ℝ → E} {n : ℝ}
   rw [key]
   module
 
-/-- Unit-interval Euler–Maclaurin step: the case `n = 0` of `integral_interval_eq`. -/
 private theorem integral_unitInterval_eq {f f' : ℝ → E}
     (hf : ∀ x ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt f (f' x) x)
     (hf' : IntervalIntegrable f' volume 0 1) :
@@ -67,8 +42,6 @@ private theorem integral_unitInterval_eq {f f' : ℝ → E}
     (by simpa using hf) (by simpa using hf')
   simpa only [zero_add, sub_zero] using h
 
-/-- Order-raising recurrence for the Euler–Maclaurin tower: the order-`q` remainder integral
-over `[n, n+1]` in terms of the order-`(q+1)` one, for `q ≠ 0`. -/
 private theorem integral_bernoulliFun_smul_eq {g g' : ℝ → E} {n : ℝ} {q : ℕ} (hq : q ≠ 0)
     (hg : ∀ x ∈ Set.uIcc n (n + 1), HasDerivAt g (g' x) x)
     (hg' : IntervalIntegrable g' volume n (n + 1)) :
@@ -76,7 +49,6 @@ private theorem integral_bernoulliFun_smul_eq {g g' : ℝ → E} {n : ℝ} {q : 
       = ((bernoulli (q + 1) : ℝ) / ((q : ℝ) + 1)) • (g (n + 1) - g n)
         - (1 / ((q : ℝ) + 1)) • ∫ x in n..(n + 1), bernoulliFun (q + 1) (x - n) • g' x := by
   have hq1 : ((q : ℝ) + 1) ≠ 0 := by positivity
-  -- The antiderivative `u(x) = B_{q+1}(x - n)/(q+1)` has `u'(x) = B_q(x - n)`.
   have hu : ∀ x ∈ Set.uIcc n (n + 1),
       HasDerivAt (fun y ↦ bernoulliFun (q + 1) (y - n) / ((q : ℝ) + 1))
         (bernoulliFun q (x - n)) x := by
@@ -93,7 +65,6 @@ private theorem integral_bernoulliFun_smul_eq {g g' : ℝ → E} {n : ℝ} {q : 
   have key := intervalIntegral.integral_smul_deriv_eq_deriv_smul hu hg hu' hg'
   simp only [add_sub_cancel_left, sub_self, bernoulliFun_eval_zero,
     bernoulliFun_endpoints_eq_of_ne_one (show q + 1 ≠ 1 by lia)] at key
-  -- Factor the constant `1/(q+1)` out of the order-`(q+1)` integral.
   have hfac : (∫ x in n..(n + 1), (bernoulliFun (q + 1) (x - n) / ((q : ℝ) + 1)) • g' x)
       = ((q : ℝ) + 1)⁻¹ • ∫ x in n..(n + 1), bernoulliFun (q + 1) (x - n) • g' x := by
     simp_rw [div_eq_inv_mul, mul_smul, intervalIntegral.integral_smul]
@@ -101,11 +72,6 @@ private theorem integral_bernoulliFun_smul_eq {g g' : ℝ → E} {n : ℝ} {q : 
   rw [one_div, smul_sub, key]
   module
 
-/-- Per-interval Euler–Maclaurin tower (raw form): for a family `F 0, …, F p` on `[n, n+1]`
-with `F (q+1)` the derivative of `F q`,
-`∫ₙⁿ⁺¹ F 0 = (F 0 n + F 0 (n+1))/2 + ∑_{q=1}^{p-1} (-1)^q B_{q+1}/(q+1)! · ΔF q`
-`+ (-1)^p/p! · ∫ₙⁿ⁺¹ B_p(x-n)·F p`, with `ΔF q = F q (n+1) - F q n`.
-This is the tower before the even/odd collapse of the Bernoulli sum. -/
 private theorem integral_interval_eq_tower {n : ℝ} (F : ℕ → ℝ → E) {p : ℕ} (hp : 0 < p)
     (hderiv : ∀ q, q < p → ∀ x ∈ Set.uIcc n (n + 1), HasDerivAt (F q) (F (q + 1) x) x)
     (hF_int : ∀ q, 0 < q → q ≤ p → IntervalIntegrable (F q) volume n (n + 1)) :
@@ -137,18 +103,12 @@ private theorem integral_interval_eq_tower {n : ℝ} (F : ℕ → ℝ → E) {p 
     push_cast
     match_scalars <;> field_simp
 
-/-- Each unit subinterval `[a+k, a+k+1]` (`k < N`) sits inside `[a, a+N]`. -/
 private theorem uIcc_add_natCast_subset_uIcc (a : ℝ) {N k : ℕ} (hk : k < N) :
     Set.uIcc (a + (k : ℝ)) (a + (k : ℝ) + 1) ⊆ Set.uIcc a (a + N) := by
   have hk1 : (k : ℝ) + 1 ≤ (N : ℝ) := by exact_mod_cast hk
   have hk0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
   apply Set.uIcc_subset_uIcc <;> rw [Set.mem_uIcc] <;> left <;> constructor <;> linarith
 
-/-- Global Euler–Maclaurin tower (raw form): the per-interval tower summed over the `N` unit
-intervals `[a+n, a+n+1]`, with the Bernoulli boundary sum telescoped:
-`∫ₐ^{a+N} F 0 = ∑_{n<N} (F 0 (a+n) + F 0 (a+n+1))/2
-  + ∑_{q=1}^{p-1} (-1)^q B_{q+1}/(q+1)! · (F q (a+N) - F q a)
-  + (-1)^p/p! · ∑_{n<N} ∫_{a+n}^{a+n+1} B_p(x-(a+n))·F p`. -/
 private theorem integral_eq_tower_sum {a : ℝ} (F : ℕ → ℝ → E) {N p : ℕ} (hp : 0 < p)
     (hderiv : ∀ q, q < p → ∀ x ∈ Set.uIcc a (a + N), HasDerivAt (F q) (F (q + 1) x) x)
     (hF_int : ∀ q, 0 < q → q ≤ p → IntervalIntegrable (F q) volume a (a + N)) :
@@ -158,10 +118,8 @@ private theorem integral_eq_tower_sum {a : ℝ} (F : ℕ → ℝ → E) {N p : �
             ((-1 : ℝ) ^ q * (bernoulli (q + 1) : ℝ) / ((q + 1)! : ℝ)) • (F q (a + N) - F q a))
         + ((-1 : ℝ) ^ p / (p ! : ℝ)) • ∑ n ∈ Finset.range N,
             ∫ x in (a + n)..(a + n + 1), bernoulliFun p (x - (a + n)) • F p x := by
-  -- Each unit subinterval `[a+k, a+k+1]` sits inside `[a, a+N]`.
   have hsub : ∀ k, k < N → Set.uIcc (a + (k : ℝ)) (a + (k : ℝ) + 1) ⊆ Set.uIcc a (a + N) :=
     fun _ hk ↦ uIcc_add_natCast_subset_uIcc a hk
-  -- `F 0` is continuous on `[a, a+N]`, so its unit-interval integrals concatenate.
   have hcont0 : ContinuousOn (F 0) (Set.uIcc a (a + N)) := fun x hx ↦
     (hderiv 0 hp x hx).continuousAt.continuousWithinAt
   have hconcat :
@@ -173,7 +131,6 @@ private theorem integral_eq_tower_sum {a : ℝ} (F : ℕ → ℝ → E) {N p : �
         have := (hcont0.mono (hsub k hk)).intervalIntegrable (μ := volume)
         simpa [Nat.cast_add, Nat.cast_one, add_assoc] using this)
     simpa [add_assoc] using h
-  -- The per-interval tower applied on each `[a+k, a+k+1]`.
   have hstep : ∀ k ∈ Finset.range N,
       (∫ x in (a + (k : ℝ))..(a + (k : ℝ) + 1), F 0 x)
         = (2⁻¹ : ℝ) • (F 0 (a + (k : ℝ)) + F 0 (a + (k : ℝ) + 1))
@@ -188,7 +145,6 @@ private theorem integral_eq_tower_sum {a : ℝ} (F : ℕ → ℝ → E) {N p : �
     exact integral_interval_eq_tower (n := a + (k : ℝ)) F hp
       (fun q hq x hx ↦ hderiv q hq x (hsub k hk hx))
       (fun q hq0 hqp ↦ (hF_int q hq0 hqp).mono_set (hsub k hk))
-  -- Telescope the Bernoulli boundary differences.
   have hbern :
       (∑ k ∈ Finset.range N, ∑ q ∈ Finset.Ico 1 p,
           ((-1 : ℝ) ^ q * (bernoulli (q + 1) : ℝ) / ((q + 1)! : ℝ))
@@ -201,13 +157,10 @@ private theorem integral_eq_tower_sum {a : ℝ} (F : ℕ → ℝ → E) {N p : �
     congr 1
     have h := Finset.sum_range_sub (fun k ↦ F q (a + (k : ℝ))) N
     simpa [Nat.cast_add, Nat.cast_one, add_assoc] using h
-  -- Assemble: concatenate, expand each interval, distribute, telescope, factor.
   rw [← hconcat, Finset.sum_congr rfl hstep, Finset.sum_add_distrib, Finset.sum_add_distrib,
     hbern, ← Finset.smul_sum, ← Finset.smul_sum]
 
 omit [CompleteSpace E] in
-/-- Trapezoidal reindexing: the trapezoidal sum over the `N` unit intervals starting at `a`
-equals the full sum of the `N + 1` sample values minus half the two endpoint values. -/
 private theorem sum_trapezoid_eq (a : ℝ) (g : ℝ → E) (N : ℕ) :
     ∑ n ∈ Finset.range N, (2⁻¹ : ℝ) • (g (a + (n : ℝ)) + g (a + (n : ℝ) + 1))
       = (∑ n ∈ Finset.range (N + 1), g (a + (n : ℝ))) - (2⁻¹ : ℝ) • (g a + g (a + (N : ℝ))) := by
@@ -219,11 +172,6 @@ private theorem sum_trapezoid_eq (a : ℝ) (g : ℝ → E) (N : ℕ) :
     simp only [← add_assoc]
     module
 
-/-- Euler–Maclaurin summation formula (raw form): the value-sum counterpart of
-`integral_eq_tower_sum`, for a family `F 0, …, F p` on `[a, a+N]`:
-`∑_{n=0}^{N} F 0 (a+n) = ∫ₐ^{a+N} F 0 + (F 0 a + F 0 (a+N))/2
-  - ∑_{q=1}^{p-1} (-1)^q B_{q+1}/(q+1)! · (F q (a+N) - F q a)
-  - (-1)^p/p! · ∑_{n<N} ∫_{a+n}^{a+n+1} B_p(x-(a+n))·F p`. -/
 private theorem sum_eq_tower_integral {a : ℝ} (F : ℕ → ℝ → E) {N p : ℕ} (hp : 0 < p)
     (hderiv : ∀ q, q < p → ∀ x ∈ Set.uIcc a (a + N), HasDerivAt (F q) (F (q + 1) x) x)
     (hF_int : ∀ q, 0 < q → q ≤ p → IntervalIntegrable (F q) volume a (a + N)) :
@@ -237,15 +185,11 @@ private theorem sum_eq_tower_integral {a : ℝ} (F : ℕ → ℝ → E) {N p : �
   abel
 
 omit [CompleteSpace E] in
-/-- Even/odd collapse of the Euler–Maclaurin Bernoulli sum: for any coefficient family
-`c : ℕ → E`,
-`∑_{q=1}^{p-1} (-1)^q B_{q+1}/(q+1)! · c q = -∑_{k=1}^{⌊p/2⌋} B_{2k}/(2k)! · c (2k-1)`. -/
 private theorem sum_Ico_bernoulli_collapse (c : ℕ → E) (p : ℕ) :
     ∑ q ∈ Finset.Ico 1 p,
         ((-1 : ℝ) ^ q * (bernoulli (q + 1) : ℝ) / ((q + 1)! : ℝ)) • c q
       = -∑ k ∈ Finset.Ico 1 (p / 2 + 1),
           ((bernoulli (2 * k) : ℝ) / ((2 * k)! : ℝ)) • c (2 * k - 1) := by
-  -- The terms with `q` even vanish, since then `q + 1` is odd and `≥ 3`.
   have hne : ∀ q ∈ Finset.Ico 1 p,
       ((-1 : ℝ) ^ q * (bernoulli (q + 1) : ℝ) / ((q + 1)! : ℝ)) • c q ≠ 0 → Odd q := by
     intro q hq hne0
@@ -255,7 +199,6 @@ private theorem sum_Ico_bernoulli_collapse (c : ℕ → E) (p : ℕ) :
     apply hne0
     simp [bernoulli_eq_zero_of_odd hodd.add_one (by lia)]
   rw [← Finset.sum_filter_of_ne hne, ← Finset.sum_neg_distrib]
-  -- Reindex the surviving odd `q = 2k - 1` by `k = (q + 1) / 2`.
   refine Finset.sum_bij' (fun q _ ↦ (q + 1) / 2) (fun k _ ↦ 2 * k - 1) ?_ ?_ ?_ ?_ ?_
   · rintro q hq
     simp only [Finset.mem_filter, Finset.mem_Ico] at hq ⊢
@@ -276,18 +219,11 @@ private theorem sum_Ico_bernoulli_collapse (c : ℕ → E) (p : ℕ) :
   · rintro q hq
     simp only [Finset.mem_filter, Finset.mem_Ico] at hq
     obtain ⟨_, m, rfl⟩ := hq
-    -- `simp only [hi]` both beta-reduces `(fun k ↦ …) ((q + 1) / 2)` and rewrites the index.
     simp only [show (2 * m + 1 + 1) / 2 = m + 1 by lia]
     rw [show 2 * (m + 1) - 1 = 2 * m + 1 by lia, show 2 * (m + 1) = 2 * m + 1 + 1 by lia,
       Odd.neg_one_pow ⟨m, rfl⟩]
     module
 
-/-- Euler–Maclaurin summation formula (even-index form): the value-sum tower with the
-Bernoulli boundary sum folded onto the even indices:
-`∑_{n=0}^{N} F 0 (a+n) = ∫ₐ^{a+N} F 0 + (F 0 a + F 0 (a+N))/2
-  + ∑_{k=1}^{⌊p/2⌋} B_{2k}/(2k)! · (F (2k-1) (a+N) - F (2k-1) a)
-  - (-1)^p/p! · ∑_{n<N} ∫_{a+n}^{a+n+1} B_p(x-(a+n))·F p`.
-The remainder integrals are still the per-interval ones. -/
 private theorem sum_eq_tower_integral_even {a : ℝ} (F : ℕ → ℝ → E) {N p : ℕ} (hp : 0 < p)
     (hderiv : ∀ q, q < p → ∀ x ∈ Set.uIcc a (a + N), HasDerivAt (F q) (F (q + 1) x) x)
     (hF_int : ∀ q, 0 < q → q ≤ p → IntervalIntegrable (F q) volume a (a + N)) :
@@ -299,15 +235,10 @@ private theorem sum_eq_tower_integral_even {a : ℝ} (F : ℕ → ℝ → E) {N 
         - ((-1 : ℝ) ^ p / (p ! : ℝ)) • ∑ n ∈ Finset.range N,
             ∫ x in (a + n)..(a + n + 1), bernoulliFun p (x - (a + n)) • F p x := by
   have hcol := sum_Ico_bernoulli_collapse (fun q ↦ F q (a + N) - F q a) p
-  -- Beta-reduce the `(fun q ↦ …) (2 * k - 1)` redexes left by instantiating `c`.
   beta_reduce at hcol
   rw [sum_eq_tower_integral F hp hderiv hF_int, hcol]
   abel
 
-/-- Per-interval Euler–Maclaurin tower (even-index form): the classical
-iterated-derivative form on a single unit interval `[n, n+1]`:
-`∫ₙⁿ⁺¹ f = (f n + f (n+1))/2 - ∑_{k=1}^{⌊p/2⌋} B_{2k}/(2k)! · Δf⁽²ᵏ⁻¹⁾`
-`+ (-1)^p/p! · ∫ₙⁿ⁺¹ B_p(x-n)·f⁽ᵖ⁾`, with `Δg = g (n+1) - g n`. -/
 private theorem integral_unitInterval_eq_tower {n : ℝ} {f : ℝ → E} {p : ℕ} (hp : 0 < p)
     (hderiv : ∀ q, q < p → ∀ x ∈ Set.uIcc n (n + 1),
       HasDerivAt (iteratedDeriv q f) (iteratedDeriv (q + 1) f x) x)
@@ -328,14 +259,11 @@ private theorem integral_unitInterval_eq_tower {n : ℝ} {f : ℝ → E} {p : �
   abel
 
 omit [CompleteSpace E] in
-/-- Concatenation of the per-interval remainder integrals: for an integer `a`,
-`∑_{n<N} ∫_{a+n}^{a+n+1} B_p(x-(a+n))·G(x) dx = ∫_a^{a+N} B_p(Int.fract x)·G(x) dx`. -/
 private theorem sum_integral_bernoulliFun_eq (a : ℤ) (p N : ℕ) (G : ℝ → E)
     (hG : IntervalIntegrable G volume (a : ℝ) ((a : ℝ) + N)) :
     ∑ n ∈ Finset.range N,
         ∫ x in ((a : ℝ) + n)..((a : ℝ) + n + 1), bernoulliFun p (x - ((a : ℝ) + n)) • G x
       = ∫ x in (a : ℝ)..((a : ℝ) + N), bernoulliFun p (Int.fract x) • G x := by
-  -- On `(a+k, a+k+1]`, off the right endpoint, `Int.fract x = x - (a+k)`.
   have hker : ∀ k, k < N → ∀ᵐ x ∂(volume : Measure ℝ),
       x ∈ Set.uIoc ((a : ℝ) + k) ((a : ℝ) + k + 1) →
         bernoulliFun p (x - ((a : ℝ) + k)) • G x = bernoulliFun p (Int.fract x) • G x := by
@@ -351,7 +279,6 @@ private theorem sum_integral_bernoulliFun_eq (a : ℤ) (p N : ℕ) (G : ℝ → 
         ⟨by push_cast; linarith [hmem.1], by push_cast; linarith⟩]
       push_cast; ring
     rw [hfr]
-  -- Hence the periodized kernel is interval-integrable on each unit interval.
   have hint : ∀ k, k < N →
       IntervalIntegrable (fun x ↦ bernoulliFun p (Int.fract x) • G x) volume
         ((a : ℝ) + k) ((a : ℝ) + k + 1) := by
@@ -362,7 +289,6 @@ private theorem sum_integral_bernoulliFun_eq (a : ℤ) (p N : ℕ) (G : ℝ → 
     refine hHk.congr_ae ?_
     rw [Filter.EventuallyEq, ae_restrict_iff' measurableSet_uIoc]
     exact hker k hk
-  -- Replace each unit kernel, then concatenate via adjacent intervals.
   rw [Finset.sum_congr rfl (fun k hk ↦
     intervalIntegral.integral_congr_ae (hker k (Finset.mem_range.mp hk)))]
   have h := intervalIntegral.sum_integral_adjacent_intervals (μ := volume)
@@ -370,21 +296,10 @@ private theorem sum_integral_bernoulliFun_eq (a : ℤ) (p N : ℕ) (G : ℝ → 
     (fun k hk ↦ by simpa [Nat.cast_add, Nat.cast_one, add_assoc] using hint k hk)
   simpa [Nat.cast_add, Nat.cast_one, add_assoc] using h
 
-
-/-- The Euler–Maclaurin remainder `R_p(f; a, b) = (-1)^(p+1)/p! · ∫_a^b B̃_p(x) · f⁽ᵖ⁾(x) dx`,
-with `B̃_p` the periodized Bernoulli function `bernoulliFun p (Int.fract x)` and
-`f⁽ᵖ⁾ = iteratedDeriv p f`. The kernel is a *real* scalar, so this one definition serves any
-real Banach space `E`. -/
 noncomputable def eulerMaclaurinRemainder (p : ℕ) (f : ℝ → E) (a b : ℝ) : E :=
   ((-1 : ℝ) ^ (p + 1) / (p ! : ℝ))
     • ∫ x in a..b, bernoulliFun p (Int.fract x) • iteratedDeriv p f x
 
-/-- Euler–Maclaurin summation formula with remainder: for an integer `a`, an order `p ≥ 1`
-and `f : ℝ → E` whose iterated derivatives form a derivative chain on `[a, a+N]` and are
-interval-integrable there,
-`∑_{n=0}^{N} f(a+n) = ∫_a^{a+N} f + (f a + f (a+N))/2
-  + ∑_{k=1}^{⌊p/2⌋} B_{2k}/(2k)! · (f⁽²ᵏ⁻¹⁾(a+N) - f⁽²ᵏ⁻¹⁾(a)) + R_p(f; a, a+N)`.
-See `Complex.sum_eq` for the `ℂ`-flavoured restatement. -/
 theorem eulerMaclaurin_sum_eq {f : ℝ → E} (a : ℤ) {N p : ℕ} (hp : 0 < p)
     (hderiv : ∀ q, q < p → ∀ x ∈ Set.uIcc (a : ℝ) ((a : ℝ) + N),
       HasDerivAt (iteratedDeriv q f) (iteratedDeriv (q + 1) f x) x)

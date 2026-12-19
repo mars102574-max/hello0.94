@@ -4,30 +4,12 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Compare
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Read
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Integrable
 
-/-!
-# Upper envelopes for mask families
-
-A single nonnegative function (budget) can cover several masks
-on the same signal: charge at most the integral of the budget,
-not the sum of separate bounds. More generally we allow an arbitrary
-finite collection of budgets each earmarked for a particular signal.
-Each mask is either covered by an existing read, or by such a read
-together with one budget for the signal.
-
-We also give simpler formulations with an individual upper bound
-for each mask, or when every mask is already covered by the existing
-reads. In each case we can use as reference system either the base
-system or the one after applying another family.
--/
-
 open OAI.NumberTheory.Transcendence.Tensor MeasureTheory
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Bose
 
 variable {R K L X α β γ : Type} [CommRing R] [Field K] [Fintype γ]
 
--- Charge an expense to a budget. `can j` indicates budgets
--- earmarked for this signal. If no charge needed, no update.
 private lemma charge {μ : Measure Plane} {b : γ → Plane → ℝ} {d : Plane → ℝ}
     (can : γ → Prop) (hb : ∀ j, Integrable (b j) μ) (hpos : ∀ j p, 0 ≤ b j p)
     (hd : Integrable d μ) (h : d = 0 ∨ ∃ j, can j ∧ d ≤ b j) :
@@ -57,8 +39,6 @@ private lemma charge {μ : Measure Plane} {b : γ → Plane → ℝ} {d : Plane 
     rw [ite_eq_left rfl, integral_sub' (hb j) hd, ← add_assoc, add_sub_cancel]
     exact congrArg _ (Finset.sum_congr rfl fun k _ => by rw [ite_eq_right k.prop])
 
--- Once a mask has been added, we can strengthen the other reads
--- for the same signal and cover them with smaller budgets.
 private def Covered (T : Bose R L X) (M : Mask) (x : Signal R L X)
     (b : γ → Plane → ℝ) (z : γ → Signal R L X) : Prop :=
   ∃ g, T.Read x g ∧ M.profile 0 < g 0 ∧
@@ -76,7 +56,6 @@ private lemma peel [Finite α] {t : ℝ} {b : γ → Plane → ℝ} {z : γ → 
         (fun j => Signal.rename Sum.inl (z j)) := by
   unfold Covered at *
   choose g hg hlt hcover using hr
-  -- Combine the reads of this signal.
   have : Nonempty {k // x k = x i} := ⟨⟨i, rfl⟩⟩
   let G := finSup (fun k : {k // x k = x i} => g k)
   have hG : T.Read (x i) G := .finSup fun k => by
@@ -86,7 +65,6 @@ private lemma peel [Finite α] {t : ℝ} {b : γ → Plane → ℝ} {z : γ → 
   have hle (k) (hk : x k = x i) : g k ≤ G :=
     le_finSup (fun k : {k // x k = x i} => g k) ⟨k, hk⟩
   have hzero := (hlt i).trans_le (hle i rfl 0)
-  -- Pay only the excess over G.
   let d := fun p => ((M i).profile p - G p)⁺
   have hc : d = 0 ∨ ∃ j, x i = z j ∧ d ≤ b j := by
     rcases hcover i with h | ⟨j, hx, h⟩
@@ -103,7 +81,6 @@ private lemma peel [Finite α] {t : ℝ} {b : γ → Plane → ℝ} {z : γ → 
   · exact ⟨g k, e.read (hg k), hlt k, .inl h⟩
   rcases hupd j with hb | ⟨hj, hb⟩
   · exact ⟨g k, e.read (hg k), hlt k, .inr ⟨j, congrArg _ hx, hb.symm ▸ h⟩⟩
-  -- Strengthened read covers the mask with the reduced budget.
   have hk : x k = x i := hx.trans hj.symm
   refine ⟨G ⊔ (M i).profile, ?_, ?_, .inr ⟨j, congrArg _ hx, ?_⟩⟩
   · rw [hk]
@@ -124,7 +101,6 @@ variable [Finite L] [Finite X] [Finite β] [Mask.Law]
 
 include ht
 
-/-- Budget upper bound relative to the base system. -/
 lemma normPress_le_base_budget [Finite α] {b : γ → Plane → ℝ} (z : γ → Signal R L X)
     (hb : ∀ j, Integrable (b j) (bose t)) (hpos : ∀ j p, 0 ≤ b j p)
     (hr : ∀ i, ∃ g, T.Read (x i) g ∧ (M i).profile 0 < g 0 ∧
@@ -152,7 +128,6 @@ lemma normPress_le_base_budget [Finite α] {b : γ → Plane → ℝ} (z : γ �
       rw [← hsum, EReal.coe_add, add_right_comm _ (_ + _), ← add_assoc]
       exact add_le_add_left (Mask.Law.upper T P ht w _ hG hzero) _
 
-/-- Budget upper bound relative to another mask family. -/
 lemma normPress_le_budget [Finite α] {b : γ → Plane → ℝ} (z : γ → Signal R L X)
     (hb : ∀ j, Integrable (b j) (bose t)) (hpos : ∀ j p, 0 ≤ b j p)
     (hr : ∀ i, ∃ g, (T.masks N y).Read (Signal.rename Sum.inl (x i)) g ∧
@@ -168,7 +143,6 @@ lemma normPress_le_budget [Finite α] {b : γ → Plane → ℝ} (z : γ → Sig
   rintro ⟨j, hj, hj'⟩
   exact ⟨j, congrArg _ hj, hj'⟩
 
-/-- Upper bound with individual costs, relative to the base system. -/
 lemma normPress_le_base_sum [Fintype α] {g : α → PL}
     (hr : ∀ i, T.Read (x i) (g i)) (hg : ∀ i, (M i).profile 0 < g i 0) :
     T.normPress P t M x w ≤ T.press P t w +
@@ -177,7 +151,6 @@ lemma normPress_le_base_sum [Fintype α] {g : α → PL}
     (fun _ _ => posPart_nonneg _) ?_
   exact fun i => ⟨g i, hr i, hg i, .inr ⟨i, rfl, fun _ => sub_le_iff_le_add'.mp (le_max_left ..)⟩⟩
 
-/-- Upper bound with individual costs, relative to another mask family. -/
 lemma normPress_le_sum [Fintype α] {g : α → PL}
     (hr : ∀ i, (T.masks N y).Read (Signal.rename Sum.inl (x i)) (g i))
     (hg : ∀ i, (M i).profile 0 < g i 0) :
@@ -196,7 +169,6 @@ lemma normPress_le_base_of_read [Finite α]
   obtain ⟨g, hg, h0, hi⟩ := hr i
   exact ⟨g, hg, h0, .inl hi⟩
 
-/-- Domination comparison without error term. -/
 lemma normPress_le_of_read [Finite α]
     (hr : ∀ i, ∃ g, (T.masks N y).Read (Signal.rename Sum.inl (x i)) g ∧
       (M i).profile 0 < g 0 ∧ (M i).profile ≤ g) :

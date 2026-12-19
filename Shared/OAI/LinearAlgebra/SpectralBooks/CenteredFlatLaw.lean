@@ -5,13 +5,6 @@ import OAI.LinearAlgebra.SpectralBooks.PatchContinuity
 import OAI.LinearAlgebra.SpectralBooks.PatchHull
 import OAI.LinearAlgebra.SpectralBooks.TangentProperties
 
-/-! # Diagonal prices in a convex Euclidean patch
-
-Rescale the finite price inequalities directly at an interior point. Their
-limits have the homogeneous flat law, and the normal-cone estimates integrate
-these local price identities along dilations of the configuration.
--/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -26,7 +19,6 @@ section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {C : Set E} {δ : Finset E → ℝ}
 
-/-- At every interior point the tangent price exists and is normalized mean width. -/
 theorem DiagonalPriceLawsOn.hasTangentMeanWidth (H : DiagonalPriceLawsOn C δ) {y : E}
     (hy : y ∈ interior C) : HasTangentMeanWidth δ y := by
   obtain ⟨D, hD⟩ := exists_tangentPriceAt H.jointlyConvex hy (H.singleton (interior_subset hy))
@@ -58,8 +50,6 @@ theorem DiagonalPriceLawsOn.hasTangentMeanWidth (H : DiagonalPriceLawsOn C δ) {
   rw [← hflat]
   exact hD S hS
 
-/-- The flat diagonal law with the origin chosen in the relative interior and
-adjoined to the finite set of sites. -/
 theorem centeredFlatDiagonalLaw (H : DiagonalPriceLawsOn C δ) (hC : Convex ℝ C)
     (h0int : (0 : E) ∈ interior C) (S : Finset E) (hS0 : 0 ∈ S) (hSC : (S : Set E) ⊆ C) :
     δ S = meanWidth S ⟨0,hS0⟩ := by

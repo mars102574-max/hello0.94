@@ -1,9 +1,6 @@
 import Psi094.Midpoint.Abel
 import Opt.Stage3BandlimitedWeighted
 
-/-! A width cap replaces per-row rounding. Below height 1146 we use the
-original high-precision boxes. The other boxes need only a width bound,
-even when they straddle an internal counting boundary. -/
 namespace Psi094.Midpoint
 open Complex Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedWeighted
 open Psi094.Tail OAI.NumberTheory.ExtendedRiemannHypothesis

@@ -2,17 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Quotient
 
-/-!
-# Induction of Artin representations; Frobenius reciprocity
-
-We use the usual coinduction model. Besides the usual right adjunction,
-in our open finite-index situation with injective group map
-we also give the left adjunction, using the natural extension-by-zero
-inside the function model. In particular our inductions include
-from open subgroups.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -32,7 +21,6 @@ variable {k G H : Type} [Field k]
 theorem finite_quotient_range (ho : IsOpenMap f) : Finite (H ⧸ f.range) :=
   f.range.quotient_finite_of_isOpen ho.isOpen_range
 
-/-- Evaluation on the induced representation. -/
 def eval (h : H) : (A.coind f ho).V →ₗ[k] A.V where
   toFun x := x.val h
   map_add' _ _ := rfl
@@ -43,7 +31,6 @@ def eval (h : H) : (A.coind f ho).V →ₗ[k] A.V where
 
 theorem eval_mul (g : G) (t : H) (x : (A.coind f ho).V) :
     A.eval f ho (f g * t) x = A.ρ g (A.eval f ho t x) := x.prop g t
-
 
 theorem eval_ext {x y : (A.coind f ho).V}
     (e : ∀ h, A.eval f ho h x = A.eval f ho h y) : x = y :=
@@ -74,8 +61,6 @@ def liftToCoind (p : (B.comp f hc).Hom A) :
     change p (B.ρ h (B.ρ t x)) = p (B.ρ (h*t) x)
     rw [B.rho_mul_apply])
 
-
-/-- Right adjunction, evaluation at the identity. -/
 def homToCoind : B.Hom (A.coind f ho) ≃ₗ[k] (B.comp f hc).Hom A where
   toFun p := (A.coindCounit f ho hc).comp (B.homComp _ f hc p)
   invFun := A.liftToCoind B f ho hc
@@ -99,10 +84,8 @@ theorem pair_coind_right : B.pair (A.coind f ho) = (B.comp f hc).pair A :=
 
 end Right
 
-
 section Generator
 
-/-- Generator in the identity coset. -/
 def generator (hi : Function.Injective f) : A.V →ₗ[k] (A.coind f ho).V where
   toFun v := ⟨fun h => Function.extend f A.ρ 0 h v, by
     intro g h
@@ -129,7 +112,6 @@ theorem eval_generator (h : H) (v : A.V) :
     A.eval f ho 1 (A.generator f ho hi v) = v := by
   simpa using eval_generator_apply A f ho hi 1 v
 
-
 theorem eval_generator_of_notMem {h : H} (hn : h ∉ f.range) (v : A.V) :
     A.eval f ho h (A.generator f ho hi v) = 0 := by
   rw [eval_generator, Function.extend_apply' _ _ _ hn]
@@ -153,11 +135,9 @@ def coindUnit (hi : Function.Injective f) :
 theorem coindUnit_apply (v : A.V) :
     A.coindUnit f ho hc hi v = A.generator f ho hi v := rfl
 
-/-- Generator in coset `h`, represented by `h`. -/
 def packet (hi : Function.Injective f) (h : H) :
     A.V →ₗ[k] (A.coind f ho).V :=
   (A.coind f ho).ρ h ∘ₗ A.generator f ho hi
-
 
 theorem rho_packet (h t : H) (v : A.V) :
     (A.coind f ho).ρ h (A.packet f ho hi t v) = A.packet f ho hi (h*t) v :=
@@ -179,7 +159,6 @@ theorem eval_inv_packet_ne (s t : H)
     (hn : (s : H ⧸ f.range) ≠ (t : H ⧸ f.range)) (v : A.V) :
     A.eval f ho s⁻¹ (A.packet f ho hi t v) = 0 := by
   rw [eval_packet, eval_generator_of_notMem _ _ _ _ (mt QuotientGroup.eq.mpr hn)]
-
 
 section Reps
 
@@ -222,7 +201,6 @@ theorem sum_packet [Fintype (H ⧸ f.range)] (x : (A.coind f ho).V) :
 
 include ho hi in
 theorem atReps_surjective : Function.Surjective (A.atReps f) := by
-  -- ho needed to have cosets finite
   have := finite_quotient_range f ho
   let := Fintype.ofFinite (H ⧸ f.range)
   intro v
@@ -232,7 +210,6 @@ def coindEquiv (hi : Function.Injective f) :
     (A.coind f ho).V ≃ₗ[k] ((H ⧸ f.range) → A.V) :=
   LinearEquiv.ofBijective (A.atReps f)
     ⟨A.atReps_injective f, A.atReps_surjective f ho hi⟩
-
 
 @[simp] theorem coindEquiv_apply (x : (A.coind f ho).V) (t : H ⧸ f.range) :
     A.coindEquiv f ho hi x t = A.eval f ho t.out⁻¹ x := rfl
@@ -255,13 +232,11 @@ theorem ext_packet {p q : (A.coind f ho).V →ₗ[k] V}
   rw [← sum_packet A f ho hi x, map_sum, map_sum]
   exact Finset.sum_congr rfl fun _ _ => e ..
 
-/-- Push out of the induction, on the underlying vector spaces. -/
 def fromCoind (d : H → A.V →ₗ[k] V) :
     (A.coind f ho).V →ₗ[k] V :=
   have := finite_quotient_range f ho
   letI := Fintype.ofFinite (H ⧸ f.range)
   ∑ t : H ⧸ f.range, d t.out ∘ₗ A.eval f ho t.out⁻¹
-
 
 theorem fromCoind_packet (d : H → A.V →ₗ[k] V)
     (hd : ∀ t g v, d (t * f g) v = d t (A.ρ g v))
@@ -282,7 +257,6 @@ theorem fromCoind_packet (d : H → A.V →ₗ[k] V)
     rw [LinearMap.comp_apply, eval_inv_packet_ne _ _ _ _ _ _ ne, map_zero]
 
 end Generator
-
 
 section Left
 
@@ -320,7 +294,6 @@ theorem preGenerator_surjective :
   rw [packet, LinearMap.comp_apply, map_one, map_one] at e
   exact e
 
-/-- Left adjunction, precomposition with the natural generator. -/
 def homFromCoind (hi : Function.Injective f) :
     (A.coind f ho).Hom B ≃ₗ[k] A.Hom (B.comp f hc) :=
   LinearEquiv.ofBijective (A.preGenerator B f ho hc hi)
@@ -329,7 +302,6 @@ def homFromCoind (hi : Function.Injective f) :
 
 @[simp] theorem homFromCoind_apply (p : (A.coind f ho).Hom B) (v : A.V) :
     A.homFromCoind B f ho hc hi p v = p (A.generator f ho hi v) := rfl
-
 
 @[simp] theorem homFromCoind_symm_generator (p : A.Hom (B.comp f hc)) (v : A.V) :
     (A.homFromCoind B f ho hc hi).symm p (A.generator f ho hi v) = p v :=

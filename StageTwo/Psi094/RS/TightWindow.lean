@@ -1,8 +1,6 @@
 import Psi094.RS.Tight
 import Psi094.Direct.Bracket
 
-/-! The enclosure of the main sum is unchanged. The final comparison is
-performed with the smaller certified analytic remainder. -/
 namespace Psi094.RS.TightDot
 open Psi094.RS.Dot
 open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge
@@ -26,7 +24,6 @@ theorem sign (ht : 16 ≤ t/(2*π)) (hf : ⌊Real.sqrt (t/(2*π))⌋₊ = ν)
 
 #print axioms sign
 end Psi094.RS.TightDot
-
 
 namespace Psi094.RS.TightWindow
 open Real Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge

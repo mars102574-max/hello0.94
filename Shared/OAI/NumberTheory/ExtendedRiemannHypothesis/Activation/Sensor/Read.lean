@@ -3,8 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensor.Defs
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.MaskPrice.Read
 
-/-! # The read of a sensor -/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors

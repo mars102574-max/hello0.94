@@ -1,7 +1,6 @@
 import Buthe.StageOne.LowBound
 open Buthe.StageOne Buthe.StageTwo
 
--- Closed real cuts include the endpoints exactly and exclude strict gaps.
 example : (sqrt (ExpSeries.embed (natural 16))).boundedBy 4 := by
   refine ⟨by decide +kernel,fun _ => ?_⟩
   change rat (natural 16) ≤ (4:Rat)*4
@@ -36,7 +35,6 @@ example : floor (ExpSeries.embed (natural 10000000)) = 10000000 := by
     change (10000000:Rat) ≤ rat (natural 10000000)
     rw [rat_natural]; exact Rat.le_refl
 
--- A concrete in-range argument instantiates the full statement.
 example : let x := ExpSeries.embed (natural 12)
     absDiff (psi x) x ≤ mulPositive (47/50) (by decide +kernel) (sqrt x) := by
   intro x

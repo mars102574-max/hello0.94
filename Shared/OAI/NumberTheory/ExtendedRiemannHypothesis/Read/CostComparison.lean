@@ -3,16 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.FiniteRead
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.Representation
 
-/-!
-# Comparing read costs
-
-A read of a known value is free even after the other reads. By swapping,
-performing such a read doesn't change later read costs.
-
-Also a read's cost is unchanged if the value is translated by a known
-value (in the same alphabet).
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice
@@ -25,7 +15,6 @@ variable [AddCommGroup G] [Finite G] [AddCommGroup H] [Finite H]
 section
 variable [FiniteRead] {ι : Type} [Finite ι] [Nonempty ι]
 
-/-- Compared to doing the second read alone, total cost can't decrease. -/
 lemma readCost_le_add_after (p : ColdPrice K) (V : View Plane E)
     (x : E → G) (s : ι → Finset Plane) (y : E → H) (g : Profile) :
     p.readCost V y g ≤
@@ -34,7 +23,6 @@ lemma readCost_le_add_after (p : ColdPrice K) (V : View Plane E)
   rw [p.readCost_swap]
   exact le_add_of_nonneg_right (p.readCost_nonneg ..)
 
-/-- Performing a valid read does not affect any subsequent read cost. -/
 lemma Valid.readCost_after {p : ColdPrice K} {V : View Plane E}
     {x : E → G} {s : ι → Finset Plane} (hx : p.Valid V x (Profile.mask s))
     (y : E → H) (g : Profile) :
@@ -59,7 +47,6 @@ private lemma readCost_le_of_sub_valid (h : p.Valid V (x - y) f) :
   rw [sub_add_cancel] at hx
   exact hx.eq_zero.le
 
-/-- A known translation preserves read cost. -/
 theorem readCost_eq_of_sub_valid (h : p.Valid V (x - y) f) :
     p.readCost V x f = p.readCost V y f :=
   le_antisymm (p.readCost_le_of_sub_valid h)

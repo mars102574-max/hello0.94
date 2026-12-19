@@ -72,8 +72,6 @@ theorem count_prefix_add_witnesses_le_N {h T : ℝ} (ht : h < T) (ts : List ℝ)
     simp only [List.length_append, List.length_singleton, Nat.cast_add, Nat.cast_one]
     linarith [riemannZeta.N_add_one_le_of_zero htpos hz htt]
 
-/-- Disjoint rational witness intervals above the closed cutoff may be
-    subtracted from a rigorously known open prefix count. -/
 theorem count_prefix_add_intervals_le_N {h T : ℝ} (ht : h < T)
     (ranges : List (ℚ × ℚ)) (ordered : ranges.Pairwise (fun a b => a.2 ≤ b.1))
     (witnesses : ∀ b ∈ ranges, 0 ≤ (b.1 : ℝ) ∧ h ≤ (b.1 : ℝ) ∧ (b.2 : ℝ) ≤ T ∧

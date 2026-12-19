@@ -4,18 +4,7 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Path
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Law
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Reindex
 
-/-!
-# Pressure cost of paths
-
-Path steps (auxiliary masks), even in the presence of some parallel masks,
-increase pressure by at least their dummy, at most their dummy plus their fee.
-The dummy is shared across prices. This lets us compare pressures in the extended
-system instead of the original, up to the path cost.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Bose.Path
-
-/-! ### Gap arithmetic -/
 
 private def Gap (d ε : ℝ) (a b : EReal) : Prop :=
   a + ↑d ≤ b ∧ b ≤ a + ↑d + ↑ε
@@ -44,12 +33,9 @@ private lemma Gap.compare {d ε : ℝ} {a b a' b' C : EReal}
     h.1.trans (hb.trans ((add_le_add_left h'.2 _).trans_eq (by ac_rfl)))
   simpa only [EReal.add_sub_cancel_right] using EReal.sub_le_of_le_add this
 
-/-! ### Uniform cost -/
-
 variable {R L X Y : Type} [CommRing R] [Finite L]
 variable {K : Type} [Field K]
 
-/-- Step cost sandwich. -/
 private lemma mask_bound [Mask.Law] [Finite X] (T : Bose R L X) (P : Pricing R K)
     {t : ℝ} (ht : 0 < t) (M : Mask) {z : Signal R L X} {g : PL} {ε : ℝ}
     (hr : T.Read z g) (h : M.profile 0 < g 0)
@@ -94,8 +80,6 @@ private lemma uniform [Mask.Law] [hx : Finite X] [hy : Finite Y]
 variable [Mask.Law] [Finite X] [Finite Y] {α : Type} [Finite α]
   {T : Bose R L X} {U : Bose R L Y} {e : X → Y} {ε t : ℝ}
 
-/-- To bound the cost of a mask family, it suffices to bound the cost after a path of
-auxiliary steps and add the path cost. -/
 public lemma normPress_le (path : T.Path U e ε) (ht : 0 < t)
     {P : Pricing R K} {M : α → Mask} {x : α → Signal R L X} {C : EReal}
     (h : U.normPress P t M (fun i => Signal.rename e (x i)) ≤ U.press P t + C) :
@@ -103,7 +87,6 @@ public lemma normPress_le (path : T.Path U e ε) (ht : 0 < t)
   obtain ⟨d, hd⟩ := uniform ht path
   exact ((hd P).2 M x).compare (hd P).1 h
 
-/-- Likewise comparing two prices and two mask families. -/
 public lemma compare (path : T.Path U e ε) (ht : 0 < t)
     {P Q : Pricing R K} {M N : α → Mask} {x : α → Signal R L X} {C : EReal}
     (h : U.normPress P t M (fun i => Signal.rename e (x i)) ≤

@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Geometry.MinimaBasic
 public import Mathlib.Algebra.Module.ZLattice.Covolume
 
-/-!
-# Geometry of numbers interface
-
-Classical lattice estimates used for the fixed-dimensional counting
-applications of Paper 6. We state the interface for real coordinate spaces
-(sup norm). The dimension-dependent constants are deliberately crude.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -20,7 +12,6 @@ open Module (Basis finrank)
 open scoped Classical
 open MeasureTheory
 
-/-- Convenience: successive minima, starting at index 0. -/
 abbrev latticeMin {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (L : Submodule ℤ E) : ℕ → ℝ :=
   minimum ℝ (L : Set E) (‖·‖)
@@ -49,7 +40,6 @@ lemma latticeMin_pos {i : ℕ} (hi : i < finrank ℝ E) : 0 < latticeMin L i := 
 
 end
 
-/-- Dimension-only factor. -/
 def gonError (n : ℕ) : ℝ := ((n : ℝ) + 2) ^ ((n + 2)^3)
 
 theorem gonError_ge (n) : 1 ≤ gonError n := one_le_pow₀ (by linarith)
@@ -58,7 +48,6 @@ open Fintype
 
 universe u
 
-/-- Requested fixed-dimensional estimates in coordinate sup norm. -/
 class GonLaws : Prop where
   count {ι : Type u} [Fintype ι]
     (L : Submodule ℤ (ι → ℝ)) [DiscreteTopology L] [IsZLattice ℝ L]

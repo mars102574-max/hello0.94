@@ -2,40 +2,6 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Opt.OneShotZeroBracket
 
-/-!
-# One-Shot Gaussian-Windowed Whittaker–Shannon Sinc Narrowing (`Opt/OSFFTSincNarrow.lean`)
-
-Proves the **exact, unconditional Gaussian-windowed Whittaker–Shannon sampling theorem** for any
-bandlimited Dirichlet polynomial (in particular the centered Riemann–Siegel main sum
-$\widetilde{S}(t) = \sum_{n=1}^{\nu} n^{-1/2} e^{i (\frac{\log\nu}{2} - \log n) t}$), enabling
-**1-shot narrowing** of coarse Stage-2 OS-FFT zero brackets (`h ≈ 0.05`) down to **`r = 2⁻¹⁹`**
-(`width = 2⁻¹⁸ ≈ 3.8 × 10⁻⁶`) using ONLY **`2 R_s = 24` OS-FFT grid values per endpoint**
-(`~1,100×` fewer operations than direct `ν = 70,805`-term RS evaluation at `T = 3.15 × 10^{10}`!):
-
-1. **Pure-`Nat` 1-Shot Sinc Kernel (`evalSincSum48`, `checkSincNarrowList`)**:
-   Evaluates the `24`-point `Q48` weighted sinc sum and checks opposite-sign brackets `[a/2^19, b/2^19]`
-   with ZERO `ν`-term summation inside the narrowing pass.
-2. **Exact Gaussian-Windowed Whittaker–Shannon Theorem (`gaussSinc_infinite_error_le`,
-   `gaussSinc_truncated_freq_error_le`, `gaussSinc_dirichlet_poly_error_le`)**:
-   Proved directly from Mathlib's `Complex.tsum_exp_neg_quadratic` (Jacobi theta / Poisson summation)
-   and `Real.sinc`:
-   - Infinite aliasing + passband error for `|ξ| ≤ α < 1/2`, `g = 1/2 - α > 0`:
-     `≤ (1 / (π * σ * g)) * exp (-2 * π^2 * σ^2 * g^2)`.
-   - Finite `2 R_s`-point truncation tail (`R_s ≥ 2`):
-     `≤ (2 / (π * (R_s - 1))) * exp (-(R_s - 1)^2 / (2 * σ^2)) / (1 - exp (-(R_s - 1) / σ^2))`.
-   - Total error on the centered Riemann–Siegel main polynomial `∑_{n=1}^ν n^{-1/2} e^{i(ω₀ - log n) t}`
-     with grid error `ε_grid`:
-     `≤ ε_grid * ∑ |φ_σ(u - k)| + 2 √ν * (sincAliasErr σ g + sincTruncErr R_s σ)`.
-3. **Machine-Checked `T = 3.15 × 10¹⁰` Budget (`sinc_budget_3e10_lt_1e_3`)**:
-   Certifies that at `ν = 70,805`, `R_s = 12` (`24` points), `σ = 5/2`, `g = 45/100`:
-   `2 * √70805 * (sincAliasErr (5/2) (45/100) + sincTruncErr 12 (5/2)) < 1 / 1000`!
-4. **End-to-End Lifting into `ValidWideZeroList` (`validWideZeroList_of_sincNarrow`)**:
-   Connects 1-shot sinc-narrowed brackets directly into `OneShotZeroBracket.validWideZeroList_of_oneShot`
-   → `Stage3BandlimitedWeighted.psiBoundOn_of_validWideZeroList_bandlimited_weighted_OAI_RH`.
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.Opt.OSFFTSincNarrow
 
 open Complex Real MeasureTheory Filter Set Topology Finset Buthe
@@ -44,11 +10,6 @@ open Buthe.Opt.OneShotZeroBracket
 open Buthe.Opt.Stage3BandlimitedWeighted
 open scoped Real
 
-/-! ### 1. Pure-`Nat` `Q48` 1-Shot Gaussian-Windowed Sinc Evaluator -/
-
-/-- Pure-`Nat` weighted `2 R_s`-point sinc dot product on `B48`-biased `Q48` grid values `sGrid`
-    with `B48`-biased `Q48` kernel weights `wGrid`. Runs in `O(R_s)` (`24` muls), completely
-    independent of `ν = 70,805`! -/
 def evalSincSum48Aux : List CN48 → List Nat → CN48 → CN48
   | [], _, acc => acc
   | _, [], acc => acc
@@ -60,9 +21,6 @@ def evalSincSum48Aux : List CN48 → List Nat → CN48 → CN48
 def evalSincSum48 (sGrid : List CN48) (wGrid : List Nat) : CN48 :=
   evalSincSum48Aux sGrid wGrid ⟨B48, B48⟩
 
-/-- Verify that a single 1-shot narrowed endpoint `t*` has certified sign `wantNeg` using its
-    `2 R_s`-point sinc-interpolated centered main sum `sHat`, exact `O(1)` rotation `rot`,
-    `O(1)` RS correction `corrTerm` (`B48`-biased), and rigorous total error bound `errBound48`. -/
 @[inline] def checkSincEndpoint48 (sGrid : List CN48) (wGrid : List Nat)
     (rot : CN48) (corrTerm errBound48 : Nat) (wantNeg : Bool) : Bool :=
   let sHat := evalSincSum48 sGrid wGrid
@@ -73,33 +31,20 @@ def evalSincSum48 (sGrid : List CN48) (wGrid : List Nat) : CN48 :=
   let zAbs := if zNeg then Nat.sub B48 zVal else Nat.sub zVal B48
   Nat.blt errBound48 zAbs && (zNeg == wantNeg)
 
-/-- Pure algebraic sign-check predicate on a narrowed bracket `(a, b)` via two `2 R_s`-point
-    sinc evaluations of opposite sign.
-    **Interface contract**: this function ONLY checks the Q48 dot-product sign separation against
-    the supplied `errBound48`; it does NOT validate that `sGrid`, `wLo`/`wHi`, `rotLo`/`rotHi`,
-    `corrLo`/`corrHi` come from genuine OS-FFT grid values or that `errBound48` covers all error
-    sources (analytic aliasing/truncation + grid error `ε_grid ∑|φ|` + weight/FP rounding +
-    phase rotation error + RS remainder). Upstream callers MUST certify those inputs! -/
 @[inline] def checkSincBracket48 (sGrid : List CN48) (wLo wHi : List Nat)
     (rotLo rotHi : CN48) (corrLo corrHi errBound48 : Nat) (initNeg : Bool) : Bool :=
   checkSincEndpoint48 sGrid wLo rotLo corrLo errBound48 initNeg &&
   checkSincEndpoint48 sGrid wHi rotHi corrHi errBound48 (!initNeg)
 
-/-! ### 2. Analytic Gaussian-Windowed Sinc Kernel & Fourier Identity -/
-
 noncomputable section
 
-/-- Normalized cardinal sine `sinc(π x) = sin(π x) / (π x)` (with `sincPi 0 = 1`). -/
 def sincPi (x : ℝ) : ℝ := Real.sinc (Real.pi * x)
 
-/-- Gaussian-windowed Whittaker–Shannon kernel `φ_σ(x) = sinc(π x) · exp(-x² / (2 σ²))`. -/
 def gaussSinc (σ x : ℝ) : ℝ := sincPi x * Real.exp (-(x ^ 2) / (2 * σ ^ 2))
 
-/-- Analytic aliasing + passband error constant for Nyquist gap `g = 1/2 - α > 0`. -/
 def sincAliasErr (σ g : ℝ) : ℝ :=
   (1 / (Real.pi * σ * g)) * Real.exp (-(2 * Real.pi ^ 2 * σ ^ 2 * g ^ 2))
 
-/-- Analytic truncation error constant for `2 R_s`-point stencil (`R_s ≥ 2`). -/
 def sincTruncErr (Rs : ℕ) (σ : ℝ) : ℝ :=
   (2 / (Real.pi * ((Rs : ℝ) - 1))) *
     (Real.exp (-(((Rs : ℝ) - 1) ^ 2) / (2 * σ ^ 2)) /
@@ -119,7 +64,6 @@ lemma abs_sincPi_le_inv {x : ℝ} (hx : x ≠ 0) : |sincPi x| ≤ 1 / (Real.pi *
   rw [ite_eq_right_iff.mpr (fun h => absurd h hne), abs_div, abs_mul, abs_of_pos hpi]
   exact div_le_div_of_nonneg_right (Real.abs_sin_le_one _) (mul_nonneg hpi.le (abs_nonneg x))
 
-/-- Exact Fourier integral representation of `sinc(π x)` on `[-1/2, 1/2]`. -/
 lemma sincPi_eq_integral (x : ℝ) :
     (sincPi x : ℂ) =
       ∫ s in (-1 / 2 : ℝ)..(1 / 2 : ℝ),
@@ -166,8 +110,6 @@ lemma sincPi_eq_integral (x : ℝ) :
     push_cast
     ring
 
-/-- Shifted Gaussian Poisson summation identity derived directly from Mathlib's
-    `Complex.tsum_exp_neg_quadratic` (Jacobi theta transformation). -/
 lemma gauss_poisson_shifted {σ : ℝ} (hσ : 0 < σ) (u ξ s : ℝ) :
     (∑' k : ℤ,
       Complex.exp (2 * (Real.pi : ℂ) * I * ((ξ - s : ℝ) : ℂ) * (k : ℂ)) *
@@ -240,7 +182,6 @@ lemma gauss_poisson_shifted {σ : ℝ} (hσ : 0 < σ) (u ξ s : ℝ) :
   simp_rw [hR, tsum_mul_left]
   ring
 
-/-- Elementary Gaussian tail bound: `∫_{Ioi g} exp(-a y²) ≤ exp(-a g²) / (2 a g)` for `a, g > 0`. -/
 lemma gauss_tail_integral_le {a g : ℝ} (ha : 0 < a) (hg : 0 < g) :
     ∫ y in Set.Ioi g, Real.exp (-a * y ^ 2) ≤ Real.exp (-a * g ^ 2) / (2 * a * g) := by
   have hF_deriv : ∀ y ∈ Set.Ioi g,
@@ -281,7 +222,6 @@ lemma gauss_tail_integral_le {a g : ℝ} (ha : 0 < a) (hg : 0 < g) :
       (fun y hy => by have : 0 < y := lt_trans hg hy; positivity) hF_tendsto
   linarith
 
-/-- Summability of the shifted Gaussian `k ↦ exp(-(u - k)² / (2 σ²))` over `ℤ`. -/
 lemma summable_exp_neg_shift_sq {σ : ℝ} (hσ : 0 < σ) (u : ℝ) :
     Summable (fun k : ℤ => Real.exp (-((u - (k : ℝ)) ^ 2 / (2 * σ ^ 2)))) := by
   have hbase : Summable (fun k : ℤ => Real.exp (-(1 / (4 * σ ^ 2)) * (k : ℝ) ^ 2)) := by
@@ -319,9 +259,6 @@ lemma summable_exp_neg_shift_sq {σ : ℝ} (hσ : 0 < σ) (u : ℝ) :
       -(((k : ℝ) ^ 2 / 2 - u ^ 2) / (2 * σ ^ 2)) := by field_simp [hσ.ne']; ring
   linarith
 
-/-- **Exact Infinite Gaussian-Windowed Whittaker–Shannon Error Bound**:
-    For ANY `σ > 0`, `|ξ| ≤ α < 1/2` (`g = 1/2 - α > 0`), and ANY `u : ℝ`:
-    `‖∑' k : ℤ, e^{2π i ξ k} φ_σ(u - k) - e^{2π i ξ u}‖ ≤ sincAliasErr σ g`! -/
 theorem gaussSinc_infinite_error_le {σ ξ g : ℝ} (hσ : 0 < σ) (hg : 0 < g)
     (hξ : |ξ| + g ≤ 1 / 2) (u : ℝ) :
     ‖(∑' k : ℤ,
@@ -333,7 +270,6 @@ theorem gaussSinc_infinite_error_le {σ ξ g : ℝ} (hσ : 0 < σ) (hg : 0 < g)
   set a : ℝ := 2 * Real.pi ^ 2 * σ ^ 2
   have ha : 0 < a := by positivity
   set μI : Measure ℝ := volume.restrict (Set.Ioc (-1 / 2 : ℝ) (1 / 2 : ℝ))
-  -- Step 1: Expand `sincPi (u - k)` as `∫ s in (-1/2)..(1/2)` and interchange `∑' k` with `∫ s`
   have hStep1 :
       (∑' k : ℤ,
         Complex.exp (2 * (Real.pi : ℂ) * I * (ξ : ℂ) * (k : ℂ)) *
@@ -389,7 +325,6 @@ theorem gaussSinc_infinite_error_le {σ ξ g : ℝ} (hσ : 0 < σ) (hg : 0 < g)
       rw [hle, ← ENNReal.ofReal_tsum_of_nonneg (fun k => (Real.exp_pos _).le)
         (summable_exp_neg_shift_sq hσ u)]
       exact ENNReal.ofReal_ne_top
-  -- Step 2: Apply `gauss_poisson_shifted` inside the integral and interchange `∫ s` with `∑' m`
   set Im : ℤ → ℝ := fun m => ∫ s in Set.Ioc (-1 / 2 : ℝ) (1 / 2 : ℝ),
       Real.exp (-a * ((m : ℝ) - ξ + s) ^ 2)
   have hIm_nonneg : ∀ m : ℤ, 0 ≤ Im m := fun m =>
@@ -405,7 +340,6 @@ theorem gaussSinc_infinite_error_le {σ ξ g : ℝ} (hσ : 0 < σ) (hg : 0 < g)
     convert hcomp using 1
     · congr 1; ext s; congr 2; ring
     · congr 1; ring
-  -- `∑' m : ℤ, Im m = ∫ t : ℝ, exp(-a * (t - ξ)^2) = 1 / (√(2π) * σ)`
   have hdisj : Pairwise (Function.onFun Disjoint fun m : ℤ => Set.Ioc ((m : ℝ) - 1 / 2) ((m : ℝ) + 1 / 2)) := by
     intro m n hmn
     rw [Function.onFun, Set.disjoint_left]
@@ -522,7 +456,6 @@ theorem gaussSinc_infinite_error_le {σ ξ g : ℝ} (hσ : 0 < σ) (hg : 0 < g)
           (Eventually.of_forall fun _ => (Real.exp_pos _).le)]
       rw [hle, ← ENNReal.ofReal_tsum_of_nonneg hIm_nonneg hIm_summable]
       exact ENNReal.ofReal_ne_top
-  -- Step 3: Split `m = 0` vs `m ≠ 0` and bound `2 √(2π) σ * ∑_{m ≠ 0} Im m ≤ sincAliasErr σ g`
   rw [hStep2]
   have h1_eq : (1 : ℂ) = ((Real.sqrt (2 * Real.pi) * σ : ℝ) : ℂ) * (∑' m : ℤ, (Im m : ℂ)) := by
     rw [← Complex.ofReal_tsum, hIm_tsum]
@@ -553,7 +486,6 @@ theorem gaussSinc_infinite_error_le {σ ξ g : ℝ} (hσ : 0 < σ) (hg : 0 < g)
     show ‖Complex.exp (2 * (Real.pi : ℂ) * I * (ξ : ℂ) * (u : ℂ))‖ = 1 by
       rw [Complex.norm_exp]; simp [Complex.mul_re],
     one_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity : 0 ≤ Real.sqrt (2 * Real.pi) * σ)]
-  -- Bound the norm of the series by `2 * ∑_{m ≠ 0} Im m`
   have hnorm_sum :
       ‖∑' m : ℤ, (Complex.exp (-2 * (Real.pi : ℂ) * I * (m : ℂ) * (u : ℂ)) - 1) * (Im m : ℂ)‖ ≤
       2 * ((∑' m : ℤ, Im m) - Im 0) := by
@@ -594,7 +526,6 @@ theorem gaussSinc_infinite_error_le {σ ξ g : ℝ} (hσ : 0 < σ) (hg : 0 < g)
             congr 1; ext m; exact hpoint m
           rw [tsum_mul_left] at hsub0
           linarith
-  -- Bound `(∑' m, Im m) - Im 0 = ∫_{|t| > 1/2} exp(-a*(t-ξ)^2) ≤ (1 / (a * g)) * exp(-a * g^2)`
   have htail_le : (∑' m : ℤ, Im m) - Im 0 ≤ Real.exp (-a * g ^ 2) / (a * g) := by
     have htot : ∑' m : ℤ, Im m = ∫ t : ℝ, Real.exp (-a * (t - ξ) ^ 2) := by
       rw [hIm_tsum, MeasureTheory.integral_sub_right_eq_self (fun t : ℝ => Real.exp (-a * t ^ 2)) ξ,
@@ -669,7 +600,6 @@ theorem gaussSinc_infinite_error_le {σ ξ g : ℝ} (hσ : 0 < σ) (hg : 0 < g)
     have h2eq : Real.exp (-a * g ^ 2) / (2 * a * g) + Real.exp (-a * g ^ 2) / (2 * a * g) =
         Real.exp (-a * g ^ 2) / (a * g) := by ring
     linarith
-  -- Step 4: Combine `(√(2π) σ) * (2 * exp(-a g²) / (a g)) ≤ sincAliasErr σ g`
   calc Real.sqrt (2 * Real.pi) * σ *
         ‖∑' m : ℤ, (Complex.exp (-2 * (Real.pi : ℂ) * I * (m : ℂ) * (u : ℂ)) - 1) * (Im m : ℂ)‖
       ≤ Real.sqrt (2 * Real.pi) * σ * (2 * ((∑' m : ℤ, Im m) - Im 0)) :=
@@ -689,9 +619,6 @@ theorem gaussSinc_infinite_error_le {σ ξ g : ℝ} (hσ : 0 < σ) (hg : 0 < g)
         have hfrac : Real.sqrt (2 * Real.pi) / Real.pi ≤ 1 := (div_le_one hpi).mpr hsqrt_le
         nlinarith [show 0 ≤ (1 / (Real.pi * σ * g)) * Real.exp (-(2 * Real.pi ^ 2 * σ ^ 2 * g ^ 2)) by positivity]
 
-/-! ### 3. Truncation Tail Bound & Finite `2 R_s`-Point Dirichlet Polynomial Theorem -/
-
-/-- Exact truncation bound for dropping all `k ∉ [⌊u⌋ - R_s + 1, ⌊u⌋ + R_s]` (`R_s ≥ 2`). -/
 lemma gaussSinc_truncation_tail_le {σ : ℝ} (hσ : 0 < σ) {Rs : ℕ} (hRs : 2 ≤ Rs) (u : ℝ) :
     let k0 : ℤ := ⌊u⌋
     let S : Finset ℤ := Finset.Icc (k0 - (Rs : ℤ) + 1) (k0 + (Rs : ℤ))
@@ -746,7 +673,6 @@ lemma gaussSinc_truncation_tail_le {σ : ℝ} (hσ : 0 < σ) {Rs : ℕ} (hRs : 2
         ≤ (1 / (Real.pi * R1)) * (Real.exp (-(R1 ^ 2) / (2 * σ ^ 2)) * r ^ j) :=
           mul_le_mul hs1 hs2 (Real.exp_pos _).le (by positivity)
       _ = _ := by ring
-  -- Reindex `k ∉ S` into upper tail `k = k0 + Rs + 1 + j` and lower tail `k = k0 - Rs - j`
   have hsum_all : Summable (fun k : ℤ => |gaussSinc σ (u - (k : ℝ))|) := by
     refine Summable.of_nonneg_of_le (fun _ => abs_nonneg _) (fun k => ?_)
       (summable_exp_neg_shift_sq hσ u)
@@ -761,12 +687,10 @@ lemma gaussSinc_truncation_tail_le {σ : ℝ} (hσ : 0 < σ) {Rs : ℕ} (hRs : 2
     have hf_sum : Summable f :=
       Summable.of_nonneg_of_le (fun k => by dsimp only [f]; split_ifs <;> positivity)
         (fun k => by dsimp only [f]; split_ifs <;> simp) hsum_all
-    -- Split `ℤ` into `{k > k0 + Rs}` and `{k ≤ k0 + Rs}` via `Int.equivNat` on shifted index
     have hpos_sum : Summable (fun j : ℕ => |gaussSinc σ (u - ((k0 + (Rs : ℤ) + 1 + (j : ℤ) : ℤ) : ℝ))|) :=
       hsum_all.comp_injective (fun a b h => by omega)
     have hneg_sum : Summable (fun j : ℕ => |gaussSinc σ (u - ((k0 - (Rs : ℤ) - (j : ℤ) : ℤ) : ℝ))|) :=
       hsum_all.comp_injective (fun a b h => by omega)
-    -- Express `f = fPos + fNeg` on `ℤ`
     set fPos : ℤ → ℝ := fun k => if k0 + (Rs : ℤ) < k then |gaussSinc σ (u - (k : ℝ))| else 0
     set fNeg : ℤ → ℝ := fun k => if k ≤ k0 - (Rs : ℤ) then |gaussSinc σ (u - (k : ℝ))| else 0
     have hf_eq : ∀ k : ℤ, f k = fPos k + fNeg k := by
@@ -837,11 +761,6 @@ lemma gaussSinc_truncation_tail_le {σ : ℝ} (hσ : 0 < σ) {Rs : ℕ} (hRs : 2
     unfold sincTruncErr; dsimp only [C, R1, r]; ring
   linarith
 
-/-- **Truncated `2 R_s`-Point Single-Frequency Error Theorem**:
-    For any frequency `ω` with `|ω| ≤ Ω`, step `h > 0`, Nyquist gap `g = 1/2 - Ω h / (2π) > 0`,
-    `σ > 0`, `R_s ≥ 2`, and `t = t₀ + u h` (`k₀ = ⌊u⌋`):
-    `‖∑_{k ∈ [k₀ - R_s + 1, k₀ + R_s]} e^{i ω (t₀ + k h)} φ_σ(u - k) - e^{i ω t}‖
-       ≤ sincAliasErr σ g + sincTruncErr R_s σ`. -/
 theorem gaussSinc_truncated_freq_error_le {σ Ω h g : ℝ} (hσ : 0 < σ) (hh : 0 < h) (hg : 0 < g)
     (hNyq : Ω * h / (2 * Real.pi) + g ≤ 1 / 2) {Rs : ℕ} (hRs : 2 ≤ Rs)
     {ω : ℝ} (hω : |ω| ≤ Ω) (t0 u : ℝ) :
@@ -924,8 +843,6 @@ theorem gaussSinc_truncated_freq_error_le {σ Ω h g : ℝ} (hσ : 0 < σ) (hh :
         rw [Complex.norm_exp]; simp [Complex.mul_re], one_mul, Complex.norm_real, Real.norm_eq_abs]
   exact htail_norm.trans (gaussSinc_truncation_tail_le hσ hRs u)
 
-/-- Centered Riemann–Siegel main Dirichlet polynomial:
-    `centeredMainPoly ν t = ∑_{n=1}^{ν} n^{-1/2} exp(i ((log ν)/2 - log n) t)`. -/
 def centeredMainPoly (ν : ℕ) (t : ℝ) : ℂ :=
   ∑ n ∈ Finset.Icc 1 ν,
     ((1 / Real.sqrt (n : ℝ) : ℝ) : ℂ) *
@@ -964,11 +881,6 @@ lemma sum_inv_sqrt_le_two_sqrt (ν : ℕ) :
       linarith
     linarith
 
-/-- **Master 1-Shot Sinc Interpolation Theorem for the Centered Riemann–Siegel Main Sum**:
-    Given noisy OS-FFT grid values `sHat k` satisfying `‖sHat k - centeredMainPoly ν (t₀ + k h)‖ ≤ ε_grid`
-    on the `2 R_s`-point stencil around `t* = t₀ + u h`, the `2 R_s`-point Gaussian-windowed sinc sum
-    approximates `centeredMainPoly ν t*` with rigorous total error:
-    `ε_grid * ∑ |φ_σ(u - k)| + 2 √ν * (sincAliasErr σ g + sincTruncErr R_s σ)`! -/
 theorem gaussSinc_dirichlet_poly_error_le {ν Rs : ℕ} (_hν : 1 ≤ ν) (hRs : 2 ≤ Rs)
     {σ h g εGrid : ℝ} (hσ : 0 < σ) (hh : 0 < h) (hg : 0 < g)
     (hNyq : (Real.log (ν : ℝ) / 2) * h / (2 * Real.pi) + g ≤ 1 / 2)
@@ -1002,7 +914,7 @@ theorem gaussSinc_dirichlet_poly_error_le {ν Rs : ℕ} (_hν : 1 ≤ ν) (hRs :
           rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
           exact mul_le_mul_of_nonneg_right (hGrid k hk) (abs_nonneg _)
       _ = εGrid * ∑ k ∈ S, |gaussSinc σ (u - (k : ℝ))| := by rw [← Finset.mul_sum]
-  · -- Swap `∑ k ∈ S` and `∑ n ∈ Icc 1 ν`, then apply `gaussSinc_truncated_freq_error_le` termwise!
+  ·
     have hswap :
         (∑ k ∈ S, centeredMainPoly ν (t0 + (k : ℝ) * h) * (gaussSinc σ (u - (k : ℝ)) : ℂ)) -
           centeredMainPoly ν (t0 + u * h) =
@@ -1049,12 +961,6 @@ theorem gaussSinc_dirichlet_poly_error_le {ν Rs : ℕ} (_hν : 1 ≤ ν) (hRs :
       _ ≤ (2 * Real.sqrt (ν : ℝ)) * (sincAliasErr σ g + sincTruncErr Rs σ) :=
           mul_le_mul_of_nonneg_right (sum_inv_sqrt_le_two_sqrt ν) hErr_nn
 
-/-! ### 4. Machine-Checked `T = 3.15 × 10¹⁰` Budget & `ValidWideZeroList` Lifting -/
-
-/-- **Certified `T = 3.15 × 10¹⁰` (`ν = 70,805`) 1-Shot Sinc Budget (`26` Grid Points Only!)**:
-    At `R_s = 13` (`2 R_s = 26` grid points), `σ = 5/2`, Nyquist gap `g = 45/100` (achieved by
-    `h = 3/64`, since `(log 70805 / 2) * (3/64) / (2π) ≈ 0.0417 < 0.05`):
-    `2 * √70805 * (sincAliasErr (5/2) (45/100) + sincTruncErr 13 (5/2)) < 1 / 1000`! -/
 theorem sinc_budget_3e10_lt_1e_3 :
     2 * Real.sqrt (70805 : ℝ) * (sincAliasErr (5 / 2) (45 / 100) + sincTruncErr 13 (5 / 2)) <
       1 / 1000 := by
@@ -1063,7 +969,6 @@ theorem sinc_budget_3e10_lt_1e_3 :
   have he_gt : (2718 / 1000 : ℝ) < Real.exp 1 := by linarith [Real.exp_one_gt_d9]
   have hsqrt : Real.sqrt (70805 : ℝ) < 267 := by
     rw [Real.sqrt_lt' (by norm_num)]; norm_num
-  -- 1. Aliasing term: `exp(-2 π² (5/2)² (45/100)²) < exp(-24) < 10⁻¹⁰`
   have halias : sincAliasErr (5 / 2) (45 / 100) < 1 / 10000000000 := by
     unfold sincAliasErr
     have hexp_arg : -(2 * Real.pi ^ 2 * (5 / 2 : ℝ) ^ 2 * (45 / 100 : ℝ) ^ 2) < -24 := by
@@ -1088,7 +993,6 @@ theorem sinc_budget_3e10_lt_1e_3 :
         < (1 / 3) * (1000 / 2718 : ℝ) ^ 24 :=
           mul_lt_mul'' hfac_lt hexp_le (by positivity) (Real.exp_pos _).le
       _ < 1 / 10000000000 := hnum
-  -- 2. Truncation term (`R_s = 13`, `R_s - 1 = 12`): `exp(-144 / (25/2)) = exp(-11.52) < exp(-11)`
   have htrunc : sincTruncErr 13 (5 / 2) < 1 / 600000 := by
     unfold sincTruncErr
     have h13 : ((13 : ℕ) : ℝ) - 1 = 12 := by norm_num
@@ -1184,38 +1088,24 @@ private lemma sinc_budget_3e10_helper (r m n : ℕ) (s C : ℝ)
   unfold sincAliasErr sincTruncErr
   gcongr
 
-/-- **Retuned `26`-Point Analytic Sinc Budget at `T = 3.15 × 10¹⁰` (`R_s = 13`, `σ = 2.12`)**:
-    Drops the analytic aliasing+truncation bound **`30×`** vs `σ = 2.5` (`3.285e-4 → < 1.11e-5`)
-    at the EXACT same `26`-point stencil cost, cleanly below typical `|Z(γ̃ ± 2⁻¹⁹)| ≈ 2.7–7.5e-5`!
-    (Analytic term only: total sign certification must also include grid, FP, phase & RS bounds.) -/
 theorem sinc_budget_3e10_26pt_lt :
     2 * Real.sqrt (70805 : ℝ) *
       (sincAliasErr (212 / 100) (45 / 100) + sincTruncErr 13 (212 / 100)) < 111 / 10000000 := by
   apply sinc_budget_3e10_helper 13 17 16
   all_goals norm_num
 
-/-- **Tier-2 Fallback `32`-Point Analytic Sinc Budget (`R_s = 16`, `σ = 2.36`, `< 10⁻⁷`)**:
-    For small-derivative endpoints where the 26-point margin does not separate from zero. -/
 theorem sinc_budget_3e10_32pt_lt :
     2 * Real.sqrt (70805 : ℝ) *
       (sincAliasErr (236 / 100) (45 / 100) + sincTruncErr 16 (236 / 100)) < 1 / 10000000 := by
   apply sinc_budget_3e10_helper 16 22 20
   all_goals norm_num
 
-/-- **Tier-3 Close-Zero Fallback `36`-Point Analytic Sinc Budget (`R_s = 18`, `σ = 2.50`, `< 10⁻⁸`)**:
-    For near-double / Lehmer-pair zeros requiring ultra-tight analytic interpolation error. -/
 theorem sinc_budget_3e10_36pt_lt :
     2 * Real.sqrt (70805 : ℝ) *
       (sincAliasErr (250 / 100) (45 / 100) + sincTruncErr 18 (250 / 100)) < 1 / 100000000 := by
   apply sinc_budget_3e10_helper 18 24 23
   all_goals norm_num
 
-/-- **End-to-End 1-Shot Sinc Narrowing → `ValidWideZeroList` Theorem**:
-    Given strictly separated 1-shot narrowed brackets `brackets` at denominator `den ≥ 1`
-    (e.g. `den = 2^19`, `width ≤ 2⁻¹⁸`), a critical-line zero-existence witness from opposite-sign
-    sinc evaluations (`gaussSinc_dirichlet_poly_error_le` + IVT on `hardyZ`), and a
-    Turing count upper bound, yields **`ValidWideZeroList lo hi`** ready to plug into
-    `Stage3BandlimitedWeighted.psiBoundOn_of_validWideZeroList_bandlimited_weighted_OAI_RH`! -/
 theorem validWideZeroList_of_sincNarrow {lo hi den : ℕ} {brackets : List (Nat × Nat)}
     (hden : 0 < den)
     (hGeom : checkOneShotGeomAux (lo * den) (hi * den) brackets = true)

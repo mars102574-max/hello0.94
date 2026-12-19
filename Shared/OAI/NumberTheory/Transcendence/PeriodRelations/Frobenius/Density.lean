@@ -3,16 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Place.Defs
 import OAI.NumberTheory.Transcendence.Arith.Place.QBot
 
-/-!
-# Natural density on places
-
-`HasDensity`, `full`: relative asymptotic density on a set with
-a height, and filter of density-one sets. Here we specialize to
-finite places of a number field (`PlaceDensity`, `fullPlaces`)
-and rational primes (`PrimeDensity`, `fullPrimes`), with height
-just the norm, resp. the rational prime.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.PeriodRelations.Frobenius
@@ -26,11 +16,9 @@ structure Scale (α : Type*) where
 
 variable {α : Type*} (w : Scale α)
 
-/-- Relative frequency. -/
 def Scale.ratio (S : Set α) (n : ℕ) : ℝ :=
   {x | w.height x ≤ n ∧ x ∈ S}.ncard / ({x | w.height x ≤ n}.ncard : ℝ)
 
-/-- Relative asymptotic density. -/
 def HasDensity (S : Set α) (d : ℝ) : Prop :=
   Tendsto (w.ratio S) atTop (𝓝 d)
 
@@ -138,7 +126,6 @@ end HasDensity
 
 namespace Scale
 
-/-- Filter of sets of asymptotic density one. -/
 def full : Filter α where
   sets := {S | HasDensity w S 1}
   univ_sets := w.hasDensity_univ
@@ -193,8 +180,6 @@ lemma density_preimage_bijective {β : Type*} {v : Scale β} (f : α → β)
     rfl
   rw [HasDensity, this, HasDensity]
 
-/-! ## Places -/
-
 variable (K : Type*) [Field K] [NumberField K]
 
 lemma infinite_places : Infinite (FinPlace K) :=
@@ -215,19 +200,15 @@ def primeScale : Scale Nat.Primes where
 
 variable {K}
 
-/-- Natural density on finite places, by norm. -/
 abbrev PlaceDensity (S : Set (FinPlace K)) (d : ℝ) : Prop :=
   HasDensity (placeScale K) S d
 
-/-- Natural density on primes. -/
 abbrev PrimeDensity (S : Set Nat.Primes) (d : ℝ) : Prop :=
   HasDensity primeScale S d
 
 variable (K) in
-/-- Filter of places of density one. -/
 abbrev fullPlaces : Filter (FinPlace K) := (placeScale K).full
 
-/-- Filter of primes of density one. -/
 abbrev fullPrimes : Filter Nat.Primes := primeScale.full
 
 lemma placeDensity_iff {S : Set (FinPlace K)} {d : ℝ} :

@@ -6,15 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Fan.Tree
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Width
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Birth.Can
 
-/-!
-# Composition of binary splits along the fan
-
-This is the recursive step of “A partition into angular sectors” in the
-paper. Each leaf can pick a bin and the current value is already held on
-all of that bin's required walls. Different leaves are even free to pick
-the same bin; we add their values.
--/
-
 noncomputable section
 
 open NumberField Real
@@ -29,7 +20,6 @@ private def growth (Q : ℝ) (d : ℕ) : ℝ := d * (1001 * log Q)
 
 variable {n : ℕ} {Q : ℝ}
 
-/-- Choose logarithmic search depth and bound total loss and width increment. -/
 private lemma depth (f : Fan n) (q : 10000 ≤ Q) (hn : n ≤ Q) :
     ∃ d, f.Search ∅ d ∧ loss Q d ≤ 1 / Q ∧
       growth Q d ≤ 10000 * log Q ^ 2 ∧ Q + growth Q d ≤ Q ^ 4 := by
@@ -72,8 +62,6 @@ private lemma depth (f : Fan n) (q : 10000 ≤ Q) (hn : n ≤ Q) :
       gcongr
     _ = 2 * Q ^ 3 := by ring
     _ ≤ Q ^ 4 := by rw [pow_succ' Q 3]; gcongr; linarith
-
-/-! ## The recursive step -/
 
 private def place (Q : ℝ) (U : Cell) (path : Finset Plane) : Cell :=
   U ⊔ path.sup (wall Q)
@@ -120,7 +108,6 @@ private lemma recursive (q : 10000 ≤ Q)
       · exact (wx _).mono (le_add_of_nonneg_right (gp _))
       · exact WidthLE.zero
   | @branch path d v hv _ _ plus minus =>
-    -- Binary gate.
     have cur : h ≤ Q ^ 4 := (le_add_of_nonneg_right (gp _)).trans cap
     refine Can.bind (split v hv S _ x h0 cur wx hx) (loss Q d + loss Q d) ?_ ?_
     · exact le_of_eq (by unfold loss; rw [pow_succ]; ring)
@@ -132,13 +119,11 @@ private lemma recursive (q : 10000 ≤ Q)
       linarith only [log_le_log (by norm_num : (0 : ℝ) < 2) (show 2 ≤ Q by linarith)]
     have nextcap : h + 1000 * log Q + growth Q d ≤ Q ^ 4 :=
       (le_add_of_nonneg_right (log_nonneg (by norm_num : (1 : ℝ) ≤ 2))).trans (step.trans cap)
-    -- Recurse on each child.
     obtain ⟨-, hh, hh', hw, hw'⟩ := hy T (.id T)
     have pair := (plus T (fun e => (y e).1) next0 nextcap hw (by
       rw [place_insert]; exact hh)).prod
       (minus T (fun e => (y e).2) next0 nextcap hw' (by
         rw [place_insert]; exact hh'))
-    -- Add packets at no cost other than log width.
     refine pair.map (fun _ z i => z.1 i + z.2 i) ?_
     rintro N g z ⟨⟨sp, hp, wp⟩, ⟨sm, hm, wm⟩⟩
     refine ⟨?_, fun i => (hp i).map₂ (hm i) (· + ·), ?_⟩
@@ -147,8 +132,6 @@ private lemma recursive (q : 10000 ≤ Q)
       exact (hy N g).1 e
     · exact fun e i => ((wp e i).add_same (wm e i)).mono step
 
-/-- Composition and final estimates reduce to availability of the binary
-splits. -/
 public theorem splitting_of_binary [NumberField K] (q : 10000 ≤ Q)
     (split : ∀ v : Plane, v ≠ 0 → Binary K Q (wall Q v) (wall Q (-v))) :
     Splitting K Q where

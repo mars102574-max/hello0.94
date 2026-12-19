@@ -1,7 +1,5 @@
 import Psi094.Final.Cover
 
-/- Dyadic logarithmic endpoints with a margin of at least 512 grid steps.
-All twelve real intervals are checked against the rounded exponential bounds. -/
 namespace Psi094.Final.Nodes
 set_option autoImplicit false
 set_option maxHeartbeats 2400000

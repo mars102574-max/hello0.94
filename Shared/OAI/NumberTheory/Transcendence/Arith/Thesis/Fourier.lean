@@ -4,13 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Thesis.LocalHaar
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.Psi
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 
-/-! # Local Fourier inversion
-
-At finite places, induct on test functions starting with the unit-ball indicator
-and using dilation, translation and linearity. At infinity reduce to the real
-inner-product-space Fourier transform.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -22,8 +15,6 @@ namespace OAI.NumberTheory.Transcendence.Arith.Place
 variable {K : Type*} [Field K] [NumberField K]
 
 open Metric Function
-
-/-! ## Finite -/
 
 section Finite
 
@@ -282,8 +273,6 @@ private lemma inverts_of_finite (hf : (fin w).Test f) : Inverts w f := by
   exact (((basic_inverts w).dilate a⁻¹).translate x).const_mul z
 
 end
-
-/-! ## Archimedean -/
 
 open scoped FourierTransform SchwartzMap ComplexConjugate
 

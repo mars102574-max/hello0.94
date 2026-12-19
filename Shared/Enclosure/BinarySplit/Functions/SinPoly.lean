@@ -8,22 +8,12 @@ module
 public import Enclosure
 public import Enclosure.BinarySplit.Taylor
 
-/-!
-# The sine Taylor sum as a single fraction with literal coefficients
-
-The sine counterpart of `CosPoly`: `sin_poly_sum` rewrites the ten-term partial sum of `sin (u/v)`
-as `(P - N) / (v^19 · 19!)`, and `sin_poly_bound` turns that into an enclosure from plain `Nat`
-conditions.
--/
-
 @[expose] public section
 
 namespace BSN
 
 open Enclosure Finset
 
-/-- The ten-term Taylor partial sum of `sin (u/v)` as one fraction over `v^19 · 19!`, term `k`
-becoming `(-1)^k · (19!/(2k+1)!) · u^{2k+1} v^{18-2k}`. -/
 theorem sin_poly_sum (u v : ℕ) (hv : v ≠ 0) :
     ∑ k ∈ range 10, (-1 : ℚ) ^ k * ((u : ℚ) / v) ^ (2 * k + 1) / (2 * k + 1).factorial
       = ((121645100408832000 * (u : ℚ) * (v : ℚ) ^ 18
@@ -43,8 +33,6 @@ theorem sin_poly_sum (u v : ℕ) (hv : v ≠ 0) :
   field_simp
   ring
 
-/-- The eight numeral conditions of `sin_poly_bound` as a single `Bool`, with the two polynomial
-sums bound by `let`; the `sin` twin of `cosPolyOk`. -/
 def sinPolyOk (u v Q D cn : ℕ) : Bool :=
   let N : ℕ := Nat.add (Nat.add (Nat.add (Nat.add
     (Nat.mul 20274183401472000 (Nat.mul (Nat.pow u 3) (Nat.pow v 16)))
@@ -69,8 +57,6 @@ def sinPolyOk (u v Q D cn : ℕ) : Bool :=
         (Nat.mul N Q)) &&
     Nat.ble (Nat.mul 2 D) Q
 
-/-- `sin (u/v)` to `1/D`, from the ten-term Taylor polynomial with literal coefficients. The
-conditions mirror `cos_poly_bound`, with `22` as the argument radius and `21!` in the tail. -/
 theorem sin_poly_bound (u v Q D cn : ℕ)
     (hv : Nat.ble 1 v = true) (hD : Nat.ble 1 D = true)
     (hu : Nat.blt u (Nat.mul 22 v) = true)
@@ -160,8 +146,6 @@ theorem sin_poly_bound (u v Q D cn : ℕ)
   exact grid_round _ ((P : ℝ) - N) Den cn Q D (by rwa [div_sub_div_same] at hsin') (by linarith)
     (by linarith) hDenr hDr hQr hQ
 
-/-- `sin_poly_bound` behind the packed condition `sinPolyOk`, so the emitted certificate carries
-one reflection proof for all eight conditions. -/
 theorem sin_poly_bound_packed (u v Q D cn : ℕ) (h : sinPolyOk u v Q D cn = true) :
     Real.IsNear (Real.sin ((u : ℝ) / v)) false cn Q 1 D := by
   simp only [sinPolyOk, Bool.and_eq_true] at h

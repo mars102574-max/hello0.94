@@ -1,9 +1,5 @@
 import Opt.OSFFTKernel
 
-/-! Pure-`Init` OS-FFT MegaLeaf Benchmark: BenchOSFFT_1146
-    t0 = 1146.0000, tEnd = 1210.0000, M = 513, K = 256, nu = 13, R = 7
-    Certified alternating-sign samples = 55 -> **54 distinct critical-line zeros**! -/
-
 namespace Buthe.StageTwo.Opt.BenchOSFFT_1146
 
 open Buthe.StageTwo.Opt.OSKernel
@@ -32,7 +28,7 @@ def cert : OSWindowCert where
   maxGap80 := 6080065695570802507776
   taylorRad80 := 0
   anchor := {
-    u0 := F80.ofNat 331776 -- 2^12 * 3^4
+    u0 := F80.ofNat 331776
     invU0 := ⟨3643801298510528714, 2⟩
     logU0 := ⟨15368125326531207264470803, 2⟩
   }

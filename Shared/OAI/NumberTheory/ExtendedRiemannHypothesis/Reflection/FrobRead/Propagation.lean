@@ -6,19 +6,11 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.TapPL
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Measure.Hinge
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.FrobRead.Extraction
 
-/-!
-# Propagating a read to a tap
-
-Propagation step in Frobenius read extraction (`r:frobread`).
--/
-
 open OAI.NumberTheory.Transcendence.Tensor MeasureTheory Filter
 open scoped InnerProductSpace Topology
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
-/-- Analytic lemma. `g n` accounts for powers through the `n`th,
-e.g. the max of zero and the corresponding dilates of `f`. -/
 private lemma FrobCover.tendsto_deficit {q : ℕ} {f : Plane → ℝ} {v : Plane} {A : ℝ}
     (h : FrobCover q f v A) (hq : 0 < q) (hA : 0 ≤ A)
     (a : Pair) (ha : ∀ P, a P = ⟪v, P⟫_ℝ - A)
@@ -57,9 +49,6 @@ namespace Bose
 variable [Mask.Law] {q : ℕ} [Fact q.Prime] {K L X : Type}
     [Field K] [Finite L] [Finite X]
 
-/-- Frobenius read extraction (`r:frobread`). For a genuine prime-field
-signal with a read satisfying a coverage condition, an exact label copy
-can be produced with pressure loss bounded by `A * q / t`. -/
 public theorem press_frob (T : Bose (ZMod q) L X) (P : Pricing (ZMod q) K)
     {t : ℝ} (ht : 0 < t) (w : BoseWeight K L X)
     {z : L → ZMod q} {f : PL} (hz : T.Read (Signal.C z) f)
@@ -69,8 +58,6 @@ public theorem press_frob (T : Bose (ZMod q) L X) (P : Pricing (ZMod q) K)
   have hcopy := T.press_copy_le_tap P ht w z v hA.le
   rw [Nat.card_eq_fintype_card, ZMod.card] at hcopy
   refine hcopy.trans (add_le_add_left ?_ _)
-  -- Dilation by q^i using Frobenius. At fixed scale the max through n
-  -- is available for all n.
   let G (i : ℕ) := f.rescale (((q : ℝ) ^ i)⁻¹)
   let g (n : ℕ) := 0 ⊔ finSup (fun i : Fin (n + 1) => G i)
   have h0 (n P') : 0 ≤ g n P' := le_max_left ..
@@ -80,8 +67,6 @@ public theorem press_frob (T : Bose (ZMod q) L X) (P : Pricing (ZMod q) K)
     · have hzpow : z ^ q ^ (i : ℕ) = z := funext fun l => ZMod.pow_card_pow (z l)
       have hz' := hz.frob q i
       rwa [← map_pow, hzpow] at hz'
-  -- Bounding the uncovered deficit by the positive part of the tap,
-  -- integrable by the Bose measure calculation.
   let a : Pair := ⟨v, -A⟩
   have ha : a.b < 0 := neg_neg_of_pos hA
   refine of_deficits

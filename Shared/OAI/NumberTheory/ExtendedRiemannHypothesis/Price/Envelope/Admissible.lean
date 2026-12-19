@@ -6,22 +6,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Envelope.Cost
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Envelope.Minorant
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
 
-/-!
-# Admissible flexible prices
-
-For given cold price H and nonarchimedean absolute value v, we are
-looking for prices dominated by the cost. Before establishing shared
-label and direct-sum laws, we work with flexible prices satisfying
-the sharp sum inequality. We show these admissible flexible prices
-form a compact set and use multiplicative envelope extraction
-to construct points in it.
-
-Key result: we can choose such a point p and approximate a given
-nonzero tensor T in the following way, for large n:
-a cheaper tensor (than T^n, by δ per factor in H-price)
-plus error at most exp(n*(p(T)-H(T)+2δ)).
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Envelope
@@ -30,16 +14,13 @@ open OAI.NumberTheory.Transcendence.Tensor Flat Filter
 
 variable {K : Type} [Field K] (H : ColdPrice K) {v : AbsoluteValue K ℝ}
 
-/-- Below the raw cost associated to H, on every tensor. -/
 def BelowCost (p : FlexPrice Plane v) : Prop :=
   ∀ {X : Type} [Finite X] (L : Layout Plane X) (T : X → K),
     p.val L T ≤ H.val L T + logSup v T
 
-/-- Below cost and satisfying the sharp sum inequality at every nonempty finite site set. -/
 def Admissible (p : FlexPrice Plane v) : Prop :=
   BelowCost H p ∧ ∀ s : Finset Plane, s.Nonempty → p.Fold s (width s)
 
-/-- Space of admissible flexible prices. -/
 abbrev Points (v : AbsoluteValue K ℝ) := {p : FlexPrice Plane v // Admissible H p}
 
 instance : CompactSpace (Points H v) := by
@@ -58,13 +39,11 @@ instance : CompactSpace (Points H v) := by
 variable {p : FlexPrice Plane v} {s : Finset Plane} {w : ℝ}
   {X : Type} [Finite X]
 
-/-- Being below cost implies domination by H on locally integral tensors. -/
 lemma upper {H : ColdPrice K} (hp : BelowCost H p)
     (L : Layout Plane X) {T : X → K} (h : ∀ x, v (T x) ≤ 1) :
     p.val L T ≤ H.val L T :=
   (hp L T).trans (add_le_of_nonpos_right (logSup_nonpos v h))
 
-/-- Shared-label pricing formula for H. -/
 lemma cold_shared (hs : s.Nonempty) (I : Type) [Fintype I] [Nonempty I] :
     H.val (Layout.shared (Subtype.val : s → Plane) I) (shared s I K) =
       ↑(width s * Real.log (Fintype.card I)) := by
@@ -72,8 +51,6 @@ lemma cold_shared (hs : s.Nonempty) (I : Type) [Fintype I] [Nonempty I] :
   rw [H.val_shared, Nat.card_eq_fintype_card]
   simp
 
-/-- Being below cost and some (arbitrarily crude) local sum bound
-suffice for admissibility. -/
 lemma admissible_of_crude {H : ColdPrice K} (hp : BelowCost H p)
     (hc : ∀ s : Finset Plane, s.Nonempty → p.Crude s) :
     Admissible H p := by
@@ -92,14 +69,11 @@ private lemma cold_fold (hs : s.Nonempty) (hw : width s ≤ w) :
   exact WithBot.coe_le_coe.mpr <| mul_le_mul_of_nonneg_right hw
     (Real.log_nonneg (by exact_mod_cast Fintype.card_pos (α := I)))
 
-/-- Split an inexpensive decomposition into cheap tensor plus small error. -/
 lemma split (hv : IsNonarchimedean v) (hs : s.Nonempty)
     {L : Layout Plane X} (hL : L.supp ⊆ s) (hw : width s ≤ w)
     {I : Type} [Fintype I] (U : I → X → K) {a b : ℝ}
     (h : soft w (fun i => H.val L (U i) + logSup v (U i)) ≤ ↑(a + b)) :
     ∃ Z, H.val L Z ≤ ↑a ∧ logSup v ((∑ i, U i) - Z) ≤ ↑b := by
-  -- Keep large-norm terms. Their costs cover H plus b, so their sum has H ≤ a.
-  -- Discarding everything else is a small error, because of ultrametricity.
   let C : I → X → K := fun i => if ↑b ≤ logSup v (U i) then U i else 0
   refine ⟨∑ i, C i, ?_, ?_⟩
   · rw [WithBot.coe_add] at h
@@ -119,14 +93,11 @@ lemma split (hv : IsNonarchimedean v) (hs : s.Nonempty)
     · rw [sub_self, (logSup_eq_bot ..).mpr rfl]; exact bot_le
     · rw [sub_zero]; exact le_of_not_ge ‹_›
 
-/-- There exists an admissible flexible price witnessing a cheap
-plus small decomposition along powers of the target tensor. -/
 theorem exists_approx (hv : IsNonarchimedean v) (L : Layout Plane X)
     {T : X → K} (hT : T ≠ 0) :
     ∃ p : Points H v, ∀ δ : ℝ, 0 < δ → ∀ᶠ n : ℕ in atTop,
       ∃ Z, H.val (L.pow n) Z ≤ ↑(n * (H.real L T - δ)) ∧
         logSup v (tpow T n - Z) ≤ ↑(n * (p.val.real L T - H.real L T + 2 * δ)) := by
-  -- Pick w large enough that H can recombine on the support.
   let s := insert 0 L.finite_supp.toFinset
   have hs : s.Nonempty := Finset.insert_nonempty ..
   have hL : L.supp ⊆ s := fun _ hx =>

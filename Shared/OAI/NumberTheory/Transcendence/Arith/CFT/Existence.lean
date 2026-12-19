@@ -13,24 +13,6 @@ import OAI.NumberTheory.Transcendence.Arith.Place.BaseField
 import OAI.NumberTheory.Transcendence.Arith.Place.Log
 import OAI.NumberTheory.Transcendence.Arith.SUnitDirichlet
 
-/-!
-# Existence theorem via the Kummer case
-
-Assume K contains a primitive n'th root of unity. For sufficiently large
-finite S the S-unit group mod n injects into the product of local groups
-mod n (`Kummer.exists_detects`), and the cokernel computes the idèle ray
-group mod n (unramified outside S). The product has order the square
-of the mod-n S-unit group, so the ray group and the S-unit group have
-the same order. The latter already yields ray characters via reciprocity
-on Kummer characters; hence this is exhaustive.
-
-Then we descend the existence property through a cyclic step. Galois
-characters matching a base change are invariant and therefore extend.
-Matching the extension leaves a Hecke twist trivial after base change,
-handled by the weaker norm-subgroup result. Applying this along a tower
-cutting out further characters of the cyclotomic image concludes.
--/
-
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Arith.CFT.Kummer
 open Place Idele Function NumberField
@@ -38,8 +20,6 @@ open scoped Classical
 
 variable {K : IntermediateField ℚ ℂ} [NumberField K] {s : Set Nat.Primes}
   {n : ℕ} [NeZero n] {ζ : K}
-
-/-! ### Local counts -/
 
 abbrev powers (G : Type*) [CommGroup G] (n : ℕ) : Subgroup G :=
   (powMonoidHom n).range
@@ -138,8 +118,6 @@ lemma index_locals (hs : s.Finite) (hn : atN n ⊆ s) (hζ : IsPrimitiveRoot ζ 
   rw [Finset.prod_const, Finset.card_univ, Nat.cast_pow, Nat.cast_pow,
     Nat.card_eq_fintype_card, pow_right_comm]
 
-/-! ### Global unit count -/
-
 abbrev augmentedGroup (K : IntermediateField ℚ ℂ) [NumberField K] (s : Set Nat.Primes) :=
   Additive (SUnits K s) × ℤ
 
@@ -174,8 +152,6 @@ lemma index_units (hs : s.Finite) (hζ : IsPrimitiveRoot ζ n) :
   rw [nsmul_index_prod, nsmul_index_pi_const, nsmul_index_int, card_ker hζ] at h
   rw [Nat.card_eq_fintype_card]
   exact mul_right_cancel₀ (NeZero.ne n) h
-
-/-! ### Ray count -/
 
 variable (K n s) in
 def condition : Subgroup (Idele K) :=
@@ -221,8 +197,6 @@ lemma index_ray (hs : s.Finite) (hc : Clears K s) (hn : atN n ⊆ s)
   rw [index_locals hs hn hζ, sq, MonoidHom.range_comp, range_subtype] at he
   rw [ray, hc.ray_index hs tail_le_condition inf_le_left, comap_condition hs]
   exact mul_left_cancel₀ (pow_ne_zero _ (NeZero.ne n)) he
-
-/-! ### Saturation -/
 
 omit [NeZero n] in
 lemma mem_ann_ray (hs : s.Finite) {ψ : Hecke K}
@@ -291,14 +265,11 @@ namespace OAI.NumberTheory.Transcendence.Arith.CFT
 open Function Subgroup
 open scoped Classical
 
-/-! ### Extending through a cyclic quotient -/
-
 section
 
 variable {H G Q : Type*} [Group H] [Group G] [Group Q] [IsCyclic Q]
   [TopologicalSpace H] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
 
--- Transport in the Group instance rather than costly defeq.
 def ExtChars (A B : Type*) [Group A] [Group B] : Prop :=
   ∀ (f : B →* A) (g : B →* qbar), f.ker ≤ g.ker →
     ∃ g' : A →* qbar, ∀ x, g' (f x) = g x
@@ -315,7 +286,6 @@ public lemma Char.extend_cyclic (i : H →* G) (q : G →* Q)
     (hi : Injective i) (ho : IsOpenMap i) (he : i.range = q.ker)
     (χ : Char H) (hv : ∀ g : G, ∀ x : H, ∃ y : H, i y = g * i x * g⁻¹ ∧ χ y = χ x) :
     ∃ η : Char G, ∀ x, η (i x) = χ x := by
-  -- Modulo ker χ, H is central; therefore the quotient of G is abelian.
   let N := χ.ker.map i
   have : N.Normal := by
     constructor
@@ -358,8 +328,6 @@ public lemma Char.extend_cyclic (i : H →* G) (q : G →* Q)
   exact hη x
 
 end
-
-/-! ### Descending the existence property -/
 
 namespace Kummer
 

@@ -4,10 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.CFT.HeckeFinite
 public import OAI.NumberTheory.Transcendence.Arith.Adele.Norm
 import OAI.NumberTheory.Transcendence.Arith.Adele.Global
 
-/-!
-# Base change by norm, restriction by idèle inclusion
--/
-
 @[expose] public section
 noncomputable section
 
@@ -21,7 +17,6 @@ variable {K L M : Type*} [Field K] [Field L] [Field M]
 section Norm
 variable (ψ : Hecke K)
 
-/-- Base change by norm. -/
 def baseChange : Hecke L where
   toChar := ψ.toChar.comp _ (Idele.continuous_normMap i)
   principal x := by
@@ -83,7 +78,6 @@ end Norm
 section Restrict
 variable (ψ : Hecke L)
 
-/-- Restriction along the idèle inclusion. -/
 def restrictTo : Hecke K where
   toChar := ψ.toChar.comp _ (Idele.continuous_map i)
   principal := by simp

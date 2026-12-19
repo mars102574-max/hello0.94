@@ -7,12 +7,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.FitAddProof
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.MeanWidth
 import OAI.NumberTheory.ExtendedRiemannHypothesis.SpectralPrice.Existence
 
-/-!
-# The mirror bound
-
-Unconditional synthesis.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror
 
 open scoped OAI.NumberTheory.ExtendedRiemannHypothesis.SpectralPrice

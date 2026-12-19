@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Local
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Valuation
 
-/-!
-# Local pricing charges
--/
-
 public section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData
 
@@ -44,7 +40,6 @@ lemma cold (h : D.Admissible t P H) (x : K) : Real.log (H.v x) = 0 := by
 
 end Admissible
 
-/-- Sub-linear cost of inverse diagonal leg factor. -/
 theorem log_coeff_bound [CharZero K] (D : LocalData R K p) {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ {t : ℝ} {P H}, D.Admissible t P H → ∀ j,
       -Real.log (P.v (D.coeff j)) ≤ (ε * j + C) / t := by

@@ -4,18 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Gauge.Det
 public import OAI.NumberTheory.Transcendence.Arith.Gauge.Operations
 public import Mathlib.Algebra.Exact.Basic
 
-/-!
-# Cost and exact sequences
-
-For induced gauges (restriction and quotient), the cost of the middle term
-is at most the sum of costs, and conversely up to a dimension loss at infinity
-(affecting only the archimedean places). The latter uses a pivot exchange argument.
-
-Applications include the `Detect` lower bound and its stability under tensor product.
-
-We also prove the cost formulas for tensor product, dual and copies.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -35,11 +23,8 @@ variable {U : Type*} [AddCommGroup U] [Module K U] {ι κ : Type*} {v : P}
 section
 variable {i : U →ₗ[K] V} {p : V →ₗ[K] W}
 
-/-! ## Compatible determinants -/
-
 variable [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
-/-- Determinants compatible across a short exact sequence. -/
 def CompatibleDet (i : U →ₗ[K] V) (p : V →ₗ[K] W) (b : Basis ι K U) (c : Basis κ K W)
     (d : Basis (ι ⊕ κ) K V) : Prop :=
   ∀ (x : ι → U) (y : κ → V), d.det (Sum.elim (i ∘ x) y) = b.det x * c.det (p ∘ y)
@@ -54,9 +39,6 @@ theorem exists_compatibleDet (hi : Injective i) (hp : Surjective p) (hip : Exact
   congr 1
   ext (j|j) (k|k) <;> simp [Basis.toMatrix_apply, Basis.map_repr]
 
-/-! ## Upper bound -/
-
-/-- Helper to pass to an inequality with zero error. -/
 lemma le_of_small_loss (C : ℝ) {x y : ℝ}
     (h : ∀ ε : ℝ, 0 < ε → x ≤ y + C * ε) : x ≤ y := by
   apply le_of_forall_pos_le_add
@@ -92,8 +74,6 @@ theorem IsGauge.logDet_exact_le (hg : IsGauge v g)
   rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hs
   unfold frameCost at ha ha'
   linear_combination hs + ha + ha'
-
-/-! ## Lower bound -/
 
 private theorem IsGauge.adapt (hg : IsGauge v g) (hi : Injective i) (b : Basis ι K U)
     (d e : Basis (ι ⊕ κ) K V) (s : Finset ι) :
@@ -155,8 +135,6 @@ theorem IsGauge.le_logDet_exact (hg : IsGauge v g)
 
 end
 
-/-! ## Global estimates -/
-
 namespace Good
 
 variable [Laws P] [FiniteDimensional K V] {i : U →ₗ[K] V} {p : V →ₗ[K] W}
@@ -195,8 +173,6 @@ theorem le_cost_submodule_quotient (S : Submodule K V) :
 
 variable {h : P → W → ℝ} {r : P → U → ℝ} {E F : P → ℝ}
 
-/-- Lower bound using maps from the kernel (bounded inverse) and onto
-the target (bounded direct image). -/
 theorem le_cost_exact_of_bound
     (hr : Good r) (hh : Good h) (hi : Injective i) (hp : Surjective p) (hip : Exact i p)
     (hE : Light E) (hF : Light F)
@@ -213,8 +189,6 @@ theorem le_cost_exact_of_bound
   linear_combination hr.cost_le_add (hg.comp hi) hE he +
     hh.cost_le_add (hg.quotient hp) hF hf' + hg.le_cost_exact hi hp hip
 
-/-- Upper bound using maps from the kernel (bounded direct image) and onto
-the target (bounded lifts, or just a bound for the quotient gauge). -/
 theorem cost_exact_le_of_bound
     (hr : Good r) (hh : Good h) (hi : Injective i) (hp : Surjective p) (hip : Exact i p)
     (hE : Light E) (hF : Light F)
@@ -226,7 +200,6 @@ theorem cost_exact_le_of_bound
   linear_combination (hg.comp hi).cost_le_add hr hE he +
     (hg.quotient hp).cost_le_add hh hF hf + hg.cost_exact_le hi hp hip
 
-/-- Convenient form for a bounded surjection. -/
 theorem le_cost_of_surjective
     (hh : Good h) (hp : Surjective p) (hF : Light F)
     (hf : ∀ v y, h v (p y) ≤ exp (F v) * g v y) :
@@ -237,8 +210,6 @@ theorem le_cost_of_surjective
     (LinearMap.exact_subtype_ker_map p) light_zero hF (by simp) hf
 
 end Good
-
-/-! ## Detection -/
 
 variable {g : P → V → ℝ} {h : P → W → ℝ} {E F : P → ℝ}
 
@@ -292,7 +263,6 @@ namespace Detect
 
 variable [FiniteDimensional K V]
 
-/-- One can find a line by which to quotient while preserving detection with no loss. -/
 theorem exists_line [Nontrivial V] (d : Detect g E) :
     ∃ S : Submodule K V, finrank K S = 1 ∧
       Detect (fun v => quotient (g v) S.mkQ) E := by
@@ -368,8 +338,6 @@ theorem le_cost [Laws P] (d : Detect g E) (hg : Good g) (hE : Light E) :
 
 end Detect
 
-/-! ## Tensor detection -/
-
 lemma le_of_le_all_exp_mul {x y : ℝ} (hy : 0 ≤ y)
     (h : ∀ ε, 0 < ε → x ≤ exp ε * y) : x ≤ y := by
   by_contra! hx
@@ -381,8 +349,6 @@ lemma le_of_le_all_exp_mul {x y : ℝ} (hy : 0 ≤ y)
     log_le_of_le_exp_mul (hy.trans hx) (h ε he))
   exact hl.not_gt (Real.log_lt_log hy hx)
 
-/-- Evaluation estimate given a bound on the left functional *only*
-where needed for this tensor. -/
 theorem evalLeft_le_of_components [FiniteDimensional K W]
     {g : V → ℝ} {h : W → ℝ} (hg : IsSeminorm v g) (hh : IsGauge v h)
     (f : V →ₗ[K] K) {C : ℝ} (hC : 0 ≤ C)
@@ -436,11 +402,8 @@ theorem Detect.tensor [FiniteDimensional K W] (d : Detect g E) (d' : Detect h F)
   rw [exp_add, exp_add]
   ring
 
-/-! ## Tensor and related cost formulas -/
-
 variable [Fintype ι] [DecidableEq ι]
 
-/-- Gauges with reference determinant `t` in nearly Auerbach frames. -/
 def Framed (v : P) (g : V → ℝ) (b : Basis ι K V) (t : ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ a : Basis ι K V, ∃ w : ι → ℝ,
     (∀ i, g (a i) ≤ exp (ε + w i)) ∧

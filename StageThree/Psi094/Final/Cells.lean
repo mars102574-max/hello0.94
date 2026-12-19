@@ -8,7 +8,6 @@ set_option maxHeartbeats 1200000
 
 def hull (lo hi : ℚ) : Ball := ⟨(lo+hi)/2, (hi-lo)/2⟩
 
-/-- This is the smallest possible radius for an interval covering both endpoints. -/
 theorem hull_minimal {lo hi c r : ℚ} (hl : c-r ≤ lo) (hu : hi ≤ c+r) :
     (hull lo hi).radius ≤ r := by
   unfold hull
@@ -23,8 +22,6 @@ def enclose (f : ℕ → Ball) : Ball :=
     (first.center-first.radius, first.center+first.radius)
   hull bounds.1 bounds.2
 
-/-- Take the hull of all 32 sample intervals independently on each side.
-The existing checker still requires every point to fit. -/
 def proposal (read : ℚ → ℚ → Ball) (H : ℕ) (a : ℚ) : Piece :=
   let c := enclose (fun j => read piQ (siteQ a step j))
   let d := enclose (fun j => read (-piQ) (siteQ a step j))
@@ -41,13 +38,11 @@ def cell (q : Lattice) (H : ℕ) (xs : List ZeroBox) (B : ℚ) (i : ℕ) : Bool 
 def Cells (q : Lattice) (H : ℕ) (xs : List ZeroBox) (B : ℚ) : Prop :=
   ∀ i : ℕ, i < q.cells → cell q H xs B i = true
 
-/-- Partial runs can be combined using adjacent half-open index intervals. -/
 def SpanOK (q : Lattice) (H : ℕ) (xs : List ZeroBox) (B : ℚ) (a b : ℕ) : Prop :=
   ∀ i : ℕ, a ≤ i → i < b → cell q H xs B i = true
 
 variable {q : Lattice} {H l u a b c : ℕ} {xs : List ZeroBox} {B : ℚ}
 
-/-- Check n cells starting at index a. The empty interval is allowed. -/
 def rangeCheck (q : Lattice) (H : ℕ) (xs : List ZeroBox) (B : ℚ) (a n : ℕ) : Bool :=
   (List.range n).all (fun j => cell q H xs B (a+j))
 

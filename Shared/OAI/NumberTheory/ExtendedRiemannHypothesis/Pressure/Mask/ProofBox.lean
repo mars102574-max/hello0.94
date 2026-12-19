@@ -2,16 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.ProofExtrusion
 
-/-!
-# Iterating extrusion
-
-A list of extrusion shifts produces copies translated by all
-subset sums. Their evaluations are bounded above by the sum of
-hinges. The greedily optimal subset sum (take precisely the positive
-shifts at the given momentum) also lets us switch any one shift in
-or out.
--/
-
 @[expose] public noncomputable section
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis.Bose MeasureTheory OAI.NumberTheory.Transcendence.Tensor
@@ -20,7 +10,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.BoseInsertion
 
 variable {R K L X Y I J : Type} [CommRing R] [Field K]
 
-/-- All subset sums. -/
 def box : List Pair → Set Pair
   | [] => {0}
   | d :: l => box l ∪ (· + d) '' box l
@@ -100,7 +89,6 @@ lemma box_greedy (l : List Pair) (p : Plane) :
         rw [add_right_comm]
         exact box_cons_right (ht e h) _
 
-/-- Multiple extrusions indexed by subset sums. -/
 def boxed (a : I → Pair) (l : List Pair) : I × box l → Pair :=
   fun ix => a ix.1 + ix.2
 

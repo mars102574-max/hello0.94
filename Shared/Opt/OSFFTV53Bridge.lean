@@ -1,44 +1,6 @@
 import Opt.OSFFTV53Phase3
 import Opt.OSFFTV52Bridge
 
-/-!
-# Complete Unconditional Soundness Bridge for `v5.3` Ultra-Fast MegaLeaf OS-FFT (`OSFFTV53Phase3`)
-
-Proves the complete algebraic + analytic soundness bridge connecting the pure-`Init` `v5.3`
-`256`-slot MegaLeaf Phase-3 verifier (`Opt/OSFFTV53Phase3.lean`) to genuine strict alternating signs
-of `Zeta.hardyZ`, pairwise-disjoint critical-line zeros of `riemannZeta`, and `Buthe.CriticalLineOn`:
-
-1. **Machine-Checked `O(N log N)` Binary-Tree `F128` Verification of `cosSinTab2048Q` & `cosSinTab256`**:
-   - `cosSinTab2048Q_spec`: all `2,048` entries match `(cos(j π/4096), sin(j π/4096))` to `≤ 1 / Q48R`.
-   - `cosSinTab256_spec`: all `256` entries match `(cos(j π/512), sin(j π/512))` to `≤ 1 / Q48R`.
-2. **Quarter-Circle Linear Interpolation, `cosSinTurns48`, & 4-Quadrant `2`-Mul `re1` Soundness**:
-   - `cosSin2048Q_lin_spec`: 1-term unsigned linear interpolation (including `Nat.sub` clamping at
-     `idx = 2047`) matches `(cos φ_q, sin φ_q)` to within `(2^27 - 2^25) / Q48R`.
-   - `cosSinTurns48_spec`: `cosSinTurns48 turns96` matches `(cos(2π turns/2^96), sin(2π turns/2^96))`
-     to within `96 / Q48R` (`<< 256 / Q48R`).
-   - `quad_re1_v53_approx`: connects the 4-quadrant `2`-mul `re1` (`quad0_re_exact..quad3_re_exact`)
-     and branchless `negThresh`/`posThresh` (`branchless_thresh_neg_sound`/`branchless_thresh_pos_sound`)
-     directly to `2 * Re(expI(2π turns/2^96) * rawC)`.
-3. **Quadratic Window Phase Plan & Exact `mod 2^96` Re-Centering**:
-   - `buildWindowPhaseQuadPlan_spec`: proves `buildWindowPhaseQuadPlan = some qp` tracks
-     `φEx(m) = θ(t_m) - z_m - β d^2` modulo `2π` to within `qp.phaseErr48 / Q48R` for all `m < cert.M`.
-   - `v53_phase_recenter_exact`: proves the leaf-incremental quadratic phase recurrence
-     `(t0Bias + d * omega0 - d^2 * c2T96) &&& MASK96` is bit-for-bit equal to `evalPhaseCosSinV5`.
-4. **`256`-Slot MegaLeaf Closed-Form Bitmasks, Vectorized Decode, & Linear Fold**:
-   - Universal carry/borrow-free `vecPack` engine proving exact slot values of `ONES256_264`,
-     `ONES512_132`, `closedBMask256`, `closedBOnes256`, `BIAS_D128_VEC256`, and `slotBitDecomp256_exact`.
-   - `decodeOrder256_132_slot_eq`: proves every slot `d < 256` equals `decodeSlotCN48 + (BIAS_80 - B48)`.
-   - `combineDecoded7_132_spec`: proves scalar fallback `combineDecoded7_132` matches `∑_{r=0}^6 (-i z)^r/r! dec_r`.
-   - `buildRawPack256_slot_spec`: proves `buildRawPack256` + `foldLinear256` matches
-     `∑_{r=0}^6 (-i z)^r/r! dec_r` within `leafPolyErr48 / (2 * Q48R)` + rounding slack.
-5. **Packed Gap Unpacker, `256`-Slot `IdxTree`, Incremental Shift Loop, & End-to-End Theorems**:
-   - `unpackGapWords_strictlySorted`, `buildSampleIdxTree256_covers`, `extAndCheckTreeV53_sound`.
-   - `checkOSWindowWithCoreV53_sound`, `checkOSWindowWithCoreV53_zeros`,
-     `checkOSWindowWithCoreV53Packed_zeros`, `criticalLineOn_of_osWindowV53`.
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.StageTwo.Opt.OSV53Bridge
 
 open Complex Finset Native Enclosure Zeta.RiemannSiegel
@@ -56,9 +18,6 @@ open Buthe.StageTwo.Opt.OSV53P3
 set_option exponentiation.threshold 2048
 set_option maxHeartbeats 400000
 
-/-! ### 1. Binary-Tree `O(N log N)` `F128` Verification of `cosSinTab2048Q` & `cosSinTab256` -/
-
-/-- Check one `128`-bit packed trig entry `tabRe + (tabIm <<< 64)` against `(cs.1, cs.2)` to `≤ 1 / Q48R`. -/
 def checkCS128Entry (entry : Nat) (cs : F128 × F128) : Bool :=
   let tabRe := Nat.land entry MASK64
   let tabIm := Nat.shiftRight entry 64
@@ -66,8 +25,6 @@ def checkCS128Entry (entry : Nat) (cs : F128 × F128) : Bool :=
   let ds : Int := ((tabIm : Int) <<< 80) - cs.2.c
   Nat.ble (dc.natAbs + cs.1.r) (1 <<< 80) && Nat.ble (ds.natAbs + cs.2.r) (1 <<< 80)
 
-/-- Binary-tree `O(N log N)` verifier for a `2^d`-entry `128`-bit packed quarter-circle LUT.
-    `steps` holds `[step_{d-1}, ..., step_0]` where `step_k` encloses `(cos(2^k δ), sin(2^k δ))`. -/
 def checkCSTabTree : List (F128 × F128) → Nat → Nat → F128 × F128 → Bool
   | [], _, tab, cur => checkCS128Entry (Nat.land tab MASK128) cur
   | step :: rest, halfBits, tab, cur =>
@@ -77,7 +34,6 @@ def checkCSTabTree : List (F128 × F128) → Nat → Nat → F128 × F128 → Bo
     checkCSTabTree rest nextHalf lo cur &&
       checkCSTabTree rest nextHalf hi (C128.rotate cur step)
 
-/-- Build `[step_{d-1}, ..., step_0]` by repeated squaring (`d` calls to `C128.rotate`). -/
 def mkStepPowers : Nat → F128 × F128 → List (F128 × F128) → List (F128 × F128)
   | 0, _, acc => acc
   | k + 1, cur, acc => mkStepPowers k (C128.rotate cur cur) (cur :: acc)
@@ -297,7 +253,6 @@ private theorem checkCSTabTree_sound (δ : ℝ) :
         rw [← hcast]; ring
       simpa only [hslice, hangle] using ih
 
-/-- Machine-checked accuracy of all `2,048` entries in `cosSinTab2048Q` (`≤ 1 / Q48R`). -/
 theorem cosSinTab2048Q_spec {idx : Nat} (hidx : idx < 2048) :
     let entry := Nat.land (Nat.shiftRight cosSinTab2048Q (Nat.shiftLeft idx 7)) MASK128
     |((Nat.land entry MASK64 : Nat) : ℝ) / Q48R - Real.cos ((idx : ℝ) * (Real.pi / 4096))| ≤ 1 / Q48R ∧
@@ -323,7 +278,6 @@ theorem cosSinTab2048Q_spec {idx : Nat} (hidx : idx < 2048) :
       (by simpa [hlen] using hok) idx (by rw [hlen]; exact hidx)
     simpa only [zero_add] using htree
 
-/-- Machine-checked accuracy of all `256` entries in `cosSinTab256` (`≤ 1 / Q48R`). -/
 theorem cosSinTab256_spec {idx : Nat} (hidx : idx < 256) :
     let entry := Nat.land (Nat.shiftRight cosSinTab256 (Nat.shiftLeft idx 7)) MASK128
     |((Nat.land entry MASK64 : Nat) : ℝ) / Q48R - Real.cos ((idx : ℝ) * (Real.pi / 512))| ≤ 1 / Q48R ∧
@@ -348,8 +302,6 @@ theorem cosSinTab256_spec {idx : Nat} (hidx : idx < 256) :
       (F128.ofInt 1, F128.zero) 0 hcur0 (by simpa [hlen] using hpow.2)
       (by simpa [hlen] using hok) idx (by rw [hlen]; exact hidx)
     simpa only [zero_add] using htree
-
-/-! ### 2. `cosSin2048Q` Linear Interpolation, `cosSinTurns48`, & 4-Quadrant `2`-Mul `re1` Soundness -/
 
 private theorem twoPi48N_spec :
     |(twoPi48N : ℝ) / Q48R - 2 * Real.pi| ≤ 2 / Q48R := by
@@ -501,8 +453,6 @@ private theorem cosSin2048Q_lin_combine {tabRe tabIm r48 : Nat} {φ0 rEx : ℝ}
     exact Nat.cast_le.mp hR
   exact ⟨hcErr, hsErr, hcLe, hsLe⟩
 
-/-- Soundness of the `2048`-entry quarter-circle LUT + 1-term unsigned linear interpolation
-    (including `Nat.sub` clamping at `idx = 2047`) used in `checkOneSampleV53`. -/
 theorem cosSin2048Q_lin_spec {turns96 : Nat} (ht : turns96 < 2 ^ 96) :
     let quad := Nat.shiftRight turns96 94
     let idx := Nat.land (Nat.shiftRight turns96 83) 2047
@@ -627,7 +577,6 @@ theorem cosSin2048Q_lin_spec {turns96 : Nat} (ht : turns96 < 2 ^ 96) :
   rw [← hφqEq] at hcErr hsErr
   exact ⟨hquadLt, hcErr, hsErr, hcLe, hsLe⟩
 
-/-- Parameterized helper avoiding `Nat.add _ VB_Q48` kernel `whnf` unrolling during `match` reduction. -/
 private def v53Re1Aux (vbq quad rawRe rawIm c s : Nat) : Nat :=
   match quad with
   | 0 => Nat.shiftRight (Nat.sub (Nat.add (Nat.add (Nat.mul rawRe c) (Nat.shiftLeft s 58)) vbq)
@@ -659,7 +608,6 @@ private theorem v53Re1Aux_3 (vbq rawRe rawIm c s : Nat) :
       Nat.shiftRight (Nat.sub (Nat.add (Nat.add (Nat.mul rawRe s) (Nat.mul rawIm c)) vbq)
                               (Nat.shiftLeft (Nat.add s c) 58)) 48 := rfl
 
-/-- Helper matching the 4-quadrant `2`-mul `re1` expression in `checkOneSampleV53`. -/
 def v53Re1 (quad rawRe rawIm c s : Nat) : Nat :=
   v53Re1Aux VB_Q48 quad rawRe rawIm c s
 
@@ -700,8 +648,6 @@ private theorem v53_re1_div48_step {lhs rhs : Nat} {signedProd : Int}
   rw [heq, abs_div, abs_of_pos Q48R_pos]
   exact div_le_div_of_nonneg_right hsh Q48R_pos.le
 
-/-- End-to-end soundness of the 4-quadrant `2`-mul `re1` evaluation in `checkOneSampleV53`,
-    parameterized cleanly over `(quad, c, s)` so the kernel never unfolds `cosSinTab2048Q`. -/
 theorem quad_re1_v53_approx {quad rawRe rawIm c s : Nat} {φq : ℝ}
     (hquadLt : quad < 4)
     (hcErr : |(c : ℝ) / Q48R - Real.cos φq| ≤ ((2 ^ 27 - 2 ^ 25 : Nat) : ℝ) / Q48R)
@@ -770,7 +716,7 @@ theorem quad_re1_v53_approx {quad rawRe rawIm c s : Nat} {φq : ℝ}
   have hVBQ : (VB_Q48 : Int) = (VB : Int) * (Q48 : Int) := by rw [VB_Q48_eq_mul, Int.natCast_mul]
   have hqLt : quad < 4 := hquadLt
   interval_cases hq : quad
-  · -- quad = 0
+  ·
     have hcos : Real.cos θ = Real.cos φq := by rw [hθEq]; simp
     have hsin : Real.sin θ = Real.sin φq := by rw [hθEq]; simp
     have hid : ((Nat.add (Nat.add (Nat.mul rawRe c) (Nat.shiftLeft s 58)) VB_Q48 : Nat) : Int) -
@@ -798,7 +744,7 @@ theorem quad_re1_v53_approx {quad rawRe rawIm c s : Nat} {φq : ℝ}
     have htri := abs_sub_le ((((re1 : Int) - (VB : Int) : Int) : ℝ) / Q48R)
       (((a * (c : Int) - b * (s : Int) : Int) : ℝ) / (Q48R * Q48R)) (expI θ * rawC).re
     linarith only [hstep, hd, htri]
-  · -- quad = 1
+  ·
     have hcos : Real.cos θ = -Real.sin φq := by rw [hθEq]; simp [Real.cos_add_pi_div_two]
     have hsin : Real.sin θ = Real.cos φq := by rw [hθEq]; simp [Real.sin_add_pi_div_two]
     have hid : ((Nat.add (Nat.shiftLeft (Nat.add s c) 58) VB_Q48 : Nat) : Int) -
@@ -826,7 +772,7 @@ theorem quad_re1_v53_approx {quad rawRe rawIm c s : Nat} {φq : ℝ}
     have htri := abs_sub_le ((((re1 : Int) - (VB : Int) : Int) : ℝ) / Q48R)
       (((-(a * (s : Int) + b * (c : Int)) : Int) : ℝ) / (Q48R * Q48R)) (expI θ * rawC).re
     linarith only [hstep, hd, htri]
-  · -- quad = 2
+  ·
     have hcos : Real.cos θ = -Real.cos φq := by
       rw [hθEq, show ((2 : Nat) : ℝ) * (Real.pi / 2) = Real.pi by norm_num; ring, Real.cos_add_pi]
     have hsin : Real.sin θ = -Real.sin φq := by
@@ -856,7 +802,7 @@ theorem quad_re1_v53_approx {quad rawRe rawIm c s : Nat} {φq : ℝ}
     have htri := abs_sub_le ((((re1 : Int) - (VB : Int) : Int) : ℝ) / Q48R)
       (((b * (s : Int) - a * (c : Int) : Int) : ℝ) / (Q48R * Q48R)) (expI θ * rawC).re
     linarith only [hstep, hd, htri]
-  · -- quad = 3
+  ·
     have hcos : Real.cos θ = Real.sin φq := by
       rw [hθEq, show φq + ((3 : Nat) : ℝ) * (Real.pi / 2) = (φq + Real.pi) + Real.pi / 2 by norm_num; ring,
         Real.cos_add_pi_div_two, Real.sin_add_pi, neg_neg]
@@ -889,7 +835,6 @@ theorem quad_re1_v53_approx {quad rawRe rawIm c s : Nat} {φq : ℝ}
       (((a * (s : Int) + b * (c : Int) : Int) : ℝ) / (Q48R * Q48R)) (expI θ * rawC).re
     linarith only [hstep, hd, htri]
 
-/-- Specialization of `quad_re1_v53_approx` to `turns96 < 2^96` and `cosSinTab2048Q`. -/
 theorem quad_re1_v53_of_turns {turns96 rawRe rawIm : Nat} (ht : turns96 < 2 ^ 96)
     (hnorm : ‖(⟨(((rawRe : Int) - (VB : Int)) : ℝ) / Q48R,
                (((rawIm : Int) - (VB : Int)) : ℝ) / Q48R⟩ : ℂ)‖ ≤ 900) :
@@ -921,8 +866,6 @@ theorem quad_re1_v53_of_turns {turns96 rawRe rawIm : Nat} (ht : turns96 < 2 ^ 96
       (quad : ℝ) * (Real.pi / 2) := by dsimp only [θ]; ring
   rw [hθ]
   exact quad_re1_v53_approx (quad := quad) (c := c) (s := s) hquadLt hcErr hsErr hnorm
-
-/-! ### 2b. Soundness of `cosSinTurns48` (`256`-Entry Table + Degree-4/3 Taylor) -/
 
 private def csQuad (quad rePos imPos : Nat) : CN48 :=
   match quad with
@@ -1263,8 +1206,6 @@ private theorem cosSinTurns48_combine {quad tabRe tabIm c0 s0 : Nat} {φ0 rEx : 
     exact (n48Val_in_B48_of_abs (h1.trans (by norm_num))).2.trans hB2
   exact csQuad_spec hquadLt hrePosErr himPosErr hreLe himLe
 
-/-- Exact Q48 accuracy of `cosSinTurns48` for all `turns96 < 2^96`:
-    each coordinate matches `cos(2π turns96 / 2^96)` and `sin(2π turns96 / 2^96)` within `96 / Q48R`. -/
 theorem cosSinTurns48_spec {turns96 : Nat} (ht : turns96 < 2 ^ 96) :
     let θ := 2 * Real.pi * ((turns96 : ℝ) / Q96R)
     let cs := cosSinTurns48 turns96
@@ -1360,11 +1301,6 @@ theorem cosSinTurns48_spec {turns96 : Nat} (ht : turns96 < 2 ^ 96) :
   rw [hθEq]
   exact cosSinTurns48_combine hquadLt htab.1 htab.2 hc0Err hs0Err hrEx0 hrExLt
 
-/-! ### 3. Exact Mod-`2^96` Leaf Phase Re-Centering & `buildWindowPhaseQuadPlan` Soundness -/
-
-/-- Exact bit-for-bit equality between the re-centered per-leaf phase recurrence in
-    `extAndCheckTreeV53` / `checkOneSampleV53` and `evalPhaseCosSinV5`'s `turns96` for
-    every sample `m` inside a non-crossing `256`-slot leaf (`m0 ≤ m < m0 + 256`). -/
 theorem v53_phase_recenter_exact (qp : WindowPhaseQuadPlan) (cIdx m0 m : Nat)
     (hm0 : m0 ≤ m) (hdLt : m - m0 < 256)
     (hNoCross : (Nat.blt m0 cIdx && Nat.ble cIdx (Nat.add m0 255)) = false)
@@ -1533,8 +1469,6 @@ theorem v53_phase_recenter_exact (qp : WindowPhaseQuadPlan) (cIdx m0 m : Nat)
       simp only [nat_mul_eq, Int.natCast_mul, hdAbsEq]; ring
     rw [hR]; exact Int.emod_eq_emod_iff_emod_sub_eq_zero.mp hL
 
-/-! ### 3b. Cubic Taylor Bound & `buildWindowPhaseQuadPlan` Soundness -/
-
 private theorem abs_cubic_of_deriv3 {t0 tc M : ℝ} (htc : t0 ≤ tc) (_hM : 0 ≤ M)
     {g g1 g2 g3 : ℝ → ℝ}
     (hg0 : g tc = 0) (hg10 : g1 tc = 0) (hg20 : g2 tc = 0)
@@ -1689,9 +1623,6 @@ private theorem abs_cubic_of_deriv3 {t0 tc M : ℝ} (htc : t0 ≤ tc) (_hM : 0 �
     rw [abs_of_nonpos (sub_nonpos.mpr hle), show -(s - tc) = tc - s by ring, abs_le]
     exact ⟨by linarith, by linarith⟩
 
-/-- Exact cubic remainder bound for the logarithmic part of `riemannSiegelThetaApproximant 2 0`:
-    `|(t/4) log(u(t)/u(tc)) - (t - tc)/2 - (t - tc)²/(4 tc)| ≤ (1/2) Δ / t0² + Δ³ / (12 t0²)`
-    whenever `100 ≤ t0 ≤ tc, t` and `|t - tc| ≤ Δ ≤ t0`. -/
 private theorem psi_cubic_bound {t0 tc t Δ : ℝ} (ht0 : 100 ≤ t0) (htc : t0 ≤ tc) (ht : t0 ≤ t)
     (hΔ0 : 0 ≤ Δ) (hΔLe : Δ ≤ t0) (hd : |t - tc| ≤ Δ) :
     |(t / 4) * Real.log ((1 / 16 + t ^ 2 / 4) / (1 / 16 + tc ^ 2 / 4)) -
@@ -2464,7 +2395,6 @@ private theorem buildWindowThetaPlan_tail_and_delta {cert : OSWindowCert} {tp : 
     have hq : (1 : ℝ) / Q96R ≤ 1 := div_Q96R_le_of_le (by norm_num) (by norm_num)
     have h2 : (2499 : ℝ) * Q96R ≤ (uc96 : ℝ) := (le_div_iff₀ Q96R_pos).mp (by linarith [(abs_le.mp hucErr).1])
     unfold Q96R at h2; exact_mod_cast h2
-  -- Part 1: `|(tp.tailMag96 : ℝ) / Q96R - constTailV53 (tCenter cert)| ≤ 2 / Q48R`
   have htailErr : |(tp.tailMag96 : ℝ) / Q96R - constTailV53 (tCenter cert)| ≤ 2 / Q48R := by
     have hinv2tcErr : |(inv2tc96 : ℝ) / Q96R - 1 / (2 * tCenter cert)| ≤ 1 / Q96R := by
       have hdiv := abs_nat_div_sub_le (Nat.shiftLeft 1 (Nat.add 95 cert.tShift)) tcNum htcNumPos
@@ -2596,7 +2526,6 @@ private theorem buildWindowThetaPlan_tail_and_delta {cert : OSWindowCert} {tp : 
     rw [hsp]
     have hq : (40 : ℝ) / Q96R + 4 / Q96R ≤ 1 / Q48R := by rw [← add_div]; exact div_Q96R_le_div_Q48R (by norm_num) (by norm_num)
     exact ((abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)).trans (by linarith only [hbase1Err, hcorr1Err, hcorr2Err, hq])
-  -- Part 2: `(maxDeltaInt : ℝ) ≤ gridPoint cert 0` (from `maxX96 ≤ 2^94`)
   have hDeltaLe : (maxDeltaInt : ℝ) ≤ gridPoint cert 0 := by
     set tEndNum := Nat.add cert.t0Num (Nat.mul (Nat.sub cert.M 1) cert.hNum)
     set tEnd96 := Nat.shiftLeft tEndNum (Nat.sub 96 cert.tShift)
@@ -2906,7 +2835,6 @@ private theorem buildWindowPhaseQuadPlan_coeff_bounds {cert : OSWindowCert} {tp 
   have hΔGe1 : (1 : ℝ) ≤ (maxDeltaInt : ℝ) := by dsimp only [maxDeltaInt]; rw [nat_add_eq, Nat.cast_add, Nat.cast_one]; linarith [Nat.cast_nonneg (α := ℝ) (Nat.shiftRight (Nat.mul maxDeltaIdx cert.hNum) cert.tShift)]
   have hpsi := psi_cubic_bound ht0Ge100 htcGe htGe (by linarith) hDeltaLeT0 hδLeΔ
   have htailLip := constTailV53_lip ht0Ge100 htGe htcGe hΔGe1 hδLeΔ
-  -- Exact decomposition of `theta0 / Q96R`, `c1_96 / Q96R`, `c2_96 / Q96R` vs `φEx`:
   have htheta0Err : |(theta0 : ℝ) / Q96R - ((tcR / 4) * ((tp.logUc96 : ℝ) / Q96R) - (tcR / 2) * (1 + Real.log Real.pi) - (tp.tailMag96 : ℝ) / Q96R)| ≤ 1 / Q48R := by
     have hmain : |(mainPos0 : ℝ) / Q96R - (tcR / 4) * ((tp.logUc96 : ℝ) / Q96R)| ≤ 121 / Q96R := by
       have hs := abs_nat_shiftRight_sub_le (Nat.mul (Nat.shiftRight tp.tc96 2) tp.logUc96) 96
@@ -3065,7 +2993,6 @@ private theorem buildWindowPhaseQuadPlan_coeff_bounds {cert : OSWindowCert} {tp 
     calc _ ≤ (2 / Q96R) * 65536 ^ 2 := mul_le_mul hqErr hdSq (sq_nonneg _) (by positivity)
       _ = (2 * 65536 ^ 2 : ℝ) / Q96R := by ring
       _ ≤ 1 / Q48R := div_Q96R_le_div_Q48R (by norm_num) (by norm_num)
-  -- Assemble ALL error terms against `tp.thetaErr48 + d3/(12 t0Sq) + 16`:
   have hexId : ((tcR / 4) * ((tp.logUc96 : ℝ) / Q96R) - (tcR / 2) * (1 + Real.log Real.pi) - (tp.tailMag96 : ℝ) / Q96R) +
       (((tp.logUc96 : ℝ) / Q96R / 4 - Real.log Real.pi / 2 - duR cert / 2) * (dInt * hR cert)) -
       (((halfAlpha96 : ℝ) / Q96R) * dInt ^ 2 - (dInt * hR cert) ^ 2 / (4 * tcR)) - φEx =
@@ -3199,10 +3126,6 @@ private theorem buildWindowPhaseQuadPlan_coeff_bounds {cert : OSWindowCert} {tp 
   refine ((abs_add_le _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add (abs_add_le _ _) le_rfl)) le_rfl)).trans ?_
   linarith only [htheta0Err, hc1Err, hc2Err, hcomb, Q48R_pos]
 
-/-- Complete soundness of `buildWindowPhaseQuadPlan`: for every sample `m < cert.M`, the
-    `turns96` value evaluated by `evalPhaseCosSinV5` tracks `φEx(m) = θ(t_m) - z_m - β d²`
-    modulo `2π` within `qp.phaseErr48 / Q48R`, and satisfies all no-underflow bounds for
-    `v53_phase_recenter_exact`. -/
 theorem buildWindowPhaseQuadPlan_spec {cert : OSWindowCert} {tp : WindowThetaPlan}
     {qp : WindowPhaseQuadPlan}
     (hValid : cert.anchor.Valid) (hShift : cert.tShift ≤ 80) (hDuShift : cert.duShift ≤ 80)
@@ -3291,7 +3214,6 @@ theorem buildWindowPhaseQuadPlan_spec {cert : OSWindowCert} {tp : WindowThetaPla
     have hm : MASK96 = 2 ^ 96 - 1 := by decide
     dsimp only [turns96]; split_ifs <;> (rw [hm, nat_land_mask]; exact Nat.mod_lt _ (by positivity))
   refine ⟨hShiftLt, hturnsLt, ?_⟩
-  -- Express `turns96` mod `2^96` as `c0T96 + c1T96 * dInt - c2T96 * dInt^2 - k1 * 2^96`
   have hdIntEq : (dInt : ℝ) = if dNeg then -(dAbs : ℝ) else (dAbs : ℝ) := by
     dsimp only [dInt, dAbs, dNeg]
     by_cases hlt : m < cert.cIdx
@@ -3354,7 +3276,6 @@ theorem buildWindowPhaseQuadPlan_spec {cert : OSWindowCert} {tp : WindowThetaPla
   refine ⟨(k0 : ℤ) + k1, ?_⟩
   have hpiLt : Real.pi < 3.15 := Real.pi_lt_d2
   have h2piPos : 0 < 2 * Real.pi := by positivity
-  -- Bound `2π * c0T96/Q96R - (theta0/Q96R - 2π k0)`, `2π * c1T96/Q96R - c1_96/Q96R`, `2π * c2T96/Q96R - c2_96/Q96R`:
   have hc0RedErr : |(c0Red96 : ℝ) / Q96R - ((theta0 : ℝ) / Q96R - 2 * Real.pi * (k0 : ℝ))| ≤ 1 / Q48R := by
     have hdm : theta0 = twoPi96N * k0 + c0Red96 := (Nat.div_add_mod theta0 twoPi96N).symm
     have hcast : (c0Red96 : ℝ) / Q96R - ((theta0 : ℝ) / Q96R - 2 * Real.pi * (k0 : ℝ)) =
@@ -3487,7 +3408,6 @@ theorem buildWindowPhaseQuadPlan_spec {cert : OSWindowCert} {tp : WindowThetaPla
           mul_le_mul (by linarith only [hpiLt]) ((abs_add_le _ _).trans (add_le_add h1 h2)) (abs_nonneg _) (by norm_num)
       _ = (2 * 3.15 * 17 * 65536 ^ 2) / Q96R := by ring
       _ ≤ 2 / Q48R := div_Q96R_le_div_Q48R (by norm_num) (by norm_num)
-  -- Final assembly!
   have hFinalSp : 2 * Real.pi * ((turns96 : ℝ) / Q96R) - (φEx - 2 * Real.pi * (((k0 : ℤ) + k1 : ℤ) : ℝ)) =
       (2 * Real.pi * ((c0T96 : ℝ) / Q96R) - (c0Red96 : ℝ) / Q96R) +
       ((c0Red96 : ℝ) / Q96R - ((theta0 : ℝ) / Q96R - 2 * Real.pi * (k0 : ℝ))) +
@@ -3513,9 +3433,6 @@ theorem buildWindowPhaseQuadPlan_spec {cert : OSWindowCert} {tp : WindowThetaPla
     exact div_le_div_of_nonneg_right (by norm_num) Q48R_pos.le
   linarith only [hc0TErr, hc0RedErr, hc1TErr, hc2TErr, hCm, hq42]
 
-/-! ### 4. Packed `256`-Slot MegaLeaf Vector Engine (`decodeOrder256_132`, `combineDecoded7_132`, `foldLinear256`, `buildRawPack256`) -/
-
-/-- Extract the `j`-th `W`-bit slot `(v / 2^(W*j)) % 2^W` of a bit-packed `Nat` vector. -/
 private def getSlot (W j v : Nat) : Nat :=
   (v / 2 ^ (W * j)) % 2 ^ W
 
@@ -4071,8 +3988,6 @@ private theorem getSlot_BIAS_D128_VEC256 (j : Nat) :
   rw [getSlot_add (fun u => by rw [h128, h07]; split_ifs <;> omega), h128, h07]
   split_ifs <;> simp
 
-/-! ### 4b. `256`-Slot Vectorized Leaf Decode Soundness (`decodeOrder256_132`, valid + padding slots) -/
-
 private theorem getSlot_264_eq_land_shiftRight (j v : Nat) :
     getSlot 264 j v = Nat.land (Nat.shiftRight v (j * KRON_SLOT)) KRON_MASK264 := by
   unfold getSlot KRON_SLOT
@@ -4484,8 +4399,6 @@ private theorem decodeOrder256_132_slot_eq {wChunk ch kBaBc2 sumARe sumAIm : Nat
   · have hnot : ¬(j < 256) := Nat.not_lt.mpr hge
     rw [hlo, hhi, hcRe, hcIm]; simp only [hnot, ↓reduceIte, and_self]
 
-/-- On any slot `j < 256` where `decodeSlotCN48` has no underflow, `decodeOrder256_132` equals
-    `decodeSlotCN48 + (BIAS_80 - B48)` bit-for-bit in both coordinates! -/
 private theorem decodeOrder256_132_eq_decodeSlotCN48 {raw wRaw kBaBc2 sumARe sumAIm : Nat}
     (hiiLt : raw / 2 ^ 176 < 2 ^ 88) (hwImLt : wRaw / 2 ^ 88 < 2 ^ 88)
     (hreOld : raw / 2 ^ 176 + KRON_BC * sumARe + KRON_BA * (wRaw % 2 ^ 88) ≤
@@ -4549,8 +4462,6 @@ private theorem decodeOrder256_132_eq_decodeSlotCN48 {raw wRaw kBaBc2 sumARe sum
   exact ⟨by rw [hreEq, Nat.add_mul_div_right _ (BIAS_80 - B48) (by decide : 0 < 2 ^ 12)],
          by rw [himEq, Nat.add_mul_div_right _ (BIAS_80 - B48) (by decide : 0 < 2 ^ 12)]⟩
 
-/-- Exact complex approximation of `decodeOrder256_132` at EVERY slot `s ≥ K - 1` (valid AND padding!),
-    using `cRealOf 0 0 = -2 - 2i` for missing slots `s - k ≥ K + M - 1`. -/
 private theorem decodeOrder256_132_complex_approx {K : Nat} {aRe aIm cRe cIm : Nat → Nat}
     {rr ri ii wRe wIm : Nat}
     (hrr : rr = ∑ k ∈ range K, aRe k * cRe k)
@@ -4633,10 +4544,6 @@ private theorem decodeOrder256_132_complex_approx {K : Nat} {aRe aIm cRe cIm : N
     rw [hval, abs_div, abs_of_pos Q48R_pos]
     exact div_le_div_of_nonneg_right hd Q48R_pos.le
 
-/-! ### 4c. Shared `6`-Order Taylor Scalars & `combineDecoded7_132` Soundness -/
-
-/-- Exact magnitude and real-approximation bounds for the 6 Taylor scalars `s1..s6` shared by
-    `combineDecoded7_132` and `buildRawPack256`, for ANY `z48 ≤ 5 * 2^45` (`z ≤ 5/8`). -/
 private theorem taylorScalars6_spec {z48 : Nat} (hzLe : z48 ≤ 5 * 2 ^ 45) :
     let s1 := z48
     let s2 := Nat.shiftRight (Nat.mul s1 z48) 49
@@ -4693,7 +4600,6 @@ private theorem taylorScalars6_spec {z48 : Nat} (hzLe : z48 ≤ 5 * 2 ^ 45) :
     calc (s5 * z48 / 2 ^ 48) * inv6_48N / 2 ^ 48 ≤ (2 ^ 40 * (5 * 2 ^ 45) / 2 ^ 48) * inv6_48N / 2 ^ 48 :=
           Nat.div_le_div_right (Nat.mul_le_mul_right _ h1)
       _ ≤ 2 ^ 38 := by unfold inv6_48N; decide
-  -- Helper for `a * z48 >>> 48`:
   have hmul48 : ∀ (a : Nat), |(Nat.shiftRight (Nat.mul a z48) 48 : ℝ) / Q48R - ((a : ℝ) / Q48R) * z| ≤ 1 / Q48R := by
     intro a
     have hsh := abs_nat_shiftRight_sub_le (Nat.mul a z48) 48
@@ -4831,8 +4737,6 @@ private theorem taylorScalars6_spec {z48 : Nat} (hzLe : z48 ≤ 5 * 2 ^ 45) :
       linarith only [hA, hC, hnum])
   exact ⟨⟨hs1B, hs2B, hs3B, hs4B, hs5B, hs6B⟩, by simp [s1, z], he2, he3, he4, he5, he6⟩
 
-/-- Exact bias-cancellation rounding bound for `(val * s / 2^48)` when `val` is biased by `Bmul * 2^48`
-    (instantiated with `Bmul = 2^10` for `VB = 2^58` and `Bmul = 2^32` for `BIAS_80 = 2^80`). -/
 private theorem scaled_bias_err (val s Bmul : Nat) :
     |((val * s / 2 ^ 48 : Nat) : ℝ) / Q48R - ((s * Bmul : Nat) : ℝ) / Q48R -
       (((val : ℝ) - ((Bmul * 2 ^ 48 : Nat) : ℝ)) / Q48R) * ((s : ℝ) / Q48R)| ≤ 1 / Q48R := by
@@ -4936,7 +4840,6 @@ private def chunks7Get (dec : Chunks7) : Nat → Nat
   | 5 => dec.b5
   | _ => dec.b6
 
-/-- Helper: extract the `r`-th `VB`-biased coordinate from `dec` in `combineDecoded7_132`. -/
 private theorem combineDecoded7_get2_eq {b d : Nat} {c : ℂ} (hnorm : ‖c‖ ≤ 1011)
     (hre : c.re = (((getSlot 132 (2 * d) b : ℤ) - (BIAS_80 : ℤ) : ℤ) : ℝ) / Q48R)
     (him : c.im = (((getSlot 132 (2 * d + 1) b : ℤ) - (BIAS_80 : ℤ) : ℤ) : ℝ) / Q48R) :
@@ -4990,8 +4893,6 @@ private theorem combineDecoded7_get2_eq {b d : Nat} {c : ℂ} (hnorm : ‖c‖ �
   dsimp only [r, im]; rw [hlo, hhi]
   exact ⟨hR.1, hI.1, hR.2, hI.2⟩
 
-/-- Soundness of `combineDecoded7_132` (used in `checkOneSampleFallback` and `checkLeafScalar132`):
-    approximates `∑_{r=0}^6 (-i zR)^r / r! * c r` within `30000 / Q48R`. -/
 private theorem combineDecoded7_132_spec {d zMag48 : Nat} {dNeg : Bool} {zR : ℝ}
     {dec : Chunks7} {c : Nat → ℂ}
     (hzSign : zR = if dNeg then -|zR| else |zR|)
@@ -5015,7 +4916,6 @@ private theorem combineDecoded7_132_spec {d zMag48 : Nat} {dNeg : Bool} {zR : �
   obtain ⟨⟨hs1B, hs2B, hs3B, hs4B, hs5B, hs6B⟩, hs1E, hs2E, hs3E, hs4E, hs5E, hs6E⟩ := hS
   change s1 ≤ 5 * 2 ^ 45 at hs1B; change s2 ≤ 2 ^ 46 at hs2B; change s3 ≤ 2 ^ 44 at hs3B
   change s4 ≤ 2 ^ 42 at hs4B; change s5 ≤ 2 ^ 40 at hs5B; change s6 ≤ 2 ^ 38 at hs6B
-  -- Extract the 7 `VB`-biased pairs `(r_k, i_k)` via `combineDecoded7_get2_eq`:
   let getR (k : Nat) : Nat :=
     Nat.sub (Nat.land (Nat.land (Nat.shiftRight (chunks7Get dec k) (Nat.mul d KRON_SLOT)) MASK264) MASK132) (Nat.sub BIAS_80 VB)
   let getI (k : Nat) : Nat :=
@@ -5025,7 +4925,6 @@ private theorem combineDecoded7_132_spec {d zMag48 : Nat} {dNeg : Bool} {zR : �
     combineDecoded7_get2_eq (hcNorm k hk) (hcEq k hk).1 (hcEq k hk).2
   have hRlt : ∀ k < 7, getR k < 2 ^ 60 := fun k hk => (hG k hk).1.trans (by decide)
   have hIlt : ∀ k < 7, getI k < 2 ^ 60 := fun k hk => (hG k hk).2.1.trans (by decide)
-  -- Express `combineDecoded7_132` explicitly in terms of `getR, getI, s1..s6`:
   set v0 := Nat.add (getR 0) (Nat.shiftLeft (getI 0) 128)
   set v1 := Nat.add (getR 1) (Nat.shiftLeft (getI 1) 128)
   set v2 := Nat.add (getR 2) (Nat.shiftLeft (getI 2) 128)
@@ -5062,7 +4961,6 @@ private theorem combineDecoded7_132_spec {d zMag48 : Nat} {dNeg : Bool} {zR : �
         have h1 := hRlt 0 (by decide); have h2 := hIlt 0 (by decide)
         exact lt_of_lt_of_le (by omega : getR 0 + getI 0 * 2 ^ 128 < 2 ^ 256) (Nat.pow_le_pow_right (by decide) (by omega))
       rw [Nat.div_eq_of_lt hlt, Nat.zero_mod]
-  -- Lane bounds for `evenV` and `oddV`:
   have hVB : VB = 2 ^ 58 := by unfold VB; decide
   have hqB : ∀ (a s : Nat), a < 2 ^ 59 → s ≤ 2 ^ 47 → a * s / 2 ^ 48 < 2 ^ 58 := fun a s ha hs =>
     Nat.div_lt_of_lt_mul (calc a * s ≤ (2 ^ 59 - 1) * 2 ^ 47 := Nat.mul_le_mul (by omega) hs
@@ -5129,7 +5027,6 @@ private theorem combineDecoded7_132_spec {d zMag48 : Nat} {dNeg : Bool} {zR : �
     intro j; dsimp only [oddV]
     rw [getSlot_sub (by decide) (fun t => by rw [hL, hq3]; split_ifs <;> omega), hL, hq3]
     split_ifs <;> simp
-  -- Show `evenV, oddV < 2^256`, so `eIm = getSlot 128 1 evenV`, `eRe = getSlot 128 0 evenV` (same for `oddV`):
   have hevLt : evenV < 2 ^ 256 := by
     have h1 : Nat.add (Nat.add v0 q4) BIAS4_2 < 2 ^ 256 := by
       have hv0L : v0 < 2 ^ 256 := by
@@ -5176,7 +5073,6 @@ private theorem combineDecoded7_132_spec {d zMag48 : Nat} {dNeg : Bool} {zR : �
     have h1 := hoddSlot 1; simp only [getSlot, Nat.mul_one, show (1 : Nat) ≠ 0 by decide, ↓reduceIte] at h1
     rw [← h1]; dsimp only [oIm]; rw [nat_shiftRight_div]
     exact (Nat.mod_eq_of_lt (Nat.div_lt_of_lt_mul (hoddLt.trans_eq (by decide)))).symm
-  -- Real error of `(eRe - eBias)/Q48R`, `(eIm - eBias)/Q48R`, `(oRe - oBias)/Q48R`, `(oIm - oBias)/Q48R`:
   set z0 : ℝ := (zMag48 : ℝ) / Q48R
   have hz0_abs : abs (z0 - |zR|) ≤ 1 / Q48R := hzMagErr
   have hsrErr : ∀ (k : Nat) (sk : Nat) (ek : ℝ), k ≥ 1 → k ≤ 6 →
@@ -5243,7 +5139,6 @@ private theorem combineDecoded7_132_spec {d zMag48 : Nat} {dNeg : Bool} {zR : �
   have hS4 := hsrErr 4 s4 2 (by decide) (by decide) (by rw [show (Nat.factorial 4 : ℝ) = 24 by norm_num [Nat.factorial]]; exact hs4E)
   have hS5 := hsrErr 5 s5 2 (by decide) (by decide) (by rw [show (Nat.factorial 5 : ℝ) = 120 by norm_num [Nat.factorial]]; exact hs5E)
   have hS6 := hsrErr 6 s6 2 (by decide) (by decide) (by rw [show (Nat.factorial 6 : ℝ) = 720 by norm_num [Nat.factorial]]; exact hs6E)
-  -- Per-term error `|(v * s / 2^48 - s * 2^10)/Q48R - x * |zR|^k / k!|`:
   have hVBmul : ((2 ^ 10 * 2 ^ 48 : Nat) : ℝ) = (VB : ℝ) := by unfold VB; norm_num
   have hterm : ∀ (val sk k : Nat) (x ek : ℝ),
       ((val : ℝ) - (VB : ℝ)) / Q48R = x → |x| ≤ 1011 →
@@ -5277,7 +5172,6 @@ private theorem combineDecoded7_132_spec {d zMag48 : Nat} {dNeg : Bool} {zR : �
   have hti4 := hterm (getI 4) s4 4 (c 4).im 3 (hG 4 (by decide)).2.2.2 (hIM 4 (by decide)) (by norm_num at hS4 ⊢; exact hS4)
   have hti5 := hterm (getI 5) s5 5 (c 5).im 3 (hG 5 (by decide)).2.2.2 (hIM 5 (by decide)) (by norm_num at hS5 ⊢; exact hS5)
   have hti6 := hterm (getI 6) s6 6 (c 6).im 3 (hG 6 (by decide)).2.2.2 (hIM 6 (by decide)) (by norm_num at hS6 ⊢; exact hS6)
-  -- Cast `eBias, oBias, eRe, eIm, oRe, oIm` cleanly to `ℝ`:
   have heBiasR : (eBias : ℝ) = 5 * (VB : ℝ) + ((s4 * 2 ^ 10 : Nat) : ℝ) - ((s2 * 2 ^ 10 : Nat) : ℝ) - ((s6 * 2 ^ 10 : Nat) : ℝ) := by
     have hFIVE : FIVE_VB = 5 * 2 ^ 58 := by unfold FIVE_VB VB; decide
     have hle : Nat.shiftLeft (Nat.add s2 s6) 10 ≤ Nat.add FIVE_VB (Nat.shiftLeft s4 10) := by
@@ -5362,7 +5256,6 @@ private theorem combineDecoded7_132_spec {d zMag48 : Nat} {dNeg : Bool} {zR : �
     have hnum : (1011 * 1 + 1 : ℝ) / Q48R + (1011 * 3 + 1) / Q48R + (1011 * 3 + 1) / Q48R ≤ 7100 / Q48R := by
       rw [← add_div, ← add_div]; exact div_le_div_of_nonneg_right (by norm_num) Q48R_pos.le
     linarith only [hti1, hti5, hti3, hnum]
-  -- Bound `|ER|, |EI|, |OR_|, |OI| ≤ 1200`, hence no underflow in `combineDecoded7_132`'s final `B48`-biased `Nat.sub`!
   have hEvenB : ∀ (a0 a2 a4 a6 : ℝ), |a0| ≤ 1011 → |a2| ≤ 1011 → |a4| ≤ 1011 → |a6| ≤ 1011 →
       |a0 - a2 * (|zR| ^ 2 / 2) + a4 * (|zR| ^ 4 / 24) - a6 * (|zR| ^ 6 / 720)| ≤ 1200 := by
     intro a0 a2 a4 a6 ha0 ha2 ha4 ha6
@@ -5399,7 +5292,6 @@ private theorem combineDecoded7_132_spec {d zMag48 : Nat} {dNeg : Bool} {zR : �
   have hEIB : |EI| ≤ 1200 := hEvenB _ _ _ _ (hIM 0 (by decide)) (hIM 2 (by decide)) (hIM 4 (by decide)) (hIM 6 (by decide))
   have hORB : |OR_| ≤ 600 := hOddB _ _ _ (hRE 1 (by decide)) (hRE 3 (by decide)) (hRE 5 (by decide))
   have hOIB : |OI| ≤ 600 := hOddB _ _ _ (hIM 1 (by decide)) (hIM 3 (by decide)) (hIM 5 (by decide))
-  -- Identify target real & imag parts `∑_{r<7} (-I * zR)^r / r! * c r`:
   set target : ℂ := ∑ r ∈ range 7, ((-Complex.I * (zR : ℂ)) ^ r / (Nat.factorial r : ℂ)) * c r
   have hTgtEq : target.re = (if dNeg then ER - OI else ER + OI) ∧
       target.im = (if dNeg then EI + OR_ else EI - OR_) := by
@@ -5416,7 +5308,6 @@ private theorem combineDecoded7_132_spec {d zMag48 : Nat} {dNeg : Bool} {zR : �
         Complex.neg_re, Complex.neg_im, Complex.div_ofNat_re, Complex.div_ofNat_im,
         Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im];
        dsimp only [ER, EI, OR_, OI]; exact ⟨by ring, by ring⟩)
-  -- Final coordinate error and `complex_norm_le_sqrt2_of_coords`:
   have hB48R : (B48 : ℝ) = 4096 * Q48R := by unfold B48 Q48R Q48; norm_num
   have hqSmall : (8100 : ℝ) / Q48R ≤ 1 ∧ (7100 : ℝ) / Q48R ≤ 1 := by
     unfold Q48R Q48; constructor <;> norm_num
@@ -5478,8 +5369,6 @@ private theorem combineDecoded7_132_spec {d zMag48 : Nat} {dNeg : Bool} {zR : �
   refine (complex_norm_le_sqrt2_of_coords (ε := 15200 / Q48R) (div_nonneg (by norm_num : (0 : ℝ) ≤ 15200) Q48R_pos.le) hCoordErr.1 hCoordErr.2).trans ?_
   rw [← mul_div_assoc]; exact div_le_div_of_nonneg_right (by norm_num) Q48R_pos.le
 
-/-! ### 4d. `256`-Slot `scaleLeaf256`, `foldLinear256`, and `buildRawPack256` Soundness -/
-
 private theorem scaleLeaf256_slot_eq {v s : Nat}
     (hv : ∀ l, (l < 512 → getSlot 132 l v < 2 ^ 81) ∧ (512 ≤ l → getSlot 132 l v = 0))
     (hs : s < 2 ^ 48) (l : Nat) :
@@ -5495,11 +5384,6 @@ private theorem scaleLeaf256_slot_eq {v s : Nat}
   · exact Nat.mod_eq_of_lt (Nat.div_lt_of_lt_mul (lt_of_lt_of_le (Nat.mul_lt_mul'' ((hv l).1 hl) hs) (by decide : 2 ^ 81 * 2 ^ 48 ≤ 2 ^ 84 * 2 ^ 48)))
   · rfl
 
-/-- Exact `256`-slot carry/borrow-free specification of `foldLinear256`:
-    when all `256` slots of `f0, f1` are `< 2^86` (zero above slot 255), `dz48 < 2^37`, and
-    `|a0(j) + (j - 128) * (dz48 / Q48R) * a1(j)| ≤ 950` for every slot `j < 256`,
-    `foldLinear256` produces `VB`-biased values `< 2^64` in every slot `j < 256` with
-    rounding error `≤ 1 / Q48R`! -/
 private theorem foldLinear256_slot_eq {f0 f1 dz48 : Nat}
     (hdz : dz48 < 2 ^ 37)
     (hf0 : ∀ j, (j < 256 → getSlot 264 j f0 < 2 ^ 86) ∧ (256 ≤ j → getSlot 264 j f0 = 0))
@@ -5647,7 +5531,6 @@ private theorem foldLinear256_slot_eq {f0 f1 dz48 : Nat}
     split_ifs with ht
     · rw [← add_mul]; congr 1; omega
     · rfl
-  -- Now trace `dSub128`, `delta`, `biasCorrVec + F0_TO_VB_VEC256`, and final `Nat.sub`:
   set dSub128 := Nat.sub (Nat.add df1 BIAS256_F0_VEC) (Nat.shiftLeft f1 7)
   set delta := Nat.land (Nat.shiftRight (Nat.mul dSub128 dz48) 48) MASK96_256
   have hf1_sh7 : ∀ t, getSlot 264 t (Nat.shiftLeft f1 7) = if t < 256 then getSlot 264 t f1 * 128 else 0 := fun t => by
@@ -5698,7 +5581,6 @@ private theorem foldLinear256_slot_eq {f0 f1 dz48 : Nat}
         exact lt_of_lt_of_le (Nat.mul_lt_mul'' h1 h2) (by decide)
       · simp), getSlot_BIAS_D128_VEC256]
     split_ifs <;> simp
-  -- Core real approximation at every slot `j < 256` (also yields no-underflow + `< 2^64`!):
   have hRealStep : ∀ t < 256,
       let x0 := getSlot 264 t f0
       let dlt := getSlot 264 t delta
@@ -5753,7 +5635,6 @@ private theorem foldLinear256_slot_eq {f0 f1 dz48 : Nat}
       exact_mod_cast hR
     refine ⟨hleRhs, hlt64, ?_⟩
     push_cast; rw [Nat.cast_sub hleRhs, Nat.cast_add]; exact herr0
-  -- Combine `f0 + delta` and `biasCorrVec + F0_TO_VB_VEC256` and mask by `MASK64_264_256`:
   have hLHS : ∀ t, getSlot 264 t (Nat.add f0 delta) = if t < 256 then getSlot 264 t f0 + getSlot 264 t delta else 0 := fun t => by
     rw [getSlot_add (fun u => by
       by_cases hu : u < 256
@@ -5984,7 +5865,6 @@ private theorem f0f1_neg_add {A B bA bB : Nat}
   refine ⟨by rw [hBF0N]; omega, ?_⟩
   rw [Nat.cast_sub hsub]; push_cast; ring
 
-/-- Helper: per-term `BIAS_80`-biased scaling error for `scaleLeaf256` against `z0^k / k!`. -/
 private theorem scale80_term_err {val sk : Nat} {x exactS M eS : ℝ}
     (hx : x = (((val : ℤ) - (BIAS_80 : ℤ) : ℤ) : ℝ) / Q48R)
     (hxB : |x| ≤ M) (hM : 0 ≤ M) (hS : |(sk : ℝ) / Q48R - exactS| ≤ eS / Q48R) :
@@ -6004,7 +5884,6 @@ private theorem scale80_term_err {val sk : Nat} {x exactS M eS : ℝ}
       (x * ((sk : ℝ) / Q48R) - x * exactS) := by ring
   rw [hsp, add_div]; exact (abs_add_le _ _).trans (by linarith)
 
-/-- Helper: coordinate decomposition of `P0` and `P1` at `z0 = ±zm` into even/odd real/imag parts. -/
 private theorem buildRawPack256_P0P1_coords (dNeg : Bool) (zm : ℝ) (c : Nat → ℂ) :
     let z0 : ℝ := if dNeg then -zm else zm
     let P0 : ℂ := ∑ r ∈ range 7, ((-Complex.I * (z0 : ℂ)) ^ r / (Nat.factorial r : ℂ)) * c r
@@ -6038,9 +5917,6 @@ private theorem buildRawPack256_P0P1_coords (dNeg : Bool) (zm : ℝ) (c : Nat �
       Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im];
      dsimp only [ER, EI, OR_, OI, dER, dEI, dOR, dOI]; refine ⟨by ring, by ring, by ring, by ring⟩)
 
-/-- Complete `256`-slot soundness of `buildRawPack256`: extracts `rawRe, rawIm` at every slot
-    `j < 256` with ZERO cross-slot borrow/carry and bounds the fixed-point error against
-    `P0(j) + (j - 128) * (dz48 / Q48R) * P1(j)`! -/
 private theorem buildRawPack256_val_spec {dNeg : Bool} {zMid48 dz48 biasCorrVec rawPack : Nat} {dec : Chunks7}
     {c : Nat → Nat → ℂ} {M : Nat → ℝ}
     (hzLe : zMid48 ≤ 5 * 2 ^ 45)
@@ -6169,7 +6045,6 @@ private theorem buildRawPack256_val_spec {dNeg : Bool} {zMid48 dz48 biasCorrVec 
   have hOd83 := h83 oddV0 (fun l => ⟨fun hl => ((hOd0 l).1 hl).2.1, (hOd0 l).2⟩)
   have hdEv83 := h83 dEvenV (fun l => ⟨fun hl => ((hdEv l).1 hl).2.1, (hdEv l).2⟩)
   have hdOd83 := h83 dOddV (fun l => ⟨fun hl => ((hdOd l).1 hl).2.1, (hdOd l).2⟩)
-  -- Per-slot errors of `eRe/eIm`, `oRe/oIm`, `deRe/deIm`, `doRe/doIm` against exact even/odd sums at `z = zMid48/Q48R`:
   set zm : ℝ := (zMid48 : ℝ) / Q48R
   have hSlotErr : ∀ j < 256,
       let ER := (c j 0).re - (c j 2).re * (zm ^ 2 / 2) + (c j 4).re * (zm ^ 4 / 24) - (c j 6).re * (zm ^ 6 / 720)
@@ -6211,7 +6086,6 @@ private theorem buildRawPack256_val_spec {dNeg : Bool} {zMid48 dz48 biasCorrVec 
     have hMnn := (hM0 j hj).1
     have hcr := fun r hr => (Complex.abs_re_le_norm (c j r)).trans (hcNorm j hj r hr)
     have hci := fun r hr => (Complex.abs_im_le_norm (c j r)).trans (hcNorm j hj r hr)
-    -- Helper for the 4 coordinate pairs `(l = 2*j, x = re)` and `(l = 2*j+1, x = im)`:
     have hcoord4 : ∀ (l : Nat) (hl : l < 512) (f : Nat → ℝ),
         (∀ r < 7, f r = (((getSlot 132 l (chunks7Get dec r) : ℤ) - (BIAS_80 : ℤ) : ℤ) : ℝ) / Q48R ∧ |f r| ≤ M j) →
         |((getSlot 132 l evenV0 : ℝ) - (eBias0 : ℝ)) / Q48R - (f 0 - f 2 * (zm ^ 2 / 2) + f 4 * (zm ^ 4 / 24) - f 6 * (zm ^ 6 / 720))| ≤ (5 * M j + 3) / Q48R ∧
@@ -6339,7 +6213,6 @@ private theorem buildRawPack256_val_spec {dNeg : Bool} {zMid48 dz48 biasCorrVec 
     rw [hEvSp.1 j, hEvSp.2 j, hOdSp.1 j, hOdSp.2 j, hdEvSp.1 j, hdEvSp.2 j, hdOdSp.1 j, hdOdSp.2 j]
     simp only [hj, ↓reduceIte]
     exact ⟨hR.1, hI.1, hR.2.1, hI.2.1, hR.2.2.1, hI.2.2.1, hR.2.2.2, hI.2.2.2⟩
-  -- Assemble `f0Re, f0Im, f1Re, f1Im` via `f0f1_add`, `f0f1_sub`, `f0f1_neg_add` and invoke `foldLinear256_slot_eq`:
   set f0Re := if dNeg then Nat.sub (Nat.add eRe (Nat.mul ONES256_264 (Nat.add oBias0 BIAS_F0))) (Nat.add oIm (Nat.mul ONES256_264 eBias0))
               else Nat.sub (Nat.add (Nat.add eRe oIm) (Nat.mul ONES256_264 BIAS_F0)) (Nat.mul ONES256_264 (Nat.add eBias0 oBias0))
   set f0Im := if dNeg then Nat.sub (Nat.add (Nat.add eIm oRe) (Nat.mul ONES256_264 BIAS_F0)) (Nat.mul ONES256_264 (Nat.add eBias0 oBias0))
@@ -6452,7 +6325,6 @@ private theorem buildRawPack256_val_spec {dNeg : Bool} {zMid48 dz48 biasCorrVec 
       · rw [show (((getSlot 264 j doIm : ℝ) - dOBias) / Q48R - ((getSlot 264 j deRe : ℝ) - dEBias) / Q48R) - (dOI - dER) =
             (((getSlot 264 j doIm : ℝ) - dOBias) / Q48R - dOI) - (((getSlot 264 j deRe : ℝ) - dEBias) / Q48R - dER) by ring]
         exact (abs_sub _ _).trans (by linarith only [hSE.2.2.2.2.2.2.2, hSE.2.2.2.2.1, h7])
-  -- Apply `foldLinear256_slot_eq` to both `rawRe` and `rawIm`!
   have hdz16 : ∀ j : Nat, j < 256 → |((j : ℝ) - 128) * ((dz48 : ℝ) / Q48R)| ≤ 1 / 16 := by
     intro j hj
     rw [abs_mul, abs_of_nonneg (div_nonneg (Nat.cast_nonneg _) Q48R_pos.le)]
@@ -6583,8 +6455,6 @@ private theorem buildRawPack256_val_spec {dNeg : Bool} {zMid48 dz48 biasCorrVec 
   refine (complex_norm_le_sqrt2_of_coords (ε := (10 * M j + 15) / Q48R) (div_nonneg (by linarith only [hMnn]) Q48R_pos.le) hreErr himErr).trans_eq ?_
   ring
 
-/-- Purely algebraic quadratic Taylor remainder for a degree-6 polynomial `P(z) = ∑_{r<7} (-i z)^r / r! * c r`:
-    for `|z0|, |zm| ≤ 5/8` and `‖c r‖ ≤ M`, `‖P(zm) - (P(z0) + (zm - z0) P'(z0))‖ ≤ 0.94 * (zm - z0)^2 * M`. -/
 private theorem taylor_deg6_quad_rem {c : Nat → ℂ} {M z0 zm : ℝ}
     (hM : 0 ≤ M) (hc : ∀ r < 7, ‖c r‖ ≤ M) (hz0 : |z0| ≤ 5 / 8) (hzm : |zm| ≤ 5 / 8) :
     let P : ℝ → ℂ := fun z => ∑ r ∈ range 7, ((-Complex.I * (z : ℂ)) ^ r / (Nat.factorial r : ℂ)) * c r
@@ -6667,8 +6537,6 @@ private theorem taylor_deg6_quad_rem {c : Nat → ℂ} {M z0 zm : ℝ}
   calc (zm - z0) ^ 2 * _ ≤ (zm - z0) ^ 2 * (0.94 * M) := mul_le_mul_of_nonneg_left hsum (sq_nonneg _)
     _ = 0.94 * (zm - z0) ^ 2 * M := by ring
 
-/-- Uniform bound on `P0 + Δ * P1` across ALL `256` slots (both valid and boundary padding slots!)
-    of a `256`-slot MegaLeaf `[lo, lo + 256)` with `K - 1 ≤ lo < K + M - 1`. -/
 private theorem leaf_poly_norm_bound {K M ν : Nat} {tcR halfDuR betaR z0 Δ : ℝ}
     {bins : Nat → Finset Nat} {aRe aIm : Nat → Nat → Nat} {cReExt cImExt : Nat → Nat}
     {c : Nat → ℂ} {s : Nat}
@@ -6716,7 +6584,6 @@ private theorem leaf_poly_norm_bound {K M ν : Nat} {tcR halfDuR betaR z0 Δ : �
     have hq : (1.42 : ℝ) / Q48R ≤ 1 := div_Q48R_le_of_le (by norm_num) (by norm_num)
     linarith [norm_sub_norm_le (c r) (∑ k ∈ range K, aRealOf (aRe r k) (aIm r k) * cRealOf (cReExt (s - k)) (cImExt (s - k))), hDecErr r hr]
   refine ⟨hcB2900, ?_⟩
-  -- Bound `∑ k ∈ range K, binSieveErr tcR (bins k) ≤ 1`:
   have hsieve1 : ∑ k ∈ range K, binSieveErr tcR (bins k) ≤ 1 := by
     have h1 : ∑ k ∈ range K, binSieveErr tcR (bins k) = ∑ n ∈ Finset.Icc 1 ν, (920 / Q48R + 130 * (tcR + 1) * Real.sqrt n / Q96R) := by
       unfold binSieveErr; exact hsumIcc _
@@ -6738,7 +6605,6 @@ private theorem leaf_poly_norm_bound {K M ν : Nat} {tcR halfDuR betaR z0 Δ : �
           have hνR : (ν : ℝ) ≤ 80000 := by exact_mod_cast hνLe
           linarith only [hνR]
       _ ≤ 1 := by norm_num
-  -- Bound `‖c r - tgt r‖ ≤ 3` where `tgt r = ∑ k < K, (expI(-β k²) * binTarget) * cRealOf(s - k)`:
   let tgt : Nat → ℂ := fun r =>
     ∑ k ∈ range K, (expI (-betaR * (k : ℝ) ^ 2) * binTarget tcR halfDuR (halfDuR + (k : ℝ) * (2 * halfDuR)) (bins k) r) *
       cRealOf (cReExt (s - k)) (cImExt (s - k))
@@ -6765,7 +6631,6 @@ private theorem leaf_poly_norm_bound {K M ν : Nat} {tcR halfDuR betaR z0 Δ : �
         _ ≤ 3 := by unfold Q30R; norm_num
     have hq : (1.42 : ℝ) / Q48R ≤ 1 := div_Q48R_le_of_le (by norm_num) (by norm_num)
     exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (by linarith [hDecErr r hr, hdiff])
-  -- Bound the main sum `P0(tgt)` and `P1(tgt)` via `exp_neg_I_taylor_bound` inside each bin!
   have hInvSqrtSum : ∀ m : Nat, ∑ n ∈ Finset.Icc 1 m, (1 : ℝ) / Real.sqrt n ≤ 2 * Real.sqrt m := sum_inv_sqrt_le
   have hMainBound : ∀ (N : Nat) (hN : N = 6 ∨ N = 7) (mulB : ℝ) (hmulB : 0 ≤ mulB),
       (∀ (x : ℝ), |x| ≤ 0.63 → ‖∑ r ∈ range N, (-Complex.I * (x : ℂ)) ^ r / (Nat.factorial r : ℂ)‖ ≤ 1.01) →
@@ -6800,7 +6665,7 @@ private theorem leaf_poly_norm_bound {K M ν : Nat} {tcR halfDuR betaR z0 Δ : �
         _ = (1 / Real.sqrt n) * (mulB * 1.01) := by ring
     refine (norm_sum_le _ _).trans ((Finset.sum_le_sum htermK).trans ?_)
     rcases hPad with hdu5 | hν5625
-    · -- Split `‖cRealOf(s - k)‖ ≤ 1.01 + (if k < 256 then 1.82 else 0)`:
+    ·
       have hsplit : ∀ k ∈ range K,
           ‖cRealOf (cReExt (s - k)) (cImExt (s - k))‖ * (mulB * 1.01) * ∑ n ∈ bins k, (1 : ℝ) / Real.sqrt n ≤
           (1.01 * (mulB * 1.01)) * (∑ n ∈ bins k, (1 : ℝ) / Real.sqrt n) +
@@ -6863,7 +6728,7 @@ private theorem leaf_poly_norm_bound {K M ν : Nat} {tcR halfDuR betaR z0 Δ : �
                 exact (Real.sqrt_le_sqrt (by norm_num : (404 : ℝ) ≤ 21 ^ 2)).trans (by rw [Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 21)])
               linarith only [hsq]
       nlinarith
-    · -- `ν ≤ 5625` ⇒ `2√ν ≤ 150`:
+    ·
       calc _ ≤ ∑ k ∈ range K, (2.83 * (mulB * 1.01)) * ∑ n ∈ bins k, (1 : ℝ) / Real.sqrt n :=
             Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (hcAll283 _) (by positivity))
               (Finset.sum_nonneg fun _ _ => by positivity)
@@ -6874,7 +6739,6 @@ private theorem leaf_poly_norm_bound {K M ν : Nat} {tcR halfDuR betaR z0 Δ : �
             have hsq : Real.sqrt ν ≤ 75 := (Real.sqrt_le_sqrt (by linarith only [hνR] : (ν : ℝ) ≤ 75 ^ 2)).trans (by rw [Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 75)])
             linarith [hInvSqrtSum ν]
         _ ≤ mulB * 705 := by nlinarith
-  -- Apply `hMainBound` to `P0` (`N = 7`, `wt = 1`) and `P1` (`N = 6`, `wt = -I * ξ_n`):
   have hTay7 : ∀ x : ℝ, |x| ≤ 0.63 → ‖∑ r ∈ range 7, (-Complex.I * (x : ℂ)) ^ r / (Nat.factorial r : ℂ)‖ ≤ 1.01 := by
     intro x hx
     have h1 := exp_neg_I_taylor_bound 7 x
@@ -6927,7 +6791,6 @@ private theorem leaf_poly_norm_bound {K M ν : Nat} {tcR halfDuR betaR z0 Δ : �
       (fun k n => -Complex.I * (((Real.log n - (halfDuR + (k : ℝ) * (2 * halfDuR))) / halfDuR : ℝ) : ℂ))
       (fun k hk n hn => by rw [norm_mul, norm_neg, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]; exact hBinsScaled k hk n hn)
     linarith
-  -- Transfer from `tgt` to `c` (error ≤ `4 * e^{5/8} < 8` for both `P0` and `P1`)!
   have hP0Diff : ‖(∑ r ∈ range 7, ((-Complex.I * (z0 : ℂ)) ^ r / (Nat.factorial r : ℂ)) * c r) -
       ∑ r ∈ range 7, ((-Complex.I * (z0 : ℂ)) ^ r / (Nat.factorial r : ℂ)) * tgt r‖ ≤ 8 := by
     rw [← Finset.sum_sub_distrib]
@@ -6966,10 +6829,6 @@ private theorem leaf_poly_norm_bound {K M ν : Nat} {tcR halfDuR betaR z0 Δ : �
     mul_le_mul hΔ hP1B (norm_nonneg _) (by norm_num)
   linarith
 
-/-! ### 5. `unpackGapWords`, `256`-Slot `IdxTree`, Sample Checkers & End-to-End `v5.3` Soundness -/
-
-/-! #### 5a. `unpackGapWords` Strict Monotonicity & `256`-Slot `IdxTree` Coverage -/
-
 private theorem unpackOneWordAux_spec : ∀ (rem cur w : Nat) (acc : List Nat),
     List.Pairwise (· < ·) acc.reverse → (∀ x ∈ acc, x ≤ cur) →
     let res := unpackOneWordAux rem cur w acc
@@ -7005,7 +6864,6 @@ private theorem unpackGapWordsAux_spec : ∀ (ws : List Nat) (cur : Nat) (acc : 
     have h1 := unpackOneWordAux_spec 64 cur w acc hp hle
     exact unpackGapWordsAux_spec ws (unpackOneWordAux 64 cur w acc).1 (unpackOneWordAux 64 cur w acc).2 h1.2.1 h1.2.2
 
-/-- `unpackGapWords` unconditionally unpacks a strictly increasing list of sample indices. -/
 theorem unpackGapWords_strictlySorted (initIdx : Nat) (gapWords : List Nat) :
     List.Pairwise (· < ·) (unpackGapWords initIdx gapWords) :=
   unpackGapWordsAux_spec gapWords initIdx [initIdx] (by simp) (by simp)
@@ -7268,8 +7126,6 @@ private theorem buildSampleIdxTree256_covers {K totalSlots : Nat} {sampleIdxs : 
   rw [hFlat] at hW
   exact ⟨W, hW⟩
 
-/-! #### 5b. RS Lazy / Fallback Soundness, Shared Taylor/Sieve Bound & `checkOneSampleFallback` -/
-
 private theorem peel_eq_fun_v53 {α : Type} {v x : α} (hx : x = v) (f : α → Bool)
     (h : f v = true) : f x = true := hx ▸ h
 
@@ -7423,7 +7279,6 @@ private theorem sum_bins_eq_Icc_v53 {α : Type*} [AddCommMonoid α] {K ν : Nat}
   simp only [Finset.mem_biUnion, Finset.mem_range, Finset.mem_Icc]
   exact ⟨fun ⟨k, hk, hnk⟩ => hPart.1 k hk n hnk, fun ⟨h1, h2⟩ => hPart.2.2 n h1 h2⟩
 
-/-- Linear-time zero-zeta-reduction destructor for `checkOneSampleFallback` (using `peel_v53`). -/
 private theorem checkOneSampleFallback_destruct_eq {cIdx ν : Nat} {qp : WindowPhaseQuadPlan}
     {h96 halfDu96 tNegQuarterHi48 baseErr48 errRS0_48 shBits : Nat}
     {dec132 : Chunks7} {wantNeg : Bool} {m : Nat}
@@ -7490,7 +7345,6 @@ private theorem checkOneSampleFallback_destruct_eq {cIdx ν : Nat} {qp : WindowP
       rw [Bool.and_eq_true] at hfb
       exact ⟨corrB, _, _, rfl, rfl, rfl, Nat.blt_eq.mp hfb.1, hfb.2⟩
 
-/-- Lazy Riemann–Siegel remainder bound: `|Z(t) - mainSum(t)| ≤ 3 * tNegQuarterHi48/Q48R + errRS0_48/Q48R`. -/
 private theorem rs_lazy_dist_v53 {ν tNegQuarterHi48 errRS0_48 : Nat} {tR : ℝ}
     (hRS : let T := tR / (2 * Real.pi)
       16 ≤ T ∧ ⌊Real.sqrt T⌋₊ = ν ∧
@@ -7522,7 +7376,6 @@ private theorem rs_lazy_dist_v53 {ν tNegQuarterHi48 errRS0_48 : Nat} {tR : ℝ}
       3 * ((tNegQuarterHi48 : ℝ) / Q48R) := by rw [hdiff, abs_neg]; exact hcorrTerm
   exact (abs_sub_le (Zeta.hardyZ tR) (hardyZApproximantRS₀ tR) _).trans (by linarith only [hremLe, h2])
 
-/-- Explicit RS correction branch soundness (mirror of `OSFFTBridge`). -/
 private theorem rs_fallback_branch_sound {ν mainErr48 errRS0_48 tM96 T96 T48 s48 q48 invQ48 s96 p96
     msN48 corrB termB zN48 : Nat} {wantNeg : Bool} {tR : ℝ}
     (ht0 : 0 ≤ tR) (htRLe : tR ≤ 40000000000) (htM96R : (tM96 : ℝ) / Q96R = tR)
@@ -7737,7 +7590,6 @@ private theorem rs_fallback_branch_sound {ν mainErr48 errRS0_48 tM96 T96 T48 s4
     exact (abs_sub_le (Zeta.hardyZ tR) (hardyZApproximantRS₀ tR) (n48Val zN48)).trans (by linarith only [hremLe, hzApproxErr])
   exact sign_of_n48_bound_v53 hzDist hstrict hsign
 
-/-- Shared `R = 7` OS-FFT Taylor-tail, bin-sieve error, and coordinate conversion bundle for one sample `m < cert.M`. -/
 private theorem taylor_headSum_bound_v53 {cert : OSWindowCert} {tp : WindowThetaPlan}
     {m : Nat} {bins : Nat → Finset Nat}
     (hm : m < cert.M) (hShift : cert.tShift ≤ 80) (hduShift : cert.duShift ≤ 80)
@@ -8071,7 +7923,6 @@ private theorem taylor_headSum_bound_v53 {cert : OSWindowCert} {tp : WindowTheta
     linarith only [htermLe, h1, h2, h4096]
   exact ⟨hzLeHalf, by omega, hzMagErr, hzSign, htM96R, htayBound, hsieveBound⟩
 
-/-- Soundness of `checkOneSampleFallback` for a single valid sample `m < cert.M`. -/
 private theorem checkOneSampleFallback_sound {cert : OSWindowCert} {tp : WindowThetaPlan}
     {qp : WindowPhaseQuadPlan} {tNegQuarterHi48 baseErr48 errRS0_48 d m : Nat}
     {dec132 : Chunks7} {wantNeg : Bool} {bins : Nat → Finset Nat}
@@ -8243,7 +8094,6 @@ private theorem checkOneSampleFallback_sound {cert : OSWindowCert} {tp : WindowT
     rw [hbaseSplit]
     have h256 : (0 : ℝ) ≤ 256 / Q48R := div_nonneg (by norm_num) Q48R_pos.le
     linarith only [hrawErr, hslack, htayB, hsieveB, h256]
-  -- Phase error for `cosSinTurns48 turns96` vs `φEx`:
   let φEx : ℝ := riemannSiegelThetaApproximant 2 0 tR - zR - betaR * dInt ^ 2
   have hcsSpec : |n48Val cs.re - Real.cos (2 * Real.pi * ((turns96 : ℝ) / Q96R))| ≤ 96 / Q48R ∧
       |n48Val cs.im - Real.sin (2 * Real.pi * ((turns96 : ℝ) / Q96R))| ≤ 96 / Q48R := by
@@ -8390,8 +8240,6 @@ private theorem checkOneSampleFallback_sound {cert : OSWindowCert} {tp : WindowT
       ((gridPoint_mono cert (Nat.le_sub_one_of_lt hm)).trans htp.htEndLe) htM96R
       rfl rfl rfl rfl rfl rfl rfl
       ⟨hRS.1, hRS.2.1, hRS.2.2.2⟩ hmsAbs2080 hmainErr hq48Pos hcorr htermB hzN48 hstrict hsign
-
-/-! #### 5c. Fast-Path `checkOneSampleV53` Destructor & Soundness -/
 
 private theorem checkOneSampleV53_destruct_eq {cIdx ν m0 : Nat} {qp : WindowPhaseQuadPlan}
     {h96 halfDu96 tNegQuarterHi48 baseErr48 errRS0_48 negThresh posThresh t0Bias omega0 curRaw : Nat}
@@ -8627,8 +8475,6 @@ private theorem v53_z_lin_quad_bounds {cert : OSWindowCert} {m0 m dz48 zMid48 : 
     linarith only [hsq1, hdzSq, show (18 : ℝ) / Q48R = 17 / Q48R + 1 / Q48R by ring]
   exact ⟨hlin, hquad, hΔLe⟩
 
-/-- Soundness of the fast-path `checkOneSampleV53` (2-mul 4-quadrant `re1` + `buildRawPack256` +
-    scalar fallback) for a single valid sample `m < cert.M` in a non-crossing `256`-slot leaf. -/
 private theorem checkOneSampleV53_sound {cert : OSWindowCert} {tp : WindowThetaPlan}
     {qp : WindowPhaseQuadPlan} {tNegQuarterHi48 baseErr48 errRS0_48 dz48
     leafPolyErr48 maxAmp48 phaseErrTotal48 phaseMulErr48 fastBound halfBound negThresh posThresh
@@ -9030,8 +8876,6 @@ private theorem checkOneSampleV53_sound {cert : OSWindowCert} {tp : WindowThetaP
       exact_mod_cast hltI
     linarith only [(abs_le.mp hzDist).1, hltR]
 
-/-! #### 5d. `Chunks7` Tree Splitting, `checkLeafScalar132`, `checkLeafFastItemsV53`, & `extAndCheckTreeV53` -/
-
 private theorem chunks7Get_splitHi (sh : Nat) (ch : Chunks7) (r : Nat) (hr : r < 7) :
     chunks7Get (splitChunks7Hi sh ch) r = Nat.shiftRight (chunks7Get ch r) sh := by
   interval_cases r <;> rfl
@@ -9250,10 +9094,6 @@ private theorem extAndCheckTreeV53_sound {kM1 cIdx ν : Nat} {qp : WindowPhaseQu
       | leaf _ _ => unfold extAndCheckTreeV53 at h; dsimp only at h; exact hBoth h
       | node _ _ _ => unfold extAndCheckTreeV53 at h; dsimp only at h; exact hBoth h
 
-/-! #### 5e. `V53CertGuards`, `256`-Slot Leaf Decode Bridge, & Top-Level End-to-End Theorems -/
-
-/-- Two tiny `decide`-verifiable arithmetic guards required by the `256`-slot MegaLeaf `v5.3`
-    verifier (`hDz`: leaf half-width step `≤ 1/16`; `hPad`: boundary padding amplitude bound). -/
 structure V53CertGuards (cert : OSWindowCert) : Prop where
   hDz : 128 * Nat.shiftRight (Nat.mul (Nat.shiftLeft cert.hNum (Nat.sub 96 cert.tShift))
       (Nat.shiftRight (Nat.shiftLeft cert.duNum (Nat.sub 96 cert.duShift)) 1)) 144 + 2 ≤ Q48 / 16
@@ -9319,8 +9159,6 @@ private theorem l1A_sum_norm_le_v53 {K l1A : Nat} {aRe aIm : Nat → Nat}
   refine Finset.sum_le_sum fun k _ => (Complex.norm_le_abs_re_add_abs_im _).trans ?_
   rw [Nat.cast_add, add_div]; exact add_le_add (hcoord (aRe k)).le (hcoord (aIm k)).le
 
-/-- Connects one valid decoded slot (`lo + j = m + (K - 1)`, `m < M`) of `decodeOrder256_132`
-    directly to `cn48Val (decodeSlotCN48 ...)`! -/
 private theorem decodeLeaf_slot_eq_cn48 {K M cIdx j lo m sumARe sumAIm raw wRaw cRe80 cIm80 : Nat}
     {betaR : ℝ} {aRe aIm cRe cIm : Nat → Nat}
     (hKLe : K ≤ 65536) (hm : m < M) (hloEq : lo + j = m + (K - 1))
@@ -9438,8 +9276,6 @@ private theorem match_option_true_v53 {α : Type} {x : Option α}
   | none => cases h
   | some a => exact ⟨a, rfl⟩
 
-/-- Complete decoded-slot specification of `decodeLeafChunks7_256` on a `256`-slot leaf `[lo, lo+256)`
-    (covering both valid slots `lo + j = m + (K - 1)` and boundary padding slots!). -/
 private theorem decodeLeafChunks7_256_spec {tcR halfDuR betaR hR_step : ℝ}
     {K M cIdx pConv wOrig lo wChunk maxL1 maxConvErr48 : Nat}
     {cRe cIm : Nat → Nat} {bins : Nat → Finset Nat} {pb : PackBundle} {ch : Chunks7} {sv : Sums7Vec}
@@ -9708,8 +9544,6 @@ private theorem extAndCheckTreeV53_leaf_destruct {kM1 cIdx ν : Nat} {qp : Windo
       exact Or.inr ⟨rfl, Or.inr ⟨hc2, _, _, _, _, rfl, rfl, rfl, rfl, h⟩⟩
     · simp only [hc2, ↓reduceIte] at h; exact Or.inr ⟨rfl, Or.inl ⟨hc2, h⟩⟩
 
-/-- Helper 1 for `checkLeafV53_sound`: bounds `zMid48 ≤ 5 * 2^45` and the linearized degree-6
-    polynomial `‖P0(j) + Δ(j) P1(j)‖ ≤ 820` for every slot `j < 256` (zero big-Nat constants). -/
 private theorem checkLeafV53_zMid_and_poly {cert : OSWindowCert} {tp : WindowThetaPlan}
     {dz48 lo zMid48 : Nat} {cRe cIm : Nat → Nat} {bins : Nat → Finset Nat}
     {aRe aIm : Nat → Nat → Nat} {c : Nat → Nat → ℂ}
@@ -9879,8 +9713,6 @@ private theorem checkLeafV53_zMid_and_poly {cert : OSWindowCert} {tp : WindowThe
     (by omega) (by rw [nat_sub_eq, nat_sub_eq] at hm0Lt; omega) hPadR hBinsPart hBinsScaled hBinsLog256
     haL1 haErr hcExtNorm (hdecApp j hj (by omega))
 
-/-- Helper 2 for `checkLeafV53_sound`: soundness of the `256`-slot vectorized fast branch
-    given an opaque `rawPack` satisfying `hrawPackSpec` (zero big-Nat constants). -/
 private theorem checkLeafV53_fast_branch {cert : OSWindowCert} {tp : WindowThetaPlan}
     {qp : WindowPhaseQuadPlan} {tNegQuarterHi48 baseErr48 errRS0_48 dz48
     leafPolyErr48 maxAmp48 phaseErrTotal48 phaseMulErr48 fastBound halfBound negThresh posThresh
@@ -10053,8 +9885,6 @@ private theorem checkLeafV53_fast_branch {cert : OSWindowCert} {tp : WindowTheta
         ⟨hrawM, hleafPoly (m - m0) hdLt⟩ hok)
     hLeafFast
 
-/-- Leaf-level soundness of `extAndCheckTreeV53` on `.leaf lo ms`: dispatches scalar fallback
-    leaves (`lo < K - 1`, `< 4` samples, or crossing `cIdx`) and `256`-slot vectorized fast leaves. -/
 private theorem checkLeafV53_sound {cert : OSWindowCert} {tp : WindowThetaPlan}
     {qp : WindowPhaseQuadPlan} {pb : PackBundle} {sv : Sums7Vec}
     {tNegQuarterHi48 baseErr48 errRS0_48 dz48 biasCorrVec leafPolyErr48 maxAmp48 phaseErrTotal48 phaseMulErr48
@@ -10240,10 +10070,6 @@ private theorem checkLeafV53_sound {cert : OSWindowCert} {tp : WindowThetaPlan}
       exact h0)
     hLeafFast
 
-/-- MAIN SOUNDNESS THEOREM for the `v5.3` `256`-slot MegaLeaf OS-FFT verifier (`checkOSWindowWithCoreV53`):
-    given `cert.Valid`, `V53CertGuards cert`, a valid `BluesteinCore`, a valid `PackBundle`, and the
-    pure-`Init` kernel check `checkOSWindowWithCoreV53 cert core pb = true`, proves strict alternating
-    signs of `Zeta.hardyZ` at EVERY certified sample in `cert.sampleIdxs`! -/
 theorem checkOSWindowWithCoreV53_sound {cert : OSWindowCert} {core : BluesteinCore} {pb : PackBundle}
     (hValid : cert.Valid) (hGuards : V53CertGuards cert)
     (hCore : buildBluesteinCore (Nat.shiftRight (Nat.mul (Nat.shiftLeft cert.duNum (Nat.sub 96 cert.duShift))
@@ -10475,8 +10301,6 @@ theorem checkOSWindowWithCoreV53_sound {cert : OSWindowCert} {core : BluesteinCo
     hCov hMemM hPair (fun j _ => ⟨by simp, fun r _ => by simp⟩) hExt
   exact ⟨hMemM, hPair, hAll⟩
 
-/-- Direct chunked-sieve soundness theorem for `checkOSWindowWithCoreV53`: plugs `sieveDirectFull`
-    directly into `checkOSWindowWithCoreV53_sound` (mirror of `OSChunkedBridge.checkOSWindowChunked_sound`). -/
 theorem checkOSWindowChunkedV53_sound {cert : OSWindowCert} {core : BluesteinCore} {pb : PackBundle}
     {tcNum h96 du96 halfDu96 alpha96 beta96 maxGap96 invHalfDu48 : Nat} {step2Neg : CN48}
     (htcNum : tcNum = Nat.add cert.t0Num (Nat.mul cert.cIdx cert.hNum))
@@ -10547,8 +10371,6 @@ theorem checkOSWindowChunkedV53_sound {cert : OSWindowCert} {core : BluesteinCor
   rw [hmaxGap96, hbetaEq] at hFull
   exact hFull
 
-/-- Lift any verified `v5.3` OS-FFT window into `cert.sampleIdxs.length - 1` pairwise-disjoint
-    critical-line zeros of `riemannZeta`! -/
 theorem checkOSWindowWithCoreV53_zeros {cert : OSWindowCert} {core : BluesteinCore} {pb : PackBundle}
     (hValid : cert.Valid) (hGuards : V53CertGuards cert)
     (hCore : buildBluesteinCore (Nat.shiftRight (Nat.mul (Nat.shiftLeft cert.duNum (Nat.sub 96 cert.duShift))
@@ -10585,7 +10407,6 @@ theorem checkOSWindowWithCoreV53_zeros {cert : OSWindowCert} {core : BluesteinCo
   obtain ⟨hSep, hZeros⟩ := zeros_of_alternating_signs hPair hSigns
   exact ⟨adjacentPairs_length cert.sampleIdxs, hSep, hZeros⟩
 
-/-- Packed-gaps zero certification theorem for `checkOSWindowWithCoreV53Packed`. -/
 theorem checkOSWindowWithCoreV53Packed_zeros {certBase : OSWindowCert} {initIdx : Nat}
     {gapWords : List Nat} {core : BluesteinCore} {pb : PackBundle}
     (hValid : ({ certBase with sampleIdxs := unpackGapWords initIdx gapWords } : OSWindowCert).Valid)
@@ -10624,8 +10445,6 @@ theorem checkOSWindowWithCoreV53Packed_zeros {certBase : OSWindowCert} {initIdx 
         riemannZeta (1 / 2 + Complex.I * (t : ℂ)) = 0 :=
   checkOSWindowWithCoreV53_zeros hValid hGuards hCore hPbSpec hok
 
-/-- END-TO-END BRIDGE TO `Buthe.CriticalLineOn lo hi` for `checkOSWindowWithCoreV53`
-    (exact mirror of `OSBridge.criticalLineOn_of_osWindow`). -/
 theorem criticalLineOn_of_osWindowV53 {lo hi : ℕ} {cert : OSWindowCert}
     {core : BluesteinCore} {pb : PackBundle}
     (hValid : cert.Valid) (hGuards : V53CertGuards cert)
@@ -10676,7 +10495,6 @@ theorem criticalLineOn_of_osWindowV53 {lo hi : ℕ} {cert : OSWindowCert}
   refine ⟨fun z hz => ?_, iso.simple⟩
   exact (iso.covers z (ZetaWindow.mem_occurrences.mpr hz)).1
 
-/-- END-TO-END BRIDGE TO `Buthe.CriticalLineOn lo hi` for packed-gaps `checkOSWindowWithCoreV53Packed`. -/
 theorem criticalLineOn_of_osWindowV53Packed {lo hi : ℕ} {certBase : OSWindowCert}
     {initIdx : Nat} {gapWords : List Nat} {core : BluesteinCore} {pb : PackBundle}
     (hValid : ({ certBase with sampleIdxs := unpackGapWords initIdx gapWords } : OSWindowCert).Valid)

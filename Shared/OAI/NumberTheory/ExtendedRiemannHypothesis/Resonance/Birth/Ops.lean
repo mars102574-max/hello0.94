@@ -2,12 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Birth.Square
 
-/-!
-# Fresh labels and extra legs
-
-Constructors and comparison lemmas for birth errors.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Birth
@@ -15,17 +9,12 @@ open OAI.NumberTheory.Transcendence.Tensor
 
 variable {S T : State} {b ε : ℝ}
 
-/-! ### Extra legs -/
-
-/-- Add any new legs to a state. -/
 def State.more (S : State) (V : View Plane S.E) : State :=
   State.mk S.E (S.view ⊔ V)
 
-/-- Extending by those legs. -/
 def State.add (S : State) (V : View Plane S.E) : Hom S (S.more V) :=
   ⟨id, fun _ _ _ h => ⟨h.1.1, h.2⟩⟩
 
-/-- Adding further legs before and after an extension. -/
 def Hom.more (f : Hom S T) (V : View Plane S.E) :
     Hom (S.more V) (T.more (V.comap f)) := by
   refine ⟨f, ?_⟩
@@ -52,16 +41,11 @@ theorem Nominal.interval_more {f : Hom S T} (h : Nominal f b ε) (V : View Plane
     p.center (T.view ⊔ V.comap f) - p.center (S.view ⊔ V) ∈ Set.Icc b (b + ε) :=
   (h.more V).interval p
 
-/-! ### Fresh labels -/
-
 variable {X : Type} [Finite X] [Nonempty X]
 
-/-- Extend by new labels in `X`, with additional legs using both the
-old and new labels. -/
 def State.fresh (S : State) (V : View Plane (S.E × X)) : State :=
   State.mk (S.E × X) (S.view.comap Prod.fst ⊔ V)
 
-/-- Inclusion into this extension. -/
 def Hom.fresh (S : State) (V : View Plane (S.E × X)) : Hom S (S.fresh V) :=
   ⟨Prod.fst, fun _ _ _ h => ⟨h.1.1, fun he => congrArg Prod.fst (h.2 he)⟩⟩
 
@@ -69,8 +53,6 @@ theorem Hom.surjective_fresh (S : State) (V : View Plane (S.E × X)) :
     Function.Surjective (fresh S V) :=
   Prod.fst_surjective
 
-/-- To check the birth bound, it suffices to check the presentation
-reusing exactly the same fresh labels `X` in every extended context. -/
 theorem Nominal.fresh {V : View Plane (S.E × X)}
     (h : ∀ (T) (f : Hom S T) ⦃K : Type⦄ [Field K] (p : ColdPrice K),
       p.center (T.view.comap Prod.fst ⊔ V.comap (fun x => (f x.1, x.2))) -

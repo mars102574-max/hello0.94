@@ -2,8 +2,6 @@ import Buthe.StageTwo.SeriesLimit
 
 namespace Buthe.StageTwo.EnclosedReal
 
-/-- Two interval names overlap at all pairs of precisions. The overlap at
-    different precisions matters when the real is a diagonal limit. -/
 def Same (a b : EnclosedReal) : Prop :=
   ∀ i j, (a.ball i).lower ≤ (b.ball j).upper ∧ (b.ball j).lower ≤ (a.ball i).upper
 
@@ -45,8 +43,6 @@ def setoid : Setoid EnclosedReal where
   r := Same
   iseqv := ⟨same_refl,same_symm,same_trans⟩
 
-/-- Every nested sequence of rational balls with a shrinking-width modulus
-    has a real contained in every ball; any two such names are equivalent. -/
 theorem nested_intersection (balls : Nat → RationalBall)
     (lo : ∀ n, (balls n).lower ≤ (balls (n+1)).lower)
     (hi : ∀ n, (balls (n+1)).upper ≤ (balls n).upper)

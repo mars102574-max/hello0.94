@@ -1,8 +1,6 @@
 import Psi094.RS.AtLarge
 import Psi094.RS.Dot
 
-/-! A Q96 integer sign test for windows with at least 100 main terms.
-The new multiplier is paid before the sign comparison. -/
 namespace Psi094.RS.Horner.Tight
 open Real Zeta.RiemannSiegel
 noncomputable section

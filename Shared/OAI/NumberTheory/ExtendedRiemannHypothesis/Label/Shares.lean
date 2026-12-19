@@ -3,18 +3,10 @@ module
 public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Basic.Finite.Prod
 
-/-!
-# Labels for finite reads
-
-A label comprises the original label `base` and shares summing to its
-signal. `ι` should be finite and nonempty when specifying a read.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
-/-- Label with shares of a signal. -/
 @[ext]
 structure Shares (ι : Type) {E G : Type} [AddCommGroup G] (x : E → G) where
   base : E

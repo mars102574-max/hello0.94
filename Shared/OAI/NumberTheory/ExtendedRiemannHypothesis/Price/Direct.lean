@@ -14,9 +14,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 
 variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} (p : FlexPrice S v)
 
-/-- A crude sum bound (on tensors placed on sites in `s`):
-there exists `c` such that a sum costs at most the maximum price plus
-`c` times log of the number of terms. -/
 @[expose] public def Crude (s : Finset S) : Prop :=
   ∃ c : ℝ, 0 ≤ c ∧
     ∀ {X I : Type} [Finite X] [Fintype I] {L : Layout S X},
@@ -24,7 +21,6 @@ there exists `c` such that a sum costs at most the maximum price plus
       ∀ (T : I → X → K) {b : WithBot ℝ}, (∀ i, p.val L (T i) ≤ b) →
         p.val L (∑ i, T i) ≤ b + ↑(c * Real.log (Fintype.card I))
 
-/-- Soft sum inequality, on a finite set of sites, at a given width. -/
 @[expose] public def Fold (s : Finset S) (w : ℝ) : Prop :=
   ∀ {X I : Type} [Finite X] [Fintype I] {L : Layout S X},
     L.supp ⊆ s →
@@ -76,7 +72,6 @@ private lemma word_ires (R : Subring K) (L : Layout S X) (T : I → X → K)
 
 private abbrev Fiber (a : I → Fin (n + 1)) := {f // wordType f = a}
 
--- Total soft budget for words of type a.
 private def pot (w : ℝ) (L : Layout S X) (T : I → X → K) (a : I → Fin (n + 1)) :=
   soft w fun f : Fiber a => p.val (L.pow n) (word T f.val)
 
@@ -99,8 +94,6 @@ private lemma pot_eq (w : ℝ) (L : Layout S X) (T : I → X → K)
   exact le_antisymm (p.val_le_of_ires p.integral_bot (word_ires _ L T h))
     (p.val_le_of_ires p.integral_bot (word_ires _ L T h.symm))
 
-/-- Sharp sum inequality at width `w` from crude inequality and
-shared-label upper bound. -/
 public lemma Crude.fold_of_shared {p : FlexPrice S v} (h : p.Crude s)
     (hs : s.Nonempty) (hw : 0 ≤ w)
     (hsh : ∀ (J : Type) [Fintype J] [Nonempty J],
@@ -113,8 +106,6 @@ public lemma Crude.fold_of_shared {p : FlexPrice S v} (h : p.Crude s)
   refine le_of_log_types I hc fun n => ?_
   rw [← p.val_tpow, pow_expand, ← Fintype.sum_fiberwise wordType, soft_expand]
   have hLn := (L.supp_pow n).trans hL
-  -- By crude inequality it suffices to bound each type. A single
-  -- representative plus corresponding shared label can produce its sum.
   refine h hLn _ fun a => le_trans ?_ (le_soft hw _ a)
   rcases isEmpty_or_nonempty (Fiber a) with he | hn
   · rw [Fintype.sum_empty, p.val_zero]
@@ -134,8 +125,6 @@ private lemma word_block {L : Layout S X} {T : I → X → K}
     true_and] at hx hy
   exact funext (fun k => hb a ha _ _ _ _ (r k) (hx k) (hy k))
 
-/-- Lower bound on direct sums, from the corresponding lower bound on
-shared labels. -/
 public lemma le_block_of_shared (hs : s.Nonempty) (hw : 0 ≤ w)
     (hsh : ∀ (J : Type) [Fintype J] [Nonempty J],
       ↑(w * Real.log (Fintype.card J)) ≤
@@ -145,8 +134,6 @@ public lemma le_block_of_shared (hs : s.Nonempty) (hw : 0 ≤ w)
   classical
   refine le_of_log_types I hw fun n => ?_
   rw [soft_expand, ← p.val_tpow, pow_expand]
-  -- Conversely in the direct-sum case the power can produce any word
-  -- plus corresponding shared label, so covers each type budget.
   refine soft_le_add_log_card hw fun a => ?_
   rcases isEmpty_or_nonempty (Fiber a) with he | hn
   · rw [pot, soft_empty]

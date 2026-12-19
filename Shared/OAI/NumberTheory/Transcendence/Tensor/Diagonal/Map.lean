@@ -3,20 +3,6 @@ public import Mathlib.SetTheory.Cardinal.NatCard
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.Ring.Fin
 
-/-!
-# Port maps
-
-Basic API for the diagonal argument. A port map `G : Map V` is a multigraph on
-`V`, with each vertex carrying four ports. Ports (`Port`) are numbered in cyclic
-order 0–3 at each vertex. The datum of vertex plus port is a dart (`Dart V`).
-The darts are paired by an involution `G.flip`, with the convention that a fixed
-point denotes an unpaired port (stub).
-
-All definitions here are combinatorial. Cf. the `PortGraph` API in
-`OAI.LinearAlgebra.SpectralBooks`; we use fixed slots and no independent edge
-type. Connectivity does not take into account the cyclic order.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
@@ -32,8 +18,6 @@ abbrev onDart (f : V → W) (d : Dart V) : Dart W := (f d.1, d.2)
   flip : Dart V → Dart V
   involutive : Function.Involutive flip
 
-/-- Local environment of a vertex: its own label and the four peer labels with their ports.
-Stub peers are flagged only implicitly, which works well with name-injective labels. -/
 @[ext] structure Env (α : Type) where
   self : α
   nbr : Port → α × Port

@@ -4,10 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Basic
 
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.API
 
-/-!
-# Relating pressure comparisons to sector cost bounds
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded

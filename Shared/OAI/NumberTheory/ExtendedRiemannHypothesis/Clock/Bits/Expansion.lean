@@ -8,10 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Bits
 
-/-! Fixed-length signed integer binary expansion via
-`finFunctionFinEquiv`. We expand positive and negative parts separately.
--/
-
 private def digit (n x : ℕ) : Fin n → Fin 2 :=
   finFunctionFinEquiv.symm ⟨x % 2 ^ n, Nat.mod_lt _ (by positivity)⟩
 
@@ -68,7 +64,6 @@ open NumberField Filter Real
 
 public section
 
-/-- Uniform bit decomposition at log-width bound `B`. -/
 structure Expansion (K : Type) [Field K] [NumberField K] (B : ℕ) where
   Idx : Type
   [fintype : Fintype Idx]
@@ -81,7 +76,6 @@ structure Expansion (K : Type) [Field K] [NumberField K] (B : ℕ) where
 
 attribute [instance] Expansion.fintype
 
-/-- Existence of uniform bit expansions in any number field. -/
 theorem expansion (K : Type) [Field K] [NumberField K] :
     ∀ᶠ B in atTop, Nonempty (Expansion K B) := by
   classical

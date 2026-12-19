@@ -19,7 +19,6 @@ variable {n m b : ℕ}
 
 abbrev V (n m : ℕ) := Fin (n+1) × Fin (m+1)
 
-/-- Horizontal and vertical edges. -/
 def turn : Dart (V n m) → Dart (V n m)
   | ((i,j),0) => Fin.cases ((0,j),0) (fun i => ((i.castSucc,j),2)) i
   | ((i,j),1) => Fin.lastCases ((i,Fin.last m),1) (fun j => ((i,j.succ),3)) j
@@ -75,8 +74,6 @@ theorem connected : (grid n m).Preconn := by
       apply ih.trans
       simpa using (grid n m).reach_flip ((i.castSucc,j),2)
   exact fun (i,j) (i',j') => (h i j).symm.trans (h i' j')
-
-/-! ### Disk calculation by sweeping rows -/
 
 section
 
@@ -195,8 +192,6 @@ theorem panel (hb : b ≤ m+1) : (grid n m).Panel (terminal b) where
     rw [show r = start hb from funext (fun k => (terminal_iff hb _ _).mp (hr k))]
     exact disk hb
 
-/-! ### Installing a loom -/
-
 variable {α : Type} {lab : α → Fin b → Bool} {wt : α → ℤ}
   (L : RealizationLoom lab wt n m)
 
@@ -211,7 +206,6 @@ theorem name_lt {X : Type} [Finite X] (x : X) : name x < Nat.card X :=
 theorem name_inj {X : Type} [Finite X] : Function.Injective (name (X:=X)) :=
   Fin.val_injective.comp (Finite.equivFin X).injective
 
-/-- Carry column word on vertical edges, row bit on horizontal edges. -/
 def label {v : V n m} (s : State L v) (p : Port) : ℕ :=
   if p = 0 ∨ p = 2 then name s.val.2 else name s.val.1
 
@@ -342,8 +336,6 @@ theorem small {w : ℕ} (h : Nat.card L.Word ≤ 2^w) :
 end LoomGrid
 
 open LoomGrid in
-/-- The slab for a fast weighted enumeration. Width tracks bit locality,
-not total derivation size. -/
 public theorem Codec.Fast.slab {α : Type} {c : Codec α} {w k b : ℕ} (h : c.Fast w k)
     {lab : α → Fin b → Bool} (hl : (Codec.word (Fin b)).Easy w c.src k lab)
     {wt : α → ℤ} (hw : Digits w c.src k wt) (hs : ∀ a, |wt a| ≤ 1) :

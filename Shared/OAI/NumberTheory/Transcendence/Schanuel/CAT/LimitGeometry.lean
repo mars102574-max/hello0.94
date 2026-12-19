@@ -4,15 +4,6 @@ public import OAI.NumberTheory.Transcendence.Schanuel.CAT.PointedLimit
 public import Mathlib.Topology.ContinuousMap.Compact
 public import OAI.NumberTheory.Transcendence.Schanuel.CAT.Basic
 
-/-!
-# CAT and continuous-family ultralimits
-
-The CAT comparison argument adapts MetricProduct's (see modification
-notice and credits in Basic). `LimC` records continuous convergence of
-functions; on a compactum, distances converge uniformly if the limit is
-continuous.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.CAT
@@ -26,7 +17,6 @@ variable {ι : Type*} {U : Ultrafilter ι}
     {X : ι → Type*} [∀ i, MetricSpace (X i)] {o : ∀ i, X i}
     {x y z : ∀ i, X i}
 
-/-- Limits represented eventually inside a sequence of sets. -/
 def limSet (s : ∀ i, Set (X i)) : Set (UL U o) :=
   {a | ∃ x, Lim x a ∧ ∀ᶠ i in (U : Filter ι), x i ∈ s i}
 
@@ -96,7 +86,6 @@ end
 
 variable {K L : Type*} [TopologicalSpace K] [TopologicalSpace L]
 
-/-- Continuous convergence: test with arbitrary convergent inputs. -/
 def LimC (f : ∀ i, K → X i) (g : K → UL U o) : Prop :=
   ∀ ⦃s : ι → K⦄ ⦃t⦄, Tendsto s U (𝓝 t) → Lim (fun i => f i (s i)) (g t)
 

@@ -2,12 +2,6 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 
-/-!
-# Gaussian kernels
-
-The real-space density and the contour-shift kernel for variance `v`.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -19,7 +13,6 @@ open scoped Real Topology ComplexConjugate
 
 variable {v : ℝ}
 
-/-- Centered Gaussian density of variance `v` (for `v > 0`). -/
 def density (v x : ℝ) : ℝ :=
   Real.exp (-x ^ 2 / (2 * v)) / Real.sqrt (2 * π * v)
 
@@ -54,7 +47,6 @@ lemma density_le_one (hv : 1 ≤ v) (x : ℝ) : density v x ≤ 1 := by
   exact Real.exp_le_one_iff.mpr <|
     div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg x)) (by linarith)
 
-/-- Kernel paired with the prime Dirichlet series. -/
 def kernel (v t : ℝ) (z : ℂ) : ℂ :=
   Complex.exp ((z - 1) * t + (v : ℂ) / 2 * (z - 1) ^ 2)
 
@@ -80,7 +72,6 @@ private lemma normalization (hv : 0 < v) :
   push_cast at hs
   exact hs
 
-/-- Inversion on `Re z = 2`, by completing the square. -/
 lemma inversion (hv : 0 < v) (t x : ℝ) :
     (∫ y : ℝ, Complex.exp ((1 - (2 + y * I)) * x) * kernel v t (2 + y * I)) =
       (2 * π : ℂ) * density v (x - t) := by
@@ -99,8 +90,6 @@ lemma inversion (hv : 0 < v) (t x : ℝ) :
   have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv.ne'
   field_simp
   ring
-
-/-! ## Smoothing an interval -/
 
 def weight (b v x : ℝ) : ℝ := ∫ y in (0 : ℝ)..b, density v (x - y)
 

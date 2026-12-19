@@ -6,14 +6,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Capac
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Routing
 import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
-/-!
-# Wire witness
-
-Price estimates from the restriction in `systems` and from the capacity
-bound. We run the main construction with wire dimension twice the vector
-dimension, and compare to powers of an arbitrary wire later.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Twist
@@ -30,7 +22,6 @@ section Comparison
 variable {p : Price K Plane} {t : Obj K (Pages S) → ℝ} (h : CoreLaws p t)
 include h
 
-/-- Upper bound by routing through the origin. -/
 lemma wire_upper (hS : Controls S) (hp : p.d = dist) (D : Type) [Finite D] [Nonempty D] :
     t (spanWire K S D).obj ≤ 2 * bits D := by
   let x := (Raw.edge K tip 0 D).obj
@@ -47,8 +38,6 @@ lemma wire_upper (hS : Controls S) (hp : p.d = dist) (D : Type) [Finite D] [None
 private lemma t_nonneg (x) : 0 ≤ t x :=
   h.zero.ge.trans (h.res (.zero x))
 
-/-- If dimension D costs r per bit, arbitrary wire price has a linear bound
-with slope r. -/
 lemma wire_compare (D : Type) [Finite D] [Nonempty D] (hD : 0 < bits D)
     (E : Type) [Finite E] [Nonempty E] :
     t (spanWire K S E).obj ≤
@@ -81,7 +70,6 @@ variable {I X : Type} [Finite I] [Finite X] [Nonempty X]
 variable (copy : CopyLaw) (htip : tip ∉ S) (p : Price K Plane)
 include copy htip
 
-/-- Estimate via an individual type. -/
 lemma wire_type (v : I → X → K) {n : ℕ} (hn : 0 < n)
     (t : I → Fin (n+1)) [Nonempty (WordsOf t)] :
     2 * (p (cvType S v t) - wid p S * bits (WordsOf t)) ≤
@@ -97,7 +85,6 @@ lemma wire_type (v : I → X → K) {n : ℕ} (hn : 0 < n)
   apply le_of_mul_le_mul_left _ (by positivity : (0:ℝ) < Fintype.card A)
   linarith only [hc, h]
 
-/-- Controlled vector prices give wire lower bounds. -/
 lemma wire_cv [Nonempty I] (v : I → X → K) (h : cv S v ≠ 0) :
     2 * (p (cv S v) - wid p S * bits I) ≤ twistPrice p (spanWire K S (X ⊕ X)).obj := by
   apply le_of_forall_pos_le_add
@@ -124,7 +111,6 @@ lemma cv_eq_controlled (S : Finset Plane) {I X : Type} [Fintype I] [Finite X]
 
 variable [PriceCorrespondence] [Finite K]
 
-/-- Wire witness `t:wire`. -/
 lemma wire_price (copy : CopyLaw) (cap : Capacity.ControlledVectors)
     (hS : Controls S) (p : Price K Plane) (hp : p.d = dist)
     (D : Type) [Finite D] [Nonempty D] :
@@ -138,8 +124,6 @@ lemma wire_price (copy : CopyLaw) (cap : Capacity.ControlledVectors)
   let r := twistPrice p (spanWire K S D).obj / bits D
   rw [← le_div_iff₀ hD]
   by_contra! hr : r < 2
-  -- Choose epsilon so the controlled vector rate would exceed r/2,
-  -- then sufficiently large dimension to absorb doubling and rounding.
   obtain ⟨ε, hε, hgap⟩ : ∃ ε : ℝ, 0 < ε ∧ 0 < 2 * (1 - ε) - r :=
     ⟨(2 - r) / 4, by linarith, by linarith⟩
   let bound := (1 + bits D) * r / (2 * (1 - ε) - r)

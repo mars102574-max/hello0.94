@@ -4,20 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Defs
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.IRes
 import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
 
-/-!
-# Sharing versus blocks: integral versions
-
-A shared control label permits us to combine restrictions by multiplexing.
-In the other direction, if disjoint blocks can yield a common resource,
-we can restrict their sum to obtain it tensored with a shared label.
-
-Modified ports from
-`OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions` (`res_sum_shared`)
-and `OAI.NumberTheory.Transcendence.Tensor.Flat.Profile` (`Block.extract`);
-see those sources for further credits.
-Main modification: keep the restricting kernels over a coefficient subring.
--/
-
 public noncomputable section
 
 variable {X Y I S K : Type} [CommRing K] {R : Subring K}
@@ -27,8 +13,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 
 variable {s : Finset S} {L : Layout S X} {M : Layout S Y}
 
-/-- Given integral restrictions of a fixed tensor, tensoring it
-with a control label lets us integrally restrict to the sum. -/
 lemma OAI.NumberTheory.Transcendence.Tensor.Layout.IRes.sum_shared
     {T : X → K} {U : I → Y → K} (hs : s.Nonempty)
     (hL : L.supp ⊆ s) (hM : M.supp ⊆ s)
@@ -43,7 +27,6 @@ lemma OAI.NumberTheory.Transcendence.Tensor.Layout.IRes.sum_shared
   obtain ⟨g, hg⟩ := Classical.axiomOfChoice fun i =>
     (hf i).1.factor_nonempty s hs
       ((L.supp_prod M).trans (Set.union_subset hL hM))
-  -- Each site uses its shared input to choose the local kernel.
   let k (a : s) (p : (X × (s → I)) × Y) :=
     g (p.1.2 a) a (p.1.1, p.2)
   refine ⟨fun p => ∏ a, k a p,
@@ -62,7 +45,6 @@ lemma OAI.NumberTheory.Transcendence.Tensor.Layout.IRes.sum_shared
   rw [(hg i).2, ← Finset.prod_attach]
   rfl
 
-/-- Multiplex integral restrictions of blocks to a common tensor. -/
 lemma OAI.NumberTheory.ExtendedRiemannHypothesis.IsBlock.extract
     {T : I → X → K} {U : Y → K} (ht : OAI.NumberTheory.ExtendedRiemannHypothesis.IsBlock s L T) (hs : s.Nonempty)
     (hL : L.supp ⊆ s) (hM : M.supp ⊆ s)
@@ -76,7 +58,6 @@ lemma OAI.NumberTheory.ExtendedRiemannHypothesis.IsBlock.extract
   choose F hF hU using h
   choose g hg hprod using fun j => (hF j).factor_nonempty s hs
     ((L.supp_prod M).trans (Set.union_subset hL hM))
-  -- Local detector of block e(j), used to mask the kernel for output j.
   let P (a : s) (x : X) (j : J) := ∃ z, L.rel a x z ∧ T (e j) z ≠ 0
   let k (a : s) (p : X × Y × (s → J)) :=
     if P a p.1 (p.2.2 a) then g (p.2.2 a) a (p.1, p.2.1) else 0
@@ -91,7 +72,6 @@ lemma OAI.NumberTheory.ExtendedRiemannHypothesis.IsBlock.extract
   let b : s := ⟨hs.choose, hs.choose_spec⟩
   rw [tmul_apply, hU (f b) y, Finset.sum_mul]
   refine Finset.sum_congr rfl fun x _ => ?_
-  -- On block i, we only output j if e(j)=i, at each site.
   have zero (i) (a : s) (hi : i ≠ e (f a)) :
       T i x * (↑(∏ c, k c (x, y, f)) : K) = 0 := by
     by_cases hx : T i x = 0

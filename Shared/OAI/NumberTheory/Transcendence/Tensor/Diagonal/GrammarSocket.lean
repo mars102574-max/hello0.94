@@ -4,23 +4,6 @@ public import Mathlib.Basic.Finite.Sigma
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map
 import Mathlib.Data.Multiset.Fintype
 
-/-!
-# Soup calculus for the tensor-network diagonal
-
-We work with multisets ("soups") of local records with sockets. A soup
-balances if the multiset of sockets is invariant under swap; this is
-an additive constraint. A soup can be replayed by arranging its records
-on a port graph respecting matches. In our applications, local certificates
-imply injective sockets in every such arrangement.
-
-This file gives:
-
-* a presentation calculus via `Multiset.tab`, for working with multisets
-  as families up to unique or nonunique reindexing;
-* the equivalence of balancing and realizability;
-* local environments as sockets.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -29,7 +12,6 @@ namespace Multiset
 
 variable {I J X Y : Type*}
 
-/-- Tabulate a family as a multiset. Uses `Finite` rather than `Fintype`. -/
 def tab [Finite I] (f : I → X) : Multiset X :=
   let _ := Fintype.ofFinite I
   Finset.univ.val.map f
@@ -104,7 +86,6 @@ theorem exists_tab {Z : Type u} (m : Multiset Z) :
   rw [tab_def]
   exact m.map_univ_coe
 
-/-- Re-align a lifted multiset to a chosen presentation. -/
 theorem exists_tab_of_map_eq {p : Y → X} {m : Multiset Y} {f : I → X}
     (h : m.map p = tab f) :
     ∃ g : I → Y, tab g = m ∧ ∀ i, p (g i) = f i := by
@@ -141,7 +122,6 @@ theorem filter_tab (p : X → Prop) [DecidablePred p] (f : I → X) :
   rw [tab_def, tab_def, filter_map]
   exact (Finset.univ_val_map_subtype_restrict f (p ∘ f)).symm
 
-/-- A balanced tabulation can be paired involutively. -/
 theorem tab_involutive {s : X → X} (hs : Function.Involutive s) {f : I → X}
     (h : tab f = tab (s ∘ f)) :
     ∃ g : I → I, Function.Involutive g ∧ ∀ i, f (g i) = s (f i) := by
@@ -149,7 +129,6 @@ theorem tab_involutive {s : X → X} (hs : Function.Involutive s) {f : I → X}
   have hc (x : X) : Nat.card {i // f i = x} = Nat.card {i // f i = s x} := by
     rw [← count_tab f (s x), h, count_tab]
     exact Nat.card_congr (Equiv.subtypeEquivRight (fun _ => hs.injective.eq_iff.symm))
-  -- rank copies of each key
   let e := (Equiv.sigmaFiberEquiv f).symm.trans
     (Equiv.sigmaCongrRight fun x => Finite.equivFin {i // f i = x})
   have fst (i : I) : (e i).1 = f i := rfl
@@ -172,22 +151,17 @@ abbrev Socket (K : Type*) := K × K
 
 variable {K K' X : Type*} {V W : Type}
 
-/-- Swap-invariance of a multiset of sockets. -/
 def InBal (s : Multiset (Socket K)) : Prop := s.map Prod.swap = s
 
-/-- All sockets contributed by a multiset of records. -/
 def sockets (sock : X → Port → Socket K) (m : Multiset X) : Multiset (Socket K) :=
   m.bind fun x => Multiset.tab (sock x)
 
-/-- Balance of the sockets of a multiset of records. -/
 def Bal (sock : X → Port → Socket K) (m : Multiset X) : Prop :=
   InBal (sockets sock m)
 
-/-- Read socket marking from records. -/
 abbrev onPorts (sock : X → Port → K) (f : V → X) (d : Dart V) : K :=
   sock (f d.1) d.2
 
-/-- Realization of the sockets by a graph. -/
 def Map.Match (G : Map V) (s : Dart V → Socket K) : Prop :=
   ∀ d, s (G.flip d) = (s d).swap
 
@@ -260,10 +234,8 @@ theorem Map.Match.rename {s : Dart V → Socket K} {G : Map V}
 
 variable {A : Type}
 
-/-- Read-only overlap of local environments. -/
 def Env.sock (e : Env A) (i : Port) : Socket (Dart A) := ((e.self,i), e.nbr i)
 
-/-- Realizing environment sockets is the same as faithfully reporting peer labels. -/
 theorem Map.match_env {G : Map V} {e : V → Env A} :
     G.Match (onPorts Env.sock e) ↔ ∀ v, e v = G.env (fun u => (e u).self) v := by
   constructor

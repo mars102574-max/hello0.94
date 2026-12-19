@@ -6,8 +6,6 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 namespace Buthe.StageTwo.WindowCertificate
 
-/-- Riemann–Siegel phase with the continuous argument of Gamma starting at
-    zero. Along `1/4 + it/2` that argument has derivative `Re (Γ'/Γ) / 2`. -/
 noncomputable def riemannSiegelTheta (t : ℝ) : ℝ :=
   (∫ u in 0..t, (logDeriv Complex.Gamma (1 / 4 + (u : ℂ) * Complex.I / 2)).re / 2) -
     t / 2 * Real.log Real.pi
@@ -18,15 +16,11 @@ def Boundary.encloses (b : Boundary) (t : ℝ) : Prop :=
 def Boundary.gramRoot (b : Boundary) (index : Nat) (t : ℝ) : Prop :=
   b.encloses t ∧ 7 ≤ t ∧ riemannSiegelTheta t = (index : ℝ) * Real.pi
 
-/-- A fixed endpoint must match its key. A Gram endpoint must enclose a
-    unique solution of the indexed phase equation. -/
 def Boundary.HasExactHeight (b : Boundary) : Prop :=
   match b.key with
   | .fixed q => b.encloses (ZetaWindow.q80 q : ℝ)
   | .gram index => ∃! t, b.gramRoot index t
 
-/-- Use the same exact height whenever both neighboring slices use the
-    same boundary record. A slice certificate proves that this value is valid. -/
 noncomputable def Boundary.height (b : Boundary) : ℝ := by
   classical
   exact match b.key with
@@ -49,8 +43,6 @@ theorem Boundary.theta_height {b : Boundary} {index : Nat} (key : b.key = .gram 
   have someRoot := unique.exists
   simpa only [Boundary.height, key, dite_eq_left someRoot] using (Classical.choose_spec someRoot).2.2
 
-/-- The release goal binds the frozen slice and its exact table to the
-    classical ζ zero set, including multiplicities and all of the strip. -/
 def CertifiedSlot (s : Slot) : Prop :=
   ∃ t, s.data = some t ∧ t.window = s.window ∧
     s.window.left.HasExactHeight ∧ s.window.right.HasExactHeight ∧

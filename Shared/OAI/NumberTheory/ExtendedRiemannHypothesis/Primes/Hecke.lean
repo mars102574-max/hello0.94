@@ -2,27 +2,9 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Dirichlet
 public import OAI.NumberTheory.Transcendence.PeriodRelations.Frobenius.CharacterSums
--- We also need the internal explicit difference with log derivative.
 import all OAI.NumberTheory.Transcendence.PeriodRelations.Frobenius.CharacterSums
 import all OAI.NumberTheory.Transcendence.Arith.Prime.PrimeIdeal
 import OAI.NumberTheory.Transcendence.Arith.Thesis.LTheory
-
-/-!
-# The degree-one prime series for Hecke characters
-
-`hecke_hasResidues`, `hecke_residue`: the prime series with weight at
-`p` given by the sum of Euler coefficients at primes of norm `p` times
-`(p-1)/p² * log p` (exponent `1-s` on `p`, as in `HasResidues`) has
-a simple-pole meromorphic continuation in `Re s > 1 / 2`. Its residues are
-minus the orders of the Hecke L-function; in `Re s ≥ 1` these vanish
-except for the trivial character at 1.
-
-See `OAI.NumberTheory.Transcendence.PeriodRelations.Frobenius.CharacterSums` for the boundary analysis. We need
-to reach inside the critical strip: on any closed half-plane of real
-part `≥ 1 / 2 + 2ε` the correction for excluding higher degrees and
-higher powers is dominated by a sum of `p⁻¹⁻²ᵋ`. The adjustment in
-our prime series by `1 - 1/p` is another convergent correction.
--/
 
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes
@@ -32,14 +14,6 @@ open scoped Topology Classical
 
 variable {K : Type} [Field K] [NumberField K] (χ : CFT.Hecke K)
 
--- In Frobenius.CharacterSums notation: `L χ` is the Hecke L-function. At a finite
--- place, `d` is the Euler denominator `1 - x`, and `error` is the
--- correction (to subtract from its log derivative) for higher powers
--- or higher residue degree. These errors are summed over places above
--- each `p` into `term`, then over `p` into `E`. `res` is minus the
--- order of the L-function; `F_sum` supplies the Dirichlet series in
--- the right half-plane after error subtraction.
-
 attribute [local instance] Thesis.assemblyStepLTheory
 
 namespace HeckePrimeAux
@@ -48,7 +22,6 @@ section Error
 
 open Arith.Prime.PIT.Analytic (normReal norm_two norm_eq norm_pos card_bound)
 
--- A uniform lower bound for all the Euler denominators.
 private def lower : ℝ := 1 - (2 : ℝ) ^ (-(1 / 2 : ℝ))
 
 private lemma lower_pos : 0 < lower :=
@@ -119,8 +92,6 @@ end Error
 
 section Log
 
--- `HasResidues` uses the value of the regular part at the center,
--- so we need the constant term of the Laurent expansion at every point.
 private def regular (s : ℂ) :=
   limUnder (𝓝[≠] s) (fun z => logDeriv (L χ)⁻¹ z - res χ s / (z - s))
 
@@ -192,10 +163,6 @@ end HeckePrimeAux
 
 open HeckePrimeAux
 
-/-- The Dirichlet series on degree-one primes from Euler coefficients of a Hecke
-character (including the `1-1/p` adjustment) has a simple-pole meromorphic
-continuation to the half-plane of real part greater than one half, with
-residues minus the orders of the corresponding L-function. -/
 public theorem hecke_hasResidues :
     HasResidues (fun p => weight χ p * dLog p)
       (fun s => -((meromorphicOrderAt (χ.L ∅) s).untop₀ : ℂ)) := by
@@ -212,7 +179,6 @@ public theorem hecke_hasResidues :
     simp_rw [summand_diff]
     exact (series_sum χ hs).2.sub (series_sum χ h).2
 
-/-- The boundary normalization of the residues in `hecke_hasResidues`. -/
 public theorem hecke_residue {s : ℂ} (hs : 1 ≤ s.re) :
     -((meromorphicOrderAt (χ.L ∅) s).untop₀ : ℂ) =
       if s = 1 ∧ χ = 1 then 1 else 0 := by

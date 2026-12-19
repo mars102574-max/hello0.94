@@ -3,13 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Basic
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Layout
 
-/-!
-# The tensor semiring
-
-Encoding "up to mutual restriction" and the spectrum definition.
-Tokens are tensors up to that relation.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -33,11 +26,6 @@ def tensorClass : Obj K S → TensorClass K S := Quotient.mk _
 
 section Disjoint
 
-/-! The literal direct sum on coordinate arrays:
-alphabet at each site the tagged disjoint union of alphabets.
-Data `block`: the special case with tags all j.
--/
-
 variable {J : Type} (A : J → S → Type)
 
 def embedBlock (j : J) (x : ∀ s, A j s) : ∀ s, Σ j, A j s :=
@@ -49,8 +37,6 @@ def block (j : J) (t : (∀ s, A j s) → K) :
 
 end Disjoint
 
-/-- Blocking distinct summands gives readable pieces; padding a summand
-doesn't change its token. -/
 structure ReadingRules (K S : Type) [Field K] [Finite S] : Prop where
   embed {J : Type} (A : J → S → Type) (j : J) (t : (∀ s, A j s) → K) :
     (∀ x, block A j t (embedBlock A j x) = t x) ∧
@@ -64,7 +50,6 @@ structure ReadingRules (K S : Type) [Field K] [Finite S] : Prop where
     ∃ (X : Type) (_ : Finite X) (L : Layout S X) (t : J → X → K),
       (∀ s, Reads L t s) ∧ ∀ j, tensorClass (Raw.of L (t j)).obj = x j
 
-/-- Zero, unit, direct sums and products are the semiring operations. -/
 structure TensorClassOps (K S : Type) [Field K] [Finite S] [CommSemiring (TensorClass K S)] : Prop where
   zero : tensorClass 0 = (0 : TensorClass K S)
   one : tensorClass 1 = (1 : TensorClass K S)
@@ -80,8 +65,6 @@ structure TensorClassOps (K S : Type) [Field K] [Finite S] [CommSemiring (Tensor
 
 open scoped NNReal
 
-/-- Spectrum equivalence formulated by evaluations;
-pointwise on all tokens is pointwise on all representatives. -/
 class SemiringSpectrum : Prop where
   reading (K S : Type) [Field K] [Finite S] [Nonempty S] : ReadingRules K S
   exists_semiring (K S : Type) [Field K] [Finite S] [Nonempty S] :
@@ -95,7 +78,6 @@ class SemiringSpectrum : Prop where
 def tensorRank [Finite S] (x : Obj K S) : ℕ :=
   sInf {n | (Raw.label K id (Fin n)).obj.Res x}
 
-/-- Rank characterization & bound. -/
 structure RankRules (K S : Type) [Field K] [Finite S] : Prop where
   zero : tensorRank (0 : Obj K S) = 0
   res (x : Obj K S) (n : ℕ) :

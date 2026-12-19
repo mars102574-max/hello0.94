@@ -2,23 +2,12 @@ module
 
 public import Mathlib.Analysis.Complex.Exponential
 
-/-!
-An elementary exponential-moment method (the Hoeffding + union bound step). We include a
-deterministic greedy proof, so no probability space formalization is needed. Choose one
-option per cell, retaining a lower bound on total score for each of finitely many tests.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round
 
 open Finset Real
 
 variable {ι κ τ : Type*}
 
--- Scores play the role of information gained in each round. A loss below is a *deficit*
--- against a prescribed baseline on one of the tests; it can be positive or negative.
-
-/-- If today's losses are bounded and nonpositive on average for yesterday's weights
-`exp u`, the sum of weights grows by at most a factor `exp (M^2)`. -/
 private theorem potential_step (T : Finset τ) (u x : τ → ℝ) {M : ℝ} (hM : M ≤ 1)
     (hx : ∀ t ∈ T, |x t| ≤ M) (h : ∑ t ∈ T, exp (u t) * x t ≤ 0) :
     ∑ t ∈ T, exp (x t + u t) ≤ (∑ t ∈ T, exp (u t)) * exp (M ^ 2) := by
@@ -80,11 +69,6 @@ private theorem average_le (K : Finset κ) {p f : κ → ℝ} {y : ℝ}
       sum_le_sum fun k hk ↦ mul_le_mul_of_nonneg_left (hf k hk) (hp k hk)
     _ ≤ y := by rw [← sum_mul]; exact mul_le_of_le_one_left hy hprob
 
-/-- Choose one option `k ∈ K` per cell `i`, retaining the total expected score summed over
-cells (up to `ε`) on every test `t ∈ T` simultaneously. The assumption
-`#tests ≤ exp(θ ε - #cells · (θ M)^2)` expresses the union-bound criterion; optimize the
-tilt `θ` for scores in `[0,M]`. The reference subprobabilities on options may depend on the
-cell but must work for all tests. -/
 public theorem choose_options [Fintype ι] (T : Finset τ) {K : Finset κ} (hK : K.Nonempty)
     (score : ι → κ → τ → ℝ) (p : ι → κ → ℝ)
     (hp : ∀ i, ∀ k ∈ K, 0 ≤ p i k)

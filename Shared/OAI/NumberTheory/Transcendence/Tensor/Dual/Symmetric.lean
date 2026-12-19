@@ -5,28 +5,12 @@ public import OAI.NumberTheory.Transcendence.Shared.PowerSpan
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.LinearAlgebra.Dual.Lemmas
 
-/-!
-# Span compression for symmetric tensors; Zariski price lemma
-
-Tensors here are just arrays of coefficients indexed by words. We need
-the usual facts on symmetric tensors (invariants, not coinvariants):
-dimension grows polynomially with degree, and they are spanned by pure
-powers over an infinite field.
-
-This gives span compression, and the Zariski price lemma via the block
-criterion. We use the Zariski power-span argument from the November
-release of OpenAI, and the same histogram idea as in
-`OAI/LinearAlgebra/SpectralBooks/PowerSpanDimension.lean`, here for general
-symmetric tensors (not necessarily presented as combinations of pure powers).
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor
 
 variable {I K : Type} {n : ℕ}
 
-/-- Symmetry of a tensor, i.e., invariance under permutations of the copies. -/
 def IsSymmetric (T : (Fin n → I) → K) : Prop :=
   ∀ (σ : Equiv.Perm (Fin n)) (w : Fin n → I), T (w ∘ σ) = T w
 
@@ -124,7 +108,6 @@ open Filter
 
 variable [Finite I]
 
-/-- Span compression at arbitrarily small rate. -/
 theorem eventually_compress [Field K] {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, ∀ (A : Set ((Fin n → I) → K)),
       (∀ T ∈ A, IsSymmetric T) → ∀ U ∈ Submodule.span K A,
@@ -143,8 +126,6 @@ theorem eventually_compress [Field K] {ε : ℝ} (hε : 0 < ε) :
 
 variable {S : Type} [Dist S]
 
-/-- A uniform price bound for the span of a family of cheap symmetric
-tensors (possibly priced after a linear map). -/
 theorem eventually_tp_span {w ε : ℝ} (hw : 0 ≤ w) (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, ∀ (X : Type) [Finite X] (L : Layout S X), Width L.supp w →
       ∀ (f : ((Fin n → I) → ℂ) →ₗ[ℂ] (X → ℂ)) (p : ℝ) (A : Set ((Fin n → I) → ℂ)),
@@ -163,7 +144,6 @@ theorem eventually_tp_span {w ε : ℝ} (hw : 0 ≤ w) (hε : 0 < ε) :
       _ = ε * n := by field_simp
   · simp
 
-/-- Price sublevels are Zariski closed. -/
 theorem TP.of_mem_zcl {L : Layout S I} {p : ℝ}
     {A : Set (I → ℂ)} (hA : ∀ T ∈ A, TP L T p)
     {U} (hU : U ∈ zcl A) :

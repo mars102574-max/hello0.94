@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Gauge.Basic
 import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
 
-/-!
-# Local and global determinant cost
-
-* tests (bounds for the determinant of linear forms),
-* change of basis and reindexing,
-* height bounds and monotonicity,
-* pivoting; existence of near-Auerbach bases.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -25,9 +16,6 @@ variable {P K : Type*} [Field K] [System P K]
 variable {V W : Type*} [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]
 variable {ι κ : Type*} {v : P}
 
-/-! ## Evaluation matrices and determinant bounds -/
-
-/-- Matrix testing `x` against `f` (vectors as columns). -/
 def evalMatrix {L : Type*} [AddCommMonoid L] [Module K L]
     (f : ι → V →ₗ[K] L) (x : κ → V) : Matrix ι κ L :=
   Matrix.of fun i j => f i (x j)
@@ -87,8 +75,6 @@ theorem abv_det_le (hα : IsSeminorm v α) (M : Matrix ι ι L) (r c : ι → �
 
 end
 
-/-! ## Local lower bound -/
-
 theorem le_logDet {g : V → ℝ} {b : Basis ι K V} {c : ℝ}
     (h : ∀ a, c ≤ frameCost v g b a) : c ≤ logDet v g b :=
   have : Nonempty (Basis ι K V) := ⟨b⟩
@@ -132,7 +118,6 @@ theorem tests_le_logDet (hα : IsSeminorm v α)
       finrank K V * arch v (log (finrank K V)) ≤ logDet v g b :=
   le_logDet (tests_le_frameCost hα f w hf b hd)
 
-/-- No weights; no nonvanishing condition. -/
 theorem det_tests_le (hα : IsSeminorm v α) (f : ι → V →ₗ[K] L)
     (hf : ∀ x i, α (f i x) ≤ g x) (b : Basis ι K V) :
     α (evalMatrix f b).det ≤
@@ -200,8 +185,6 @@ end IsGauge
 
 end
 
-/-! ## Change of basis -/
-
 section
 
 variable (v : P) (g : V → ℝ) (h : W → ℝ)
@@ -255,8 +238,6 @@ theorem IsGauge.logDet_change {g : V → ℝ} (hg : IsGauge v g) (b b' : Basis �
   exact le_logDet (fun a => (add_le_add_left (hg.logDet_le_frameCost b a) _).trans_eq
     (frameCost_change v g b b' a).symm)
 
-/-! ## Monotonicity -/
-
 section
 
 variable {g h : V → ℝ}
@@ -296,8 +277,6 @@ theorem logDet_scale (c : ℝ) (b : Basis ι K V) :
 end IsGauge
 
 end
-
-/-! ## Global cost -/
 
 namespace Good
 
@@ -371,8 +350,6 @@ theorem cost_eq_of_equiv {h : P → W → ℝ} (f : W ≃ₗ[K] V)
 
 end Good
 
-/-! ## Zero and rank one -/
-
 theorem logDet_subsingleton [Subsingleton V] (v : P) (g : V → ℝ) (b : Basis ι K V) :
     logDet v g b = 0 := by
   have : IsEmpty ι := ⟨fun i => b.ne_zero i (Subsingleton.elim ..)⟩
@@ -412,8 +389,6 @@ theorem Good.cost_line [Laws P] {g : P → V → ℝ} (hg : Good g) (hr : finran
 theorem cost_abv [Laws P] : cost (fun v : P => abv v) = 0 :=
   (good_abv.cost_line (by simp) (one_ne_zero (α := K))).trans (product_formula 1)
 
-/-! ## The standard sup gauge -/
-
 theorem logDet_sup_le_zero (v : P) :
     logDet v (sup v) (Pi.basisFun K ι) ≤ 0 :=
   (isGauge_sup v).logDet_le_zero _ (fun _ => by simp)
@@ -437,8 +412,6 @@ omit [DecidableEq ι] in
 theorem le_cost_sup [Laws P] :
     - (Fintype.card ι * log (Fintype.card ι)) ≤ cost (sup (P := P) (ι := ι)) :=
   ((hasMean_arch _).const_mul _).neg.le (good_sup.hasMean_logDet _) le_logDet_sup
-
-/-! ## Pivoting -/
 
 open Function (update)
 
@@ -476,7 +449,6 @@ theorem frame_update (v : P) (g : V → ℝ) (b a : Basis ι K V)
     rw [Function.update_of_ne hj, sub_self]
   linear_combination e
 
-/-- An Auerbach-type estimate, with deterioration factor contained in `ε`. -/
 def Auerbach (v : P) (g : V → ℝ) (a : Basis ι K V) (ε : ℝ) : Prop :=
   ∀ x i, abv v (a.repr x i) * g (a i) ≤ exp ε * g x
 
@@ -507,7 +479,6 @@ theorem exists_auerbach [FiniteDimensional K V] {ε : ℝ} (hε : 0 < ε) :
   obtain ⟨a, ha⟩ := exists_frame v g (Module.finBasis K V) hε
   exact ⟨a, hg.auerbach ha⟩
 
-/-- Pivoting with controlled cost. -/
 theorem exists_exchange (b a : Basis ι K V) {x : V} (hx : x ≠ 0) :
     ∃ i, a.repr x i ≠ 0 ∧ ∃ a' : Basis ι K V,
       ⇑a' = update (⇑a) i x ∧

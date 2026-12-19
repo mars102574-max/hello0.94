@@ -3,12 +3,6 @@ import OAI.LinearAlgebra.SpectralBooks.LocalPatch
 import OAI.LinearAlgebra.SpectralBooks.SpineConditioning
 import Mathlib.Analysis.Convex.Hull
 
-/-! # Passing from interior tangent prices to the price of a Euclidean patch
-
-At a positive dilation, the marginal bound at each occupied site involves its
-normal cone. These cones partition the Gaussian directions up to null sets.
--/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -22,7 +16,6 @@ section
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- Dilation about the origin preserves the normal cone at the corresponding site. -/
 theorem normalConeAtZero_centeredSites_smul (S : Finset E) (v : E) {t : ℝ} (ht : 0 < t) :
     normalConeAtZero (centeredSites (S.image (t • ·)) (t • v)) =
       normalConeAtZero (centeredSites S v) := by
@@ -35,8 +28,6 @@ private def marginal (S : Finset E) (v : E) : ℝ :=
   Real.sqrt (2 * Real.pi) * ∫ u in normalConeAtZero (centeredSites S v),
     max ⟪u, v⟫ 0 ∂stdGaussian E
 
-/-- The collective dilation increment is at most the sum of the individual
-normal-cone marginals, even when several of the new sites coincide. -/
 private theorem eventually_dilation_increment_div_le
     (δ : Finset E → ℝ) (hmono : Monotone δ) (hsub : IntersectingSubmodular δ)
     {S : Finset E} (h0 : 0 ∈ S) (t : ℝ)
@@ -63,10 +54,6 @@ private theorem eventually_dilation_increment_div_le
         sum_normalCone_marginals h0, Finset.sum_const, nsmul_eq_mul]
       field_simp
 
-/-- The patch reduction of the flat diagonal law. Translate a relative interior
-site to the origin and include it in `S`. The tangent hypothesis is used only at
-strictly interior dilations of its vertices. The hull condition concerns the
-dilated configurations inside the given patch. -/
 theorem flatDiagonalLaw_of_tangentMeanWidth
     (δ : Finset E → ℝ) (hmono : Monotone δ) (hsub : IntersectingSubmodular δ)
     {S : Finset E} (h0 : 0 ∈ S) (hzero : δ {0} = 0)

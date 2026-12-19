@@ -6,14 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Coeff
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.CenteredPrice
 import OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry
 
-/-!
-# Copying and decoding in the presence of masks
-
-The pressure kernel calculation handles a label contraction which
-gets rid of a hub label and produces a new copy, without changing
-any other Bose data.
--/
-
 open OAI.NumberTheory.Transcendence.Tensor
 open scoped Classical
 
@@ -69,7 +61,6 @@ public lemma Price.center_atom {v : AbsoluteValue K ℝ}
   rw [View.atom, ← View.copies_singleton, p.center_copies,
     Flat.Cap.width_pair, dist_zero_left]
 
-/-- Adding a copy at worst adds a wire, independently of masks. -/
 public lemma Pricing.maskPrice_copy [Finite J] (s : Plane) (g : L → J) :
     P.maskPrice t (V ⊔ View.copy s g) M x ≤
       P.maskPrice t V M x + ‖s‖ * Real.log (Nat.card J) := by

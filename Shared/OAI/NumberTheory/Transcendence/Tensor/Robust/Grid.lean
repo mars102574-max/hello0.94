@@ -2,44 +2,10 @@ module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Robust.Labels
 
-/-!
-# Grid routing: combinatorics
-
-We give an explicit triangular-grid protocol, as our variant
-of the lattice packing and unique routing idea for shared labels
-(OpenAI, *Robust Euclidean Tensor Costs and Coefficient Lower Bounds
-for Arithmetic Circuits*, in particular section “Correlation with
-products of shared labels” and subsection “Shared labels with a
-divisible error”). Instead of the parity box and boundary flux,
-we can extract straight wires directly by pairing with reflected
-triangles.
-Here it's convenient to use a full parallelogram, with extra
-halo triangles on two sides.
-
-In the ideal configuration there is one variable per face (up
-triangle or down triangle). The paths are straight lines along
-edges. The signal on a path is constrained to be the difference
-“up minus down” at each step. This lets the signal travel the
-whole path by purely local rules applied separately at vertices,
-given access to triangle sharings.
-
-All path signals can be chosen independently, and determine the
-face variables uniquely with a pinning. We give a discrete integration
-formula. The variables lie in any abelian group.
-
-In the protocol itself the up triangles are *inputs*, so the
-three legs can in fact be independent. Thus we keep a separate
-variable for the path signal at each vertex. The constraints are
-additive, so uniqueness on ideal configurations also gives uniqueness
-when the *difference* of two inputs is ideal.
--/
-
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Robust.Grid
-
-/-! ## Triangles and sides -/
 
 variable {R : ℕ}
 
@@ -49,7 +15,6 @@ inductive Leg
 inductive Side
   | h | v | d
 
-/-- Four families of paths. -/
 inductive Tag
   | h | v | upper | lower
   deriving DecidableEq
@@ -60,34 +25,27 @@ instance : Fintype Tag where
 
 abbrev Point := ℕ × ℕ
 
-/-- We draw the grid with vertex coordinates shifted up by one. -/
 def shift (p : Point) : Point := (p.1, p.2 + 1)
 
-/-- Corners of an up triangle: SW, SE, NE. -/
 def up (c : Cell R) : Leg → Point
   | .a => (c.1.val, c.2.val + 1)
   | .b => (c.1.val + 1, c.2.val + 1)
   | .c => (c.1.val + 1, c.2.val + 2)
 
-/-- Index of the down triangle meeting a side of an up triangle. -/
 def neighbor (c : Cell R) : Side → Cell (R+1)
   | .h => (c.1.castSucc, c.2.castSucc)
   | .v => (c.1.succ, c.2.succ)
   | .d => (c.1.castSucc, c.2.succ)
 
-/-- Only include down triangles incident to an up triangle. -/
 abbrev Down (R : ℕ) := { d : Cell (R+1) // ∃ c s, neighbor c s = d }
 
 def opp (c : Cell R) (s : Side) : Down R := ⟨_, c, s, rfl⟩
 
-/-- Corners of a down triangle: SW, NW, NE. -/
 def down (d : Down R) : Leg → Point
   | .a => (d.val.1.val, d.val.2.val)
   | .b => (d.val.1.val, d.val.2.val + 1)
   | .c => (d.val.1.val + 1, d.val.2.val + 1)
 
-/-- First and second endpoint (false and true) of a step on the
-up triangle and on the down triangle. -/
 def Side.pos : Side → Bool → Leg
   | .h => fun b => if b then .b else .a
   | .v => fun b => if b then .c else .b
@@ -102,8 +60,6 @@ theorem edge (c : Cell R) (s : Side) (b : Bool) :
     up c (s.pos b) = down (opp c s) (s.neg b) := by
   cases s <;> cases b <;> rfl
 
-/-! ## Paths -/
-
 def Tag.side : Tag → Side
   | .h => .h
   | .v => .v
@@ -115,13 +71,11 @@ namespace Line
 
 def side (p : Line R) := p.2.side
 
-/-- The length-zero lower diagonal is included. -/
 def len : Line R → ℕ
   | (_, .h) | (_, .v) => R
   | (k, .upper) => R - k.val
   | (k, .lower) => k.val
 
-/-- Coordinate before the shift. -/
 def coord : Line R → ℕ → Point
   | (k, .h), n => (n, k.val)
   | (k, .v), n => (k.val + 1, n)
@@ -171,7 +125,6 @@ theorem cover (c : Cell R) (s : Side) :
       · simp [cell, k, Fin.ext_iff]
         omega
 
-/-- Index within a direction. -/
 def idx : Line R → ℕ
   | (k, .h) | (k, .v) | (k, .lower) => k.val
   | (k, .upper) => R + k.val
@@ -192,14 +145,10 @@ theorem Line.intercept_cell (p : Line R) (i : Fin p.len) :
   rcases p with ⟨k, _|_|_|_⟩ <;>
     simp [cell, side, Tag.side, intercept, idx] <;> omega
 
-/-! ## Face potentials -/
-
 variable {A : Type}
 
 def origin [NeZero R] : Cell R := (0, 0)
 
-/-- Assign arbitrary signals to the paths. We can integrate them:
-make each the up-minus-down difference across every step. -/
 theorem integrate [NeZero R] [AddCommGroup A] (w : Line R → A) :
     ∃ (u : Cell R → A) (v : Down R → A), u origin = 0 ∧
       ∀ (p : Line R) (i : Fin p.len),
@@ -208,8 +157,6 @@ theorem integrate [NeZero R] [AddCommGroup A] (w : Line R → A) :
   let F (s : Side) (n : ℕ) := ∑ i ∈ Finset.range n, f (s, i)
   have shiftF (s n) : F s (n + 1) = F s n + f (s, n) :=
     Finset.sum_range_succ _ _
-  -- The horizontal, vertical, and diagonal families contribute
-  -- separately, each with a cumulative sum.
   let u (c : Cell R) :=
     F .h (c.2.val + 1) - F .v c.1.val - F .d (intercept c .d)
   let v (d : Down R) :=
@@ -229,7 +176,6 @@ theorem integrate [NeZero R] [AddCommGroup A] (w : Line R → A) :
   rw [sub_sub_sub_cancel_right, huv, Line.intercept_cell]
   exact Line.key_injective.extend_apply ..
 
-/-- Zero differences mean both potentials are constant. -/
 theorem rigid [NeZero R] (u : Cell R → A) (v : Down R → A)
     (he : ∀ (p : Line R) (i : Fin p.len),
       u (p.cell i) = v (opp (p.cell i) p.side)) :
@@ -255,8 +201,6 @@ theorem rigid [NeZero R] (u : Cell R → A) (v : Down R → A)
       | succ j ih =>
         rw [← ih, h _ .h, h (_, _) .d]
         rfl
-
-/-! ## Protocol variables -/
 
 abbrev Tri (A : Type) := A × A × A
 
@@ -298,20 +242,15 @@ def Paired (z : Output R A) : Prop := ∀ k t, (z k t).1 = (z k t).2
 
 variable [AddCommGroup A] [NeZero R]
 
-/-- Matching at a step endpoint. -/
 def Match (x : Input R A) (a : Aux R A) (p : Line R) (i : Fin p.len) (b : Bool) :
     Prop :=
   a.2 p (Line.endpoint i b) =
     (p.side.pos b).read (x (p.cell i)) -
       (p.side.neg b).read (a.1 (opp (p.cell i) p.side))
 
-/-- Protocol constraints. -/
 def Valid (x : Input R A) (z : Output R A) (a : Aux R A) : Prop :=
-  -- local: pinning and matching
   ((x origin).1 = 0 ∧ ∀ p i b, Match x a p i b) ∧
-  -- down triangles
   (∀ d, Diagonal (a.1 d)) ∧
-  -- connections
   ∀ p : Line R, (z p.1 p.2).1 = a.2 p 0 ∧ (z p.1 p.2).2 = a.2 p (Fin.last _)
 
 namespace Valid

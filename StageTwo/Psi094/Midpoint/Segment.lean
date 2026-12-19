@@ -2,8 +2,6 @@ import Psi094.Midpoint.Lip
 import Opt.OneShotZeroBracket
 import Opt.OSFFTWithOAIRH
 
-/-! A zero table can be certified incrementally. Rates and denominators
-may differ between windows. Composition only uses their theorems. -/
 namespace Psi094.Midpoint
 open Buthe Buthe.StageTwo Buthe.StageTwo.ZetaWindow Buthe.StageTwo.Opt
 open Buthe.Opt.OSFFTWithOAIRH Buthe.Opt.OneShotZeroBracket

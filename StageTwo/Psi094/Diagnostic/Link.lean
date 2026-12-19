@@ -1,10 +1,6 @@
 import Psi094.Tail.Counts
 import Psi094.Diagnostic.GridReview
 
-/-! Fill in the count premise in the earlier grid diagnostic using only Lean.
-    A box is charged once per analytic multiplicity. Box end points are never
-    assumed to lie inside the strip. -/
-
 namespace Psi094.Diagnostic
 open Complex Real MeasureTheory Filter Set Topology ArithmeticFunction Buthe
 open Buthe.Opt.Stage3Perron Buthe.Opt.Stage3ContourBounds Buthe.Opt.Stage3ExplicitFormula
@@ -16,7 +12,6 @@ noncomputable section
 open scoped Classical
 set_option maxHeartbeats 800000
 
-/-- The number of distinct indices for a zero equals its analytic multiplicity. -/
 theorem box_count {H : ℕ} {bs : List ZeroBox} (hv : ValidWideZeroList 0 H bs)
     {b : ZeroBox} (hb : b ∈ bs) {s : Finset RiemannXiZerosIndex}
     (hs : ∀ i ∈ s, IsZeroInBand 0 H (riemannXiZeros i)) :

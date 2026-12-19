@@ -2,13 +2,8 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Basic
 
-/-!
-# Accumulating cost estimates on views
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.View
 
-/-- Iterate a price inequality for joining a single view. -/
 public theorem price_join_le_add {S X : Type} {I R : Type*} [Fintype I]
     [AddCommMonoid R] [PartialOrder R] [IsOrderedAddMonoid R]
     (f : View S X → R) (V : View S X) (u : I → View S X) (cost : I → R)

@@ -7,10 +7,6 @@ import Mathlib.Analysis.SpecialFunctions.PolarCoord
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.Layercake
 
-/-!
-# Unit projections and hinge integrals
--/
-
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.BoseMeasure
 
@@ -85,7 +81,6 @@ public theorem measurable_density (t) : Measurable (density t) := by
   unfold density
   fun_prop
 
-/-- Unit projection has density `axis`. -/
 public theorem projection (ht : 0 < t) (hu : ‖u‖ = 1)
     {f : ℝ → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ P, f ⟪u, P⟫ ∂(bose t) = ∫⁻ x, ENNReal.ofReal (axis t |x|) * f x := by

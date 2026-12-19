@@ -2,9 +2,6 @@ module
 
 public import Psi094.RS.Bells
 
-/-! Two Gaussian widths for the exponential of the discrepancy. The
-pointwise bounds are joined by addition, so no indicator is needed. -/
-
 public section
 open Complex MeasureTheory
 open scoped Real

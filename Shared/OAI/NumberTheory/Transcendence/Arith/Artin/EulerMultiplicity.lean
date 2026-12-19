@@ -4,16 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Artin.Rank
 public import OAI.NumberTheory.Transcendence.Arith.Artin.EulerPolynomial
 public import OAI.NumberTheory.Transcendence.Arith.Artin.EulerTwist
 
-/-!
-# Euler multiplicity by local rank of twist
-
-Given finite place v, take a Galois character unramified at v with
-value z on arithmetic Frobenius. The multiplicity of z in the
-Euler polynomial equals the local rank of the representation
-twisted by this character. Also deduce independence of Frobenius choices.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -50,7 +40,6 @@ theorem character_twist :
 theorem character_twist_tensor :
     (A.twist χ).character = (A.tensor χ.toArtin).character := by
   rw [character_twist,character_tensor,χ.toArtin_character]
-
 
 theorem twist_fixed (g : G) (x : A.V) :
     (A.twist χ).ρ g x = x ↔ A.ρ g x = (χ g)⁻¹ • x := by
@@ -153,7 +142,6 @@ theorem localPoly_finPlace (hg : IsGeoFrobK K ι g⁻¹) :
   refine (A.good_localPoly _).ext (A.good_eulerWith ..) fun z hz => ?_
   obtain ⟨χ,e,-⟩ := CFT.exists_atPrime (finPlace K ι) z hz
   rw [mult_localPoly _ _ χ z hz.isUnit.ne_zero e, mult_eulerWith _ hg χ z hz.isUnit.ne_zero e]
-
 
 lemma isAdditive_twistLocalRank (χ : CFT.GalChar K) :
     IsAdditive (fun A => (twist A χ).localRank v) where

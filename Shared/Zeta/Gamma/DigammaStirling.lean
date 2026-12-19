@@ -10,35 +10,13 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
-/-!
-# Gauss's digamma limit and the vanishing Stirling constant
-
-The Euler–Maclaurin/Stirling expansion of the digamma function, whose additive Stirling constant
-vanishes. Establishing that uses the product structure of `Γ` through Euler/Gauss's limit
-`GammaSeq s n → Γ s`.
-
-## Main results
-
-- `Complex.Stirling.tendstoLocallyUniformlyOn_gammaSeq`: on the open right half-plane
-  `s ↦ Complex.GammaSeq s n` converges to `Γ` locally uniformly.
-- `Complex.Stirling.tendsto_log_sub_sum_inv_add`: Gauss's digamma product limit
-  `ψ(s) = lim_n (Log n - ∑_{j=0}^{n} (s + j)⁻¹)` for `Re s > 0`.
-- `Complex.Stirling.tendsto_digamma_sub_log_atTop`: the leading constant vanishes,
-  `ψ(s + N + 1) - Log(s + N) → 0` as `N → ∞`, for `Re s > 0`.
-- `Complex.Stirling.digamma_eq_log_sub`: for `Re s > 0`,
-  `ψ(s) = Log s - 1/(2s) - ∑_{k=1}^{M} B_{2k}/(2k) · s^{-2k} - R_{2M+1}(g_s; 0, ∞)`.
-- `Complex.Stirling.norm_digamma_sub_log_le'`: the first-order consequence
-  `‖ψ(s) - Log s + 1/(2s)‖ ≤ (1/12 + 3/(2π²a)) · ‖s‖^{-2}` for `Re s ≥ a > 0`.
--/
 @[expose] public section
-
 
 open MeasureTheory Filter Topology
 open scoped Nat Real
 
 namespace Complex.Stirling
 
-/-- On the right half-plane, each shifted denominator `w + j` is nonzero. -/
 private theorem add_natCast_ne_zero_of_re_pos {w : ℂ} (hw : 0 < w.re) (j : ℕ) :
     w + (j : ℂ) ≠ 0 := by
   intro h
@@ -46,7 +24,6 @@ private theorem add_natCast_ne_zero_of_re_pos {w : ℂ} (hw : 0 < w.re) (j : ℕ
     rw [Complex.add_re, Complex.natCast_re]; linarith [Nat.cast_nonneg (α := ℝ) j]
   rw [h] at hre; simp at hre
 
-/-- `(s + N)⁻¹ → 0` as `N → ∞`. -/
 theorem tendsto_inv_add_natCast_atTop {s : ℂ} :
     Tendsto (fun N : ℕ ↦ (s + (N : ℂ))⁻¹) atTop (𝓝 0) := by
   have hnorm_top : Tendsto (fun N : ℕ ↦ ‖s + (N : ℂ)‖) atTop atTop := by
@@ -58,8 +35,6 @@ theorem tendsto_inv_add_natCast_atTop {s : ℂ} :
   rw [tendsto_zero_iff_norm_tendsto_zero]
   simpa only [norm_inv, Pi.inv_def] using hnorm_top.inv_tendsto_atTop
 
-/-- Term II of the vanishing Stirling constant: for `Re s > 0`, `Log N - Log(s + N) → 0` as
-`N → ∞`. -/
 private theorem tendsto_log_natCast_sub_log_add_atTop {s : ℂ} (hs : 0 < s.re) :
     Tendsto (fun N : ℕ ↦ Complex.log (N : ℂ) - Complex.log (s + (N : ℂ))) atTop (𝓝 0) := by
   have hsdiv : Tendsto (fun N : ℕ ↦ s / (N : ℂ)) atTop (𝓝 0) := by
@@ -89,7 +64,6 @@ private theorem tendsto_log_natCast_sub_log_add_atTop {s : ℂ} (hs : 0 < s.re) 
   refine Tendsto.congr' (hfact.mono fun N h ↦ h.symm) ?_
   simpa using hlog.neg
 
-/-- The interval-restricted Euler kernel `𝟙_{(0,n]}(x) · (1 - x/n)ⁿ` is nonnegative. -/
 private theorem indicator_kernel_nonneg (n : ℕ) (x : ℝ) :
     0 ≤ (Set.Ioc 0 (n : ℝ)).indicator (fun y ↦ (1 - y / n) ^ n) x := by
   rw [Set.indicator_apply]
@@ -100,8 +74,6 @@ private theorem indicator_kernel_nonneg (n : ℕ) (x : ℝ) :
     exact pow_nonneg (by linarith) n
   · exact le_refl 0
 
-/-- The interval-restricted Euler kernel `𝟙_{(0,n]}(x) · (1 - x/n)ⁿ` is bounded above by
-`e^{-x}`. -/
 private theorem indicator_kernel_le_exp (n : ℕ) (x : ℝ) :
     (Set.Ioc 0 (n : ℝ)).indicator (fun y ↦ (1 - y / n) ^ n) x ≤ Real.exp (-x) := by
   rw [Set.indicator_apply]
@@ -109,7 +81,6 @@ private theorem indicator_kernel_le_exp (n : ℕ) (x : ℝ) :
   · rename_i hmem; exact Real.one_sub_div_pow_le_exp_neg hmem.2
   · exact (Real.exp_pos _).le
 
-/-- The `s`-free domination `|𝟙_{(0,n]}(x)·(1 - x/n)ⁿ - e^{-x}| ≤ e^{-x}`. -/
 private theorem abs_indicator_sub_exp_le (n : ℕ) (x : ℝ) :
     |(Set.Ioc 0 (n : ℝ)).indicator (fun y ↦ (1 - y / n) ^ n) x - Real.exp (-x)|
       ≤ Real.exp (-x) := by
@@ -117,14 +88,11 @@ private theorem abs_indicator_sub_exp_le (n : ℕ) (x : ℝ) :
   refine ⟨by linarith [indicator_kernel_nonneg n x], ?_⟩
   linarith [indicator_kernel_le_exp n x, Real.exp_pos (-x)]
 
-/-- The `s`-free dominating integrand `e^{-x}(x^{a-1} + x^{b-1})` is integrable on `(0, ∞)` for
-`a, b > 0`. -/
 private theorem integrableOn_exp_mul_two_rpow {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     IntegrableOn (fun x : ℝ ↦ Real.exp (-x) * (x ^ (a - 1) + x ^ (b - 1))) (Set.Ioi 0) :=
   ((Real.GammaIntegral_convergent ha).add (Real.GammaIntegral_convergent hb)).congr_fun
     (fun x _ ↦ by simp only [Pi.add_apply]; ring) measurableSet_Ioi
 
-/-- For `x > 0` and `a ≤ c ≤ b`, the weight `x^{c-1}` is dominated by `x^{a-1} + x^{b-1}`. -/
 private theorem rpow_sub_one_le_add {a b c x : ℝ} (hx : 0 < x) (hac : a ≤ c) (hcb : c ≤ b) :
     x ^ (c - 1) ≤ x ^ (a - 1) + x ^ (b - 1) := by
   rcases le_total 1 x with hx1 | hx1
@@ -133,8 +101,6 @@ private theorem rpow_sub_one_le_add {a b c x : ℝ} (hx : 0 < x) (hac : a ≤ c)
   · have h := Real.rpow_le_rpow_of_exponent_ge hx hx1 (show a - 1 ≤ c - 1 by linarith)
     have := Real.rpow_nonneg hx.le (b - 1); linarith
 
-/-- The error integrand `|𝟙_{(0,n]}(x)·(1 - x/n)ⁿ - e^{-x}| · (x^{a-1} + x^{b-1})` is
-a.e.-strongly measurable. -/
 private theorem aestronglyMeasurable_abs_indicator_sub_exp_mul (a b : ℝ) (n : ℕ) :
     AEStronglyMeasurable (fun x : ℝ ↦
       |(Set.Ioc 0 (n : ℝ)).indicator (fun y ↦ (1 - y / n) ^ n) x - Real.exp (-x)|
@@ -154,8 +120,6 @@ private theorem aestronglyMeasurable_abs_indicator_sub_exp_mul (a b : ℝ) (n : 
     exact (hker.sub hexp).max (hker.sub hexp).neg
   exact (habs.aestronglyMeasurable).mul (hW.aestronglyMeasurable measurableSet_Ioi)
 
-/-- The error integrand `|𝟙_{(0,n]}(x)·(1 - x/n)ⁿ - e^{-x}| · (x^{a-1} + x^{b-1})` is integrable on
-`(0, ∞)`. -/
 private theorem integrableOn_abs_indicator_sub_exp_mul {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (n : ℕ) :
     IntegrableOn (fun x : ℝ ↦
       |(Set.Ioc 0 (n : ℝ)).indicator (fun y ↦ (1 - y / n) ^ n) x - Real.exp (-x)|
@@ -167,8 +131,6 @@ private theorem integrableOn_abs_indicator_sub_exp_mul {a b : ℝ} (ha : 0 < a) 
   rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
   exact mul_le_mul_of_nonneg_right (abs_indicator_sub_exp_le n x) (by positivity)
 
-/-- Dominated convergence for the `s`-free error: as `n → ∞` the total error weight
-`∫₀^∞ |𝟙_{(0,n]}(x)·(1 - x/n)ⁿ - e^{-x}| (x^{a-1} + x^{b-1}) dx → 0`. -/
 private theorem tendsto_integral_abs_indicator_sub_exp_mul {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     Tendsto (fun n : ℕ ↦ ∫ x in Set.Ioi (0 : ℝ),
         |(Set.Ioc 0 (n : ℝ)).indicator (fun y ↦ (1 - y / n) ^ n) x - Real.exp (-x)|
@@ -207,8 +169,6 @@ private theorem tendsto_integral_abs_indicator_sub_exp_mul {a b : ℝ} (ha : 0 <
     (integrableOn_exp_mul_two_rpow ha hb) h_bound h_lim
   simpa [hFdef] using hmain
 
-/-- `GammaSeq` as an improper integral: for `0 < Re s` and `n ≠ 0`,
-`GammaSeq s n = ∫_{(0,∞)} 𝟙_{(0,n]}(x)·(1 - x/n)ⁿ · x^{s-1}`. -/
 private theorem GammaSeq_eq_setIntegral_indicator {s : ℂ} (hs : 0 < s.re) {n : ℕ} (hn : n ≠ 0) :
     Complex.GammaSeq s n = ∫ x in Set.Ioi (0 : ℝ),
       ↑((Set.Ioc 0 (n : ℝ)).indicator (fun y ↦ (1 - y / n) ^ n) x) * (x : ℂ) ^ (s - 1) := by
@@ -226,8 +186,6 @@ private theorem GammaSeq_eq_setIntegral_indicator {s : ℂ} (hs : 0 < s.re) {n :
     MeasureTheory.setIntegral_indicator measurableSet_Ioc,
     Set.inter_eq_self_of_subset_right Set.Ioc_subset_Ioi_self]
 
-/-- The `GammaSeq` integrand `𝟙_{(0,n]}(x)·(1 - x/n)ⁿ · x^{s-1}` is integrable on `(0, ∞)` for
-`0 < Re s`. -/
 private theorem integrableOn_Ioi_indicator_kernel_mul_cpow {s : ℂ} (hs : 0 < s.re) (n : ℕ) :
     IntegrableOn (fun x : ℝ ↦
         ↑((Set.Ioc 0 (n : ℝ)).indicator (fun y ↦ (1 - y / n) ^ n) x) * (x : ℂ) ^ (s - 1))
@@ -242,8 +200,6 @@ private theorem integrableOn_Ioi_indicator_kernel_mul_cpow {s : ℂ} (hs : 0 < s
       Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (indicator_kernel_nonneg n x)]
     exact mul_le_mul_of_nonneg_right (indicator_kernel_le_exp n x) (Real.rpow_nonneg hx0.le _)
 
-/-- The `s`-free uniform bound: for `a ≤ Re s ≤ b` and `n ≥ 1`, `‖Γ(s) - GammaSeq(s, n)‖` is
-bounded by the `s`-free total error weight. -/
 private theorem norm_Gamma_sub_GammaSeq_le {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
     {s : ℂ} (hsa : a ≤ s.re) (hsb : s.re ≤ b) {n : ℕ} (hn : 1 ≤ n) :
     ‖Complex.Gamma s - Complex.GammaSeq s n‖
@@ -277,8 +233,6 @@ private theorem norm_Gamma_sub_GammaSeq_le {a b : ℝ} (ha : 0 < a) (hab : a ≤
           Complex.norm_real, Real.norm_eq_abs, abs_sub_comm]
         exact mul_le_mul_of_nonneg_left (rpow_sub_one_le_add hx0 hsa hsb) (abs_nonneg _)
 
-/-- Locally uniform Euler/Gauss limit: on the open right half-plane `{Re s > 0}` the sequence
-`s ↦ Complex.GammaSeq s n` converges to `Γ` locally uniformly. -/
 theorem tendstoLocallyUniformlyOn_gammaSeq :
     TendstoLocallyUniformlyOn (fun (n : ℕ) (s : ℂ) ↦ Complex.GammaSeq s n) Complex.Gamma
       atTop {s : ℂ | 0 < s.re} := by
@@ -307,13 +261,10 @@ theorem tendstoLocallyUniformlyOn_gammaSeq :
         norm_Gamma_sub_GammaSeq_le ha hab (isMinOn_iff.mp hxa s hsK) (isMaxOn_iff.mp hxb s hsK) hn1
     _ < ε := hn
 
-/-- Gauss's digamma product limit: for `Re s > 0`,
-`ψ(s) = lim_n (Log n - ∑_{j=0}^{n} (s + j)⁻¹)`. -/
 theorem tendsto_log_sub_sum_inv_add {s : ℂ} (hs : 0 < s.re) :
     Tendsto (fun n : ℕ ↦ Complex.log (n : ℂ) - ∑ j ∈ Finset.range (n + 1), (s + (j : ℂ))⁻¹)
       atTop (𝓝 (Complex.digamma s)) := by
   have hΩ : s ∈ {z : ℂ | 0 < z.re} := hs
-  -- Each `GammaSeq · n` (for `n ≥ 1`) is holomorphic on the right half-plane.
   have hdiff : ∀ᶠ n : ℕ in atTop, DifferentiableOn ℂ (fun w ↦ Complex.GammaSeq w n)
       {z : ℂ | 0 < z.re} := by
     filter_upwards [eventually_ge_atTop 1] with n hn
@@ -344,12 +295,10 @@ theorem tendsto_log_sub_sum_inv_add {s : ℂ} (hs : 0 < s.re) :
     ((differentiable_const_cpow_of_neZero (n : ℂ)).mul_const _).differentiableAt
   have hdB : DifferentiableAt ℂ (fun w : ℂ ↦ ∏ j ∈ Finset.range (n + 1), (w + (j : ℂ))) s :=
     DifferentiableAt.fun_finsetProd fun j _ ↦ (differentiable_id.add_const _).differentiableAt
-  -- Logarithmic derivative of `n ^ w`: the constant `Log n`.
   have hlogcpow : logDeriv (fun w : ℂ ↦ (n : ℂ) ^ w) s = Complex.log (n : ℂ) := by
     rw [logDeriv_apply, Complex.deriv_const_cpow differentiableAt_fun_id (n : ℂ)]
     simp only [deriv_id'']
     rw [mul_one, mul_div_assoc, div_self hcpow_ne, mul_one]
-  -- Logarithmic derivative of the product: `∑ (s + j)⁻¹`.
   have hlogprod : logDeriv (fun w : ℂ ↦ ∏ j ∈ Finset.range (n + 1), (w + (j : ℂ))) s
       = ∑ j ∈ Finset.range (n + 1), (s + (j : ℂ))⁻¹ := by
     rw [show (fun w : ℂ ↦ ∏ j ∈ Finset.range (n + 1), (w + (j : ℂ)))
@@ -366,12 +315,9 @@ theorem tendsto_log_sub_sum_inv_add {s : ℂ} (hs : 0 < s.re) :
         funext w; rw [Pi.div_apply, Complex.GammaSeq],
     logDeriv_div s hAne hBne hdA hdB, logDeriv_mul_const s (n ! : ℂ) hfac_ne, hlogcpow, hlogprod]
 
-/-- The additive Stirling constant vanishes: for `Re s > 0`,
-`ψ(s + N + 1) - Log(s + N) → 0` as `N → ∞`. -/
 theorem tendsto_digamma_sub_log_atTop {s : ℂ} (hs : 0 < s.re) :
     Tendsto (fun N : ℕ ↦ Complex.digamma (s + (N : ℂ) + 1) - Complex.log (s + (N : ℂ)))
       atTop (𝓝 0) := by
-  -- Term I: `ψ(s+N+1) - Log N = ψ(s) - (Log N - ∑_{j=0}^N (s+j)⁻¹) → ψ(s) - ψ(s) = 0`.
   have hI : Tendsto (fun N : ℕ ↦ Complex.digamma (s + (N : ℂ) + 1) - Complex.log (N : ℂ))
       atTop (𝓝 0) := by
     have hrw : ∀ N : ℕ, Complex.digamma (s + (N : ℂ) + 1) - Complex.log (N : ℂ)
@@ -382,25 +328,17 @@ theorem tendsto_digamma_sub_log_atTop {s : ℂ} (hs : 0 < s.re) :
     have hlim := tendsto_const_nhds (x := Complex.digamma s) |>.sub (tendsto_log_sub_sum_inv_add hs)
     rw [sub_self] at hlim
     exact hlim.congr fun N ↦ (hrw N).symm
-  -- Term II: `Log N - Log(s+N) = -Log(1 + s/N) → 0`.
   have hII : Tendsto (fun N : ℕ ↦ Complex.log (N : ℂ) - Complex.log (s + (N : ℂ)))
       atTop (𝓝 0) := tendsto_log_natCast_sub_log_add_atTop hs
-  -- Combine.
   have := hI.add hII
   rw [add_zero] at this
   exact this.congr fun N ↦ by ring
 
-/-- Euler–Maclaurin/Stirling expansion of the digamma function: for every `s` with `Re s > 0`
-and every `M : ℕ`,
-`ψ(s) = Log s - 1/(2s) - ∑_{k=1}^{M} B_{2k}/(2k) · s^{-2k} - R_{2M+1}(g_s; 0, ∞)`,
-with `R_{2M+1}(g_s; 0, ∞) = digammaRemainderIoi s (2M+1)` bounded by
-`norm_digammaRemainderIoi_le'`. -/
 theorem digamma_eq_log_sub (s : ℂ) (hs : 0 < s.re) (M : ℕ) :
     Complex.digamma s = Complex.log s - (2 * s)⁻¹
       - (∑ k ∈ Finset.Icc 1 M, (bernoulli (2 * k) : ℂ) / (2 * k) * s ^ (-(2 * k : ℤ)))
       - digammaRemainderIoi s (2 * M + 1) := by
   have hs0 : s ≠ 0 := Complex.ne_zero_of_re_pos hs
-  -- The vanishing pieces as `N → ∞`.
   have hL1 : Tendsto (fun N : ℕ ↦ Complex.digamma (s + (N : ℂ) + 1) - Complex.log (s + (N : ℂ)))
       atTop (𝓝 0) := tendsto_digamma_sub_log_atTop hs
   have hL2 : Tendsto (fun N : ℕ ↦ (s + (N : ℂ))⁻¹) atTop (𝓝 0) :=
@@ -430,7 +368,6 @@ theorem digamma_eq_log_sub (s : ℂ) (hs : 0 < s.re) (M : ℕ) :
       have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
       simpa only [mul_zero] using (hL3 k hk1).const_mul ((bernoulli (2 * k) : ℂ) / (2 * k)))
     simpa using h
-  -- The rearranged Euler–Maclaurin identity, equal to `ψ(s)` for every `N`.
   set seq : ℕ → ℂ := fun N ↦
     (Complex.digamma (s + (N : ℂ) + 1) - Complex.log (s + (N : ℂ)))
       + Complex.log s
@@ -455,7 +392,6 @@ theorem digamma_eq_log_sub (s : ℂ) (hs : 0 < s.re) (M : ℕ) :
   have htend : Tendsto seq atTop (𝓝 (Complex.log s - (2 * s)⁻¹
       - (∑ k ∈ Finset.Icc 1 M, (bernoulli (2 * k) : ℂ) / (2 * k) * s ^ (-(2 * k : ℤ)))
       - digammaRemainderIoi s (2 * M + 1))) := by
-    -- The combinator naturally lands on the limit with `0`s and `s⁻¹/2`; reconcile to `(2 * s)⁻¹`.
     have hcomb : Tendsto seq atTop (𝓝 (0 + Complex.log s - (s⁻¹ + 0) / 2 + 0
         - (∑ k ∈ Finset.Icc 1 M, (bernoulli (2 * k) : ℂ) / (2 * k) * s ^ (-(2 * k : ℤ)))
         - digammaRemainderIoi s (2 * M + 1))) := by
@@ -473,8 +409,6 @@ theorem digamma_eq_log_sub (s : ℂ) (hs : 0 < s.re) (M : ℕ) :
     rwa [hval] at hcomb
   exact tendsto_nhds_unique (tendsto_const_nhds.congr hconst) htend
 
-/-- Explicit first-order digamma bound: for `a > 0` and `Re s ≥ a`,
-`‖ψ(s) - Log s + (2s)⁻¹‖ ≤ (1/12 + 3/(2π²a)) · ‖s‖^(-2)`. -/
 theorem norm_digamma_sub_log_le' {a : ℝ} (ha : 0 < a) (s : ℂ) (has : a ≤ s.re) :
     ‖Complex.digamma s - Complex.log s + (2 * s)⁻¹‖
       ≤ (1 / 12 + 3 / (2 * π ^ 2 * a)) * ‖s‖ ^ (-(2 : ℤ)) := by

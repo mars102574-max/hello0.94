@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 
-/-!
-# The cost
-
-For a cold price H and nonarchimedean absolute value v,
-the raw cost of a tensor is H plus the log max v-norm.
-It is a flexible price for v.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Envelope
@@ -19,7 +11,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 
 variable {K S X Y : Type} [Field K] (v : AbsoluteValue K ℝ)
 
-/-- Logarithm of supremal absolute value among entries (finite format). -/
 def logSup (T : X → K) : WithBot ℝ := ⨆ x, logBot (v (T x))
 
 variable [Finite X] [Finite Y]
@@ -93,7 +84,6 @@ lemma logSup_sum_le {I : Type*} [Fintype I] {T : I → X → K} {a : WithBot ℝ
   rw [Finset.sum_apply]
   exact logBot_sum_le hv fun i => (entry_le_logSup ..).trans (h i)
 
-/-- The raw cost. -/
 def cost (H : FlexPrice S (trivAV K)) : FlexPrice S v where
   ultra := hv
   val L T := H.val L T + logSup v T

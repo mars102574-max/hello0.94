@@ -9,20 +9,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Transform
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Strip
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Tactic
 
-/-!
-# Integration for the two-cost comparison
-
-We change variables (vertical reflection and scaling) so that the
-conditioning cost cancels against part of the saving on the
-completion side, and integrate a homogeneous majorant for their
-sum plus the gain. This implements the crucial D₀ cancellation in
-the manuscript without needing a symbol for D₀.
-
-Use the two-cost comparison to get a lower bound for E(c(1+σ)). An affine
-line which goes through this bound and the upper bound for E(c) also gives
-a lower bound further right, by convexity.
--/
-
 noncomputable section
 
 open MeasureTheory OAI.NumberTheory.Transcendence.Tensor
@@ -30,14 +16,6 @@ open MeasureTheory OAI.NumberTheory.Transcendence.Tensor
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Secant
 
 variable {q : ℕ} (p : Params q)
-
-/-!
-## Majorant estimate
-
-The majorant only needs two errors relative to mirror data, near the
-vertical and the diagonal. The latter costs O(c²): this precision is
-possible because the excess here is itself O(c).
--/
 
 private lemma continuous_major : Continuous (major p) := by
   unfold major wall
@@ -71,7 +49,7 @@ private lemma strip_est {P : Plane} (hP : ‖P‖ = 1) :
   have hd : 0 ≤ (diag p).indicator (fun _ => 2 * p.c) P :=
     Set.indicator_nonneg (fun _ _ => hc) _
   refine max_le ?_ (max_le ?_ (add_nonneg hm (add_nonneg hv hd)))
-  · -- Exceeding mirror with the first term forces the vertical strip.
+  ·
     rcases le_or_gt (P 1 - P 0 - wall p P) (mirrorTerm P) with h | h
     · exact h.trans (le_add_of_nonneg_right (add_nonneg hv hd))
     have hw := wall_nonneg p (P := P)
@@ -83,7 +61,7 @@ private lemma strip_est {P : Plane} (hP : ‖P‖ = 1) :
       linarith only [this, h, hm, hr.2, hs.1]
     rw [Set.indicator_of_mem hx]
     linarith only [hm, hr.2, hs.1, hw, hd]
-  · -- Likewise for the diagonal.
+  ·
     rcases le_or_gt (2 * p.c * P 0 - max (P 0 - P 1) 0) (mirrorTerm P) with h | h
     · exact h.trans (le_add_of_nonneg_right (add_nonneg hv hd))
     have hn := le_max_right (P 0 - P 1) 0
@@ -124,8 +102,6 @@ private lemma major_est :
       have hv : 1 ≤ ‖v‖ := by simpa [v] using v.norm_apply_le 0
       simpa [diag, plane_inner, v, sub_eq_add_neg] using angular_real_strip_le hv hc
     linarith only [mul_le_mul_of_nonneg_right this hc]
-
-/-! ## Cancellation and gain -/
 
 public lemma measurable_yWall : Measurable (yWall p) := by
   unfold yWall
@@ -201,16 +177,8 @@ private lemma gain_integral :
     rw [integral_indicator ma, integral_const_mul]
     ring
 
-/-! ## Combining -/
-
-/-- Bound for conditioning cost increment, per lane. -/
 @[expose] public def charge : ℝ := ∫ P, bill p P ∂radial
 
-/-- Allowance per lane for completion to an exact copy. Like `charge` this matches
-the integrals (ordinary Lean Bochner integrals) in the probe-rule hypotheses.
-Here we only need an upper bound, so e.g. won't repeat an integrability
-check for the completion deficit itself; note it's nonnegative measurable
-and we give an integrable majorant. -/
 @[expose] public def finish : ℝ := ∫ P in shell p, deficit p P ∂radial
 
 private lemma account :
@@ -233,11 +201,8 @@ private lemma account :
     Real.log_one, sub_zero]
   exact sub_le_sub (mul_le_mul_of_nonneg_left (major_est p) (Real.log_nonneg (qone p))) le_rfl
 
-/-! ## Price secant -/
-
 private lemma slope_est (hB : 1000 * (q : ℝ) ^ 2 ≤ p.B) :
     Real.log q - slope p ≤ p.B⁻¹ / 4 := by
-  -- Trimming losses for the log integral.
   have e := endpoints p
   have he := p.eta_pos
   have hp : 0 < (q : ℝ) - 2 * p.eta := by linarith

@@ -19,20 +19,11 @@ public import Mathlib.Tactic.Bound
 public import Mathlib.Tactic.Module
 public import Enclosure.Core
 
-/-!
-# Taylor remainder bounds for `exp` and `sin`
-
-Real geometric-tail bounds on the Taylor partial sums of `exp`, `sin` and `cos`, independent of
-the binary-split machinery, plus small helpers for the function modules: a factorial split, a
-term-pairing identity, and rounding a value onto the dyadic grid `1/Q` as a `Real.IsNear`.
--/
 @[expose] public section
-
 
 namespace BSN
 
 open Finset in
-/-- The exp partial sum underestimates `exp` (for `x ≥ 0`). -/
 theorem exp_sub_sum_nonneg (x : ℝ) (N : ℕ) (hx : 0 ≤ x) :
     0 ≤ Real.exp x - ∑ k ∈ range N, x ^ k / k.factorial := by
   have hsum : Summable (fun n => x ^ n / n.factorial) := Real.summable_pow_div_factorial x
@@ -42,7 +33,6 @@ theorem exp_sub_sum_nonneg (x : ℝ) (N : ℕ) (hx : 0 ≤ x) :
   exact hsum.sum_le_tsum _ (fun i _ => by positivity)
 
 open Finset in
-/-- Geometric tail bound for the exp partial sum, valid for `0 ≤ x < N+1`. -/
 theorem exp_sub_sum_le (x : ℝ) (N : ℕ) (hx : 0 ≤ x) (hxN : x < N + 1) :
     Real.exp x - ∑ k ∈ range N, x ^ k / k.factorial ≤
       x ^ N / N.factorial * ((N + 1) / (N + 1 - x)) := by
@@ -80,10 +70,7 @@ theorem exp_sub_sum_le (x : ℝ) (N : ℕ) (hx : 0 ≤ x) (hxN : x < N + 1) :
         have h2 : (N:ℝ) + 1 ≠ 0 := by positivity
         rw [show (1:ℝ) - x / (N + 1) = (N + 1 - x) / (N + 1) by field_simp, inv_div]
 
-
 open Finset in
-/-- Geometric tail bound for a summable series `f` with `‖f (j+N)‖ = x^(E+2j)/(E+2j)!`: for
-`0 ≤ x < E+1`, the tail past `N` is at most the leading term times `(1 - (x/(E+1))²)⁻¹`. -/
 theorem alt_series_tail_bound (x : ℝ) (E : ℕ) (f : ℕ → ℝ) (N : ℕ) (hx : 0 ≤ x)
     (hsummable : Summable f) (hxE : x < E + 1)
     (hnorm : ∀ j, ‖f (j + N)‖ = x ^ (E + 2 * j) / (E + 2 * j).factorial) :
@@ -114,7 +101,6 @@ theorem alt_series_tail_bound (x : ℝ) (E : ℕ) (f : ℕ → ℝ) (N : ℕ) (h
     _ = x ^ E / E.factorial * (1 - (x / (E + 1)) ^ 2)⁻¹ := by rw [tsum_geometric_of_lt_one hr hr1]
 
 open Finset in
-/-- Geometric tail bound for the sin partial sum, valid for `0 ≤ x < 2N+2`. -/
 theorem sin_sub_sum_le (x : ℝ) (N : ℕ) (hx : 0 ≤ x) (hxN : x < 2 * N + 2) :
     |Real.sin x - ∑ k ∈ range N, (-1) ^ k * x ^ (2 * k + 1) / (2 * k + 1).factorial| ≤
       x ^ (2 * N + 1) / (2 * N + 1).factorial * (1 - (x / (2 * N + 2)) ^ 2)⁻¹ := by
@@ -134,7 +120,6 @@ theorem sin_sub_sum_le (x : ℝ) (N : ℕ) (hx : 0 ≤ x) (hxN : x < 2 * N + 2) 
   push_cast; ring
 
 open Finset in
-/-- Geometric tail bound for the cos partial sum, valid for `0 ≤ x < 2N+1`. -/
 theorem cos_sub_sum_le (x : ℝ) (N : ℕ) (hx : 0 ≤ x) (hxN : x < 2 * N + 1) :
     |Real.cos x - ∑ k ∈ range N, (-1) ^ k * x ^ (2 * k) / (2 * k).factorial| ≤
       x ^ (2 * N) / (2 * N).factorial * (1 - (x / (2 * N + 1)) ^ 2)⁻¹ := by
@@ -154,7 +139,6 @@ theorem cos_sub_sum_le (x : ℝ) (N : ℕ) (hx : 0 ≤ x) (hxN : x < 2 * N + 1) 
   push_cast; ring
 
 open Finset in
-/-- Power-difference bound: if `0 ≤ a, b ≤ M`, then `|bⁿ − aⁿ| ≤ n · M^(n-1) · |b − a|`. -/
 theorem abs_pow_sub_pow_le {a b M : ℝ} {n : ℕ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (haM : a ≤ M) (hbM : b ≤ M) :
     |b ^ n - a ^ n| ≤ n * M ^ (n - 1) * |b - a| := by
@@ -174,7 +158,6 @@ theorem abs_pow_sub_pow_le {a b M : ℝ} {n : ℕ} (ha : 0 ≤ a) (hb : 0 ≤ b)
         rwa [← pow_add, Nat.add_sub_cancel' hile] at hpow
     _ = n * M ^ (n - 1) := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
 
-/-- Geometric factor bound: if `2x² ≤ D²` then `(1 - (x/D)²)⁻¹ ≤ 2`. -/
 theorem geo_factor_le (x D : ℝ) (hD : 0 < D) (hx : 2 * x ^ 2 ≤ D ^ 2) :
     (1 - (x / D) ^ 2)⁻¹ ≤ 2 := by
   have h2 : (x / D) ^ 2 ≤ 1 / 2 := by
@@ -184,9 +167,6 @@ theorem geo_factor_le (x D : ℝ) (hD : 0 < D) (hx : 2 * x ^ 2 ≤ D ^ 2) :
         one_div_le_one_div_of_le (by norm_num) (by linarith)
     _ = 2 := by norm_num
 
-/-! ### Helpers for the even/odd series -/
-
-/-- Four consecutive factors of a factorial: `(m+4)! = m! · (m+1)(m+2)(m+3)(m+4)`. -/
 theorem factorial_add_four (m : ℕ) :
     (m + 4).factorial = m.factorial * ((m + 1) * (m + 2) * (m + 3) * (m + 4)) := by
   have e : m + 4 = m + 1 + 1 + 1 + 1 := rfl
@@ -194,7 +174,6 @@ theorem factorial_add_four (m : ℕ) :
   ring
 
 open Finset in
-/-- Pair consecutive terms: `∑_{i<2M} f i = ∑_{j<M} (f (2j) + f (2j+1))`. -/
 theorem sum_range_two_mul {α} [AddCommMonoid α] (f : ℕ → α) (M : ℕ) :
     ∑ i ∈ range (2 * M), f i = ∑ j ∈ range M, (f (2 * j) + f (2 * j + 1)) := by
   induction M with
@@ -204,8 +183,6 @@ theorem sum_range_two_mul {α} [AddCommMonoid α] (f : ℕ → α) (M : ℕ) :
     rw [e, Finset.sum_range_succ, Finset.sum_range_succ, ih, Finset.sum_range_succ]
     abel
 
-/-- Rounding onto a dyadic grid: a `1/(2D)` bound of `F` against `Nn/Dn` and the rounding
-`c·Dn ≤ Nn·Q < (c+1)·Dn`, with `2D ≤ Q`, give `|F − c/Q| ≤ 1/D`. -/
 theorem grid_round (F Nn Dn c : ℝ) (Q D : ℕ)
     (hF : |F - Nn / Dn| ≤ 1 / (2 * D))
     (hr1 : c * Dn ≤ Nn * Q) (hr2 : Nn * Q < (c + 1) * Dn)
@@ -223,9 +200,6 @@ theorem grid_round (F Nn Dn c : ℝ) (Q D : ℕ)
     _ ≤ 1 / (2 * D) + 1 / (2 * D) := add_le_add hF hround
     _ = 1 / D := by rw [← add_div, one_add_one_eq_two, ← div_div, div_self two_ne_zero]
 
-/-- Rounding onto a dyadic grid: a `1/(2D)` bound of `F` against `Ne/De − No/Do` and the integer
-rounding `m·(De·Do) ≤ (Ne·Do − No·De)·Q < (m+1)·(De·Do)`, with `2D ≤ Q`, give
-`|F − m/Q| ≤ 1/D`. -/
 theorem sub_grid_round (F Ne De No Do : ℝ) (m : ℤ) (Q D : ℕ)
     (hFV : |F - (Ne / De - No / Do)| ≤ 1 / (2 * D))
     (hr1 : (m : ℝ) * (De * Do) ≤ (Ne * Do - No * De) * Q)
@@ -238,8 +212,6 @@ theorem sub_grid_round (F Ne De No Do : ℝ) (m : ℤ) (Q D : ℕ)
   exact grid_round F _ _ _ Q D hFV hr1 hr2 (mul_pos hDe hDo) hDr hQr hQ
 
 open Enclosure in
-/-- An enclosure from a `1/(2D)` bound of `F` against `Ne/De − No/Do` and the `ℕ` rounding
-conditions placing the signed centre `±cn/Q` at the floor of `Ne/De − No/Do` on the `1/Q` grid. -/
 theorem isNear_of_sub_two_frac (F : ℝ) (neg : Bool) (cn Q D Ne De No Do : ℕ)
     (hDe : 0 < De) (hDo : 0 < Do) (hD : Nat.ble 1 D) (hQ : (Nat.mul 2 D).ble Q)
     (hr1 : (((numPos neg cn).mul (De.mul Do)).add ((No.mul De).mul Q)).ble
@@ -270,13 +242,7 @@ theorem isNear_of_sub_two_frac (F : ℝ) (neg : Bool) (cn Q D Ne De No Do : ℕ)
   exact sub_grid_round F Ne De No Do m Q D hF (by exact_mod_cast hr1z) (by exact_mod_cast hr2z)
     (by exact_mod_cast hDe) (by exact_mod_cast hDo) (pos_real_of_ble hD) (by exact_mod_cast hQ0) hQ
 
-/-! ### Sign-specialised rounding conditions
-
-`numPos`/`numNeg` evaluated at a fixed sign, turning the conditions of
-`isNear_of_sub_two_frac` into plain `ℕ` comparisons. -/
-
 open Enclosure in
-/-- The lower rounding condition at sign `false`. -/
 theorem roundLo_false {cn X Y Z : ℕ} (h : ((cn.mul X).add Y).ble Z = true) :
     (((numPos false cn).mul X).add Y).ble (Z.add ((numNeg false cn).mul X)) = true := by
   simp only [numPos, numNeg, ite_eq_right Bool.false_ne_true, Nat.ble_eq, Nat.add_eq,
@@ -284,7 +250,6 @@ theorem roundLo_false {cn X Y Z : ℕ} (h : ((cn.mul X).add Y).ble Z = true) :
   lia
 
 open Enclosure in
-/-- The upper rounding condition at sign `false`. -/
 theorem roundHi_false {cn X Y Z : ℕ} (h : Z.blt (((cn.succ).mul X).add Y) = true) :
     (Z.add ((numNeg false cn).mul X)).blt ((((numPos false cn).succ).mul X).add Y) = true := by
   simp only [numPos, numNeg, ite_eq_right Bool.false_ne_true, Nat.blt_eq, Nat.add_eq,
@@ -292,7 +257,6 @@ theorem roundHi_false {cn X Y Z : ℕ} (h : Z.blt (((cn.succ).mul X).add Y) = tr
   lia
 
 open Enclosure in
-/-- The lower rounding condition at sign `true`. -/
 theorem roundLo_true {cn X Y Z : ℕ} (h : Y.ble (Z.add (cn.mul X)) = true) :
     (((numPos true cn).mul X).add Y).ble (Z.add ((numNeg true cn).mul X)) = true := by
   have hp : numPos true cn = 0 := rfl
@@ -301,7 +265,6 @@ theorem roundLo_true {cn X Y Z : ℕ} (h : Y.ble (Z.add (cn.mul X)) = true) :
   lia
 
 open Enclosure in
-/-- The upper rounding condition at sign `true`. -/
 theorem roundHi_true {cn X Y Z : ℕ} (h : (Z.add (cn.mul X)).blt (X.add Y) = true) :
     (Z.add ((numNeg true cn).mul X)).blt ((((numPos true cn).succ).mul X).add Y) = true := by
   have hp : numPos true cn = 0 := rfl

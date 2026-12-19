@@ -4,24 +4,13 @@ public import Mathlib.Algebra.Order.Monoid.Prod
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Data.Finsupp.Interval
 
-/-!
-# Words for graded sectors
-
-We encode the finitely many infinite legs by two Finsupps (row and tap powers).
-Words are copy-wise degree indices at fixed total; thus finite despite the
-infinite legs.
--/
-
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded
 
-/-- Degree tuple. The split into two blocks is convenient in applications (row and tap
-powers). -/
 abbrev Deg (X I : Type*) := (X →₀ ℕ) × (I →₀ ℕ)
 
-/-- Degree words in `n` copies with total `d`. -/
 structure Word (n : ℕ) {D : Type*} [AddCommMonoid D] (d : D) where
   val : Fin n → D
   sum_eq : ∑ i, val i = d
@@ -56,7 +45,6 @@ instance {X I : Type*} {d : Deg X I} : Finite (Word n d) := by
   classical
   exact finite
 
-/-- Word on a product tuple resolved into its two blocks. -/
 def prodEquiv {D' : Type*} [AddCommMonoid D'] (n : ℕ) (d : D × D') :
     Word n d ≃ (Word n d.1 × Word n d.2) where
   toFun a :=
@@ -69,7 +57,6 @@ def prodEquiv {D' : Type*} [AddCommMonoid D'] (n : ℕ) (d : D × D') :
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- Word on a Finsupp resolved into one word per axis. -/
 def axesEquiv {I : Type*} [Finite I] (n : ℕ) (d : I →₀ D) :
     Word n d ≃ ((j : I) → Word n (d j)) where
   toFun a j := ⟨fun i => a i j, by rw [← Finsupp.finsetSum_apply, sum_eq]⟩

@@ -3,12 +3,6 @@ import OAI.LinearAlgebra.SpectralBooks.PlacementConvexity
 import OAI.LinearAlgebra.SpectralBooks.Increment
 import OAI.LinearAlgebra.SpectralBooks.TangentPrice
 
-/-! # Structural properties of tangent diagonal prices
-
-Blowing up a patch at an interior point preserves its finite price
-inequalities and makes the limiting price homogeneous.
--/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks

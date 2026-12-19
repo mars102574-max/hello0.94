@@ -1,7 +1,5 @@
 import Psi094.RS.SeriesPoly
 
-/-! Rational certificates for the normalized equations. All norms
-use the complete coefficient list, including every high power. -/
 namespace Psi094.RS.Test
 set_option autoImplicit false
 set_option maxHeartbeats 0
@@ -18,4 +16,3 @@ theorem check3 : Poly.radius E3 ≤ 1/10^13 := by decide +kernel
 #print axioms check2
 #print axioms check3
 end Psi094.RS.Test
-

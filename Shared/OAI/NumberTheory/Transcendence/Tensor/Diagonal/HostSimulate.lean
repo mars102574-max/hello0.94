@@ -4,28 +4,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.HostVerify
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Jobs
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Bound
 
-/-!
-# Simulating a soup
-
-It remains to show the score universal. Fix a small, simple soup to simulate.
-
-* Define legal payloads, ordinary (blank or soup row) and exterior (according
-  to the site header: identifier, input bit, pin). These have the charges
-  of the corresponding soup contribution and also handle three special
-  addresses: one checks the configuration size bound, two check that the
-  exponent agrees with the pin.
-* The local format of the soup lets us test payload legality. By pair lifting
-  there is an input which will enforce legality via the packet permissions,
-  including unique associated script. We take this input for our simulation.
-* There is no circularity: legality is defined for **all** headers, including
-  both values of the input bit. It will then work in particular at the bits
-  of this very input.
-* Thus the score on this input counts ordered arrays of legal ordinary packets,
-  with exterior packets forced, subject to address thresholds. Check this
-  counts exactly the multisets in the corresponding soup pin count on the
-  same input.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Host
@@ -36,15 +14,12 @@ open Codec
 
 variable {s : Scale}
 
-/-- The soup satisfies the simulation budgets. -/
 structure Sim (A : Soup s) where
   small : A.SmallB
   data : A.FastData (arityGate s) (arity s)
 
 namespace Sim
 variable {A : Soup s} (S : Sim A)
-
-/-! ## Soup charges in notes -/
 
 def box (c : A.Coord) : Box s :=
   (A.threshold c,
@@ -87,8 +62,6 @@ end
 
 def rowEm := Classical.choice S.data.charge_emits.pad
 def extEm := Classical.choice S.data.ext_emits.pad
-
-/-! ## Legal payloads -/
 
 def unit : Weight := ⟨1, le_rfl⟩
 
@@ -153,8 +126,6 @@ def Legal : Data s → Prop
   | (none, b) => b ∈ Set.range S.padded
   | (some h, b) => S.exterior h = b
 
-/-! ## Complexity -/
-
 private theorem easy_three {σ : Type} {D : Signals σ} (u : Amt s) {v : σ → Amt s}
     (hv : Digits (arityGate s) D (arity s) (fun a => (v a).val)) (j) :
     (amtCodec s).Easy (arityGate s) D (s.B (10^620)) (fun a => three u (v a) j) := by
@@ -210,8 +181,6 @@ theorem test_legal : Test (arityGate s) (dataCodec s).src (testBudget s) S.Legal
   exact ((hb.or (hu.or hv)).congr he).mono (by
     simp only [Nat.mul_zero]
     diag_bound s [(fast_data s 0).len_le])
-
-/-! ## Input and packet correspondence -/
 
 structure Session where
   input : s.Input
@@ -297,8 +266,6 @@ theorem plans_injective : Function.Injective (J.plans i) := by
   have he := congrArg queue e
   rw [queue_plans, queue_plans] at he
   exact funext fun k => J.ord_injective (congrFun he k)
-
-/-! ## Checking the count -/
 
 variable (a : Tape A)
 
@@ -406,8 +373,6 @@ theorem admissible_plans :
       exact h.charges _
     · rw [box_outside _ _ _ hb]
       exact Int.natCast_nonneg _
-
-/-! ## Matching counts -/
 
 abbrev Good := {a : Tape A // Monotone (J.ord ∘ a) ∧ J.Pinned i (contents a)}
 

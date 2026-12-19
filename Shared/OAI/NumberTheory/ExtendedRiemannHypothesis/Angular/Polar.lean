@@ -1,13 +1,6 @@
 module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Basic
 
-/-!
-# Polar integration on Plane
-
-This is a convenience wrapper around the spherical-coordinate change of
-variables from Mathlib's `HaarToSphere`, in our carrier and normalization.
--/
-
 public section
 
 open MeasureTheory OAI.NumberTheory.Transcendence.Tensor
@@ -39,8 +32,6 @@ lemma lintegral_polar {f : Plane → ℝ≥0∞} (hf : Measurable f) :
   refine lintegral_congr fun r => ?_
   rw [← mul_assoc, ← mul_assoc, ENNReal.inv_mul_cancel (by simp) (by simp), one_mul]
 
-/-- Volume with a radial density, expressed in terms of the corresponding
-density `h` in polar coordinates. -/
 lemma polar_density {g h : ℝ → ℝ} (hg : Measurable g) (hh : Measurable h)
     (hrel : ∀ r : ℝ, 0 < r → 2 * r * g r = h r) :
     (volume : Measure Plane).withDensity (fun x => ENNReal.ofReal (g ‖x‖)) =

@@ -1,7 +1,5 @@
 import Psi094.RS.Error
 
-/-! Pointwise comparison between the four left and right derivatives
-and their rational representations. -/
 namespace Psi094.RS
 open Real Poly
 noncomputable section
@@ -87,4 +85,3 @@ theorem an3 (h : |z| ≤ 1) : Near 40 100 (a3 (π/2) z) (val z A3) := by
 end Test
 end
 end Psi094.RS
-

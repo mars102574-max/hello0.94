@@ -1,8 +1,5 @@
 import Psi094.Bezier.Matrix
 
-/-! The Bernstein form is used only for bounding the interpolating
-polynomial. The approximation order follows from its signed binomial
-identity with the exact transfer function. -/
 namespace Psi094.Bezier
 open Finset Psi094.Interp
 noncomputable section

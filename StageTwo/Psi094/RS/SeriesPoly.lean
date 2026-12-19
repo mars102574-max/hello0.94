@@ -1,8 +1,6 @@
 import Psi094.RS.Taylor
 import Psi094.RS.Data
 
-/-! The same polynomial operations describe the proposed equation
-and the exact reals at every argument. -/
 namespace Psi094.RS
 open Finset
 set_option autoImplicit false
@@ -63,4 +61,3 @@ def E3 := sub A3 (plus (plus (plus (mul (D 0) p3) (scale 3 (mul (D 1) p2)))
 #print axioms value_ser
 end Test
 end Psi094.RS
-

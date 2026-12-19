@@ -8,15 +8,6 @@ import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
 
-/-!
-# Prime ideal theorem
-
-Here in the form counting primes of degree 1. We need the Dedekind
-zeta function (`Thesis.LTheory`) with simple pole. Use the classical
-3-4-1 trick for nonvanishing on the edge. See `Tauberian` for the last
-step to the natural mean.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Arith.Prime.PIT
@@ -112,8 +103,6 @@ theorem logDerivative [Thesis.LTheory.{u}] {s : ℂ} (hs : 1 < s.re) :
     (inv_ne_zero (hn s hrs))).congr fun t => ?_
   exact logDeriv_fun_prod (f := d (K := K)) (fun v _ => d_ne v hs.le)
     (fun _ _ => by unfold d x; fun_prop)
-
-/-! ### Higher powers -/
 
 def main (v : FinPlace K) (s : ℂ) : ℂ :=
   if v.f = 1 then Real.log (normReal v) * x v s else 0
@@ -224,8 +213,6 @@ theorem F_sum {s : ℂ} (hs : 1 < s.re) :
   obtain ⟨h1, h2⟩ := Finset.mem_filter.mp hv
   rw [x, norm_eq, mem_pPlaces.mp h1, h2, pow_one]
 
-/-! ### Residues -/
-
 omit [Thesis.LTheory.{u}] in
 theorem expansion {f : ℂ → ℂ} {s : ℂ} (h : MeromorphicAt f s)
     {m : ℤ} (hm : meromorphicOrderAt f s = (m : WithTop ℤ)) :
@@ -300,8 +287,6 @@ theorem limit {s : ℂ} (hs : 1 ≤ s.re) :
   have : (r : ℂ) ≠ 0 := by exact_mod_cast hp.ne'
   field_simp
   ring
-
-/-! ### Nonvanishing -/
 
 theorem combo {s : ℂ} (hs : s.re = 1) {r : ℝ} (hr : 0 < r) :
     0 ≤ 3 * (F K (1+r)).re + 4 * (F K (s+r)).re + (F K ((2*s-1)+r)).re := by
@@ -378,7 +363,6 @@ theorem boundary : Boundary (w K) := by
 
 end Analytic
 
-/-- Prime ideal theorem (degree-one form). -/
 public theorem hasMean_ones [Thesis.LTheory.{u}] :
     HasMean (fun p => ((ones K p).card : ℝ)) 1 :=
   (Analytic.boundary K).hasMean (fun _ => Nat.cast_nonneg _)

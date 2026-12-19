@@ -2,10 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.DirectSum
 
-/-!
-# Spectral points and the semiring
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -16,7 +12,6 @@ open Tensor Schanuel TensorPrice
 
 variable {K S I X : Type} [Field K]
 
-/-- Expanding shared labels in coordinates. -/
 lemma shared_expansion (I X : Type) [Finite I] [Nonempty I] [Fintype X] [DecidableEq (I → X)] :
     shared I X K = ∑ x, (fun y => if y = (fun _ => x) then 1 else 0) := by
   let := Fintype.ofFinite I
@@ -41,8 +36,6 @@ lemma pure_tensorClass [Finite X] (L : Layout S X) (t : X → K) (ht : L.Pure t)
 
 variable [Finite S] [Nonempty S]
 
-/-- Shared on all sites = direct sum of units.
-Compare Tensor/Flat/Profile's block price. -/
 lemma diag (K S X : Type) [Field K] [Finite S] [Nonempty S] [Fintype X] :
     tensorClass (Raw.label K id X).obj = (Fintype.card X : TensorClass K S) := by
   classical

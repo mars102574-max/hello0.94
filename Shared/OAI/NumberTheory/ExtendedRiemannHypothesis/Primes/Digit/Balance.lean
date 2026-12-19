@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Box
 import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.NormLeOne
 
-/-!
-# Balanced generators
-
-Mathlib's fundamental cone realizes the log-domain balancing argument via
-Dirichlet's theorem. We bound log coordinates on its unit norm slice
-using containment in a compact set.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
 open NumberField NumberField.mixedEmbedding
@@ -40,7 +32,6 @@ private lemma cone_bound :
     ⟨hsub (fundamentalCone.mem_normLeOne.mpr ⟨hx, hnorm.le⟩), hnorm⟩
   exact (norm_le_pi_norm (f x) v).trans ((hC x hxs).trans (le_max_left _ _))
 
-/-- Uniform balance of generators, given norm in exponential form. -/
 public theorem exists_balanced_generator :
     ∃ C : ℝ, 0 < C ∧ ∀ (I : Ideal (𝓞 K)) (h : ℝ), I.IsPrincipal →
       I.absNorm = Real.exp (Module.finrank ℚ K * h) →

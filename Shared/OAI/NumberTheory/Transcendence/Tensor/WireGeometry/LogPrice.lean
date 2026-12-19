@@ -3,13 +3,10 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Defs
 public import OAI.NumberTheory.Transcendence.Tensor.Price
 
-/-! # Geometry interface: deriving the laws from prices -/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.Transcendence.Tensor.WireGeometry
 
-/-- Log prices at finitely many sites. Values on zero tensors don't matter. -/
 structure LogPrice (S : Type) where
   val : ∀ {X : Type} [Finite X], Layout S X → (X → ℂ) → ℝ
   d : Distance S

@@ -1,7 +1,5 @@
 import Psi094.RS.Digits
 
-/-! Branch selection in integer arithmetic, including an input
-rounded onto or across the midpoint. Only the odd jet changes sign. -/
 namespace Psi094.RS.Horner
 open Poly
 set_option autoImplicit false

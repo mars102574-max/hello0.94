@@ -5,13 +5,6 @@ import Mathlib.Topology.MetricSpace.Pseudo.Constructions
 import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Topology.Algebra.Monoid
 
-/-! # Continuity of the price of moving sites
-
-An extra site can inherit a binary common label from any occupied site for the
-cost of a single wire. Summing these relocation costs gives continuity even
-when sites collide or approach the boundary of a convex patch.
--/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -39,7 +32,6 @@ private theorem patchPrice_sub_le (δ : Finset E → ℝ)
   have h := price_increment_le_of_subset δ hmono hsub (Finset.singleton_nonempty _) hxi (y i)
   simpa only [hpair _ (hy i hi) _ (hx i hi), hsingle, sub_zero, dist_comm (y i)] using h
 
-/-- Transport bound for a list of sites moving within the patch, with repetitions allowed. -/
 theorem patchPrice_dist_le (δ : Finset E → ℝ)
     (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
     (hsub : IntersectingSubmodular δ)
@@ -52,7 +44,6 @@ theorem patchPrice_dist_le (δ : Finset E → ℝ)
   · linarith [patchPrice_sub_le δ hmono hsub hpair S hS x y hx hy]
   · simpa only [dist_comm] using patchPrice_sub_le δ hmono hsub hpair S hS y x hy hx
 
-/-- A finite configuration moving continuously in a patch has a continuous diagonal price. -/
 theorem continuousOn_price_image {A : Type*} [TopologicalSpace A] {I : Set A}
     (δ : Finset E → ℝ)
     (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)

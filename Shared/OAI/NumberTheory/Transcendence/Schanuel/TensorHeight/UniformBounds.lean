@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Weights
 import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Composition
 
-/-!
-# Uniform bounds for powers of a family of tensors
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
@@ -21,7 +17,6 @@ variable {K S T : Type} [Field K] [NumberField K] {I : Type*}
 open Filter
 open scoped Pointwise
 
-/-- Bonds uniformly across a menu. -/
 def UniformBound (P : WeightedPrices K S I) (U : Set (Obj K S)) (a : ℝ) (b : I → ℝ) : Prop :=
   ∀ x ∈ U, PowerBound P x a b
 
@@ -73,12 +68,6 @@ private lemma pad {x : Obj K S} {J : ℕ}
 
 end UniformBound
 
-/-- ThermalSystem principle. It suffices to finance a purchase with
-sufficiently negative mass per unit. In that financing we may
-add hidden sites and choose extensions and slopes.
-
-We ask that all powers of the requested menu be finite; this is
-automatic if the menu is finite. -/
 theorem engine [Laws] [Finite S] [Nonempty S]
     (x : Obj K S) (V : Set (Obj K S)) (b : Price K S → ℝ)
     (live : Live V) (finite : ∀ n : ℕ, (V^n).Finite)

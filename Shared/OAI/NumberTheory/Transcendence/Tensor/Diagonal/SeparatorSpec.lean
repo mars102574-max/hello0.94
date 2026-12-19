@@ -1,24 +1,6 @@
 module
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map
 
-/-!
-# A local certificate of small cuts: interface
-
-A map is sparse up to `k` when simple minors have O(vertices + k) arcs.
-If vertices have distinct bounded integer names we can partition them into
-connected blocks such that, for a chosen shrink parameter `a`, across-block
-darts are at most `(vertices + K * k) / a` and blocks have size at most `K`.
-Importantly, this partition has a local certificate, i.e. is a function of
-additional labels uniquely determined by radius-one tests. Label bits are
-polylogarithmic in name space and shrink parameter; `K` polynomial in the
-latter. A coarse version of this statement is `HasSeparator` below.
-
-This will play the role of the genus-`g` canonically certified partition
-in § "A uniquely certified surface separator" of *Exponential Approximate
-Stabilizer Rank and Pauli Tests for Product States*, applicable both at the
-bounded-patch scale and the intermediate (cutting-across-slabs) scale.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
@@ -30,7 +12,6 @@ namespace Map
 variable {I V : Type}
 
 open Classical in
-/-- Arcs of a simple cluster graph on clusters in `s`. -/
 def arcs (G : Map V) (p : V → I) (s : Finset I) : Finset (I × I) :=
   (s ×ˢ s).filter fun z => z.1 ≠ z.2 ∧ ∃ d, p d.1 = z.1 ∧ p (G.flip d).1 = z.2
 
@@ -66,7 +47,6 @@ theorem card_range_le_cross_add_one (G : Map V) [Finite V] (h : G.Preconn)
 
 end Map
 
-/-- The separator specification. -/
 structure Cut {V I : Type} (G : Map V) (name key : V → I) (a K : ℕ) : Prop where
   part : G.Part key
   leader : ∀ v, ∃ w, key w = key v ∧ name w = key v
@@ -86,15 +66,10 @@ structure SepScheme (M a K : ℕ) where
 
 attribute [instance] SepScheme.finite
 
-
-/-- Bounded-scale statement. -/
 class HasSeparator : Prop where
   scheme (a : ℕ) : ∃ K e : ℕ, 0 < K ∧ ∀ M, ∃ S : SepScheme M a K,
     Nat.card S.alphabet ≤ (M + 2)^e
 
-/-! ## Related local certificates -/
-
-/-- Certifies connectivity and assigns unique names. -/
 structure NameScheme (M : ℕ) where
   alphabet : Type
   finite : Finite alphabet
@@ -113,7 +88,6 @@ structure NameScheme (M : ℕ) where
 
 attribute [instance] NameScheme.finite
 
-/-- Provides every vertex the total of local contributions. -/
 structure SumScheme (M B : ℕ) where
   alphabet : Type
   finite : Finite alphabet

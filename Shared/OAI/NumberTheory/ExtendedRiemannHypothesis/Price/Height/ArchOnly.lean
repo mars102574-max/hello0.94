@@ -10,10 +10,6 @@ open OAI.NumberTheory.Transcendence Tensor
 
 variable {K : Type} [Field K] [NumberField K]
 
-/-- No nonzero integral tensor can, on **all powers**, be written
-as an archimedean-small tensor plus a cheaper tensor (both exponential
-savings). We only need the version with savings of one nat per tensor
-factor. -/
 def ArchOnly (H : ColdPrice K) : Prop :=
   ∀ {X : Type} [Finite X] (L : Layout Plane X) {T : X → K},
     T ≠ 0 → (∀ x, IsIntegral ℤ (T x)) →

@@ -5,14 +5,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Arch
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Arch.Summable
 import OAI.NumberTheory.Transcendence.Arith.Place.Product
 
-/-!
-# Archimedean growth of sectors
-
-If coefficients become absolutely summable after a linear degree penalty,
-there is an archimedean estimate for every sector with that same penalty and
-an additive constant per copy.
--/
-
 public section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 open NumberField Real OAI.NumberTheory.Transcendence Arith
@@ -21,7 +13,6 @@ variable {K : Type} [Field K] [NumberField K]
 
 namespace Price
 
-/-- Control the archimedean norm using the ℓ¹ norm at each infinite place. -/
 theorem arch_le_of_sum_le_exp {X : Type} [Fintype X] {T : X → K}
     (hT : T ≠ 0) {A : ℝ} (h : ∀ v : InfinitePlace K, ∑ x, v (T x) ≤ exp A) :
     arch T ≤ A := by
@@ -39,8 +30,6 @@ end Price
 
 namespace Activation.Arch
 
-/-- Uniform arch estimate for tuples (injectively indexed by words) whose
-entries are products and whose costs add. -/
 theorem arch_words {B : Type} (f : B → K) (cost : B → ℝ)
     (hs : ∀ v : InfinitePlace K, Summable fun b => v (f b) * exp (-cost b)) :
     ∃ C : ℝ, ∀ (n : ℕ) {X : Type} [Finite X] (e : X → Fin n → B),

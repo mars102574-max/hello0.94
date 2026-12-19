@@ -3,25 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Price.Width
 import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 
-/-!
-# The diagonal mask
-
-To add one point `c` to a shared label, at the same time we want to
-extract an independent wire between `a` and `b` (two existing points).
-Think of the mask as having five ports: at `a` an old label value
-and a wire endpoint, similarly at `b`, at `c` the new label value.
-
-When the two old labels agree, it tests that the new one also agrees,
-and that wire endpoints agree. We allow arbitrary Boolean values of
-the mask otherwise.
-
-We prove an economical realization: encode ports by integer vectors.
-Use a linear and a quadratic constraint, each a zero-sum of functions of
-local data. Quadratic testing forces a squared norm to vanish.
-Via finite Fourier expansion, pay asymptotically at most
-the triangle cost times bits.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -58,7 +39,6 @@ lemma tp_zero_sum {X G : Type} [AddCommGroup G] [Fintype G]
   refine (wt.pull hl).congr (fun x => ?_)
   simp [t, AddChar.sum_apply_eq_ite]
 
-/-- A Boolean mask priced at `p` when applied in any ambient format. -/
 structure Mask (a b c : Plane) (I : Type) (p : ℝ) where
   test : I → I → I → I → I → Prop
   diag (h u v g) : test h u h v g ↔ g = h ∧ u = v

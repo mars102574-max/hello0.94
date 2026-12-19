@@ -3,23 +3,10 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Params
 public import OAI.NumberTheory.Transcendence.Arith.Scl
 
-/-!
-# Estimates with pulse parameters
-
-Shorthand to invoke `scl` on expressions involving the parameters of
-t:params. See the `OAI.NumberTheory.Transcendence.Arith.Scl` module doc for documentation,
-usage requirements and limitations.
--/
-
 public meta section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance
 
-/-- `pulse_bound p` where `p : Params q` expands to `scl -generic ... only ...`
-with the parameter bounds and unfolding derived parameters.
-Extra definitions and facts optional, as in
-`pulse_bound p unfold [foo, bar] [h, hp]`.
--/
 scoped syntax &"pulse_bound " term:max (colGt &" unfold " "[" ident,* "]")?
   (colGt " [" term,* "]")? : tactic
 

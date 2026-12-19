@@ -67,14 +67,12 @@ lemma ncard_Ioo_eq_N {T : ℝ} (hT : 0 < T) :
     (Set.equivOfEq hB_eq).tsum_eq
       (fun ρ => (((meromorphicOrderAt riemannXi (ρ : ℂ)).untopD 0 : ℤ) : ℝ))
   rw [hts]
-  -- Convert `∑' ρ : (Z_T : Set ℂ)` into `∑ z ∈ Z_T`
   rw [tsum_fintype]
   have hsum_coe : (∑ ρ : (Z_T : Set ℂ),
       (((meromorphicOrderAt riemannXi (ρ : ℂ)).untopD 0 : ℤ) : ℝ)) =
       ∑ z ∈ Z_T, (((meromorphicOrderAt riemannXi z).untopD 0 : ℤ) : ℝ) := by
     exact Finset.sum_coe_sort Z_T (fun z => (((meromorphicOrderAt riemannXi z).untopD 0 : ℤ) : ℝ))
   rw [hsum_coe]
-  -- Count `I_T.card` fiberwise over `Z_T`
   have hcard : (I_T.card : ℝ) = ∑ z ∈ Z_T, ((I_T.filter (fun i => riemannXiZeros i = z)).card : ℝ) := by
     have h1 : I_T.card = ∑ z ∈ Z_T, (I_T.filter (fun i => riemannXiZeros i = z)).card := by
       rw [Finset.card_eq_sum_ones,
@@ -151,7 +149,6 @@ lemma gvZeroTermm_conj_w {σ H x : ℝ} (hH : 0 < H) {ρ : ℂ} (hρ0 : ρ ≠ 0
     simpa [Complex.conj_conj] using (congrArg (starRingEnd ℂ) h).symm
   · simp only [show ¬ 0 < -ρ.im by linarith, ↓reduceIte, hpos]
     exact gvKm_neg_conj hH hρ0
-
 
 #print axioms ncard_Ioo_eq_N
 

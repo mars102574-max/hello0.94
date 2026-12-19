@@ -41,7 +41,6 @@ lemma riemannZeta.zeroes_rect_union (I₁ I₂ J : Set ℝ) :
     (zeroes_rect I₁ J) ∪ (zeroes_rect I₂ J) = zeroes_rect (I₁ ∪ I₂) J := by
   ext x; simp only [zeroes_rect, Set.mem_union, Set.mem_ofPred_eq]; tauto
 
--- should this be in mathlib?
 section
 
 lemma riemannZeta_differentiableOn_compl_one :

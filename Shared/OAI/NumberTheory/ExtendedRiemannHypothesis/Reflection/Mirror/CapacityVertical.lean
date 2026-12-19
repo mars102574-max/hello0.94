@@ -4,16 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Pages
 public import OAI.NumberTheory.Transcendence.Schanuel.CAT.Basic
 import Mathlib.Analysis.Calculus.Rademacher
 
-/-!
-# From upward steps to a vertical bound
-
-We do the calculus part of the controlled vectors geometry. For the squared
-distance to an outer point, it suffices that at each upper-half-plane point there's
-a symmetric pair of tilted horizontal steps on which the average doesn't decrease.
-Differentiating forces upward derivative nonnegative, hence quantitative gain a
-unit above by CAT(0).
--/
-
 noncomputable section
 
 open MeasureTheory Filter
@@ -22,7 +12,6 @@ open scoped Topology unitInterval
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Capacity
 
-/-- There are upward directions with no drop on average at `a`. -/
 @[expose] public def UpSteps (g : Plane → ℝ) (a : Plane) : Prop :=
   ∃ ε : ℝ, 0 < ε ∧ ∀ δ : ℝ, 0 < δ →
     g a + g a ≤ g (a + δ • !₂[1, ε]) + g (a + δ • !₂[-1, ε])

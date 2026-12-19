@@ -2,8 +2,6 @@ import Psi094.Corridor.Offset
 import Psi094.Omit.Region
 import Psi094.Tail.Line
 
-/-! The same zero-location and signed hypotheses as the original
-theorem, with a line independent of x. -/
 namespace Psi094.Omit.Offset
 open Buthe Buthe.Opt.Stage3BandlimitedMain Buthe.Opt.Stage3BandlimitedCert
 open Psi094.Corridor (Controls)
@@ -89,4 +87,3 @@ theorem high (hl : 4294967296 ≤ l) (hu : u ≤ 10^19)
 #print axioms high
 end
 end Psi094.Omit.Offset
-

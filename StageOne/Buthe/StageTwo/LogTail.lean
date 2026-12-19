@@ -3,9 +3,6 @@ import Buthe.StageTwo.TailBound
 namespace Buthe.StageTwo.LogSeries
 open Geometric
 
-/-- Coefficients of atanh(z) = z + z^3/3 + z^5/5 + ...
-    The implementation works with nonnegative z; negative arguments can use
-    odd symmetry after the analytic bridge is proved. -/
 def reciprocalOdd (k : Nat) : PosRat := ⟨1,2*k+1,Nat.succ_pos _⟩
 
 def term (z : PosRat) (k : Nat) : PosRat := (z.pow (2*k+1)).mul (reciprocalOdd k)
@@ -36,9 +33,6 @@ theorem ratio_step (z : PosRat) (k : Nat) :
     (PosRat.same_trans (PosRat.mul_congr (PosRat.same_refl _) (mul_comm _ _)) (PosRat.same_symm (PosRat.mul_assoc _ _ _)))
   exact PosRat.le_trans first shift.1
 
-/-- A ratio bounded away from 1 gives an error bound for every finite
-    tail of the odd series. Doubling this series gives the real logarithm
-    after its analytic identity with log((1+z)/(1-z)) is established. -/
 theorem within_budget (z : PosRat) (p gap : Nat) (gp : 0 < gap) (cut : Nat) (budget : PosRat)
     (ratio : z.mul z ≤ (⟨p,p+gap,Nat.lt_of_lt_of_le gp (Nat.le_add_left _ _)⟩ : PosRat))
     (small : (term z cut).mul (⟨p+gap,gap,gp⟩ : PosRat) ≤ budget) :

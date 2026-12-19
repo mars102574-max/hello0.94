@@ -3,22 +3,12 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.API
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Yoneda
 
-/-!
-# Model cost: setup
-
-We work at a fixed pricing and scale throughout the proof of the
-mask theorem. The main object studied is the pressure of a linear
-model - rows tapped along linear forms. We start with elementary
-comparison lemmas.
--/
-
 @[expose] public noncomputable section
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis.Bose
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.BoseInsertion
 
-/-- Common parameters in the proof of the mask theorem. -/
 structure Setup (R K : Type) [CommRing R] [Field K] where
   P : Pricing R K
   t : ℝ
@@ -27,7 +17,6 @@ structure Setup (R K : Type) [CommRing R] [Field K] where
 
 variable {R K L X Y I J : Type} [CommRing R] [Field K]
 
-/-- Coordinate linear form. -/
 def coord (y : Y) : Y → R := by
   classical
   exact Pi.single y 1
@@ -86,7 +75,6 @@ lemma model_embeds_iff {V : Bose R Unit X} {f : Y → X} (hf : Function.Injectiv
 
 namespace Setup
 
--- Deliberately explicit in r, a and A lest the many models be confused.
 def cost (S : Setup R K) (r : Y → Pair) (a : I → Pair) (A : I → Y → R) : EReal :=
   (model r a A).press S.P S.t
 
@@ -124,7 +112,6 @@ lemma cost_nonneg : 0 ≤ S.cost r a A := by
   rw [← S.cost_empty r Empty.elim Empty.elim]
   exact S.cost_mono isEmptyElim
 
-/-- Model increment principle, written with an amalgamated tap family. -/
 lemma increment [Finite L] [Finite X] (b : J → Pair) (B : J → Y → R)
     (T : Bose R L X) (z : Y → Signal R L X) (w : BoseWeight K L X)
     (hr : ∀ y, T.Taps (z y) (r y))
@@ -135,8 +122,6 @@ lemma increment [Finite L] [Finite X] (b : J → Pair) (B : J → Y → R)
   rw [← model_addTaps]
   exact S.law.increment T r a b A B z hr ha w
 
-/-- The model cost for a single row with all tapped forms equal
-to that row coordinate. -/
 def scalar (c : Pair) (a : I → Pair) : EReal :=
   S.cost (fun _ : Unit => c) a (fun _ _ => 1)
 
@@ -159,7 +144,6 @@ lemma scalar_increment [Finite L] [Finite X] (c : Pair) (a : I → Pair) (b : J 
       (fun _ _ => 1) := by funext i; cases i <;> rfl
   simpa only [scalar, he, lin_unit] using h
 
-/-- Diagonal models factor into one-row models. -/
 lemma diagonal {ι : Y → Type} [∀ y, Finite (ι y)] (d : ∀ y, ι y → Pair) :
     S.cost r (fun p : Σ y, ι y => d p.1 p.2) (fun p => coord p.1) =
       ∑ y, S.scalar (r y) (d y) := by
@@ -174,8 +158,6 @@ lemma diagonal {ι : Y → Type} [∀ y, Finite (ι y)] (d : ∀ y, ι y → Pai
       have hlt : Nat.card Z < n := by
         rw [← h]
         exact Finite.card_subtype_lt fun hy => hy rfl
-      -- Peel off the row y. By induction it suffices to add this
-      -- one row as a separate model.
       rw [Fintype.sum_eq_add_sum_subtype_ne _ y,
         ← ih _ hlt (fun z : Z => r z) (fun z => d z) rfl, add_comm]
       symm

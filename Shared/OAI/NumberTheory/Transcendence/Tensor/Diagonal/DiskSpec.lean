@@ -2,15 +2,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DiskBasic
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorSpec
 
-/-!
-# Interfaces for disk theorems
-
-* `HasOpenLift`: ordering exposed stubs for substitution
-* `SparseGenus`: sparse minors from low rank
-* `HasPanelCert`: locally certifiable disk/terminals
-
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal

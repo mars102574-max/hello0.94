@@ -3,14 +3,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorConstructi
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorGraded
 public import Mathlib.Algebra.BigOperators.Fin
 
-/-!
-# The separator tests in the DSL
-
-They involve only bounded scans and arithmetic on unsigned quantities. We
-assume (very generous) budgets; see `room` hypotheses in the final results
-here.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
@@ -39,7 +31,6 @@ theorem stats {b : Budget} : Nat.card Round.Stat ≤ b.fuel 0 := by
 theorem four {b : Budget} : 4 ≤ 2 ^ b.fuel 0 :=
   le_trans (le_trans (by decide) (b.big _)) Nat.lt_two_pow_self.le
 
-/-- Codec for sum labels. -/
 abbrev label (M : ℕ) := (Codec.fin M).prod port
 
 abbrev sumRow (M : ℕ) : Codec (Round.sums M).alphabet :=
@@ -83,8 +74,6 @@ theorem add4 {n} {x : Port → σ → ℕ} (h : ∀ i, Amount S n (x i)) :
     Amount S (n+3) (fun s => ∑ i, x i s) := by
   simp only [Fin.sum_univ_four]
   exact ((((h 0).add (h 1)).add (h 2)).add (h 3)).mono (by omega)
-
-/-! ## Tree checks -/
 
 theorem port_const (i : Port) : Access S 1 port (fun _ => i) :=
   ⟨(Numeric.fin S.b 4 four).fast.len_le, .const _⟩
@@ -134,8 +123,6 @@ theorem mask {α : Type} {c : Codec α} {e : σ → Env (Fin M × α)}
       ((h.nbr i).snd.prod (h.side i))
       (h.self.snd.prod (port_const i))
   exact ⟨h.self.snd.mono (by decide), fun i => (next i).fst, fun i => (next i).snd⟩
-
-/-! ## Header stats and checks -/
 
 theorem load {a} (h : Access S 12 (header M) a) (room : 1024*Q ≤ 2 ^ S.b.fuel 0) :
     Amount S 14 (fun s => Round.loadOf Q (a s)) :=
@@ -222,8 +209,6 @@ theorem roundTest {e} (h : Info S 11 (roundInput M) e)
     (z := fun u s => (Round.sums M).total ((e u).self.2.2.2 s))
     (fun s => (rows s).self.snd.snd.snd.val) room
   exact agree.and (sums.and eqs)
-
-/-! ## Iteration -/
 
 theorem test {e} (h : Info S 9 (input M t) e)
     (room : 1024*Q ≤ 2 ^ S.b.fuel 0) (time : t ≤ S.b.fuel 0) :

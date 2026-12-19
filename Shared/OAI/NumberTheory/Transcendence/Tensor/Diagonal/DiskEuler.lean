@@ -4,21 +4,6 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.LinearCombination
 
-/-!
-# Euler certificate of the disk identity
-
-The cut faces are the orbits of the corner permutation, with breaks at
-the boundary stubs. We show that for connected maps with nonempty boundary
-the disk identity is characterized by:
-
-* a dimension count on the space of cut-face potentials (Euler formula),
-* an order condition on the cut faces running along the boundary.
-
-This is a discrete Stokes argument using duality: disk is equivalent to
-the possibility of integrating every flow into cut-face potentials
-with prescribed boundary traces.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map.Euler
@@ -438,14 +423,6 @@ theorem finrank_A [Fintype V] {K : Type} [LinearOrder K]
 
 end Net
 
-/-! ## Certifying cut-face roots
-
-For a permutation of a finite set, with marked places to cut after, assign
-labels canonically determining whether each node is the root of its run
-(last element for a chain, minimum key for a cycle). Label also carries
-the mark at the end of the run, if any. The check is local along the permutation.
--/
-
 structure Runs (D : Type) (M b : ℕ) where
   perm : Equiv.Perm D
   mark : D → Option (Fin b)
@@ -459,8 +436,6 @@ abbrev Label (M b : ℕ) := Fin M × Fin M × Option (Fin b)
 
 variable {D : Type} {M b : ℕ} (r : Runs D M b)
 
-/-- Current label must have matching distance (or be the root);
-root-key and end-mark are constant along the run. -/
 structure Check (key : Fin M) (mark : Option (Fin b)) (l l' : Label M b) : Prop where
   le : l.1 ≤ key
   here : l.1 = key → l.2.1.val = 0 ∧ l.2.2 = mark

@@ -6,28 +6,6 @@ public import PrimeNumberTheoremAnd.Backlund.ZeroCountCrude
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.SpecificLimits.Normed
 
-/-!
-# Zero counting and square-tail summability for the non-trivial zeta zeros
-
-This file develops the zero-counting layer needed by the Kadiri explicit-formula work:
-finiteness of the non-trivial zeros in horizontal strips, and summability of the
-height-square tails `Sum_rho 1/|Im rho|^2` (and their shifts `Sum_rho 1/|Im (s-rho)|^2`)
-from a Riemann-von Mangoldt zero-counting estimate, taken throughout as an explicit
-hypothesis `riemannZeta.Riemann_vonMangoldt_bound 0.137 0.443 6.1` (Backlund's constants).
-
-The route is dyadic. The count of zeros with `|Im rho| < 2^(k+1)` is compared with the
-project counting function `N(T)`: conjugation symmetry handles negative heights, the
-real-axis bucket is finite, and multiplicities only increase the count. Then `N(T)` is
-bounded by the explicit Backlund majorant
-`|T/2pi log (T/2pi) - T/2pi + 7/8| + RvM(T)`, which grows like `(k+1) * 2^k` on dyadic
-heights, so the dyadic shell masses are summable against `(k+1) * 2^(-k)`.
-
-The final section feeds the unconditional crude majorant
-`Backlund.zetaCounting_crude_majorant` (`|N(T)| <= A * T^(3/2)`) through a weighted
-form of the same dyadic chain, making the square-tail summability hypothesis-free.
-The explicit RvM-hypothesis route stays as the path to the chapter's numerics.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -36,12 +14,9 @@ namespace Kadiri
 
 open Complex Filter
 
-
-/-- The non-trivial zeta zeros as currently represented in the project. -/
 abbrev NontrivialZeros : Set ℂ :=
   riemannZeta.zeroes_rect (.Ioo 0 1) (.univ : Set ℝ)
 
-/-- Local source form for conjugation stability of zeta zeros. -/
 def riemannZetaConjZeroSource : Prop :=
   ∀ z : ℂ, riemannZeta z = 0 → riemannZeta ((starRingEnd ℂ) z) = 0
 
@@ -257,9 +232,6 @@ lemma riemannZeta_one_le_order_positiveHeightZero {T : ℝ}
     (1 : ℤ) ≤ riemannZeta.order (rho : ℂ) := by
   exact_mod_cast riemannZeta_order_pos_positiveHeightZero rho
 
-/-- Shared functional-equation factorization: if `1 ≤ Re w` and `cos(π w / 2) ≠ 0`, then the
-reflected value `ζ(1 - w)` is non-zero. (The factors `2`, `(2π)^{-w}`, `Γ(w)`, `ζ(w)` are all
-non-zero for `Re w ≥ 1`, so only the cosine factor can vanish.) -/
 lemma riemannZeta_one_sub_ne_zero_of_one_le_re {w : ℂ}
     (hw_re : 1 ≤ w.re) (hcos : Complex.cos (↑Real.pi * w / 2) ≠ 0) :
     riemannZeta (1 - w) ≠ 0 := by
@@ -283,9 +255,6 @@ lemma riemannZeta_one_sub_ne_zero_of_one_le_re {w : ℂ}
   exact mul_ne_zero
     (mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hpow) hGamma) hcos) hzeta_w
 
-/-- `ζ` does not vanish on the real segment `(-1, 0]`. (The non-trivial zeros lie in the
-critical strip and the trivial zeros are at `-2, -4, …`; `ζ(0) = -1/2`.) Reusable for the left
-edge / real point of the eq.(12) rectangle. -/
 lemma riemannZeta_ne_zero_of_real_neg {σ : ℝ} (h1 : -1 < σ) (h2 : σ ≤ 0) :
     riemannZeta ((σ : ℝ) : ℂ) ≠ 0 := by
   rcases lt_or_eq_of_le h2 with hlt | h0
@@ -362,7 +331,6 @@ theorem zeroImagDyadicNOrderSummableSource_of_positive_height_zero_free :
       (zeroes_rect_univ_positive_height_finite ((2 : ℝ) ^ (k + 1)))
   exact Summable.of_finite
 
-/-- Non-trivial zeros on the real axis, kept as a separate finite bucket. -/
 abbrev ZeroHeightNontrivialZeros : Type :=
   {rho : NontrivialZeros // (rho : ℂ).im = 0}
 
@@ -405,104 +373,73 @@ lemma zeroHeightNontrivialZeros_finite : Finite ZeroHeightNontrivialZeros := by
     Set.finite_coe_iff.mpr zeroes_rect_Ioo_critical_zero_height_finite
   exact Finite.of_equiv _ zeroHeightNontrivialZeroEquivZeroesRectZero.symm
 
-/-- Square tail against the zero set, shifted by `a`. -/
 def zeroSquareTail (a : ℂ) (rho : NontrivialZeros) : ℝ :=
   (‖a - (rho : ℂ)‖)⁻¹ ^ (2 : ℕ)
 
-/-- Source contract: square zero tails are summable at shift `a`. -/
 def zeroSquareTailSummable (a : ℂ) : Prop :=
   Summable (fun rho : NontrivialZeros ↦ zeroSquareTail a rho)
 
-/-- Height-square tail for zeros, the form produced by zero-counting estimates. -/
 def zeroImagSquareTail (rho : NontrivialZeros) : ℝ :=
   |(rho : ℂ).im|⁻¹ ^ (2 : ℕ)
 
-/-- Source contract: the height-square zero tail is summable. -/
 def zeroImagSquareTailSummable : Prop :=
   Summable (fun rho : NontrivialZeros ↦ zeroImagSquareTail rho)
 
-
-/-- Dyadic height shell for non-trivial zeros. -/
 def zeroHeightDyadicShell (k : ℕ) (rho : NontrivialZeros) : Prop :=
   (2 : ℝ) ^ k ≤ |(rho : ℂ).im| ∧ |(rho : ℂ).im| < (2 : ℝ) ^ (k + 1)
 
-/-- Source contract: dyadic-shell height-square summability. -/
 def zeroImagDyadicShellSummableSource : Prop :=
   Summable
     (fun p : Sigma (fun k : ℕ =>
         {rho : NontrivialZeros // zeroHeightDyadicShell k rho}) =>
       zeroImagSquareTail p.2.1)
 
-/-- The height-square mass in a dyadic shell. -/
 def zeroHeightDyadicShellMass (k : ℕ) : ℝ :=
   ∑' rho : {rho : NontrivialZeros // zeroHeightDyadicShell k rho},
     zeroImagSquareTail rho.1
 
-/-- Source contract: Backlund-shaped dyadic shell count growth. -/
 def zeroImagDyadicShellCountBoundSource : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ k : ℕ,
     (Nat.card {rho : NontrivialZeros // zeroHeightDyadicShell k rho} : ℝ) ≤
       C * ((k + 1 : ℕ) : ℝ) * ((2 : ℝ) ^ k)
 
-/--
-Source contract: cumulative Backlund-shaped zero counts below dyadic height.
-This is closer to the `N(T)` input; the shell contract follows by inclusion.
--/
 def zeroImagDyadicCumulativeCountBoundSource : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ k : ℕ,
     (Nat.card {rho : NontrivialZeros //
         |(rho : ℂ).im| < (2 : ℝ) ^ (k + 1)} : ℝ) ≤
       C * ((k + 1 : ℕ) : ℝ) * ((2 : ℝ) ^ k)
 
-/-- Main term used by the local Riemann-von Mangoldt API. -/
 def zetaCountingMainTerm (T : ℝ) : ℝ :=
   T / (2 * Real.pi) * Real.log (T / (2 * Real.pi)) - T / (2 * Real.pi) + 7 / 8
 
-/-- Absolute-value majorant supplied by an RvM estimate. -/
 def zetaCountingBacklundMajorant (b₁ b₂ b₃ T : ℝ) : ℝ :=
   |zetaCountingMainTerm T| + riemannZeta.RvM b₁ b₂ b₃ T
 
-/-- The Backlund majorant on dyadic heights. -/
 def zetaCountingDyadicMajorant (b₁ b₂ b₃ : ℝ) (k : ℕ) : ℝ :=
   zetaCountingBacklundMajorant b₁ b₂ b₃ ((2 : ℝ) ^ (k + 1))
 
-/-- Source contract: dyadic growth of the RvM main term. -/
 def zetaCountingMainTermDyadicGrowthSource : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ k : ℕ,
     |zetaCountingMainTerm ((2 : ℝ) ^ (k + 1))| ≤
       C * ((k + 1 : ℕ) : ℝ) * ((2 : ℝ) ^ k)
 
-/-- Source contract: dyadic growth of the explicit Backlund majorant. -/
 def zetaCountingDyadicMajorantGrowthSource : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ k : ℕ,
     zetaCountingDyadicMajorant 0.137 0.443 6.1 k ≤
       C * ((k + 1 : ℕ) : ℝ) * ((2 : ℝ) ^ k)
 
-/--
-Source contract: cumulative unweighted zero counts are bounded by the
-multiplicity-counting `N(T)` API on dyadic heights.
--/
 def zeroImagDyadicCumulativeCountByNSource : Prop :=
   ∃ A : ℝ, 0 ≤ A ∧ ∀ k : ℕ,
     (Nat.card {rho : NontrivialZeros //
         |(rho : ℂ).im| < (2 : ℝ) ^ (k + 1)} : ℝ) ≤
       A * |riemannZeta.N ((2 : ℝ) ^ (k + 1))|
 
-/--
-Count by `N(T)` with an additive finite bucket. This is the honest form when
-zero-height non-trivial zeros have not been ruled out in Lean.
--/
 def zeroImagDyadicCumulativeCountByNWithZeroHeightSource : Prop :=
   ∃ A D : ℝ, 0 ≤ A ∧ 0 ≤ D ∧ ∀ k : ℕ,
     (Nat.card {rho : NontrivialZeros //
         |(rho : ℂ).im| < (2 : ℝ) ^ (k + 1)} : ℝ) ≤
       A * |riemannZeta.N ((2 : ℝ) ^ (k + 1))| + D
 
-/--
-Source contract: absolute-height dyadic counts reduce to positive-height
-critical-strip counts. This is the symmetry/strip-localisation part, separate
-from multiplicity.
--/
 def zeroImagDyadicAbsToPositiveCountSource : Prop :=
   ∃ A : ℝ, 0 ≤ A ∧ ∀ k : ℕ,
     (Nat.card {rho : NontrivialZeros //
@@ -510,11 +447,6 @@ def zeroImagDyadicAbsToPositiveCountSource : Prop :=
       A * (Nat.card {rho : NontrivialZeros //
         0 < (rho : ℂ).im ∧ (rho : ℂ).im < (2 : ℝ) ^ (k + 1)} : ℝ)
 
-/--
-Source contract with the real-axis bucket kept explicit. Conjugation gives the
-two positive-height buckets; zero-height non-trivial zeros must be handled
-separately unless a no-real-nontrivial-zero lemma is imported.
--/
 def zeroImagDyadicAbsToPositiveCountWithZeroHeightSource : Prop :=
   ∃ A D : ℝ, 0 ≤ A ∧ 0 ≤ D ∧ ∀ k : ℕ,
     (Nat.card {rho : NontrivialZeros //
@@ -522,38 +454,27 @@ def zeroImagDyadicAbsToPositiveCountWithZeroHeightSource : Prop :=
       A * (Nat.card {rho : NontrivialZeros //
         0 < (rho : ℂ).im ∧ (rho : ℂ).im < (2 : ℝ) ^ (k + 1)} : ℝ) + D
 
-/--
-Source contract: the positive critical-strip count `N' 0 T` is controlled by
-the project-level `N(T)` API on dyadic heights.
--/
 def zeroImagDyadicNPrimeToNSource : Prop :=
   ∃ B : ℝ, 0 ≤ B ∧ ∀ k : ℕ,
     |riemannZeta.N' 0 ((2 : ℝ) ^ (k + 1))| ≤
       B * |riemannZeta.N ((2 : ℝ) ^ (k + 1))|
 
-/--
-Source contract: the positive-height multiplicity series defining `N(T)` is
-summable at the dyadic heights needed by the comparison source.
--/
 def zeroImagDyadicNOrderSummableSource : Prop :=
   ∀ k : ℕ,
     Summable (fun rho : riemannZeta.zeroes_rect (.univ : Set ℝ)
         (.Ioo 0 ((2 : ℝ) ^ (k + 1))) =>
       (riemannZeta.order (rho : ℂ) : ℝ))
 
-/-- Source contract: dyadic shell mass is bounded by a summable geometric majorant. -/
 def zeroImagDyadicShellMassBoundSource : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ k : ℕ,
     zeroHeightDyadicShellMass k ≤ C * ((k + 1 : ℕ) : ℝ) * ((2 : ℝ)⁻¹) ^ k
 
-/-- Assign each zero of height at least one to its dyadic shell. -/
 def highZeroToDyadicShell (rho : {rho : NontrivialZeros // 1 ≤ |(rho : ℂ).im|}) :
     Sigma (fun k : ℕ => {rho : NontrivialZeros // zeroHeightDyadicShell k rho}) :=
   let hnear := exists_nat_pow_near
     (x := |((rho.1 : ℂ).im)|) (y := (2 : ℝ)) rho.2 (by norm_num)
   ⟨hnear.choose, ⟨rho.1, hnear.choose_spec⟩⟩
 
-/-- Include a dyadic shell into the cumulative height set with the same top edge. -/
 def dyadicShellToCumulative (k : ℕ) :
     {rho : NontrivialZeros // zeroHeightDyadicShell k rho} →
       {rho : NontrivialZeros // |(rho : ℂ).im| < (2 : ℝ) ^ (k + 1)} :=
@@ -567,14 +488,12 @@ lemma dyadicShellToCumulative_injective (k : ℕ) :
     (fun z : {rho : NontrivialZeros // |(rho : ℂ).im| < (2 : ℝ) ^ (k + 1)} =>
       (z : NontrivialZeros)) h
 
-/-- Non-trivial zeros are nonzero in the current `zeroes_rect` representation. -/
 lemma nontrivialZero_ne_zero (rho : NontrivialZeros) : (rho : ℂ) ≠ 0 := by
   intro h
   have hpos : 0 < (rho : ℂ).re := rho.property.1.1
   rw [h] at hpos
   norm_num at hpos
 
-/-- Only finitely many non-trivial zeros lie in a bounded norm ball. -/
 lemma nontrivialZeros_norm_lt_finite (R : ℝ) :
     ({rho : NontrivialZeros | ‖(rho : ℂ)‖ < R} : Set NontrivialZeros).Finite := by
   refine Set.Finite.of_finite_image ?_ (Set.injOn_of_injective Subtype.coe_injective)
@@ -587,7 +506,6 @@ lemma nontrivialZeros_norm_lt_finite (R : ℝ) :
     exact le_of_lt hrho
   · exact rho.property.2.2
 
-/-- Only finitely many non-trivial zeros have height less than one in absolute value. -/
 lemma nontrivialZeros_abs_im_lt_one_finite :
     ({rho : NontrivialZeros | |(rho : ℂ).im| < 1} : Set NontrivialZeros).Finite := by
   apply Set.Finite.subset (nontrivialZeros_norm_lt_finite 2)
@@ -601,7 +519,6 @@ lemma nontrivialZeros_abs_im_lt_one_finite :
     Complex.norm_le_abs_re_add_abs_im (rho : ℂ)
   linarith
 
-/-- Only finitely many non-trivial zeros have bounded absolute height. -/
 lemma nontrivialZeros_abs_im_lt_finite (T : ℝ) :
     ({rho : NontrivialZeros | |(rho : ℂ).im| < T} : Set NontrivialZeros).Finite := by
   apply Set.Finite.subset (nontrivialZeros_norm_lt_finite (T + 1))
@@ -615,7 +532,6 @@ lemma nontrivialZeros_abs_im_lt_finite (T : ℝ) :
     Complex.norm_le_abs_re_add_abs_im (rho : ℂ)
   linarith
 
-/-- Every dyadic height shell contains finitely many non-trivial zeros. -/
 lemma nontrivialZeros_dyadic_shell_finite (k : ℕ) :
     ({rho : NontrivialZeros | zeroHeightDyadicShell k rho} : Set NontrivialZeros).Finite := by
   apply Set.Finite.subset (nontrivialZeros_norm_lt_finite (((2 : ℝ) ^ (k + 1)) + 1))
@@ -630,7 +546,6 @@ lemma nontrivialZeros_dyadic_shell_finite (k : ℕ) :
     Complex.norm_le_abs_re_add_abs_im (rho : ℂ)
   linarith
 
-/-- Only finitely many non-trivial zeros have shifted height less than one. -/
 lemma nontrivialZeros_shifted_abs_im_lt_one_finite (s : ℂ) :
     ({rho : NontrivialZeros | |(s - (rho : ℂ)).im| < 1} :
       Set NontrivialZeros).Finite := by
@@ -653,7 +568,6 @@ lemma nontrivialZeros_shifted_abs_im_lt_one_finite (s : ℂ) :
     Complex.norm_le_abs_re_add_abs_im (rho : ℂ)
   linarith
 
-/-- The dyadic shell assignment is injective on zeros of height at least one. -/
 lemma highZeroToDyadicShell_injective : Function.Injective highZeroToDyadicShell := by
   intro a b h
   apply Subtype.ext
@@ -663,7 +577,6 @@ lemma highZeroToDyadicShell_injective : Function.Injective highZeroToDyadicShell
       (p.2.1 : NontrivialZeros)) h
   simpa [highZeroToDyadicShell] using hval
 
-/-- If `Re s > 1`, then `s-rho` cannot vanish for a non-trivial zero `rho`. -/
 lemma sub_nontrivialZero_ne_zero {s : ℂ} (hs : 1 < s.re)
     (rho : NontrivialZeros) : s - (rho : ℂ) ≠ 0 := by
   intro h
@@ -672,7 +585,6 @@ lemma sub_nontrivialZero_ne_zero {s : ℂ} (hs : 1 < s.re)
   rw [heq] at hs
   exact (not_lt_of_ge hs.le) hlt
 
-/-- Away from finitely many small zeros, a shifted square tail is controlled by the zero tail. -/
 lemma zeroSquareTail_shift_le_four_zero {s : ℂ} {rho : NontrivialZeros}
     (hlarge : 2 * ‖s‖ ≤ ‖(rho : ℂ)‖) :
     zeroSquareTail s rho ≤ 4 * zeroSquareTail 0 rho := by
@@ -706,7 +618,6 @@ lemma zeroSquareTail_shift_le_four_zero {s : ℂ} {rho : NontrivialZeros}
   rw [zero_sub, norm_neg]
   exact le_trans hpow (by rw [hpow_eq])
 
-/-- Shifted square zero tails follow from the unshifted square zero tail. -/
 theorem zeroSquareTailSummable_shift_of_zero {s : ℂ}
     (htail0 : zeroSquareTailSummable 0) :
     zeroSquareTailSummable s := by
@@ -723,7 +634,6 @@ theorem zeroSquareTailSummable_shift_of_zero {s : ℂ}
     rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
   exact hbad (by simpa [hnorm] using hle)
 
-/-- Above height one, the norm-square tail is bounded by the height-square tail. -/
 lemma zeroSquareTail_le_imagSquareTail_of_large_im {rho : NontrivialZeros}
     (hlarge : 1 ≤ |(rho : ℂ).im|) :
     zeroSquareTail 0 rho ≤ zeroImagSquareTail rho := by
@@ -736,7 +646,6 @@ lemma zeroSquareTail_le_imagSquareTail_of_large_im {rho : NontrivialZeros}
   rw [zero_sub, norm_neg]
   exact hpow
 
-/-- The unshifted norm-square zero tail follows from the height-square zero tail. -/
 theorem zeroSquareTailSummable_of_imag_tail
     (him : zeroImagSquareTailSummable) :
     zeroSquareTailSummable 0 := by
@@ -754,13 +663,11 @@ theorem zeroSquareTailSummable_of_imag_tail
     rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
   exact hbad (by simpa [hnorm] using hle)
 
-/-- Dyadic-shell height mass is nonnegative. -/
 lemma zeroHeightDyadicShellMass_nonneg (k : ℕ) :
     0 ≤ zeroHeightDyadicShellMass k := by
   unfold zeroHeightDyadicShellMass
   exact tsum_nonneg fun rho => sq_nonneg _
 
-/-- Inside dyadic shell `k`, each height-square term is bounded by `2^(-2k)`. -/
 lemma zeroImagSquareTail_le_dyadic_inv_sq {k : ℕ} {rho : NontrivialZeros}
     (hrho : zeroHeightDyadicShell k rho) :
     zeroImagSquareTail rho ≤ (((2 : ℝ) ^ k)⁻¹) ^ (2 : ℕ) := by
@@ -770,7 +677,6 @@ lemma zeroImagSquareTail_le_dyadic_inv_sq {k : ℕ} {rho : NontrivialZeros}
   have hinv_nonneg : 0 ≤ |(rho : ℂ).im|⁻¹ := inv_nonneg.mpr (abs_nonneg _)
   exact pow_le_pow_left₀ hinv_nonneg hinv 2
 
-/-- Dyadic-shell mass is bounded by shell cardinality times `2^(-2k)`. -/
 lemma zeroHeightDyadicShellMass_le_count_inv_sq (k : ℕ) :
     zeroHeightDyadicShellMass k ≤
       (Nat.card {rho : NontrivialZeros // zeroHeightDyadicShell k rho} : ℝ) *
@@ -792,7 +698,6 @@ lemma zeroHeightDyadicShellMass_le_count_inv_sq (k : ℕ) :
           (((2 : ℝ) ^ k)⁻¹) ^ (2 : ℕ) := by
           simp [Nat.card_eq_fintype_card]
 
-/-- A dyadic shell has no more zeros than the cumulative set below its top edge. -/
 lemma zeroHeightDyadicShellCount_le_cumulative_count (k : ℕ) :
     Nat.card {rho : NontrivialZeros // zeroHeightDyadicShell k rho} ≤
       Nat.card {rho : NontrivialZeros //
@@ -805,7 +710,6 @@ lemma zeroHeightDyadicShellCount_le_cumulative_count (k : ℕ) :
   exact Nat.card_le_card_of_injective (dyadicShellToCumulative k)
     (dyadicShellToCumulative_injective k)
 
-/-- Any RvM estimate gives an absolute-value bound for `N(T)`. -/
 theorem zetaCounting_abs_N_le_backlund_majorant {b₁ b₂ b₃ T : ℝ}
     (hRvM : riemannZeta.Riemann_vonMangoldt_bound b₁ b₂ b₃) (hT : 2 ≤ T) :
     |riemannZeta.N T| ≤ zetaCountingBacklundMajorant b₁ b₂ b₃ T := by
@@ -833,8 +737,6 @@ theorem zetaCounting_abs_N_le_backlund_majorant {b₁ b₂ b₃ T : ℝ}
                 T / (2 * Real.pi) + 7 / 8| + riemannZeta.RvM b₁ b₂ b₃ T := by
           ring
 
-/-- An RvM estimate with Backlund's constants gives the dyadic `N(T)` bound by the
-explicit majorant. -/
 theorem zetaCountingDyadic_abs_N_le_backlund_majorant
     (hRvM : riemannZeta.Riemann_vonMangoldt_bound 0.137 0.443 6.1) (k : ℕ) :
     |riemannZeta.N ((2 : ℝ) ^ (k + 1))| ≤
@@ -847,7 +749,6 @@ theorem zetaCountingDyadic_abs_N_le_backlund_majorant
     exact hpow
   exact zetaCounting_abs_N_le_backlund_majorant hRvM hT
 
-/-- The dyadic scale `(k+1) 2^k` is at least one. -/
 lemma dyadicCountScale_ge_one (k : ℕ) :
     (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) * ((2 : ℝ) ^ k) := by
   have hk1 : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by
@@ -857,7 +758,6 @@ lemma dyadicCountScale_ge_one (k : ℕ) :
   nlinarith [mul_le_mul hk1 hp1 (by norm_num : (0 : ℝ) ≤ 1)
     (by positivity : (0 : ℝ) ≤ ((k + 1 : ℕ) : ℝ))]
 
-/-- The logarithm of a dyadic height is bounded by the dyadic count scale. -/
 lemma log_dyadic_le_count_scale (k : ℕ) :
     Real.log ((2 : ℝ) ^ (k + 1)) ≤
       ((k + 1 : ℕ) : ℝ) * ((2 : ℝ) ^ k) := by
@@ -879,7 +779,6 @@ lemma log_dyadic_le_count_scale (k : ℕ) :
     _ ≤ ((k + 1 : ℕ) : ℝ) := hlog_le_k
     _ ≤ ((k + 1 : ℕ) : ℝ) * ((2 : ℝ) ^ k) := hk_le_target
 
-/-- The logarithm of a dyadic height is bounded by its dyadic exponent. -/
 lemma log_dyadic_le_nat_succ (k : ℕ) :
     Real.log ((2 : ℝ) ^ (k + 1)) ≤ ((k + 1 : ℕ) : ℝ) := by
   have hlog2_le_one : Real.log (2 : ℝ) ≤ 1 := by
@@ -893,7 +792,6 @@ lemma log_dyadic_le_nat_succ (k : ℕ) :
           exact mul_le_mul_of_nonneg_left hlog2_le_one hk_nonneg
     _ = ((k + 1 : ℕ) : ℝ) := by ring
 
-/-- Absolute size of the dyadic main-term denominator factor. -/
 lemma dyadic_div_two_pi_abs_eq (k : ℕ) :
     |((2 : ℝ) ^ (k + 1)) / (2 * Real.pi)| =
       (2 * |(2 * Real.pi)⁻¹|) * (2 : ℝ) ^ k := by
@@ -901,7 +799,6 @@ lemma dyadic_div_two_pi_abs_eq (k : ℕ) :
   rw [div_eq_mul_inv, abs_mul, abs_of_nonneg hpow_nonneg, pow_succ']
   ring
 
-/-- Log size of the dyadic main-term denominator factor. -/
 lemma abs_log_dyadic_div_two_pi_le (k : ℕ) :
     |Real.log (((2 : ℝ) ^ (k + 1)) / (2 * Real.pi))| ≤
       (1 + |Real.log (2 * Real.pi)|) * ((k + 1 : ℕ) : ℝ) := by
@@ -928,7 +825,6 @@ lemma abs_log_dyadic_div_two_pi_le (k : ℕ) :
     _ ≤ (1 + |Real.log (2 * Real.pi)|) * ((k + 1 : ℕ) : ℝ) := by
           nlinarith
 
-/-- Triangle bound for the RvM main term after writing `A = T/(2*pi)`. -/
 lemma abs_zetaCountingMainTerm_core_le (A : ℝ) :
     |A * Real.log A - A + 7 / 8| ≤
       |A * Real.log A| + |A| + (1 : ℝ) := by
@@ -943,7 +839,6 @@ lemma abs_zetaCountingMainTerm_core_le (A : ℝ) :
           exact add_le_add_right hconst _
     _ = |A * Real.log A| + |A| + 1 := by ring
 
-/-- The RvM main term has the dyadic growth needed by the zero-tail route. -/
 theorem zetaCountingMainTermDyadicGrowthSource_of_elementary :
     zetaCountingMainTermDyadicGrowthSource := by
   let B : ℝ := 2 * |(2 * Real.pi)⁻¹|
@@ -995,7 +890,6 @@ theorem zetaCountingMainTermDyadicGrowthSource_of_elementary :
           dsimp [scale]
           ring
 
-/-- The RvM error term has the dyadic growth needed by the zero-tail route. -/
 theorem zetaCountingRvM_dyadic_le (k : ℕ) :
     riemannZeta.RvM 0.137 0.443 6.1 ((2 : ℝ) ^ (k + 1)) ≤
       7 * ((k + 1 : ℕ) : ℝ) * ((2 : ℝ) ^ k) := by
@@ -1012,7 +906,6 @@ theorem zetaCountingRvM_dyadic_le (k : ℕ) :
   unfold riemannZeta.RvM
   nlinarith
 
-/-- Main-term dyadic growth gives growth of the full Backlund majorant. -/
 theorem zetaCountingDyadicMajorantGrowthSource_of_main_term_growth
     (hmain : zetaCountingMainTermDyadicGrowthSource) :
     zetaCountingDyadicMajorantGrowthSource := by
@@ -1030,7 +923,6 @@ theorem zetaCountingDyadicMajorantGrowthSource_of_main_term_growth
           exact add_le_add hmaink hrvm
     _ = (C + 7) * ((k + 1 : ℕ) : ℝ) * ((2 : ℝ) ^ k) := by ring
 
-/-- The shifted `n^(-3/2)` majorant is summable. -/
 theorem summable_rpow_three_halves_shift (C : ℝ) :
     Summable (fun n : ℕ =>
       C * (((n + 3 : ℕ) : ℝ) ^ ((3 : ℝ) / 2))⁻¹) := by
@@ -1041,7 +933,6 @@ theorem summable_rpow_three_halves_shift (C : ℝ) :
     exact (summable_nat_add_iff 3).mpr hp
   exact hshift.mul_left C
 
-/-- A linear term times `2^(-k)` is summable. -/
 theorem summable_linear_geometric_inv_two (C : ℝ) :
     Summable (fun k : ℕ => C * ((k + 1 : ℕ) : ℝ) * ((2 : ℝ)⁻¹) ^ k) := by
   have hgeom : Summable (fun k : ℕ =>
@@ -1058,7 +949,6 @@ theorem summable_linear_geometric_inv_two (C : ℝ) :
     simpa using hsum
   simpa [mul_assoc] using hsum'.mul_left C
 
-/-- A dyadic mass bound gives dyadic-shell height summability. -/
 theorem zeroImagDyadicShellSummableSource_of_mass_bound
     (hsrc : zeroImagDyadicShellMassBoundSource) :
     zeroImagDyadicShellSummableSource := by
@@ -1076,7 +966,6 @@ theorem zeroImagDyadicShellSummableSource_of_mass_bound
   · intro p
     exact sq_nonneg _
 
-/-- A cumulative dyadic count source gives the dyadic shell-count source. -/
 theorem zeroImagDyadicShellCountBoundSource_of_cumulative_count_bound
     (hsrc : zeroImagDyadicCumulativeCountBoundSource) :
     zeroImagDyadicShellCountBoundSource := by
@@ -1091,11 +980,6 @@ theorem zeroImagDyadicShellCountBoundSource_of_cumulative_count_bound
     exact_mod_cast hcard_nat
   exact hcard.trans (hcount k)
 
-/--
-The remaining `N(T)` count source splits into two counting inputs once the
-finite-strip multiplicity comparison is proved: absolute-height reduction to
-positive-height zeros, and comparison of `N' 0 T` to the project `N(T)`.
--/
 theorem zeroImagDyadicCumulativeCountByNSource_of_positive_bridge
     (habs : zeroImagDyadicAbsToPositiveCountSource)
     (hNprime : zeroImagDyadicNPrimeToNSource) :
@@ -1141,10 +1025,6 @@ theorem zeroImagDyadicCumulativeCountByNSource_of_positive_bridge
           dsimp [T]
           ring
 
-/--
-The same bridge with the finite zero-height bucket preserved as an additive
-constant.
--/
 theorem zeroImagDyadicCumulativeCountByNWithZeroHeightSource_of_positive_bridge
     (habs : zeroImagDyadicAbsToPositiveCountWithZeroHeightSource)
     (hNprime : zeroImagDyadicNPrimeToNSource) :
@@ -1206,10 +1086,6 @@ theorem zeroImagDyadicCumulativeCountByNWithZeroHeightSource_of_positive_bridge
           dsimp [T]
           ring
 
-/--
-Conjugation symmetry reduces absolute-height counts to two positive-height
-buckets plus the finite zero-height bucket.
--/
 theorem zeroImagDyadicAbsToPositiveCountWithZeroHeightSource_of_conj
     (hconj : riemannZetaConjZeroSource) :
     zeroImagDyadicAbsToPositiveCountWithZeroHeightSource := by
@@ -1303,10 +1179,6 @@ theorem zeroImagDyadicAbsToPositiveCountWithZeroHeightSource_of_riemannZeta_conj
   zeroImagDyadicAbsToPositiveCountWithZeroHeightSource_of_conj
     riemannZetaConjZeroSource_of_riemannZeta_conj
 
-/--
-The `N' 0 T` comparison with `N(T)` is sum monotonicity over the rectangle
-inclusion, once the larger positive-height `N(T)` series is known summable.
--/
 theorem zeroImagDyadicNPrimeToNSource_of_order_summable
     (hsum : zeroImagDyadicNOrderSummableSource) :
     zeroImagDyadicNPrimeToNSource := by
@@ -1379,10 +1251,6 @@ theorem zeroImagDyadicNPrimeToNSource_of_order_summable
       dsimp [T]
       ring
 
-/--
-Conjugation plus positive-height `N(T)` order summability gives the honest
-count-by-`N(T)` source with the zero-height bucket kept additive.
--/
 theorem zeroImagDyadicCumulativeCountByNWithZeroHeightSource_of_conj_and_order_summable
     (hsum : zeroImagDyadicNOrderSummableSource) :
     zeroImagDyadicCumulativeCountByNWithZeroHeightSource :=
@@ -1395,10 +1263,6 @@ theorem zeroImagDyadicCumulativeCountByNWithZeroHeightSource_of_conj_and_positiv
   zeroImagDyadicCumulativeCountByNWithZeroHeightSource_of_conj_and_order_summable
     zeroImagDyadicNOrderSummableSource_of_positive_height_zero_free
 
-/--
-The cumulative dyadic count source follows from a comparison with `N(T)` and
-dyadic growth of the explicit Backlund majorant.
--/
 theorem zeroImagDyadicCumulativeCountBoundSource_of_count_by_N_and_backlund_growth
     (hRvM : riemannZeta.Riemann_vonMangoldt_bound 0.137 0.443 6.1)
     (hcountN : zeroImagDyadicCumulativeCountByNSource)
@@ -1425,10 +1289,6 @@ theorem zeroImagDyadicCumulativeCountBoundSource_of_count_by_N_and_backlund_grow
     _ ≤ A * (C * ((k + 1 : ℕ) : ℝ) * ((2 : ℝ) ^ k)) := hto_growth
     _ = A * C * ((k + 1 : ℕ) : ℝ) * ((2 : ℝ) ^ k) := by ring
 
-/--
-The additive zero-height bucket is harmless for the dyadic growth source,
-because `(k+1) * 2^k ≥ 1` for all dyadic shells.
--/
 theorem zeroImagDyadicCumulativeCountBoundSource_of_count_by_N_with_zero_height_and_backlund_growth
     (hRvM : riemannZeta.Riemann_vonMangoldt_bound 0.137 0.443 6.1)
     (hcountN : zeroImagDyadicCumulativeCountByNWithZeroHeightSource)
@@ -1480,10 +1340,6 @@ theorem zeroImagDyadicCumulativeCountBoundSource_of_count_by_N_with_zero_height_
           dsimp [G]
           ring
 
-/--
-The cumulative dyadic count source follows from count by `N(T)` plus dyadic
-growth of the RvM main term; the RvM error term is already bounded above.
--/
 theorem zeroImagDyadicCumulativeCountBoundSource_of_count_by_N_and_main_term_growth
     (hRvM : riemannZeta.Riemann_vonMangoldt_bound 0.137 0.443 6.1)
     (hcountN : zeroImagDyadicCumulativeCountByNSource)
@@ -1492,10 +1348,6 @@ theorem zeroImagDyadicCumulativeCountBoundSource_of_count_by_N_and_main_term_gro
   zeroImagDyadicCumulativeCountBoundSource_of_count_by_N_and_backlund_growth
     hRvM hcountN (zetaCountingDyadicMajorantGrowthSource_of_main_term_growth hmain)
 
-/--
-Additive zero-height version, with dyadic growth of the RvM main term as the
-remaining explicit growth source.
--/
 theorem zeroImagDyadicCumulativeCountBoundSource_of_count_by_N_with_zero_height_and_main_term_growth
     (hRvM : riemannZeta.Riemann_vonMangoldt_bound 0.137 0.443 6.1)
     (hcountN : zeroImagDyadicCumulativeCountByNWithZeroHeightSource)
@@ -1504,7 +1356,6 @@ theorem zeroImagDyadicCumulativeCountBoundSource_of_count_by_N_with_zero_height_
   zeroImagDyadicCumulativeCountBoundSource_of_count_by_N_with_zero_height_and_backlund_growth
     hRvM hcountN (zetaCountingDyadicMajorantGrowthSource_of_main_term_growth hmain)
 
-/-- A count comparison with `N(T)` gives the cumulative dyadic count source. -/
 theorem zeroImagDyadicCumulativeCountBoundSource_of_count_by_N
     (hRvM : riemannZeta.Riemann_vonMangoldt_bound 0.137 0.443 6.1)
     (hcountN : zeroImagDyadicCumulativeCountByNSource) :
@@ -1512,7 +1363,6 @@ theorem zeroImagDyadicCumulativeCountBoundSource_of_count_by_N
   zeroImagDyadicCumulativeCountBoundSource_of_count_by_N_and_main_term_growth
     hRvM hcountN zetaCountingMainTermDyadicGrowthSource_of_elementary
 
-/-- Additive zero-height version of the count comparison with `N(T)`. -/
 theorem zeroImagDyadicCumulativeCountBoundSource_of_count_by_N_with_zero_height
     (hRvM : riemannZeta.Riemann_vonMangoldt_bound 0.137 0.443 6.1)
     (hcountN : zeroImagDyadicCumulativeCountByNWithZeroHeightSource) :
@@ -1520,7 +1370,6 @@ theorem zeroImagDyadicCumulativeCountBoundSource_of_count_by_N_with_zero_height
   zeroImagDyadicCumulativeCountBoundSource_of_count_by_N_with_zero_height_and_main_term_growth
     hRvM hcountN zetaCountingMainTermDyadicGrowthSource_of_elementary
 
-/-- A dyadic shell-count source gives the dyadic mass bound. -/
 theorem zeroImagDyadicShellMassBoundSource_of_count_bound
     (hsrc : zeroImagDyadicShellCountBoundSource) :
     zeroImagDyadicShellMassBoundSource := by
@@ -1547,28 +1396,24 @@ theorem zeroImagDyadicShellMassBoundSource_of_count_bound
     norm_num
   exact hmass.trans (hcancel ▸ hmul)
 
-/-- A cumulative dyadic count source gives the dyadic mass bound. -/
 theorem zeroImagDyadicShellMassBoundSource_of_cumulative_count_bound
     (hsrc : zeroImagDyadicCumulativeCountBoundSource) :
     zeroImagDyadicShellMassBoundSource :=
   zeroImagDyadicShellMassBoundSource_of_count_bound
     (zeroImagDyadicShellCountBoundSource_of_cumulative_count_bound hsrc)
 
-/-- A dyadic shell-count source gives dyadic-shell height summability. -/
 theorem zeroImagDyadicShellSummableSource_of_count_bound
     (hsrc : zeroImagDyadicShellCountBoundSource) :
     zeroImagDyadicShellSummableSource :=
   zeroImagDyadicShellSummableSource_of_mass_bound
     (zeroImagDyadicShellMassBoundSource_of_count_bound hsrc)
 
-/-- A cumulative dyadic count source gives dyadic-shell height summability. -/
 theorem zeroImagDyadicShellSummableSource_of_cumulative_count_bound
     (hsrc : zeroImagDyadicCumulativeCountBoundSource) :
     zeroImagDyadicShellSummableSource :=
   zeroImagDyadicShellSummableSource_of_count_bound
     (zeroImagDyadicShellCountBoundSource_of_cumulative_count_bound hsrc)
 
-/-- Dyadic-shell height summability gives height-square zero-tail summability. -/
 theorem zeroImagSquareTailSummable_of_dyadic_shell_source
     (hshell : zeroImagDyadicShellSummableSource) :
     zeroImagSquareTailSummable := by
@@ -1594,24 +1439,18 @@ theorem zeroImagSquareTailSummable_of_dyadic_shell_source
   exact (summable_subtype_and_compl
     (s := {rho : NontrivialZeros | 1 ≤ |(rho : ℂ).im|})).mp ⟨hhigh, hlow⟩
 
-/-- A dyadic shell-count source gives height-square zero-tail summability. -/
 theorem zeroImagSquareTailSummable_of_dyadic_count_bound
     (hsrc : zeroImagDyadicShellCountBoundSource) :
     zeroImagSquareTailSummable :=
   zeroImagSquareTailSummable_of_dyadic_shell_source
     (zeroImagDyadicShellSummableSource_of_count_bound hsrc)
 
-/-- A cumulative dyadic count source gives height-square zero-tail summability. -/
 theorem zeroImagSquareTailSummable_of_cumulative_dyadic_count_bound
     (hsrc : zeroImagDyadicCumulativeCountBoundSource) :
     zeroImagSquareTailSummable :=
   zeroImagSquareTailSummable_of_dyadic_count_bound
     (zeroImagDyadicShellCountBoundSource_of_cumulative_count_bound hsrc)
 
-/--
-Height-square zero-tail summability from the split Backlund route:
-count by `N(T)` plus dyadic growth of the explicit Backlund majorant.
--/
 theorem zeroImagSquareTailSummable_of_count_by_N_and_backlund_growth
     (hRvM : riemannZeta.Riemann_vonMangoldt_bound 0.137 0.443 6.1)
     (hcountN : zeroImagDyadicCumulativeCountByNSource)
@@ -1621,7 +1460,6 @@ theorem zeroImagSquareTailSummable_of_count_by_N_and_backlund_growth
     (zeroImagDyadicCumulativeCountBoundSource_of_count_by_N_and_backlund_growth
       hRvM hcountN hgrowth)
 
-/-- Height-square zero-tail summability from count by `N(T)` plus main-term growth. -/
 theorem zeroImagSquareTailSummable_of_count_by_N_and_main_term_growth
     (hRvM : riemannZeta.Riemann_vonMangoldt_bound 0.137 0.443 6.1)
     (hcountN : zeroImagDyadicCumulativeCountByNSource)
@@ -1630,7 +1468,6 @@ theorem zeroImagSquareTailSummable_of_count_by_N_and_main_term_growth
   zeroImagSquareTailSummable_of_count_by_N_and_backlund_growth hRvM hcountN
     (zetaCountingDyadicMajorantGrowthSource_of_main_term_growth hmain)
 
-/-- Height-square zero-tail summability from a count comparison with `N(T)`. -/
 theorem zeroImagSquareTailSummable_of_count_by_N
     (hRvM : riemannZeta.Riemann_vonMangoldt_bound 0.137 0.443 6.1)
     (hcountN : zeroImagDyadicCumulativeCountByNSource) :
@@ -1638,10 +1475,6 @@ theorem zeroImagSquareTailSummable_of_count_by_N
   zeroImagSquareTailSummable_of_count_by_N_and_main_term_growth
     hRvM hcountN zetaCountingMainTermDyadicGrowthSource_of_elementary
 
-/--
-Height-square zero-tail summability from the additive zero-height count by
-`N(T)` plus dyadic growth of the explicit Backlund majorant.
--/
 theorem zeroImagSquareTailSummable_of_count_by_N_with_zero_height_and_backlund_growth
     (hRvM : riemannZeta.Riemann_vonMangoldt_bound 0.137 0.443 6.1)
     (hcountN : zeroImagDyadicCumulativeCountByNWithZeroHeightSource)
@@ -1651,10 +1484,6 @@ theorem zeroImagSquareTailSummable_of_count_by_N_with_zero_height_and_backlund_g
     (zeroImagDyadicCumulativeCountBoundSource_of_count_by_N_with_zero_height_and_backlund_growth
       hRvM hcountN hgrowth)
 
-/--
-Height-square zero-tail summability from the additive zero-height count by
-`N(T)` plus main-term growth.
--/
 theorem zeroImagSquareTailSummable_of_count_by_N_with_zero_height_and_main_term_growth
     (hRvM : riemannZeta.Riemann_vonMangoldt_bound 0.137 0.443 6.1)
     (hcountN : zeroImagDyadicCumulativeCountByNWithZeroHeightSource)
@@ -1670,12 +1499,6 @@ theorem zeroImagSquareTailSummable_of_count_by_N_with_zero_height
   zeroImagSquareTailSummable_of_count_by_N_with_zero_height_and_main_term_growth
     hRvM hcountN zetaCountingMainTermDyadicGrowthSource_of_elementary
 
-/-!
-### Shifted height tails
--/
-
-/-- Away from finitely many low zeros, a shifted height-square tail is controlled by the
-unshifted height-square tail. -/
 lemma zeroImagSquareTail_shifted_le_four {s : ℂ} {rho : NontrivialZeros}
     (hlarge : 2 * |s.im| + 2 ≤ |(rho : ℂ).im|) :
     |(s - (rho : ℂ)).im|⁻¹ ^ (2 : ℕ) ≤ 4 * zeroImagSquareTail rho := by
@@ -1703,7 +1526,6 @@ lemma zeroImagSquareTail_shifted_le_four {s : ℂ} {rho : NontrivialZeros}
       ≤ (2 * |(rho : ℂ).im|⁻¹) ^ (2 : ℕ) := pow_le_pow_left₀ hinv_nonneg hinv' 2
     _ = 4 * |(rho : ℂ).im|⁻¹ ^ (2 : ℕ) := by ring
 
-/-- The shifted height-square tail is summable once the unshifted height-square tail is. -/
 theorem summable_zeroImagSquareTail_shifted
     (him : zeroImagSquareTailSummable) (s : ℂ) :
     Summable (fun rho : NontrivialZeros ↦ |(s - (rho : ℂ)).im|⁻¹ ^ (2 : ℕ)) := by
@@ -1720,36 +1542,17 @@ theorem summable_zeroImagSquareTail_shifted
     rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
   exact hbad (by simpa [hnorm] using hle)
 
-/-!
-### Square-tail summability from the Riemann-von Mangoldt counting hypothesis
--/
-
-/-- Height-square zero-tail summability from an explicit Riemann-von Mangoldt
-zero-counting estimate with Backlund's constants. -/
 theorem zeroImagSquareTailSummable_of_RvM
     (hRvM : riemannZeta.Riemann_vonMangoldt_bound 0.137 0.443 6.1) :
     zeroImagSquareTailSummable :=
   zeroImagSquareTailSummable_of_count_by_N_with_zero_height hRvM
     zeroImagDyadicCumulativeCountByNWithZeroHeightSource_of_conj_and_positive_height_zero_free
 
-/-- Shifted height-square zero-tail summability from an explicit Riemann-von Mangoldt
-zero-counting estimate with Backlund's constants. -/
 theorem summable_zeroImagSquareTail_shifted_of_RvM
     (hRvM : riemannZeta.Riemann_vonMangoldt_bound 0.137 0.443 6.1) (s : ℂ) :
     Summable (fun rho : NontrivialZeros ↦ |(s - (rho : ℂ)).im|⁻¹ ^ (2 : ℕ)) :=
   summable_zeroImagSquareTail_shifted (zeroImagSquareTailSummable_of_RvM hRvM) s
 
-/-!
-### Unconditional square-tail summability from the crude counting majorant
-
-The contracts above consume the counting estimate through the `(k+1) * 2^k` dyadic
-growth shape. The crude majorant `|N(T)| <= A * T^(3/2)` grows faster than that shape,
-but its `4^(-k)`-weighted dyadic series is still geometric (`2^(3(k+1)/2) / 4^k` decays
-like `2^(-k/2)`), which is all the shell route needs.
--/
-
-/-- Square-tail summability from any cumulative dyadic count bound whose
-`4^(-k)`-weighted series is summable. -/
 theorem zeroImagSquareTailSummable_of_cumulative_count_le {g : ℕ → ℝ}
     (hg : Summable fun k : ℕ => g k * (((2 : ℝ) ^ k)⁻¹) ^ (2 : ℕ))
     (hcount : ∀ k : ℕ, (Nat.card {rho : NontrivialZeros //
@@ -1775,8 +1578,6 @@ theorem zeroImagSquareTailSummable_of_cumulative_count_le {g : ℕ → ℝ}
   · intro p
     exact sq_nonneg _
 
-/-- The crude counting majorant at dyadic heights, in geometric form:
-`(2^(k+1))^(3/2) = (2 * sqrt 2)^(k+1) <= 3^(k+1)`. -/
 lemma zetaCountingDyadic_abs_N_le_geometric :
     ∃ E : ℝ, 0 < E ∧ ∀ k : ℕ,
       |riemannZeta.N ((2 : ℝ) ^ (k + 1))| ≤ E * 3 ^ k := by
@@ -1804,7 +1605,6 @@ lemma zetaCountingDyadic_abs_N_le_geometric :
         mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hbase0 hbase (k + 1)) hA0.le
     _ = 3 * A * 3 ^ k := by ring
 
-/-- Unconditional height-square zero-tail summability, from the crude majorant. -/
 theorem zeroImagSquareTailSummable_of_crude_majorant :
     zeroImagSquareTailSummable := by
   obtain ⟨E, hE0, hE⟩ := zetaCountingDyadic_abs_N_le_geometric
@@ -1831,21 +1631,10 @@ theorem zeroImagSquareTailSummable_of_crude_majorant :
   · exact (hcountN k).trans
       (add_le_add (mul_le_mul_of_nonneg_left (hE k) hA0) le_rfl)
 
-/-- Unconditional shifted height-square zero-tail summability. -/
 theorem summable_zeroImagSquareTail_shifted_unconditional (s : ℂ) :
     Summable (fun rho : NontrivialZeros => |(s - (rho : ℂ)).im|⁻¹ ^ (2 : ℕ)) :=
   summable_zeroImagSquareTail_shifted zeroImagSquareTailSummable_of_crude_majorant s
 
-/-!
-### Conjugation transport for zero orders
-
-`conj ∘ ζ ∘ conj = ζ` by `riemannZeta_conj`, so the zero order of `ζ` is symmetric
-under conjugation. The general double-conjugation transport is built here from the
-slope characterization of the derivative; mathlib does not provide it directly.
--/
-
-/-- If `f` has derivative `f'` at `conj z₀`, the double conjugate has derivative
-`conj f'` at `z₀`. -/
 private lemma hasDerivAt_conj_conj {f : ℂ → ℂ} {f' z₀ : ℂ}
     (hf : HasDerivAt f f' ((starRingEnd ℂ) z₀)) :
     HasDerivAt (fun w ↦ (starRingEnd ℂ) (f ((starRingEnd ℂ) w)))
@@ -1865,7 +1654,6 @@ private lemma hasDerivAt_conj_conj {f : ℂ → ℂ} {f' z₀ : ℂ}
   refine Filter.Tendsto.congr (fun u ↦ ?_) hcomp
   simp only [Function.comp_apply, slope_def_field, map_div₀, map_sub, Complex.conj_conj]
 
-/-- Analyticity of the double conjugate. -/
 private lemma analyticAt_conj_conj {f : ℂ → ℂ} {z₀ : ℂ}
     (hf : AnalyticAt ℂ f ((starRingEnd ℂ) z₀)) :
     AnalyticAt ℂ (fun w ↦ (starRingEnd ℂ) (f ((starRingEnd ℂ) w))) z₀ := by
@@ -1875,8 +1663,6 @@ private lemma analyticAt_conj_conj {f : ℂ → ℂ} {z₀ : ℂ}
   filter_upwards [hc.eventually hf] with w hw
   exact (hasDerivAt_conj_conj hw.hasDerivAt).differentiableAt
 
-/-- The analytic order of the double conjugate at `z₀` is the analytic order of `f`
-at `conj z₀`. -/
 private lemma analyticOrderAt_conj_conj {f : ℂ → ℂ} {z₀ : ℂ}
     (hf : AnalyticAt ℂ f ((starRingEnd ℂ) z₀)) :
     analyticOrderAt (fun w ↦ (starRingEnd ℂ) (f ((starRingEnd ℂ) w))) z₀ =
@@ -1903,7 +1689,6 @@ private lemma analyticOrderAt_conj_conj {f : ℂ → ℂ} {z₀ : ℂ}
         rw [hw]
         simp only [smul_eq_mul, map_mul, map_pow, map_sub, Complex.conj_conj]
 
-/-- The zero order of `ζ` is conjugation-symmetric away from `1`. -/
 theorem riemannZeta_order_conj {ρ : ℂ} (hρ : ρ ≠ 1) :
     riemannZeta.order ((starRingEnd ℂ) ρ) = riemannZeta.order ρ := by
   have hρ' : (starRingEnd ℂ) ρ ≠ 1 := by
@@ -1924,17 +1709,6 @@ theorem riemannZeta_order_conj {ρ : ℂ} (hρ : ρ ≠ 1) :
   unfold riemannZeta.order
   rw [han.meromorphicOrderAt_eq, han'.meromorphicOrderAt_eq, hkey]
 
-
-/-!
-### The weighted (order-carrying) zero accounting
-
-The order-weighted count of zeros below a dyadic height is controlled by the
-multiplicity-counting `N`: positive heights are `N`'s own index, negative heights
-reindex through conjugation (`riemannZeta_order_conj`), and the real-axis bucket
-is finite and height-independent.
--/
-
-/-- Zero orders are nonnegative away from `1`. -/
 lemma riemannZeta_order_nonneg {ρ : ℂ} (hρ : ρ ≠ 1) :
     0 ≤ riemannZeta.order ρ := by
   have han : AnalyticAt ℂ riemannZeta ρ :=
@@ -1947,7 +1721,6 @@ lemma riemannZeta_order_nonneg {ρ : ℂ} (hρ : ρ ≠ 1) :
       simp only [ENat.map_natCast, WithTop.untopD_coe]
       exact_mod_cast Nat.zero_le n
 
-/-- `N` is the order sum over its own window. -/
 private lemma riemannZeta_N_eq_tsum_order (T : ℝ) :
     riemannZeta.N T =
       ∑' ρ : riemannZeta.zeroes_rect (.univ : Set ℝ) (.Ioo 0 T),
@@ -1955,7 +1728,6 @@ private lemma riemannZeta_N_eq_tsum_order (T : ℝ) :
   unfold riemannZeta.N riemannZeta.zeroes_sum
   exact tsum_congr fun ρ ↦ one_mul _
 
-/-- The fixed weighted real-axis bucket. -/
 noncomputable def weightedZeroHeightBucket : ℝ :=
   ∑' ρ : ZeroHeightNontrivialZeros,
     ((riemannZeta.order ((ρ : NontrivialZeros) : ℂ) : ℤ) : ℝ)
@@ -1964,9 +1736,6 @@ lemma weightedZeroHeightBucket_nonneg : 0 ≤ weightedZeroHeightBucket := by
   refine tsum_nonneg fun ρ ↦ ?_
   exact_mod_cast riemannZeta_order_nonneg (nontrivialZero_ne_one ρ.1)
 
-/-- The weighted cumulative dyadic count against the multiplicity count `N`:
-positive heights land in `N`'s window, negative heights reindex through
-conjugation, the real axis lands in the fixed bucket. -/
 theorem weighted_cumulative_count_le (k : ℕ) :
     (∑' ρ : {ρ : NontrivialZeros // |(ρ : ℂ).im| < (2 : ℝ) ^ (k + 1)},
         ((riemannZeta.order ((ρ : NontrivialZeros) : ℂ) : ℤ) : ℝ)) ≤
@@ -2091,15 +1860,6 @@ theorem weighted_cumulative_count_le (k : ℕ) :
       |riemannZeta.N ((2 : ℝ) ^ (k + 1))| := le_abs_self _
   linarith [hsplit1, hsplit2, hpos, hneg, hzero]
 
-/-!
-### The weighted square tail
-
-The order-weighted height-square tail over the zeros is summable: shell masses
-carry the order weight into the weighted cumulative count, which the crude
-majorant makes geometric.
--/
-
-/-- The weighted dyadic shell mass is controlled by the weighted cumulative count. -/
 private lemma weighted_shell_mass_le (k : ℕ) :
     (∑' ρ : {ρ : NontrivialZeros // zeroHeightDyadicShell k ρ},
         ((riemannZeta.order ((ρ.1 : NontrivialZeros) : ℂ) : ℤ) : ℝ) *
@@ -2174,7 +1934,6 @@ private lemma weighted_shell_mass_le (k : ℕ) :
       (hstep3.trans (weighted_cumulative_count_le k)) h4nn
   exact hstep1.trans hfinal
 
-/-- The weighted dyadic-shell sigma sum is summable. -/
 private lemma weighted_shell_sigma_summable :
     Summable (fun p : Sigma (fun k : ℕ ↦
         {ρ : NontrivialZeros // zeroHeightDyadicShell k ρ}) ↦
@@ -2223,7 +1982,6 @@ private lemma weighted_shell_sigma_summable :
     refine mul_nonneg ?_ (sq_nonneg _)
     exact_mod_cast riemannZeta_order_nonneg (nontrivialZero_ne_one p.2.1)
 
-/-- The order-weighted height-square zero tail is summable, unconditionally. -/
 theorem weighted_zeroImagSquareTail_summable :
     Summable (fun ρ : NontrivialZeros ↦
       ((riemannZeta.order (ρ : ℂ) : ℤ) : ℝ) * zeroImagSquareTail ρ) := by
@@ -2248,7 +2006,6 @@ theorem weighted_zeroImagSquareTail_summable :
   exact (summable_subtype_and_compl
     (s := {ρ : NontrivialZeros | 1 ≤ |(ρ : ℂ).im|})).mp ⟨hhigh, hlow⟩
 
-/-- The order-weighted shifted height-square tail is summable for every shift. -/
 theorem weighted_zeroImagSquareTail_shifted_summable (s : ℂ) :
     Summable (fun ρ : NontrivialZeros ↦
       ((riemannZeta.order (ρ : ℂ) : ℤ) : ℝ) * (|(s - (ρ : ℂ)).im|⁻¹ ^ (2 : ℕ))) := by

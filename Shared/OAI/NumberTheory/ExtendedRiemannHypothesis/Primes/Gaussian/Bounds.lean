@@ -2,19 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Gaussian.Kernel
 
-/-!
-# Exponential rates for the Gaussian argument
-
-`T` is the logarithm of the prime scale; variance is `c*T`.
-We work uniformly for `t` close to `T`, within relative `2*δ`.
-
-With variance parameter `c` sufficiently small compared to `δ^2`
-and rectangle height sufficiently large compared to `1/√c`, we can
-truncate **both** in prime-log space (outside a very narrow window)
-and in frequency space (even at fixed height). Both tail estimates
-are arranged so we can use absolute convergence on the line at 2.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -24,7 +11,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Gaussian
 open Filter MeasureTheory Set
 open scoped Real Topology ComplexConjugate
 
-/-- A common (loose) rate for errors before summing over primes or contour pieces. -/
 def err (δ T : ℝ) : ℝ := Real.exp ((-1 / 2 + 3 * δ) * T)
 
 lemma err_nonneg (δ T : ℝ) : 0 ≤ err δ T := (Real.exp_pos _).le

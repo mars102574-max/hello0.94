@@ -13,9 +13,6 @@ open Buthe.Opt.Stage3BandlimitedWeighted
 set_option maxHeartbeats 0
 noncomputable section
 
-
-/-- A pair of real-valued surrogates for the two full sums up to A.
-    All terms use the same kernel height H. -/
 def Approx (H A : ℕ) (f g : ℝ → ℝ → ℝ) (T D : ℝ) : Prop :=
   ∀ σ x : ℝ, 0 < σ → σ ≤ 2 → 1 ≤ x → Real.log x ≤ T →
     |total (gvZeroTermM σ H x) A - Real.sqrt x * f σ x| ≤ Real.sqrt x * D ∧
@@ -151,7 +148,6 @@ theorem weighted_psi
   have hErr := gvErrConst_div_sqrt_le_1e_4 hlo hhi hHLo hHHi
   have ⟨hU, hD⟩ := hBound x hlo hhi
   constructor <;> linarith
-
 
 #print axioms weighted_psi
 #print axioms approx_psi

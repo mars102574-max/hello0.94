@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.CircuitOps
 
-/-!
-# Main nodes of an abstract pulse
-
-Every run vector is derived at its stage degree, with height bounded
-by three times the degree. We record similar facts for branch packets.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -24,7 +17,6 @@ namespace Derived
 theorem pos (hx : Derived s d h x) : 0 < d := by
   induction hx <;> omega
 
-/-- Derived signals held on common cell. -/
 theorem held (hx : Derived s d h x) : Held V p.Kcom x := by
   induction hx with
   | input => exact s.hY.mono p.Kcom_le_Kin

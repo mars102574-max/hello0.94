@@ -2,11 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Artin.EulerDen
 
-/-!
-# Euler product propagation
-
--/
-
 @[expose] public section
 noncomputable section
 

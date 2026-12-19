@@ -7,14 +7,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Probes.Increment
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Probes.Convex
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.MaskPrice.Basic
 
-/-!
-# The radial probe tariff
-
-Existence of the tariff, with costs characterized as suprema of rates.
-This provides depth models, increment rule, and convexity. The remaining
-rules comparing to finite prices are proved separately.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Probes
 
 open OAI.NumberTheory.Transcendence.Tensor
@@ -47,8 +39,6 @@ private theorem rates_bdd (hX : Good X) : BddAbove (rates J T X) := by
     obtain ⟨c, hc⟩ := ih h
     exact ⟨_, insert_bound h hf measurable_const (fun _ ↦ le_rfl) (Forced.bottom T X x) hc⟩
 
-/-- Radial probes: depth models and cost satisfying increment rule
-and convexity, with the supremum formula. -/
 public theorem exists_tariff (J : ColdPrice (ZMod q)) (T : View Plane E) :
     ∃ D : Tariff q T, D.Realizes J := by
   choose A hA using exists_depth (q := q) T

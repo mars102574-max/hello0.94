@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Arch
 public import OAI.NumberTheory.Transcendence.Shared.ModCyc
 
-/-!
-# Cyclotomic character on complex conjugations
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.Transcendence.Arith

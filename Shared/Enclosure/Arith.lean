@@ -7,21 +7,10 @@ module
 
 public import Enclosure.Core
 
-/-!
-# Real interval enclosures: arithmetic combinators
-
-Addition, negation, subtraction and multiplication of `Real.IsNear` enclosures, their
-literal-output (`*Lit`) forms with the sign-specialized variants, and `recentre`.
--/
 @[expose] public section
-
 
 namespace Enclosure
 
-/-! ### Addition of enclosures -/
-
-/-- `x + y` is near `±cnR/(cdx·cdy)` with radius `(rnx·rdy + rny·rdx)/(rdx·rdy)`; the result
-sign/magnitude is fixed by `hnum`. -/
 theorem Real.IsNear.add {x y : ℝ} {nx ny nR : Bool} {cnx cdx rnx rdx cny cdy rny rdy cnR : ℕ}
     (hx : Real.IsNear x nx cnx cdx rnx rdx) (hy : Real.IsNear y ny cny cdy rny rdy)
     (hcdx : Nat.ble (nat_lit 1) cdx) (hcdy : Nat.ble (nat_lit 1) cdy)
@@ -57,16 +46,12 @@ theorem Real.IsNear.add {x y : ℝ} {nx ny nR : Bool} {cnx cdx rnx rdx cny cdy r
     _ ≤ |x - sfrac nx cnx cdx| + |y - sfrac ny cny cdy| := abs_add_le _ _
     _ ≤ (rnx : ℝ) / rdx + (rny : ℝ) / rdy := add_le_add hx hy
 
-/-! ### Negation and subtraction -/
-
-/-- Negation. `−x` is near the sign-flipped centre with the same magnitude and radius. -/
 theorem Real.IsNear.neg {x : ℝ} {nx : Bool} {cnx cdx rnx rdx : ℕ}
     (hx : Real.IsNear x nx cnx cdx rnx rdx) : Real.IsNear (-x) (!nx) cnx cdx rnx rdx := by
   simp only [Real.IsNear, sfrac_not] at hx ⊢
   have : -x - -sfrac nx cnx cdx = -(x - sfrac nx cnx cdx) := by ring
   rwa [this, abs_neg]
 
-/-- `x − y`: same shape as `add`, with `hnum` flipping `y`'s sign. -/
 theorem Real.IsNear.sub {x y : ℝ} {nx ny nR : Bool} {cnx cdx rnx rdx cny cdy rny rdy cnR : ℕ}
     (hx : Real.IsNear x nx cnx cdx rnx rdx) (hy : Real.IsNear y ny cny cdy rny rdy)
     (hcdx : Nat.ble (nat_lit 1) cdx) (hcdy : Nat.ble (nat_lit 1) cdy)
@@ -78,9 +63,6 @@ theorem Real.IsNear.sub {x y : ℝ} {nx ny nR : Bool} {cnx cdx rnx rdx cny cdy r
   rw [sub_eq_add_neg]
   exact hx.add hy.neg hcdx hcdy hrdx hrdy hnum
 
-/-! ### Multiplication of enclosures -/
-
-/-- The interval-multiplication error bound: `|xy − cx·cy| ≤ |cx|·ry + |cy|·rx + rx·ry`. -/
 theorem abs_mul_sub {x y cx cy rx ry : ℝ} (hx : |x - cx| ≤ rx) (hy : |y - cy| ≤ ry) :
     |x * y - cx * cy| ≤ |cx| * ry + |cy| * rx + rx * ry := by
   have hrx : 0 ≤ rx := le_trans (abs_nonneg _) hx
@@ -93,7 +75,6 @@ theorem abs_mul_sub {x y cx cy rx ry : ℝ} (hx : |x - cx| ≤ rx) (hy : |y - cy
         rw [abs_mul, abs_mul, abs_mul]
     _ ≤ |cx| * ry + |cy| * rx + rx * ry := by gcongr
 
-/-- `x · y` is near `±(cnx·cny)/(cdx·cdy)` with the interval-product radius; the sign is `xor`. -/
 theorem Real.IsNear.mul {x y : ℝ} {nx ny : Bool} {cnx cdx rnx rdx cny cdy rny rdy : ℕ}
     (hx : Real.IsNear x nx cnx cdx rnx rdx) (hy : Real.IsNear y ny cny cdy rny rdy)
     (hcdx : Nat.ble (nat_lit 1) cdx) (hcdy : Nat.ble (nat_lit 1) cdy)
@@ -123,11 +104,6 @@ theorem Real.IsNear.mul {x y : ℝ} {nx ny : Bool} {cnx cdx rnx rdx cny cdy rny 
   refine le_trans (abs_mul_sub hx hy) ?_
   rw [abs_sfrac, abs_sfrac, hrad]
 
-/-! ### Combinators with literal outputs
-
-Each `*Lit` combinator states its result centre/radius as single numeral literals, tied to the
-symbolic result by a `Nat.beq` (centre) and a `Nat.ble` (radius). -/
-
 private theorem ble_one_mul {a b : ℕ} (ha : Nat.ble (nat_lit 1) a
       = true) (hb : Nat.ble (nat_lit 1) b = true) :
     Nat.ble (nat_lit 1) (a.mul b) = true := by
@@ -135,8 +111,6 @@ private theorem ble_one_mul {a b : ℕ} (ha : Nat.ble (nat_lit 1) a
   have h := Nat.mul_le_mul ha hb
   omega
 
-/-- Re-represent an enclosure's centre exactly (`cn/D = cn'/cd'`, cross-multiplied by `hc`) and
-widen its radius (`Rn/Rd ≤ rn'/rd'`, by `hr`). -/
 theorem Real.IsNear.reprLit {x : ℝ} {n : Bool} {cn D Rn Rd cn' cd' rn' rd' : ℕ}
     (h : Real.IsNear x n cn D Rn Rd)
     (hD : Nat.ble (nat_lit 1) D) (hRd : Nat.ble (nat_lit 1) Rd) (hcd' : Nat.ble (nat_lit 1)
@@ -160,7 +134,6 @@ theorem Real.IsNear.reprLit {x : ℝ} {n : Bool} {cn D Rn Rd cn' cd' rn' rd' : �
   rw [← hsfrac]
   exact le_trans h hrle
 
-/-- `add` with literal outputs: centre `cnR'/cdR'` equal to the signed sum, radius `rnR'/rdR'`. -/
 theorem Real.IsNear.addLit {x y : ℝ} {nx ny nR : Bool}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cnR' cdR' rnR' rdR' : ℕ}
     (hx : Real.IsNear x nx cnx cdx rnx rdx) (hy : Real.IsNear y ny cny cdy rny rdy)
@@ -175,7 +148,6 @@ theorem Real.IsNear.addLit {x y : ℝ} {nx ny nR : Bool}
   (hx.add hy hcdx hcdy hrdx hrdy hnum).reprLit
     (ble_one_mul hcdx hcdy) (ble_one_mul hrdx hrdy) hcdR' hrdR' hc hr
 
-/-- Subtraction with literal outputs (the mirror of `addLit`; `hnum` flips `y`'s sign). -/
 theorem Real.IsNear.subLit {x y : ℝ} {nx ny nR : Bool}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cnR' cdR' rnR' rdR' : ℕ}
     (hx : Real.IsNear x nx cnx cdx rnx rdx) (hy : Real.IsNear y ny cny cdy rny rdy)
@@ -191,15 +163,9 @@ theorem Real.IsNear.subLit {x y : ℝ} {nx ny nR : Bool}
   (hx.sub hy hcdx hcdy hrdx hrdy hnum).reprLit
     (ble_one_mul hcdx hcdy) (ble_one_mul hrdx hrdy) hcdR' hrdR' hc hr
 
-/-! ### Sign-specialized `addLit`/`subLit` variants
-
-One variant per input sign pair, baking the signs in so `hnum` is a plain `Nat.beq` on products. -/
-
 private theorem beq_of_eq {a b : ℕ} (h : a = b) : Nat.beq a b = true := by
   simpa [Nat.beq_eq_true_eq] using h
 
-/-- The eight sign-independent side conditions of the `addLit`/`subLit` sign variants as one
-Boolean, packed as in `recentreOk` (each `a = b` as the pair of differences). -/
 def addLitOk (cdx rdx cdy rdy cnR cnR' cdR' rnx rny rnR' rdR' : ℕ) : Bool :=
   Nat.beq
     (Nat.add (Nat.sub (nat_lit 1) cdx)
@@ -214,7 +180,6 @@ def addLitOk (cdx rdx cdy rdy cnR cnR' cdR' rnx rny rnR' rdR' : ℕ) : Bool :=
                       (rnR'.mul (rdx.mul rdy)))))))))))
     (nat_lit 0)
 
-/-- Unpack `addLitOk` into the eight conditions the sign variants take. -/
 private theorem addLitOk_parts {cdx rdx cdy rdy cnR cnR' cdR' rnx rny rnR' rdR' : ℕ}
     (hs : addLitOk cdx rdx cdy rdy cnR cnR' cdR' rnx rny rnR' rdR' = true) :
     Nat.ble (nat_lit 1) cdx = true ∧ Nat.ble (nat_lit 1) cdy = true ∧
@@ -237,8 +202,6 @@ private theorem addLitOk_parts {cdx rdx cdy rdy cnR cnR' cdR' rnx rny rnR' rdR' 
     beq_of_eq (Nat.le_antisymm (Nat.le_of_sub_eq_zero z7) (Nat.le_of_sub_eq_zero z8)),
     Nat.ble_eq.mpr (Nat.le_of_sub_eq_zero z9)⟩
 
-/-- The eight side conditions of the `mulLit` sign variants as one Boolean, packed as in
-`addLitOk`. -/
 def mulLitOk (cnx cdx rnx rdx cny cdy rny rdy cnR cdR rnR rdR : ℕ) : Bool :=
   Nat.beq
     (Nat.add (Nat.sub (nat_lit 1) cdx)
@@ -255,7 +218,6 @@ def mulLitOk (cnx cdx rnx rdx cny cdy rny rdy cnR cdR rnR rdR : ℕ) : Bool :=
                       (rnR.mul (((cdx.mul cdy).mul rdx).mul rdy)))))))))))
     (nat_lit 0)
 
-/-- Unpack `mulLitOk` into the eight conditions the sign variants take. -/
 private theorem mulLitOk_parts {cnx cdx rnx rdx cny cdy rny rdy cnR cdR rnR rdR : ℕ}
     (hs : mulLitOk cnx cdx rnx rdx cny cdy rny rdy cnR cdR rnR rdR = true) :
     Nat.ble (nat_lit 1) cdx = true ∧ Nat.ble (nat_lit 1) cdy = true ∧
@@ -280,7 +242,6 @@ private theorem mulLitOk_parts {cnx cdx rnx rdx cny cdy rny rdy cnR cdR rnR rdR 
     beq_of_eq (Nat.le_antisymm (Nat.le_of_sub_eq_zero z7) (Nat.le_of_sub_eq_zero z8)),
     Nat.ble_eq.mpr (Nat.le_of_sub_eq_zero z9)⟩
 
-/-- `x ≥ 0, y ≥ 0` (result sign `+`): `cnR = cnx·cdy + cny·cdx`. -/
 theorem Real.IsNear.addLit_ff {x y : ℝ}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cnR' cdR' rnR' rdR' : ℕ}
     (hx : Real.IsNear x false cnx cdx rnx rdx) (hy : Real.IsNear y false cny cdy rny rdy)
@@ -293,7 +254,6 @@ theorem Real.IsNear.addLit_ff {x y : ℝ}
     simp only [Nat.mul_eq, Nat.add_eq] at h
     simp [numPos, numNeg, Nat.mul_eq, Nat.add_eq, h])) hcdR' hrdR' hc hr
 
-/-- `x ≤ 0, y ≤ 0` (result sign `−`): `cnx·cdy + cny·cdx = cnR`. -/
 theorem Real.IsNear.addLit_tt {x y : ℝ}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cnR' cdR' rnR' rdR' : ℕ}
     (hx : Real.IsNear x true cnx cdx rnx rdx) (hy : Real.IsNear y true cny cdy rny rdy)
@@ -306,7 +266,6 @@ theorem Real.IsNear.addLit_tt {x y : ℝ}
     simp only [Nat.mul_eq, Nat.add_eq] at h
     simp [numPos, numNeg, Nat.mul_eq, Nat.add_eq, h])) hcdR' hrdR' hc hr
 
-/-- `x ≥ 0, y ≤ 0`, result `+`: `cnR + cny·cdx = cnx·cdy`. -/
 theorem Real.IsNear.addLit_ft_p {x y : ℝ}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cnR' cdR' rnR' rdR' : ℕ}
     (hx : Real.IsNear x false cnx cdx rnx rdx) (hy : Real.IsNear y true cny cdy rny rdy)
@@ -320,7 +279,6 @@ theorem Real.IsNear.addLit_ft_p {x y : ℝ}
     simp [numPos, numNeg, Nat.mul_eq, Nat.add_eq]
     omega)) hcdR' hrdR' hc hr
 
-/-- `x ≥ 0, y ≤ 0`, result `−`: `cny·cdx = cnR + cnx·cdy`. -/
 theorem Real.IsNear.addLit_ft_n {x y : ℝ}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cnR' cdR' rnR' rdR' : ℕ}
     (hx : Real.IsNear x false cnx cdx rnx rdx) (hy : Real.IsNear y true cny cdy rny rdy)
@@ -334,7 +292,6 @@ theorem Real.IsNear.addLit_ft_n {x y : ℝ}
     simp [numPos, numNeg, Nat.mul_eq, Nat.add_eq]
     omega)) hcdR' hrdR' hc hr
 
-/-- `x ≤ 0, y ≥ 0`, result `+`: `cnR + cnx·cdy = cny·cdx`. -/
 theorem Real.IsNear.addLit_tf_p {x y : ℝ}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cnR' cdR' rnR' rdR' : ℕ}
     (hx : Real.IsNear x true cnx cdx rnx rdx) (hy : Real.IsNear y false cny cdy rny rdy)
@@ -348,7 +305,6 @@ theorem Real.IsNear.addLit_tf_p {x y : ℝ}
     simp [numPos, numNeg, Nat.mul_eq, Nat.add_eq]
     omega)) hcdR' hrdR' hc hr
 
-/-- `x ≤ 0, y ≥ 0`, result `−`: `cnx·cdy = cnR + cny·cdx`. -/
 theorem Real.IsNear.addLit_tf_n {x y : ℝ}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cnR' cdR' rnR' rdR' : ℕ}
     (hx : Real.IsNear x true cnx cdx rnx rdx) (hy : Real.IsNear y false cny cdy rny rdy)
@@ -362,7 +318,6 @@ theorem Real.IsNear.addLit_tf_n {x y : ℝ}
     simp [numPos, numNeg, Nat.mul_eq, Nat.add_eq]
     omega)) hcdR' hrdR' hc hr
 
-/-- `x ≥ 0, y ≥ 0`, difference `+`: `cnR + cny·cdx = cnx·cdy`. -/
 theorem Real.IsNear.subLit_ff_p {x y : ℝ}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cnR' cdR' rnR' rdR' : ℕ}
     (hx : Real.IsNear x false cnx cdx rnx rdx) (hy : Real.IsNear y false cny cdy rny rdy)
@@ -376,7 +331,6 @@ theorem Real.IsNear.subLit_ff_p {x y : ℝ}
     simp [numPos, numNeg, Nat.mul_eq, Nat.add_eq]
     omega)) hcdR' hrdR' hc hr
 
-/-- `x ≥ 0, y ≥ 0`, difference `−`: `cny·cdx = cnR + cnx·cdy`. -/
 theorem Real.IsNear.subLit_ff_n {x y : ℝ}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cnR' cdR' rnR' rdR' : ℕ}
     (hx : Real.IsNear x false cnx cdx rnx rdx) (hy : Real.IsNear y false cny cdy rny rdy)
@@ -390,7 +344,6 @@ theorem Real.IsNear.subLit_ff_n {x y : ℝ}
     simp [numPos, numNeg, Nat.mul_eq, Nat.add_eq]
     omega)) hcdR' hrdR' hc hr
 
-/-- `x ≥ 0, y ≤ 0` (so `x − y = x + |y|`, result `+`): `cnR = cnx·cdy + cny·cdx`. -/
 theorem Real.IsNear.subLit_ft {x y : ℝ}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cnR' cdR' rnR' rdR' : ℕ}
     (hx : Real.IsNear x false cnx cdx rnx rdx) (hy : Real.IsNear y true cny cdy rny rdy)
@@ -403,7 +356,6 @@ theorem Real.IsNear.subLit_ft {x y : ℝ}
     simp only [Nat.mul_eq, Nat.add_eq] at h
     simp [numPos, numNeg, Nat.mul_eq, Nat.add_eq, h])) hcdR' hrdR' hc hr
 
-/-- `x ≤ 0, y ≥ 0` (so `x − y = −(|x| + y)`, result `−`): `cnx·cdy + cny·cdx = cnR`. -/
 theorem Real.IsNear.subLit_tf {x y : ℝ}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cnR' cdR' rnR' rdR' : ℕ}
     (hx : Real.IsNear x true cnx cdx rnx rdx) (hy : Real.IsNear y false cny cdy rny rdy)
@@ -416,7 +368,6 @@ theorem Real.IsNear.subLit_tf {x y : ℝ}
     simp only [Nat.mul_eq, Nat.add_eq] at h
     simp [numPos, numNeg, Nat.mul_eq, Nat.add_eq, h])) hcdR' hrdR' hc hr
 
-/-- `x ≤ 0, y ≤ 0`, difference `+` (`|y| ≥ |x|`): `cnR + cnx·cdy = cny·cdx`. -/
 theorem Real.IsNear.subLit_tt_p {x y : ℝ}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cnR' cdR' rnR' rdR' : ℕ}
     (hx : Real.IsNear x true cnx cdx rnx rdx) (hy : Real.IsNear y true cny cdy rny rdy)
@@ -430,7 +381,6 @@ theorem Real.IsNear.subLit_tt_p {x y : ℝ}
     simp [numPos, numNeg, Nat.mul_eq, Nat.add_eq]
     omega)) hcdR' hrdR' hc hr
 
-/-- `x ≤ 0, y ≤ 0`, difference `−` (`|x| ≥ |y|`): `cnx·cdy = cnR + cny·cdx`. -/
 theorem Real.IsNear.subLit_tt_n {x y : ℝ}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cnR' cdR' rnR' rdR' : ℕ}
     (hx : Real.IsNear x true cnx cdx rnx rdx) (hy : Real.IsNear y true cny cdy rny rdy)
@@ -444,8 +394,6 @@ theorem Real.IsNear.subLit_tt_n {x y : ℝ}
     simp [numPos, numNeg, Nat.mul_eq, Nat.add_eq]
     omega)) hcdR' hrdR' hc hr
 
-/-- `mul` with literal outputs: centre `cnR/cdR` equal to the exact product (sign `xor`), radius
-`rnR/rdR`. -/
 theorem Real.IsNear.mulLit {x y : ℝ} {nx ny : Bool}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cdR rnR rdR : ℕ}
     (hx : Real.IsNear x nx cnx cdx rnx rdx) (hy : Real.IsNear y ny cny cdy rny rdy)
@@ -460,11 +408,6 @@ theorem Real.IsNear.mulLit {x y : ℝ} {nx ny : Bool}
   (hx.mul hy hcdx hcdy hrdx hrdy).reprLit (ble_one_mul hcdx hcdy)
     (ble_one_mul (ble_one_mul (ble_one_mul hcdx hcdy) hrdx) hrdy) hcdR hrdR hc hr
 
-/-! ### Sign-specialized `mulLit` variants
-
-Four variants (one per input sign pair) baking the result sign in as a literal. -/
-
-/-- `x ≥ 0, y ≥ 0`: result sign `+`. -/
 theorem Real.IsNear.mulLit_ff {x y : ℝ}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cdR rnR rdR : ℕ}
     (hx : Real.IsNear x false cnx cdx rnx rdx) (hy : Real.IsNear y false cny cdy rny rdy)
@@ -473,7 +416,6 @@ theorem Real.IsNear.mulLit_ff {x y : ℝ}
   by obtain ⟨hcdx, hcdy, hrdx, hrdy, hcdR, hrdR, hc, hr⟩ := mulLitOk_parts hs
      exact Real.IsNear.mulLit hx hy hcdx hcdy hrdx hrdy hcdR hrdR hc hr
 
-/-- `x ≥ 0, y ≤ 0`: result sign `−`. -/
 theorem Real.IsNear.mulLit_ft {x y : ℝ}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cdR rnR rdR : ℕ}
     (hx : Real.IsNear x false cnx cdx rnx rdx) (hy : Real.IsNear y true cny cdy rny rdy)
@@ -482,7 +424,6 @@ theorem Real.IsNear.mulLit_ft {x y : ℝ}
   by obtain ⟨hcdx, hcdy, hrdx, hrdy, hcdR, hrdR, hc, hr⟩ := mulLitOk_parts hs
      exact Real.IsNear.mulLit hx hy hcdx hcdy hrdx hrdy hcdR hrdR hc hr
 
-/-- `x ≤ 0, y ≥ 0`: result sign `−`. -/
 theorem Real.IsNear.mulLit_tf {x y : ℝ}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cdR rnR rdR : ℕ}
     (hx : Real.IsNear x true cnx cdx rnx rdx) (hy : Real.IsNear y false cny cdy rny rdy)
@@ -491,7 +432,6 @@ theorem Real.IsNear.mulLit_tf {x y : ℝ}
   by obtain ⟨hcdx, hcdy, hrdx, hrdy, hcdR, hrdR, hc, hr⟩ := mulLitOk_parts hs
      exact Real.IsNear.mulLit hx hy hcdx hcdy hrdx hrdy hcdR hrdR hc hr
 
-/-- `x ≤ 0, y ≤ 0`: result sign `+`. -/
 theorem Real.IsNear.mulLit_tt {x y : ℝ}
     {cnx cdx rnx rdx cny cdy rny rdy cnR cdR rnR rdR : ℕ}
     (hx : Real.IsNear x true cnx cdx rnx rdx) (hy : Real.IsNear y true cny cdy rny rdy)
@@ -500,8 +440,6 @@ theorem Real.IsNear.mulLit_tt {x y : ℝ}
   by obtain ⟨hcdx, hcdy, hrdx, hrdy, hcdR, hrdR, hc, hr⟩ := mulLitOk_parts hs
      exact Real.IsNear.mulLit hx hy hcdx hcdy hrdx hrdy hcdR hrdR hc hr
 
-/-- Round an enclosure's centre down to a coarser dyadic `cn'/cd' ≤ cn/cd` and inflate the radius by
-the drop `δ = cn/cd − cn'/cd'`. -/
 theorem Real.IsNear.recentre {x : ℝ} {n : Bool} {cn cd rn rd cn' cd' rn' rd' : ℕ}
     (h : Real.IsNear x n cn cd rn rd)
     (hcd : Nat.ble (nat_lit 1) cd) (hcd' : Nat.ble (nat_lit 1) cd') (hrd : Nat.ble (nat_lit 1)
@@ -541,8 +479,6 @@ theorem Real.IsNear.recentre {x : ℝ} {n : Bool} {cn cd rn rd cn' cd' rn' rd' :
       rw [hmagdiff]; exact add_le_add h le_rfl
     _ ≤ (rn' : ℝ) / rd' := hkey
 
-/-- `Real.IsNear.recentre` with its six side conditions packed into `recentreOk`, so the kernel
-instantiates one short application rather than six arithmetic trees. -/
 theorem Real.IsNear.recentre' {x : ℝ} {n : Bool} {cn cd rn rd cn' cd' rn' rd' : ℕ}
     (h : Real.IsNear x n cn cd rn rd)
     (hs : recentreOk cn cd rn rd cn' cd' rn' rd' = true) :

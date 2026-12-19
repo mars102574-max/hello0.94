@@ -2,17 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Batch
 
-/-!
-# Scheduling a stage by adding batches one at a time
-
-Near zero (i.e. as the log center tends to minus infinity), we will be able to add
-a single batch cheaply, conditional on the batches installed thus far. Here we just
-record the combinatorics of repeating such a step:
-* hit specified log centers modulo any period one at a time;
-* retain separation, so this stage itself can serve as a source of gain;
-* by hitting the classes of a regular grid we cover the dilation classes.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -23,8 +12,6 @@ open Real Filter
 
 variable {r : Radius}
 
-/-- A family of centers with controlled mutual separation and upper bound.
-We always have room for one more on the left, in the logarithmic coordinate. -/
 structure Pool (r : Radius) (cap : ℝ) (stage : Stage) (hist : Hist) (centers : Finset ℝ) :
     Prop where
   apart : (centers : Set ℝ).Pairwise (fun z y => 2 * r.inner ≤ |z - y|)
@@ -66,9 +53,6 @@ private lemma hit (target : ℝ) {period : ℝ} (hperiod : 0 < period)
   obtain ⟨a, ha⟩ := exists_nat_gt ((target - B) / period)
   exact ⟨a, hB _ (by linarith [(div_lt_iff₀ hperiod).mp ha])⟩
 
-/-- Rate function (cost on histories) admits this stage expansion, with a certain
-upper bound on the per-batch incremental cost, at any sufficiently small scale
-depending on the history. -/
 def Grow (cost : Hist → ℝ) (base : Hist) (stage : Stage) (step : ℝ) : Prop :=
   ∀ hist : Hist, base.flatten ⊆ hist.flatten →
     ∀ᶠ z : ℝ in atBot, cost ([⟨stage, z⟩] :: hist) ≤ cost hist + step
@@ -100,14 +84,12 @@ private lemma assemble (grow : Grow cost base stage step) (r : Radius) (cap : �
       · obtain ⟨j, hj⟩ := ht i h
         exact ⟨j, Finset.mem_insert_of_mem hj⟩
 
-/-- Assemble separated centers, to act as a pool for the next stage. -/
 lemma Grow.pool (grow : Grow cost base stage step) (r : Radius) (cap : ℝ) (n : ℕ) :
     ∃ (hist : Hist) (centers : Finset ℝ), Pool r cap stage hist centers ∧
       centers.card = n ∧ cost hist ≤ cost base + n * step := by
   obtain ⟨_, _, hp, hn, hc, _⟩ := assemble grow r cap one_pos (fun _ => 0) n
   exact ⟨_, _, hp, hn, hc⟩
 
-/-- Assemble a schedule covering every class modulo a given period. -/
 lemma Grow.covers (grow : Grow cost base stage step) (r : Radius)
     {ell : ℝ} (hell : 1 < ell) {n : ℕ} (hn : 0 < n) (hmesh : log ell / n ≤ r.inner) :
     ∃ hist, Covers r hist ell ∧ cost hist ≤ cost base + n * step := by
@@ -125,7 +107,6 @@ lemma Grow.covers (grow : Grow cost base stage step) (r : Radius)
     (le_div_iff₀ hm).mp (Nat.floor_le (div_nonneg (log_nonneg hs) hm.le))
   have hk₂ : log s < (k + 1 : ℝ) * mesh :=
     (div_lt_iff₀ hm).mp (Nat.lt_floor_add_one _)
-  -- Reduce the grid index modulo n.
   let i := k % n
   let j := k / n
   have hdiv : (i : ℝ) + n * (j : ℝ) = k := by exact_mod_cast Nat.mod_add_div k n

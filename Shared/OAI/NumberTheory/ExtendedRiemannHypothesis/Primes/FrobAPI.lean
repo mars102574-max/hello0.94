@@ -5,15 +5,6 @@ import Mathlib.LinearAlgebra.FreeModule.IdealQuotient
 import OAI.NumberTheory.Transcendence.Arith.Place.Product
 import Mathlib.NumberTheory.RamificationInertia.Galois
 
-/-!
-# Frobenius and prime weights: elementary API
-
-* Finite-place weights above a prime and their behavior on
-  restriction to a subfield (finset versions).
-* Bounds for `mass` and `primeWeight`.
-* `mass` on the identity detects completely split primes.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes
 
 open NumberField OAI.NumberTheory.Transcendence.Arith
@@ -58,8 +49,6 @@ lemma weight_fiber (i : k →+* K) {p : Nat.Primes}
       simp [mem_pPlaces_iff.mp hu]
     · contradiction
 
-/-- Restricted places, weighted by normalized absolute local degree,
-again have that distribution. -/
 public lemma weight_push (i : k →+* K) (p : Nat.Primes) (F : FinPlace k → ℂ) :
     ∑ v ∈ pPlaces K p.val, (v.place.weight : ℂ) * F (v.comap i) =
     ∑ u ∈ pPlaces k p.val, (u.place.weight : ℂ) * F u := by
@@ -98,8 +87,6 @@ public lemma primeWeight_le (g : Gal(K/ℚ)) (p : Nat.Primes) :
   nlinarith [Real.log_pos hp]
 
 open Polynomial in
-/-- Absolute inertia degree one iff the residue-field Frobenius
-is trivial. -/
 public lemma pow_fixed_iff (v : FinPlace K) :
     (∀ x : 𝓞 K, x - x ^ v.resPrime.val ∈ v.asIdeal) ↔ v.f = 1 := by
   let : Field (𝓞 K ⧸ v.asIdeal) := Ideal.Quotient.field _
@@ -130,7 +117,6 @@ public lemma isFrob_one_iff (v : FinPlace K) :
     IsFrob v 1 ↔ v.deg = 1 := by
   simp [IsFrob, pow_fixed_iff, FinPlace.deg]
 
-/-- At a completely split prime the integers admit a map to the prime field. -/
 public lemma Splits.exists_map {p : Nat.Primes} (h : Splits K p) :
     Nonempty (𝓞 K →+* ZMod p.val) := by
   have : Fact p.val.Prime := ⟨p.property⟩
@@ -165,7 +151,6 @@ public lemma splits_iff_deg {p : Nat.Primes} {v : FinPlace K} (hv : v.resPrime =
 
 variable (K)
 
-/-- Identity Frobenius mass detects split primes. -/
 public lemma mass_one (p : Nat.Primes) :
     mass (1 : Gal(K/ℚ)) p = if Splits K p then 1 else 0 := by
   rw [mass, frobPlaces, Finset.sum_filter]

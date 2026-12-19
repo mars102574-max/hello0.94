@@ -10,24 +10,12 @@ import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 import Mathlib.Analysis.Fourier.Convolution
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
-/-!
-# A Tauberian lemma by Fourier testing
-
-We will already have a Chebyshev bound, so use an elementary version
-for bounded functions `f`. If the Laplace transform extends continuously
-to the closed right half-plane, convolutions against kernels with compact
-Fourier support (and some regularity) tend to zero. Use a nonnegative
-kernel and the slow decrease hypothesis to conclude.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Arith.Prime.PIT.Tauberian
 
 open Filter MeasureTheory FourierTransform
 open scoped Topology ComplexConjugate SchwartzMap
-
-/-! ### Kernel -/
 
 structure Pair where
   K : ℝ → ℝ
@@ -73,8 +61,6 @@ theorem kernel : Nonempty Pair := by
     rw [Real.fourier_mul_convolution_eq h.integrable ji, fj,
       Complex.mul_conj, Complex.normSq_eq_norm_sq]
     rfl
-
-/-! ### Abel limit -/
 
 theorem swap {f g : ℝ → ℂ} (hf : Integrable f) (hg : Integrable g) :
     ∫ x, 𝓕 f x * g x = ∫ y, f y * 𝓕 g y := by
@@ -214,8 +200,6 @@ theorem int_test (c x : ℝ) :
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (p.nn t)]
   exact mul_le_mul_of_nonneg_left (d.bound _) (p.nn t)
 
-/-! ### Unsmoothing -/
-
 theorem visits {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε) (s : ℝ) (hs : |s| = 1) :
     ∀ᶠ x in atTop, ∃ y : ℝ, |y - x| < δ ∧ s * f y < ε := by
   obtain ⟨p⟩ := kernel
@@ -310,7 +294,6 @@ public theorem mem_primes {p : Nat.Primes} {n} : p ∈ primes n ↔ p.val ≤ n 
   rw [primes]
   exact Finset.mem_subtype.trans (Finset.mem_range.trans Nat.lt_succ_iff)
 
-/-- The boundary hypothesis for bounded weight `m`. -/
 @[expose] public def Boundary (m : Nat.Primes → ℝ) : Prop :=
   ∃ F : ℂ → ℂ, ContinuousOn F {s | 1 ≤ s.re} ∧
     ∀ s : ℂ, 1 < s.re → HasSum (fun p : Nat.Primes =>
@@ -574,11 +557,9 @@ theorem diff_tendsto :
 
 end Tauberian.Weight
 
-/-- Normalization chosen so no prior rational prime number theorem needed. -/
 @[expose] public def HasMean (m : Nat.Primes → ℝ) (a : ℝ) : Prop :=
   Tendsto (fun n : ℕ => log n / n * ∑ p ∈ primes n, m p) atTop (𝓝 a)
 
-/-- Tauberian criterion for bounded nonnegative rational-prime weights. -/
 public theorem Boundary.hasMean {m : Nat.Primes → ℝ} {C : ℝ} (h : Boundary m)
     (nn : ∀ p, 0 ≤ m p) (bound : ∀ p, m p ≤ C) :
     HasMean m 1 := by

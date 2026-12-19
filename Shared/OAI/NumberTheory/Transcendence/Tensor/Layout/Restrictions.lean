@@ -4,14 +4,6 @@ public import Mathlib.Data.Fintype.BigOperators
 public import OAI.NumberTheory.Transcendence.Tensor.Layout.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 
-/-!
-# Restrictions
-
-Pure tensors are closed under local pullback, pointwise multiplication, and
-contraction (summing out variables of a product layout). These give a
-calculus of restrictions on finite formats.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -88,7 +80,6 @@ theorem Pure.hom [CommMonoid K'] {F : Type*} [FunLike F K K'] [MonoidHomClass F 
   exact ⟨s, f c, fun i x => f (g i x), fun i => (hg i).then_apply f,
     fun x => by simp only [e, map_mul, _root_.map_prod]⟩
 
-/-- Factor over any finite site set containing the support. -/
 theorem Pure.factor (h : L.Pure T) (s : Finset S) (hs : L.supp ⊆ s) :
     ∃ (c : K) (f : S → X → K),
       (∀ i, L.At i (f i)) ∧ ∀ x, T x = c * ∏ i ∈ s, f i x := by
@@ -132,7 +123,6 @@ theorem Pure.factor_all [Fintype S] [Nonempty S] (h : L.Pure T) :
 
 end Monoid
 
-/-- Equality tests between indices computed locally are themselves pure. -/
 theorem pure_eq [CommMonoidWithZero K] [Finite Y] [DecidableEq Y]
     {f g : X → Y} (hf : L.Local M f) (hg : L.Local M g) :
     L.Pure (fun x => if f x = g x then (1 : K) else 0) := by
@@ -157,7 +147,6 @@ theorem pure_eq [CommMonoidWithZero K] [Finite Y] [DecidableEq Y]
 
 variable [CommSemiring K]
 
-/-- Sum over a finite tensor index factors into sums over leg indices. -/
 theorem sum_factor [Fintype X] [Nonempty X] (s : Finset S) (hs : L.supp ⊆ s)
     (f : S → X → K) (hf : ∀ i, L.At i (f i)) :
     ∑ x, ∏ i ∈ s, f i x = ∏ i ∈ s, ∑ᶠ y : L.Leg i, f i y.out := by
@@ -172,7 +161,6 @@ theorem sum_factor [Fintype X] [Nonempty X] (s : Finset S) (hs : L.supp ⊆ s)
   intro i _
   exact hf i _ _ ((L.coord_eq_iff i ..).mp (L.coord_out i _).symm)
 
-/-- Pure tensors remain pure when we sum out an index. -/
 theorem Pure.contract [Fintype Y] {T : X × Y → K} (h : (L.prod M).Pure T) :
     L.Pure (fun x => ∑ y, T (x,y)) := by
   classical
@@ -200,8 +188,6 @@ theorem Pure.contract [Fintype Y] {T : X × Y → K} (h : (L.prod M).Pure T) :
     simp only [g, e, Finset.prod_ite_mem]
     simp [s']
 
-/-! ## Restriction calculus -/
-
 theorem res_kernel [Fintype X] (T : X → K) {f : X × Y → K} (hf : (L.prod M).Pure f) :
     L.Res T M (fun y => ∑ x, T x * f (x,y)) :=
   (L.res_iff M ..).mpr ⟨f, hf, fun _ => rfl⟩
@@ -222,8 +208,6 @@ theorem Res.trans [Finite X] [Finite Y] (h : L.Res T M U) (k : M.Res U N V) :
   simp only [e', e, a, b, Finset.sum_mul, Finset.mul_sum, mul_assoc]
   rw [Finset.sum_comm]
 
-/-- Pull back along a local map, multiply by a pure tensor and sum out
-an index. -/
 theorem res_pull_contract [Finite X] [Fintype Z] (T : X → K)
     {f : Y × Z → X} {g : Y × Z → K}
     (hf : (M.prod N).Local L f) (hg : (M.prod N).Pure g) :
@@ -325,9 +309,6 @@ theorem Pure.res [Finite X] (h : L.Pure T) (k : L.Res T M U) : M.Pure U := by
   have hs : (M.prod L).Local (L.prod M) Prod.swap := fun _ _ _ h => ⟨h.2,h.1⟩
   exact ((h.pull (M.local_snd L)).mul (hf.pull hs)).contract
 
-/-! ## Multiplexing restrictions -/
-
-/-- Eliminating a shared label. -/
 theorem sum_shared_mul [Nonempty I] [Fintype X] [Fintype (I → X)]
     (g : (I → X) → K) :
     ∑ x, Tensor.shared I X K x * g x = ∑ a, g (fun _ => a) := by
@@ -348,11 +329,6 @@ theorem sum_shared_mul [Nonempty I] [Fintype X] [Fintype (I → X)]
   rw [Finset.sum_comm]
   simp [f]
 
-/--
-If every `U i` is a restriction of the same resource `T`, we can restrict
-`T` tensored with a shared control index to the sum.
-The control is only needed on the supports of the two layouts.
--/
 theorem res_sum_shared [Finite X] [Fintype I] {U : I → Y → K} (s : Finset S)
     (hL : L.supp ⊆ s) (hM : M.supp ⊆ s) (h : ∀ i, L.Res T M (U i)) :
     (L.prod (shared (fun a : s => (a:S)) I)).Res (tmul T (Tensor.shared s I K)) M
@@ -364,7 +340,7 @@ theorem res_sum_shared [Finite X] [Fintype I] {U : I → Y → K} (s : Finset S)
   have hs : (L.prod M).supp ⊆ s :=
     (L.supp_prod M).trans (Set.union_subset hL hM)
   rcases s.eq_empty_or_nonempty with rfl | hne
-  · -- The kernels are scalar.
+  ·
     have hc (i : I) : ∃ c : K, ∀ p, f i p = c := by
       obtain ⟨c,g,_,e⟩ := (hf i).1.factor ∅ hs
       exact ⟨c, by simpa using e⟩

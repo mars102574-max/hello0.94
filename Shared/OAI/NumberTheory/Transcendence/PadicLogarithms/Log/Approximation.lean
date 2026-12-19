@@ -3,20 +3,9 @@ public import OAI.NumberTheory.Transcendence.PadicLogarithms.Log.Series
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.NumberTheory.Padics.ProperSpace
 
-/-!
-# Approaching one by balanced powers
-
-Any nonzero Cp element has a positive power that, rebalanced by a
-power of p, lies as close as desired to one. By density and the
-ultra inequality, it suffices to treat elements of finite extensions,
-where the claim follows from compactness of the shell of norms from
-one to p.
--/
-
 namespace PadicComplex
 namespace LogTheory
 
-/-- Approximation by balanced powers. -/
 @[expose] public def Approximation (p : ℕ) (K : Type*) [NormedField K] : Prop :=
   ∀ (r : ℝ), 0 < r → ∀ (x : K), x ≠ 0 →
     ∃ n : ℕ, 0 < n ∧ ∃ z : ℤ, ‖x ^ n * (p : K) ^ z - 1‖ < r
@@ -109,8 +98,6 @@ public lemma approximation_cp : Approximation p ℂ_[p] := by
 
 end LogTheory
 
-/-- After a positive power and multiplication by an integral power of p,
-a nonzero Cp element is as close to 1 as desired. -/
 public lemma exists_power_close {p : ℕ} [Fact p.Prime]
     {x : ℂ_[p]} (hx : x ≠ 0) {r : ℝ} (hr : 0 < r) :
     ∃ n : ℕ, 0 < n ∧ ∃ z : ℤ, ‖x ^ n * (p : ℂ_[p]) ^ z - 1‖ < r :=

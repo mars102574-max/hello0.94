@@ -6,38 +6,12 @@ public import Mathlib.Logic.Equiv.Fin.Basic
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLLogic
 import Mathlib.Algebra.BigOperators.Fin
 
-/-!
-# Distributed verification of traces
-
-We are constructing the diagonalizing host. The state guessed at each
-processor will include blocks of records; the global specifications
-include sorting and scanning copies of the distributed records. We need
-the host tensors to check these specs from data in their immediate
-neighborhoods, at bounded costs, and with unique trace witnesses.
-
-Here we formalize this for **networks**. Each layer is given by
-an update rule on each entry which can peek at the partner (index
-toggling one bit). Records are distributed in blocks at processors
-of the hypercube, so layer correctness is checkable locally.
-
-Our networks:
-
-* distributed Batcher sorting from the VP vs VNP release;
-* cyclic shift to access predecessor (so we can verify a recurrence
-  in a scan of the array).
-
-Thus the traces and their verification can be very simple: logarithmic
-or squared-logarithmic layers and direct checks of each update.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Host
 
 open Codec Batcher
 variable {s : Scale} {α : Type} {b h : ℕ}
-
-/-! ## Layout -/
 
 abbrev Pos (b : ℕ) := Fin (2 ^ b)
 
@@ -109,7 +83,6 @@ theorem bit_slot {p : σ → s.pid} (hp : s.pidCodec.Easy w S k p) (i : Pos h) (
 
 abbrev Dir (s : Scale) := Option (Fin s.L)
 
-/-- Direction `none` looks at own processor. -/
 def look (p : s.pid) : Dir s → s.pid := fun d => Option.elim d p (s.neighbor p)
 
 theorem look_none (p : s.pid) : look p none = p := rfl
@@ -142,8 +115,6 @@ theorem fast_pi_fin {c : Codec α} (n : ℕ) (h : c.Fast w k) :
     (pi (fun _ : Fin n => c)).Fast w (n * (k+1)) := by
   simpa only [Nat.card_fin] using Fast.pi (fun _ : Fin n => h)
 
-/-! ## Networks -/
-
 structure Net (b : ℕ) (α : Type) where
   depth : ℕ
   dir : Fin depth → Fin b
@@ -165,11 +136,9 @@ abbrev Trace := Fin (N.depth+1) → Block h α
 abbrev traceCodec (c : Codec α) : Codec N.Trace :=
   pi (fun _ => blockCodec h c)
 
-/-- The mathematically correct trace. -/
 def trace (x : s.pid → Block h α) (p : s.pid) : N.Trace :=
   fun t i => N.run (flatten s h x) t (slot s h (p, i))
 
-/-- Owner `p` starts with block `x`. `v` is a neighborhood of traces. -/
 def Check (p : s.pid) (x : Block h α) (v : Dir s → N.Trace) : Prop :=
   (∀ i, v none 0 i = x i) ∧
     ∀ (t : Fin N.depth) (i : Pos h),
@@ -203,12 +172,6 @@ def last (v : N.Trace) : Block h α := v (Fin.last _)
 theorem last_trace (x : s.pid → Block h α) (p : s.pid) (i : Pos h) :
     N.last (N.trace x p) i = N.output (flatten s h x) (slot s h (p, i)) := rfl
 
-/-! ### Verification costs
-
-With accessor costs bounded by `k` and update result bit costs bounded by `j`
-(under these costs), the following suffices to check correctness.
--/
-
 def testCost (c : Codec α) (k j : ℕ) :=
   2^h * (c.len * (k+k+2) + 1) + N.depth * (2^h * (c.len * (k+j+2)+1) + 1) + 1
 
@@ -218,7 +181,6 @@ theorem fast_trace (hc : c.Fast w k) :
     (N.traceCodec c).Fast w ((N.depth+1) * (2^h * (k+1) + 1)) :=
   fast_pi_fin _ (fast_pi_fin _ hc)
 
-/-- Cheap update rule (at processor `p`). -/
 def Quick (c : Codec α) (w : ℕ) (S : Signals σ) (p : σ → s.pid) (k j : ℕ) : Prop :=
   ∀ t i (f g : σ → α), c.Easy w S k f → c.Easy w S k g →
     c.Easy w S j (fun x => N.upd t (slot s h (p x, i)) (f x) (g x))
@@ -233,8 +195,6 @@ theorem test {p : σ → s.pid} {x : σ → Block h α} {v : σ → Dir s → N.
     test_all_fin fun i => (he _ _ _).eq (hu t i _ _ (he _ _ _) (he _ _ _)))
 
 end Net
-
-/-! ## Sorting -/
 
 @[no_expose] def sorter (b : ℕ) (α : Type) [LinearOrder α] : Net b α where
   depth := (layers b).length
@@ -290,8 +250,6 @@ theorem sorter_quick {p : σ → s.pid} {c : Codec α} {j : ℕ}
   · simp [hl, min_eq_right (not_le.mp hl).le, max_eq_left (not_le.mp hl).le]
     cases l.minSel _ <;> simp
 
-
-/-- Local certificate that a distributed array is sorted. -/
 def CheckSorted (p : s.pid) (x : Block h α) (v : Dir s → (sorter (s.L+h) α).Trace) : Prop :=
   (sorter (s.L+h) α).Check p x v ∧ ∀ i, (sorter (s.L+h) α).last (v none) i = x i
 
@@ -323,9 +281,6 @@ theorem test_sorted {p : σ → s.pid} {x : σ → Block h α}
 
 end
 
-/-! ## Cyclic shift -/
-
-/-- Predecessor with wraparound. -/
 def prev {n : ℕ} (i : Fin n) : Fin n :=
   ⟨if i.val = 0 then n - 1 else i.val - 1, by split <;> omega⟩
 
@@ -333,7 +288,6 @@ namespace Shift
 
 open Classical
 
-/-- A borrow enters bit `j` when all lower bits are zero. -/
 private def Owe (x j : ℕ) : Prop := ∀ t < j, x.testBit t = false
 
 private theorem owe_succ (x j : ℕ) :

@@ -4,12 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Law
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Basic
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Coeff
 
-/-!
-# Using the Bose laws
-
-Some specializations, including additivity on adding a linear model.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -54,7 +48,6 @@ namespace LawAt
 variable [Finite L] [Finite X] (h : LawAt P t)
 include h
 
-/-- Adding independent rows with linear taps adds the pressure of that model. -/
 lemma press_addModel [Fintype Y] [Finite I] (T : Bose R L X)
     (r : Y → Pair) (a : I → Pair) (A : I → Y → R) (w : BoseWeight K L X) :
     ((T.addRows r).addTaps a (fun i => Signal.lin (A i) (fun y => Signal.var (.inr y)))).press

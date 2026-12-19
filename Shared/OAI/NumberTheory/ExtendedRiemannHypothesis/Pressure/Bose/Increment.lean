@@ -5,26 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Substitut
 
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.API
 
-/-!
-# Universal increment
-
-A linear model has row locations and taps at linear forms (`A`).
-Suppose in system `T` we have taps for some signals `z` at the model's
-row locations and for the corresponding `A`-combinations at its tap
-locations. We want to add some new combinations (`B`) as taps. This
-costs at most the same addition to the model. The bound is stated
-without subtraction, avoiding any finiteness assumptions.
-
-We add the enlarged model independently, giving fresh rows `y`. We can
-then pass through the following transformations at no cost:
-
-1. `A y, B y` → `A (y + z), B (y + z)` (row shift).
-2. → `A y, B (y + z)` (use taps for `A z`).
-3. → `A y, B z` (lowest-degree face in `y`).
-
-This leaves the original model independent.
--/
-
 public section
 
 noncomputable section
@@ -62,12 +42,10 @@ lemma increment [Graded.Law] [Finite L] [Finite X] [Finite I] [Finite J]
     (fun i => linear (A i))
   rw [model_addTaps, ← add_model_eq, ← add_model_eq]
   change final.press P t u ≤ start.press P t u
-  -- Step 1: shift
   have h₁ : shifted.press P t u ≤ start.press P t u := by
     have e : T.Embeds start Sum.inl :=
       (T.embeds_addRows r).trans (embeds_addTaps _ _ _)
     exact shift_le_independent P ht start z (fun y => e.taps (hr y)) w
-  -- Step 2: restore homogeneous A taps
   have h₂ : reset.press P t u ≤ shifted.press P t u := by
     have e : T.Embeds shifted Sum.inl := by
       refine ⟨Sum.inl_injective, le_rfl, fun _ => rfl, fun i => ?_⟩
@@ -87,7 +65,6 @@ lemma increment [Graded.Law] [Finite L] [Finite X] [Finite I] [Finite J]
         (taps (.inl i)).sub (e.taps (ha i))
       rw [add_sub_cancel_right] at hi
       exact hi
-  -- Step 3: face at zero in B taps
   refine le_trans ?_ (h₂.trans h₁)
   let wt : X ⊕ Y → ℝ := Sum.elim (fun _ => 0) (fun _ => 1)
   have h (x) : wt (.inl x) = 0 := rfl

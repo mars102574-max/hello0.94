@@ -8,29 +8,12 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
-/-!
-# Powers on the critical line and in polar form
-
-Facts about Mathlib's principal `Complex.cpow` that it does not record: its value at a number in
-polar form `r e^{iθ}`, a positive real factor splitting out, and the real part of a unit-phase
-Dirichlet term `e^{iθ} x^{-(½+it)}` on the critical line.
-
-## Main results
-
-* `Complex.ofReal_mul_exp_mul_I_cpow`: `(r e^{iθ})^u = r^u e^{iθu}` for `r > 0` and
-  `θ ∈ (-π, π]`;
-* `Complex.re_exp_mul_I_mul_cpow_neg`:
-  `Re (e^{iθ} x^{-(½+it)}) = cos (θ − t log x)/√x` for `x > 0`;
-* `Complex.ofReal_mul_cpow`: `(r z)^u = r^u z^u` for `r > 0` real.
--/
 @[expose] public section
-
 
 open scoped Real
 
 namespace Complex
 
-/-- **The principal power of a complex number in polar form.** -/
 theorem ofReal_mul_exp_mul_I_cpow {r θ : ℝ} (hr : 0 < r) (hθ₁ : -π < θ) (hθ₂ : θ ≤ π) (u : ℂ) :
     ((r : ℂ) * exp ((θ : ℝ) * I)) ^ u = (r : ℂ) ^ u * exp ((θ : ℝ) * I * u) := by
   have hx : (r : ℂ) * exp ((θ : ℝ) * I) = exp ((Real.log r : ℂ) + (θ : ℝ) * I) := by
@@ -44,7 +27,6 @@ theorem ofReal_mul_exp_mul_I_cpow {r θ : ℝ} (hr : 0 < r) (hθ₁ : -π < θ) 
   congr 1
   ring
 
-/-- **A positive real factor splits out of a principal power.** -/
 theorem ofReal_mul_cpow {r : ℝ} (hr : 0 < r) {z : ℂ} (hz : z ≠ 0) (u : ℂ) :
     ((r : ℂ) * z) ^ u = (r : ℂ) ^ u * z ^ u := by
   have hr0 : (r : ℂ) ≠ 0 := ofReal_ne_zero.2 hr.ne'
@@ -52,7 +34,6 @@ theorem ofReal_mul_cpow {r : ℝ} (hr : 0 < r) {z : ℂ} (hz : z ≠ 0) (u : ℂ
     ← exp_add, log_ofReal_mul hr hz, ofReal_log hr.le]
   ring_nf
 
-/-- The real part of a unit-phase Dirichlet term on the critical line. -/
 theorem re_exp_mul_I_mul_cpow_neg {x : ℝ} (hx : 0 < x) (t θ : ℝ) :
     (exp (I * θ) * (x : ℂ) ^ (-(1 / 2 + t * I))).re
       = Real.cos (θ - t * Real.log x) / Real.sqrt x := by

@@ -2,31 +2,12 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Formula.Expr
 
-/-!
-# Running the integral clock circuit
-
-The integral circuit has nondeterministic split gates; a split over the clock's
-cells is controlled through the identity it realizes and the holding polytopes
-of the pieces. This file records that contract and defines `Run`, a big-step
-semantics for matrix expressions `Expr` over a letter alphabet.
-
-Rather than iterating all paths through a long product of matrices, we compute
-on **vectors**. The syntax is a formula (tree, not DAG); a vector already
-computed can be input to more than one branch of a subsequent subcomputation.
-Each occurrence of a letter block in the syntax thus costs just one fresh split,
-not one per path.
-
-`Run.map` lets us project a run, e.g. to compare with linear cuts in a tag test
-or establish free readability modulo an ideal.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock
 
 variable {C L : Type} [Fintype C] {R R' : Type} [CommRing R] [CommRing R']
 
-/-- A split over cells `C`; all pieces satisfy their respective confinement condition. -/
 structure IsSplit (hold : C → R → Prop) (x : R) (xs : C → R) : Prop where
   sum_eq : (∑ c, xs c) = x
   held : ∀ c, hold c (xs c)
@@ -39,10 +20,6 @@ theorem IsSplit.map {hold : C → R → Prop} {x : R} {xs : C → R}
 
 variable [DecidableEq C]
 
-/-- Run of an `Expr` from input to output vector.
-In the construction, `R` is center-indexed tuples of integers in the number field.
-The `hold` predicate in each cell is availability on a polytope with large support off
-the corresponding open cell. -/
 inductive Run (hold : C → R → Prop) (letters : L → R) :
     Expr C L → (C → R) → (C → R) → Prop
   | diag (z : ℤ) (keep : C → Bool) (x : C → R) :
@@ -59,7 +36,6 @@ inductive Run (hold : C → R → Prop) (letters : L → R) :
 
 variable {hold : C → R → Prop} {letters : L → R} {e : Expr C L} {x y : C → R}
 
-/-- Map a run along any ring homomorphism preserving confinement. -/
 theorem Run.map (h : Run hold letters e x y) (f : R →+* R')
     {hold' : C → R' → Prop} (hf : ∀ c z, hold c z → hold' c (f z)) :
     Run hold' (fun l => f (letters l)) e (fun c => f (x c)) (fun c => f (y c)) := by
@@ -82,7 +58,6 @@ theorem Run.map (h : Run hold letters e x y) (f : R →+* R')
   | mul _ _ ih jh =>
     exact .mul ih jh
 
-/-- Confinement is preserved provided each confinement condition defines an additive subgroup. -/
 theorem Run.held (h : Run hold letters e x y) (hx : ∀ c, hold c (x c))
     (hz : ∀ c, hold c 0)
     (ha : ∀ c u v, hold c u → hold c v → hold c (u + v))
@@ -100,7 +75,6 @@ theorem Run.held (h : Run hold letters e x y) (hx : ∀ c, hold c (x c))
   | add _ _ ih jh => exact fun c => ha _ _ _ (ih hx c) (jh hx c)
   | mul _ _ ih jh => exact ih (jh hx)
 
-/-- Single job trace: split the anchor, run the formula, sum over end cells. -/
 def Trace (hold : C → R → Prop) (letters : L → R) (anchor : R)
     (e : Expr C L) (ends : Finset C) (r : R) : Prop :=
   ∃ x z, IsSplit hold anchor x ∧ Run hold letters e x z ∧ r = ∑ c ∈ ends, z c

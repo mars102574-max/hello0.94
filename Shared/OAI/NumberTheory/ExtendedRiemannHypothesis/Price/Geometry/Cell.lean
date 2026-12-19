@@ -2,18 +2,8 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Base
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Basic
--- Also bring in the angular measure for downstream API modules.
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Defs
 public import OAI.NumberTheory.Transcendence.Tensor.Flat.Defs
-
-/-! # Supports and widths
-
-`K.support` bundles the support function of a cell as a piecewise linear function.
-Dual identity for intersections (inf-convolution) comes later.
-
-`K.width` is defined from the Gaussian width of its vertices; in a later
-module we express it via angular integration against half arc length.
--/
 
 @[expose] public section
 noncomputable section
@@ -24,11 +14,9 @@ namespace Cell
 open OAI.NumberTheory.Transcendence.Tensor
 open scoped RealInnerProductSpace Classical
 
-/-- Support function of a cell. -/
 def support (K : Cell) : PL :=
   K.vertices.sup' K.vertices_nonempty fun x => (Pair.mk x 0).pl
 
-/-- Width of a cell. -/
 def width (K : Cell) : ℝ := Flat.width K.vertices
 
 variable (K L : Cell)
@@ -46,7 +34,6 @@ private lemma convex_half (P : Plane) (r : ℝ) : Convex ℝ {x | ⟪x, P⟫ ≤
   simp_rw [real_inner_comm P]
   exact convex_halfSpace_le (innerSL ℝ P).toLinearMap.isLinear _
 
-/-- The defining inequality for the support. -/
 lemma support_le {P : Plane} {r : ℝ} :
     K.support P ≤ r ↔ ∀ x ∈ K, ⟪x, P⟫ ≤ r := by
   rw [support_eq, Finset.sup'_le_iff]
@@ -75,7 +62,6 @@ lemma support_le_radius (P : Plane) : K.support P ≤ K.radius * ‖P‖ :=
     (real_inner_le_norm ..).trans <|
       mul_le_mul_of_nonneg_right (K.norm_le_radius hx) (norm_nonneg _)
 
-/-- The support function determines the cell, by separation. -/
 lemma mem_iff {x : Plane} : x ∈ K ↔ ∀ P, ⟪x, P⟫ ≤ K.support P := by
   refine ⟨fun h => K.inner_le_support h, fun h => ?_⟩
   by_contra hx
@@ -162,7 +148,6 @@ lemma support_hull_le (s : Finset Plane) {P : Plane} {r : ℝ} :
 @[simp] lemma support_seg (x P : Plane) : (seg x).support P = max ⟪x, P⟫ 0 :=
   eq_of_forall_ge_iff fun _ => by rw [seg, support_hull_le, max_le_iff]; simp [and_comm]
 
-/-- To compute support one can maximize on any generating set, not just vertices. -/
 lemma support_of_convexHull (s : Finset Plane) (hs : s.Nonempty)
     (h : convexHull ℝ (s : Set Plane) = K) (P : Plane) :
     K.support P = s.sup' hs (fun x => ⟪x, P⟫) := by

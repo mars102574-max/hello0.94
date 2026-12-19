@@ -5,18 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Law
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.MaskPrice.Convex
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Affine
 
-/-!
-# Convexity of rate suprema
-
-To bound a cost we must bound each implementation. Each request
-at an intermediate scale has antecedents at the two endpoints.
-Scale each mask according to its request. When a request has multiple
-sources, we can arbitrarily take one.
-
-We give the convexity inequality directly relating costs of three
-batches. In particular this handles many profile scales at once.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Probes
 
 open OAI.NumberTheory.Transcendence.Tensor
@@ -24,9 +12,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 variable [Mask.Law] {q : ℕ} [Fact q.Prime] {E : Type} [Finite E] [Nonempty E]
 variable {J : ColdPrice (ZMod q)} {T : View Plane E}
 
-/-- Joint convexity inequality: suppose each request in `Z` has
-scaled versions in `X`, `Y`, such that the convex combination of
-these scales is 1. -/
 public theorem cost_le_convex {Z X Y : Batch q E} {cZ cX cY u v : ℝ}
     (hz : Good Z)
     (hZ : IsLUB (rates J T Z) cZ)
@@ -54,7 +39,6 @@ public theorem cost_le_convex {Z X Y : Batch q E} {cZ cX cY u v : ℝ}
   exact sub_le_sub_right (Pricing.maskPrice_le_scale J.pricing ht T (hm.neg hz) x
     hu hv hs hb hc he) _
 
-/-- Scale convexity for one band. -/
 public theorem cost_convex_band {cost : Batch q E → ℝ}
     (hc : ∀ X, Good X → IsLUB (rates J T X) (cost X))
     {X} (hX : Good X) {f : PL} (hf : IsProbe f)

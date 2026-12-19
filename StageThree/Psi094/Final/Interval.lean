@@ -6,8 +6,6 @@ open Buthe Buthe.Opt.Stage3ExplicitFormula
 set_option autoImplicit false
 set_option maxHeartbeats 1800000
 
-/-- The real interval is (l,u]. H is a zero height, n is its cumulative count,
-and s,t bracket the square root throughout the real interval. -/
 structure Band where
   l : ℕ
   u : ℕ
@@ -22,7 +20,6 @@ abbrev Band.Admissible (w : Band) : Prop :=
 
 def coefficient (H : ℕ) : ℕ := if H ≤ 50000000 then 5500000 else 6630000
 
-/-- Residual budget after the contour and the actual weighted box errors. -/
 def Band.room (w : Band) (xs : List ZeroBox) : ℚ :=
   47/50 - Omit.Offset.price w.s w.t w.H (coefficient w.H) 0 0 - debit w.H w.n xs
 

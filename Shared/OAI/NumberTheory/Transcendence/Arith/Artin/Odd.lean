@@ -2,11 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Galois
 
-/-!
-# Totally odd Artin representations
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -19,7 +14,6 @@ namespace Artin
 variable {k : Type} [Field k] {K L : IntermediateField ℚ ℂ}
   [NumberField K] [IsTotallyReal K] [NumberField L] [IsTotallyReal L]
 
-/-- Over ℚ, check just the standard complex conjugation. -/
 theorem isOdd_Q_iff (A : Artin k (GK ⊥)) :
     A.IsOdd ↔ A.ρ (archConjK ⊥ 1) = -1 := by
   refine ⟨fun h => h 1, fun h g => ?_⟩
@@ -61,7 +55,6 @@ lemma IsOdd.ind (h : A.IsOdd) (e : L ≤ K) : (A.ind e).IsOdd := by
   exact h.apply _ _
 
 lemma IsOdd.overQ (h : A.IsOdd) : A.overQ.IsOdd := h.ind bot_le
-
 
 lemma IsOdd.of_injective (h : B.IsOdd) (f : A.Hom B) (hf : Function.Injective f) : A.IsOdd := by
   intro g

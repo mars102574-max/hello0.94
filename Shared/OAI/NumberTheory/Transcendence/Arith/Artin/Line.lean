@@ -3,11 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Artin.ScalarAction
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Galois
 
-/-!
-# Lines and eigenspaces
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -21,7 +16,6 @@ namespace Artin
 
 variable (A : Artin qbar G) (χ : CFT.Char G)
 
-/-- One-dimensional representations are characters. -/
 theorem exists_char (h : A.dim = 1) : ∃ χ : CFT.Char G, A.character = χ := by
   let χ : G →* qbar := {
     toFun := A.character
@@ -40,8 +34,6 @@ theorem exists_toArtin (h : A.dim = 1) :
     ∃ χ : CFT.Char G, A.character = χ.toArtin.character := by
   simpa only [CFT.Char.toArtin_character] using A.exists_char h
 
-
-/-- Space of vectors transforming by a character. -/
 def weight : Submodule qbar A.V where
   carrier := {x | ∀ g, A.ρ g x = χ g • x}
   zero_mem' g := by rw [map_zero, smul_zero]
@@ -54,7 +46,6 @@ theorem mem_weight {x : A.V} :
 @[simp] theorem weight_one : A.weight 1 = A.ρ.invariants := by
   ext; rw [mem_weight, mem_invariants]; simp
 
-/-- Maps from a character pick out vectors of that weight. -/
 def homWeight : χ.toArtin.Hom A ≃ₗ[qbar] A.weight χ where
   toFun f := ⟨f (1 : qbar), fun g => by rw [← f.map_rho, ← map_smul]; rfl⟩
   invFun x := ⟨LinearMap.toSpanSingleton qbar A.V x.val, fun g =>
@@ -70,7 +61,6 @@ def homWeight : χ.toArtin.Hom A ≃ₗ[qbar] A.weight χ where
   right_inv x := Subtype.ext (one_smul qbar x.val)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-
 
 @[simp] theorem homWeight_apply (f : χ.toArtin.Hom A) :
     (A.homWeight χ f).val = f (1 : qbar) := rfl
@@ -133,7 +123,6 @@ theorem toArtin_restrict (S : Subgroup G) :
 @[simp] theorem character_toArtin_inj :
     χ.toArtin.character = ψ.toArtin.character ↔ χ = ψ := by
   rw [toArtin_character, toArtin_character, DFunLike.coe_fn_eq]
-
 
 variable [IsTopologicalGroup G]
 

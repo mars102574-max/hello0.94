@@ -5,11 +5,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Artin.GaloisAPI
 public import OAI.NumberTheory.Transcendence.Arith.Local.PointedFrob
 public import OAI.NumberTheory.Transcendence.Arith.Place.QBot
 
-/-!
-# Gross ranks
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -49,7 +44,6 @@ variable (H : Subgroup G)
 theorem invariants_rank :
     Module.finrank k (A.invariants H) = (triv k H).pair (A.restrict H) :=
   (pair_triv (A.restrict H)).symm
-
 
 theorem invariants_top_iff : A.invariants H = ⊤ ↔ H ≤ A.ρ.ker := by
   refine ⟨fun he g hg => LinearMap.ext fun x =>
@@ -105,7 +99,6 @@ theorem r_Q [Fact p.Prime] (A : Artin k (GK ⊥)) (ι : qbar →+* Qpbar p) :
     (mem_pPlaces ..).mpr (resPrime_finPlace ..)
   rwa [pPlaces_bot, Finset.mem_singleton, eq_comm] at this
 
-
 variable [CharZero k]
 
 theorem isAdditive_localRank : IsAdditive (fun A : Artin k (GK K) => A.localRank v) :=
@@ -143,7 +136,6 @@ theorem isAdditive_r : IsAdditive (fun A : Artin k (GK K) => A.r p) :=
   (isAdditive_r p).prod A B
 
 @[simp] theorem r_dual : A.dual.r p = A.r p := by simp [r]
-
 
 @[simp] theorem r_baseChange (L : Type) [Field L] [Algebra k L] :
     (A.baseChange L).r p = A.r p := by simp [r]

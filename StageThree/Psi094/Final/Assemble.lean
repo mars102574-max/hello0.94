@@ -8,7 +8,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 2400000
 set_option maxRecDepth 32768
 
--- The first cutoff is the end of S0001. All eight cutoffs are slice boundaries.
 def left11 : Band := ⟨10000000000, 52900000000, 5766770, 11683488, 100000, 230000⟩
 def right11 : Band := ⟨52900000000, 100000000000, 5766770, 11683488, 230000, 316228⟩
 def left12 : Band := ⟨100000000000, 360000000000, 16000000, 35014654, 316227, 600000⟩
@@ -22,7 +21,6 @@ def row17 : Band := ⟨10000000000000000, 100000000000000000, 4500000000, 138866
 def row18 : Band := ⟨100000000000000000, 1000000000000000000, 15500000000, 50882877185, 316227766, 1000000000⟩
 def row19 : Band := ⟨1000000000000000000, 10000000000000000000, 32200000000, 109451942696, 1000000000, 3162277661⟩
 
-/-- Each test refers to exactly the prefix certified by the corresponding slices. -/
 structure Samples (pre : List ZeroBox) (v : Direct300.Rows) : Prop where
   left11 : Final.left11.Tests (table pre v.p11)
   right11 : Final.right11.Tests (table pre v.p11)

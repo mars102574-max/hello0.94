@@ -3,14 +3,6 @@ module
 public import Mathlib.Analysis.Meromorphic.NormalForm
 public import Mathlib.Analysis.Complex.Basic
 
-/-! # Meromorphic identity principle
-
-Convenience API for the complex plane.
-* `mero_eq` propagate punctured identity
-* `meroNF_ext` if functions in normal form
-* `mero_extend` version on codiscrete filter
--/
-
 public section
 open Filter Set
 open scoped Topology

@@ -4,14 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.CenteredPrice
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.Holds
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Convex
 
-/-!
-# Placement convexity and free insertions
-
-If a value is held, an actual copy can be supplied without affecting
-the price. This works also after extending the context and is uniform
-in all coefficients, for any plane price.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -20,8 +12,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 variable {S E K : Type} [Field K] {v : AbsoluteValue K ℝ} [Finite E]
 
 namespace Price
-
-/-! ## Varying the placement of an addition to the context -/
 
 variable (p : PlanePrice v)
 
@@ -77,8 +67,6 @@ lemma convex_free_copy (V : View Plane E) {X : Type} (x : E → X) (T : E → K)
   intro s hs t ht
   exact h (show (fun _ => s) ∈ _ from hs) (show (fun _ => t) ∈ _ from ht)
 
-/-! ## Free insertions and holdings -/
-
 variable {V : View Plane E} {X : Type}
 
 private lemma cost_sup_copy_aux (T : E → K)
@@ -128,8 +116,6 @@ lemma cost_sup_join_copies (T : E → K) {ι : Type*} [Finite ι] {X : ι → Ty
   cases nonempty_fintype ι
   rw [View.join_eq_sup]
   exact p.cost_sup_eq T _ _ (fun i _ _ hw => p.cost_sup_copies T ((h i).mono hw))
-
-/-! ## Centered prices -/
 
 lemma center_sup_copy {s : Plane} {x : E → X} (h : V.center.Holds s x) :
     p.center (V ⊔ View.copy s x) = p.center V := by

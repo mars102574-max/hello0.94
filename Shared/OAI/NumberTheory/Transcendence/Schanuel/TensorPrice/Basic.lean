@@ -20,13 +20,9 @@ variable {K S S' S'' I X Y : Type} [Field K]
 open Filter Topology
 open scoped Pointwise
 
-/-- Entry test for an obstruction vector to be short. Precision in bits. -/
 def ShortEntry (c : ℝ) (x : K) : Prop :=
   NumberField K → IsIntegral ℤ x ∧ ∀ σ : K →+* ℂ, ‖σ x‖ ≤ 2 ^ c
 
-/-- A dual ticketing of `t` by objects in `A`: choose at most
-`2^b` terms, realized in the same layout, such that any short dual
-vector annihilating them annihilates the target. -/
 def Tests (A : Set (Obj K S)) (c b : ℝ)
     [Fintype X] (L : Layout S X) (t : X → K) : Prop :=
   ∃ W : Finset (X → K), (W.card : ℝ) ≤ 2 ^ b ∧
@@ -34,42 +30,31 @@ def Tests (A : Set (Obj K S)) (c b : ℝ)
     ∀ f : X → K, (∀ x, ShortEntry c (f x)) →
       (∀ w ∈ W, ∑ x, f x * w x = 0) → ∑ x, f x * t x = 0
 
-/-- Dual ticket. Test in any representative (equivalent, test
-in some representative). -/
 def DualBound (A : Set (Obj K S)) (c b : ℝ) (x : Obj K S) : Prop :=
   ∀ (X) [Fintype X] (L : Layout S X) (t : X → K),
     (Raw.of L t).obj = x → Tests A c b L t
 
-/-- Alphabet of packets, tagged by length. -/
 abbrev Alpha (K S : Type) [Field K] := Set (ℕ × Obj K S)
 
-/-- Words of total length n using positive-length packets. -/
 def Words (A : Alpha K S) (n : ℕ) : Set (Obj K S) :=
   {x | ∃ (I : Type) (_ : Fintype I) (l : I → ℕ) (w : I → Obj K S),
     (∀ i, 0 < l i) ∧ (∀ i, (l i, w i) ∈ A) ∧ ∑ i, l i = n ∧ ∏ i, w i = x}
 
-/-- Primitive packets. -/
 def Packets (U : Set (Obj K S)) : Alpha K S :=
   {p | ∃ y ∈ U ^ p.1, y.Res p.2}
 
-/-- Purchase of singular `x` from a menu `U`. -/
 def AsymptoticSpan (x : Obj K S) (U : Set (Obj K S)) : Prop :=
   ∀ c : ℝ, ∀ ε : ℝ, 0 < ε →
     ∃ A : Alpha K S, A.Finite ∧ A ⊆ Packets U ∧
       ∀ᶠ n in atTop, DualBound (Words A n) (c*n) (ε*n) (x^n)
 
-/-- Asymptotic transaction. Includes closure under spectators,
-restrictions and site maps as part of the test. -/
 def AsymptoticOrder (U V : Set (Obj K S)) : Prop :=
   ∀ (T) [Finite T] [Nonempty T] (f : S → T) (m : ℕ) x,
     x ∈ (Obj.map f '' U)^m → ∀ s z : Obj K T, (s * x).Res z →
     AsymptoticSpan z ({s} * (Obj.map f '' V)^m)
 
-/-- Live menu (can include zero harmlessly). -/
 def Live (U : Set (Obj K S)) := ∃ x ∈ U, x ≠ 0
 
-/-- Predicate for log price (in bits; by convention log price of zero
-is assigned 0, as a dummy value). -/
 structure IsPrice (p : Obj K S → ℝ) : Prop where
   zero : p 0 = 0
   nonneg (x) : 0 ≤ p x
@@ -77,7 +62,6 @@ structure IsPrice (p : Obj K S → ℝ) : Prop where
   res {x y} : x.Res y → p y ≤ p x
   tx {x V} : V.Finite → Live V → AsymptoticOrder {x} V → ∃ y ∈ V, p x ≤ p y
 
-/-- Log prices, as subtype. -/
 def Price (K S : Type) [Field K] := {p : Obj K S → ℝ // IsPrice p}
 
 instance : CoeFun (Price K S) fun _ => Obj K S → ℝ := ⟨Subtype.val⟩
@@ -137,13 +121,10 @@ lemma prod_le {J : Type*} (s : Finset J) (f : J → Obj K S) :
     exact Finset.sum_nonneg fun _ _ => p.nonneg _
   exact (p.prod _ _ (Finset.prod_ne_zero_iff.mp h)).le
 
-/-- Wire distance. -/
 def d (a b : S) := p (Raw.edge K a b (Fin 2)).obj
 
-/-- Width. -/
 def width [Finite I] (g : I → S) := p (Raw.label K g (Fin 2)).obj
 
-/-- Exponential units. -/
 def ρ (x : Obj K S) : ℝ := if x = 0 then 0 else 2 ^ p x
 
 lemma nonneg_ρ (x) : 0 ≤ p.ρ x := by unfold ρ; split <;> positivity
@@ -175,8 +156,6 @@ lemma ρ_prod {J : Type*} (s : Finset J) (f : J → Obj K S) :
   map_prod (⟨⟨p.ρ,p.ρ_one⟩,p.ρ_mul⟩ : Obj K S →* ℝ) _ _
 
 end Price
-
-/-! ### Changing the sites and scale -/
 
 lemma AsymptoticOrder.map {U V : Set (Obj K S)} (h : AsymptoticOrder U V) (f : S → S') :
     AsymptoticOrder (Obj.map f '' U) (Obj.map f '' V) := by
@@ -260,8 +239,6 @@ instance : Zero (Price K S) := ⟨⟨fun _ => 0, {
 
 instance : Nonempty (Price K S) := ⟨0⟩
 
-/-! ### Pointwise topology -/
-
 lemma continuous_val : Continuous (fun p : Price K S => (p : Obj K S → ℝ)) :=
   continuous_subtype_val
 
@@ -322,19 +299,8 @@ lemma compact_of (E : Set (Price K S)) (he : IsClosed E)
 
 end Price
 
-/-! ### Main interface -/
-
-/--
-Auxiliary law package for the Schanuel proof. Absolute,
-including existence crucial to the argument (wire metric is the
-Euclidean plane on some dual price).
--/
 class Laws : Prop where
 
-  /-- General purchase introduction. To prove a purchase:
-  at each accuracy it suffices to ticket at sufficiently large
-  multiples of some fixed block size. Even packets known to be
-  purchasable suffice. -/
   splice {K S : Type} [Field K] (x : Obj K S) (V : Set (Obj K S)) (hl : Live V)
     (h : ∀ c : ℝ, 0 < c → ∀ ε : ℝ, 0 < ε →
       ∃ (J : ℕ), 0 < J ∧
@@ -344,20 +310,15 @@ class Laws : Prop where
           DualBound (Words A (J*n)) (c * (J*n : ℕ)) (ε * (J*n : ℕ)) (x^(J*n))) :
     AsymptoticSpan x V
 
-  /-- Tropical separation implies transactions, including all spectators. -/
   compare {K S : Type} [Field K] [Finite S] [Nonempty S]
     (U V : Set (Obj K S)) (hu : U.Finite) (hu' : Live U)
     (hv : V.Finite) (hv' : Live V)
     (h : ∀ (p : Price K S) x, x ∈ U → ∃ y ∈ V, p x ≤ p y) :
     AsymptoticOrder U V
 
-  /-- Wire geometry, also on infinite site sets. -/
   wirelaws {K S : Type} [Field K] (σ : K →+* ℂ) (p : Price K S) :
     WireGeometry.WireLaws p.d
 
-  /-- Add fresh sites; impose convexity constraints along a pair of
-  retractions. This is simultaneous, with no loss in accuracy.
-  In particular one can insert metric segments. -/
   stretch {K S T : Type} [Field K]
     [Finite S] [Nonempty S] [Finite T] [Nonempty T]
     (p : Price K S) (i : S → T) (f g : T → S)
@@ -366,22 +327,17 @@ class Laws : Prop where
     ∃ q : Price K T, q.pull i = p ∧
       ∀ x, q x ≤ (1-t) * p (Obj.map f x) + t * p (Obj.map g x)
 
-  /-- Planar prices exist despite dual obstruction tests only asking about
-  small functionals. -/
   plane (K : Type) [Field K] [NumberField K] : ∃ p : Price K Plane, p.d = dist
 
   compact {K S : Type} [Field K] (D : S → S → ℝ) :
     IsCompact {p : Price K S | ∀ a b, p.d a b ≤ D a b}
 
-  /-- Extend exactly on complex tensors. Fit to ordinary profile
-  formalism (for Plane) below. -/
   lift {K S : Type} [Field K] (σ : K →+* ℂ) (p : Price K S) :
     ∃ q : Price ℂ S, ∀ x, q (Obj.base σ x) = p x
   profile (p : Price ℂ Plane) :
     ∃ v : Flat.Profile, ∀ {X} [Finite X] [Nonempty X] (L : Layout Plane X) t,
       v.ρ L t = p.ρ (Raw.of L t).obj
 
-  /-- Sharp sum cost at the actual site set. -/
   summation {K S : Type} [Field K] (p : Price K S)
     {X I J : Type} [Finite X] [Finite I] [Fintype J] [Nonempty J]
     (L : Layout S X) (t : J → X → K)
@@ -410,7 +366,6 @@ class Laws : Prop where
     {I : Type} [Fintype I] (g : I → S) (a : S) :
     p.width g ≤ ∑ i, p.d a (g i)
 
-  /-- Format bound via width. -/
   cost {K S : Type} [Field K] (p : Price K S)
     (r : Raw K S) {I : Type} [Finite I] (g : I → S) (h : r.lay.supp ⊆ Set.range g) :
     p r.obj ≤ p.width g * bits r.X
@@ -421,8 +376,6 @@ class Laws : Prop where
   move {K S T : Type} [Field K] (p : Price K T)
     (r : Raw K S) (s : Finset S) (hs : r.lay.supp ⊆ s) (f g : S → T) :
     p (Obj.map f r.obj) ≤ p (Obj.map g r.obj) + (∑ i ∈ s, p.d (f i) (g i)) * bits r.X
-
-/-! ### High-level API -/
 
 variable [Laws]
 

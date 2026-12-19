@@ -2,8 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Place.RelativeLemmas
 
-/-! # Transport finite places along isomorphisms -/
-
 @[expose] public section
 noncomputable section
 
@@ -13,7 +11,6 @@ open OAI.NumberTheory.Transcendence.Arith
 
 variable {K L : Type*} [Field K] [Field L] [NumberField K] [NumberField L]
 
-/-- Identify finite places along an isomorphism (contravariantly). -/
 def finPlaceEquiv (e : K ≃+* L) : FinPlace L ≃ FinPlace K where
   toFun := FinPlace.comap e.toRingHom
   invFun := FinPlace.comap e.symm.toRingHom

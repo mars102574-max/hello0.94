@@ -7,8 +7,6 @@ open Buthe.Opt.OAIRHBridge OAI.NumberTheory.ExtendedRiemannHypothesis
 noncomputable section
 set_option maxHeartbeats 650000
 
-/-- Bound both real parts, with the conjugate zeros included. We keep the
-    kernel height H fixed when splitting a range of ordinates. -/
 def Charge (H a b : ℕ) (E : ℝ) : Prop :=
   ∀ σ x : ℝ, 0 < σ → σ ≤ 2 → 0 < x →
     |total (gvZeroTermM σ H x) b - total (gvZeroTermM σ H x) a| ≤ Real.sqrt x * E ∧

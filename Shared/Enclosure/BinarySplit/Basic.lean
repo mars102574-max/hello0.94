@@ -10,34 +10,13 @@ public import Enclosure.Sfrac
 public import Enclosure.BinarySplit.Defs
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 
-/-!
-# The binary-split engine over `ℕ`
-
-The spec of `binarySplit` (defined in `Enclosure.BinarySplit.Defs`), which computes
-`∑_{m≤i<n} ∏_{m≤j≤i} (p j / q j)` and the full product as numerator/denominator pairs over `ℕ`,
-and the certificate equation lemmas (`binarySplit_of_le`/`_of_base*`/`_rec`), whose Boolean side
-conditions (`Nat.beq`/`ble`/`blt`) are discharged by reflection. The signed rational `sfrac`
-lives in `Enclosure.Sfrac` (opened below).
-
-Following Bhavik Mehta's `Compute/LogSmallBig.lean`, the certificate lemmas carry the literal
-result tuple, which the metaprogram (`Enclosure.BinarySplit.Tactic.Engine`) computes in `MetaM`, so
-the kernel checks only `Nat.beq` equalities on numerals.
--/
 @[expose] public section
-
 
 namespace BSN
 open Enclosure
 
-/-! ### The binary-split engine
-
-Each term is a running product `term_i = ∏_{m≤j≤i} (p j / q j)`, and `binarySplit` returns
-`(T, Q, P)` with `∑ term_i = T/Q`, `∏ (p/q) = P/Q`, where `Q = ∏q` is the true common denominator
-(no redundant factor). Combine: `T = Tl·Qr + Pl·Tr`, `Q = Ql·Qr`, `P = Pl·Pr`. -/
-
 open Finset
 
-/-- The `P`, `Q` components are products over the range. -/
 theorem binarySplit_PQ {p q : ℕ → ℕ} {m n : ℕ} :
     (binarySplit p q m n).2.2 = ∏ j ∈ Ico m n, p j ∧
     (binarySplit p q m n).2.1 = ∏ j ∈ Ico m n, q j := by
@@ -55,7 +34,6 @@ theorem binarySplit_nonzero {p q : ℕ → ℕ} {m n : ℕ} (hq : ∀ i, q i ≠
     (binarySplit p q m n).2.1 ≠ 0 := by
   fun_induction binarySplit <;> simp_all
 
-/-- Spec: `T/Q` is the sum and `P/Q` is the product. -/
 theorem binarySplit_spec {p q : ℕ → ℕ} {m n T Q P : ℕ} (hq : ∀ i, q i ≠ 0)
     (h : (T, Q, P) = binarySplit p q m n) :
     (∏ j ∈ Ico m n, ((p j : ℚ) / q j) = (P : ℚ) / Q) ∧
@@ -103,7 +81,6 @@ theorem binarySplit_spec {p q : ℕ → ℕ} {m n T Q P : ℕ} (hq : ∀ i, q i 
       push_cast
       field_simp
 
-/-- A split from `0`: `Q ≠ 0`, and `T/Q` is the sum of the running products over `range n`. -/
 theorem binarySplit_range_spec {p q : ℕ → ℕ} {n T Q P : ℕ} (hq : ∀ i, q i ≠ 0)
     (h : (T, Q, P) = binarySplit p q 0 n) :
     Q ≠ 0 ∧ ∑ i ∈ range n, ∏ j ∈ Ico 0 (i + 1), ((p j : ℚ) / q j) = (T : ℚ) / Q := by
@@ -112,20 +89,12 @@ theorem binarySplit_range_spec {p q : ℕ → ℕ} {n T Q P : ℕ} (hq : ∀ i, 
   rw [← h] at hb
   simpa using hb
 
-/-! ### Certificate equation lemmas (literal outputs tied by `beq`)
-
-The Boolean side conditions use the primitive `Nat.add`/`Nat.mul`/..., so the kernel meets them
-without unfolding `HAdd.hAdd → Add.add → Nat.add` per condition. -/
-
-/-- Primitive-to-notation form of `Nat.div`, the companion of `Nat.add_eq`/`Nat.mul_eq`. -/
 theorem Nat.div_eq' {a b : ℕ} : a.div b = a / b := rfl
 
 theorem binarySplit_of_le {p q : ℕ → ℕ} {m n : ℕ} (h : n.ble m) :
     binarySplit p q m n = (0, 1, 1) := by
   rw [binarySplit]; simp only [Nat.ble_eq] at h; rw [dite_eq_right (by omega)]
 
-/-- A leaf of the binary-splitting tree. Binders here and in the wider `binarySplit_of_base⟨w⟩` are
-ordered least-changing first, so the olean shares identical application prefixes. -/
 theorem binarySplit_of_base
     {m n : ℕ} (h2 : (m.succ).beq n) {q : ℕ → ℕ} {Q : ℕ} (hQ : Q.beq (q m)) {P : ℕ} {p : ℕ → ℕ}
     (hP : P.beq (p m)) {T : ℕ} (hT : T.beq (p m)) :
@@ -145,10 +114,6 @@ theorem binarySplit_rec {p q : ℕ → ℕ}
   simp only [Nat.blt_eq, Nat.beq_eq, Nat.add_eq, Nat.mul_eq, Nat.div_eq'] at h1 hk hT hQ hP
   subst hk hT hQ hP
   rw [binarySplit, dite_eq_left (by omega), dite_eq_right (by omega), hl, hr]
-
-/-! Wider base cases: `_of_base2`/`3`/`4` each state a two- to four-leaf subtree (three, five or
-seven nodes of the leaf/`_rec` shape) as one application, with the same midpoint splits and hence
-the same literals, and single `Nat.beq` side conditions over the sequence values. -/
 
 theorem binarySplit_of_base2
     {m n : ℕ} (h2 : (m.add 2).beq n) {q : ℕ → ℕ} {Q : ℕ} (hQ : Q.beq ((q m).mul (q (m.succ))))
@@ -204,9 +169,6 @@ theorem binarySplit_of_base4
     binarySplit_of_base2 (by simp +arith) (by simp +arith) (by simp +arith) (by simp +arith)
   exact binarySplit_rec (by simp [Nat.blt_eq]) (by simp [Nat.div_eq']; omega)
     (by simp) (by simp) (by simp) hl hr
-
-/-! The rest of the ladder (widths 5-16, generated mechanically); `proveBS`
-dispatches on `n - m` up to its cap. -/
 
 theorem binarySplit_of_base5
     {m n : ℕ} (h2 : (m.add 5).beq n) {q : ℕ → ℕ} {Q : ℕ}

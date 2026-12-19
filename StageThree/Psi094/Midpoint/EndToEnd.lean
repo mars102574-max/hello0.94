@@ -2,9 +2,6 @@ import Psi094.Midpoint.Total
 import Psi094.Midpoint.Sweep
 import Psi094.Midpoint.Pilot
 
-/-! The two remaining inputs are a certified list of sufficiently narrow
-boxes and a bound on the real-valued sweep over the entire range of x.
-The existing 1146 prefix and the uppermost W4 pilot are usable as-is. -/
 namespace Psi094.Midpoint
 open Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedWeighted
 open Psi094.Tail Psi094.Weight

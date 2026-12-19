@@ -3,17 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
 
-/-!
-# Qualitative Chebotarev input for activation
-
-Activation (the manuscript's `r:boost` and choice of auxiliary split prime)
-uses a consequence of the qualitative Chebotarev asymptotic for the fixed
-Galois extension. In the `band` statement only the lower bound is needed.
-No uniformity in the band (hence none in e.g. digit count).
-
-See `ChebotarevProof` for the derivation from `FrobAnalytic`.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes

@@ -4,8 +4,6 @@ namespace Buthe.StageTwo.SharedBand
 
 open Complex Finset DirichletInterpolation
 
-/-- Taking out the phase at the first frequency makes the Taylor remainder depend
-    on the logarithmic width of a frequency block, not on its largest log. -/
 private theorem term_at_offset (center delta : ℝ) (first n : ℕ) (hn : 0 < n) :
     (n : ℂ)^(-(1/2+I*(center+delta))) =
       exp (-I * (Real.log first : ℂ) * delta) *
@@ -31,8 +29,6 @@ theorem phase_norm (first : ℕ) (delta : ℝ) : ‖phase first delta‖ = 1 := 
       ((-(Real.log first * delta) : ℝ) : ℂ) * I := by push_cast; ring
   rw [phase, arg, Complex.norm_exp_ofReal_mul_I]
 
-/-- One coefficient vector certifies this finite Dirichlet sum at every offset
-    whose product with the frequency spread is bounded by u. -/
 theorem error (center delta u : ℝ) (first stop K : ℕ) (pos : 0 < first)
     (spread : ∀ n ∈ Ico first stop, |delta| * |Real.log n - Real.log first| ≤ u)
     (small : u < K + 1) :
@@ -85,8 +81,6 @@ theorem error (center delta u : ℝ) (first stop K : ℕ) (pos : 0 < first)
           exact DirichletInterpolation.exp_tail _ u K z small
     _ = _ := by simp
 
-/-- With geometric frequency blocks the log estimate follows just from integer
-    endpoints. The same bound can be used on either side of a band centre. -/
 theorem unit_spread (first stop n : ℕ) (delta : ℝ) (hf : 0 < first)
     (hn : n ∈ Ico first stop) (size : 64 * (stop - 1 - first) ≤ first)
     (width : |delta| ≤ 64) : |delta| * |Real.log n - Real.log first| ≤ 1 := by

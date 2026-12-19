@@ -48,7 +48,6 @@ def err (v : ι → Vec) (i : ι) (t : ℝ) : ℝ :=
 def pot (i : ι) (x : ι → ℕ) : ℝ :=
   r.h * dist (D.g x) (D.F i) ^ 2
 
--- Include a constant to absorb the large offset.
 def trend (v : ι → Vec) (r b : Batch) (i : ι) (x : ι → ℕ) : ℝ :=
   r.h * ‖(r.n:ℝ) • v i‖^2 - 2*⟪pos v (N r b) x, v i⟫
 
@@ -93,7 +92,6 @@ lemma reach_and_pot (hx : x ∈ box ι D.m) :
     rw [e, abs_of_nonneg (by positivity)]
     exact mul_le_mul D.tol (pow_le_pow_left₀ (norm_nonneg _) hu 2) (by positivity) ht.le
 
-/-- Scaled progress towards `F j` in step `i`. -/
 def progress (i j : ι) (x : ι → ℕ) : ℝ :=
   N r b * (D.pot j x - D.pot j (x + step i 1))
 
@@ -122,16 +120,13 @@ lemma n_mul_time (r b : Batch) : N r b * ((time r b):ℝ) = r.h :=
 
 variable [Space X]
 
-/-- Replacement sites: points on reference chords. -/
 def y (x : ι → ℕ) (i : ι) : X := chord (D.g x) (D.F i) (time r b)
 
-/-- Loss from replacement (scaled displacement). -/
 def loss (x : ι → ℕ) (i : ι) : ℝ :=
   N r b * dist (D.g (x + step i 1)) (D.y x i)
 
 lemma loss_nonneg (x : ι → ℕ) (i : ι) : 0 ≤ D.loss x i := by unfold loss; positivity
 
-/-- Pairwise distances, scaled back up. -/
 def pair (x : ι → ℕ) (i j : ι) : ℝ :=
   N r b * dist (D.y x i) (D.y x j)
 
@@ -143,8 +138,6 @@ lemma pair_le (x : ι → ℕ) (i j : ι) :
   rw [← n_mul_time r b, mul_assoc]
   exact mul_le_mul_of_nonneg_left (dist_chord_tip ..) (by positivity)
 
-/-- Deterministic replacement estimate. Compare to the opposite tip
-of the distant chord; write the result in terms of progress. -/
 lemma loss_step (hx : x ∈ grid ι D.m) :
     D.loss x i ^ 2 + D.progress i i x ≤ (‖v i‖ + t)^2 + (reach v i t)^2 := by
   have ha := pow_le_pow_left₀ (by positivity) (D.axis _ hx i) 2
@@ -238,7 +231,6 @@ lemma pair_avg :
   linear_combination h + D.skew_avg i j +
     2*(dist (v i) (v j) + t) * D.loss_avg i + 2*(dist (v i) (v j) + t) * D.loss_avg j
 
-/-- Geometric error budget for the stencil at x. -/
 def bill (x : ι → ℕ) : ℝ :=
   (∑ i, D.loss x i) + ∑ i, ∑ j, (D.pair x i j - dist (v i) (v j))^2
 
@@ -281,17 +273,6 @@ lemma billBound_zero (v : ι → Vec) : billBound v 0 = 0 := by
 
 end Frame
 
-/-! ## Discrete regularization
-
-We have values on a fine grid in a CAT(0) space. If these values satisfy
-axis Lipschitz bounds for steps of some dyadic length `l` then we can
-smooth them to obtain the same Lip bounds on steps of length 1 (on a
-trimmed grid). We use only midpoints to smooth. In effect these are
-dyadic means over cubes of translates; to get the needed coupling under
-translations, the means can be taken recursively by averaging the two
-submeans for offsets even and odd on one axis.
--/
-
 section Regularize
 
 variable {X : Type} [MetricSpace X] [Space X]
@@ -301,13 +282,10 @@ abbrev Mesh (ι X : Type) := (ι → ℕ) → X
 def mid (f g : Mesh ι X) : Mesh ι X :=
   fun x => chord (f x) (g x) halfTime
 
-/-- Axis Lip bounds at specified step lengths, allowing a padding also
-determined by the lengths. -/
 def Axis (m n : ℕ) (p : ι → ℝ) (h : ι → ℕ) (g : Mesh ι X) : Prop :=
   ∀ (i : ι) (x : ι → ℕ), (∀ j, (x + step i (h i)) j ≤ m + h j) →
     n * dist (g x) (g (x + step i (h i))) ≤ h i * p i
 
-/-- `g` obtained using pointwise midpoints of shifted inputs. -/
 def Smooth (l : ℕ) (f g : Mesh ι X) : Prop :=
   ∀ P : Mesh ι X → Prop, (∀ y ∈ box ι l, P (fun x => f (x + y))) →
     (∀ u v, P u → P v → P (mid u v)) →
@@ -410,8 +388,6 @@ lemma Axis.fine {m n : ℕ} {p : ι → ℝ} {g : Mesh ι X}
 
 end Regularize
 
-/-! ### Constructing frames given anchor data -/
-
 section Setup
 
 variable {X : Type} [MetricSpace X] {r b : Batch} {v : ι → Vec}
@@ -419,8 +395,6 @@ variable {X : Type} [MetricSpace X] {r b : Batch} {v : ι → Vec}
 def tol (v : ι → Vec) (C h : ℝ) : ℝ :=
   h * (2*C + 2 + 4*extent v)
 
-/-- Anchor and reference sites almost have their intended distances.
-Ask for high precision to have plenty of control of the finest anchor increments. -/
 def Net (v : ι → Vec) (A : Boundary ι r → X) : Prop :=
   ∀ a b, |dist (A a) (A b) - dist (refPos r v a) (refPos r v b)| ≤ r.h^3
 
@@ -532,10 +506,6 @@ private lemma Net.frame_aux [Space X] (h : Net v A) {m l : ℕ}
     exact add_le_add le_rfl
       ((mul_le_of_le_one_right hr.le (r.cube_le.trans r.h_le)).trans (le_tol hc ..))
 
-/-- Frame for the lower price estimate. The field of hidden sites of
-a putative bad extension lands close to the anchors; smooth with
-a step through many cells to rectify microscopic distances.
--/
 lemma Net.lower [Space X] (h : Net v A)
     {C : ℝ} (hc : 0 ≤ C) {f : Mesh ι X}
     (hf : ∀ x ∈ box ι (N r b),
@@ -548,8 +518,6 @@ lemma Net.lower [Space X] (h : Net v A)
   rw [core_L, L_div_N]
   exact fun x hx => (hf x hx).trans_eq (by ring)
 
-/-- Frame for the upper price estimate. Interpolate directly on the
-anchors by smoothing with a step of one cell. -/
 lemma Net.upper [Space X] (h : Net v A) (b : Batch)
     {C : ℝ} (hc : 0 ≤ C) :
     ∃ D : Frame v r b (tol v C r.h) X,

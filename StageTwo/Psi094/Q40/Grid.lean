@@ -11,7 +11,6 @@ set_option exponentiation.threshold 2048
 set_option maxRecDepth 262144
 set_option maxHeartbeats 0
 
-
 open Real Buthe Buthe.StageTwo.ZetaWindow Buthe.StageTwo.WindowTuring
 open Buthe.Opt.OSFFTSincNarrow Buthe.Opt.OSFFTSincBridge
 open Buthe.Opt.Stage2TopWindowGlue (n48ToF128 n48ToF128_encloses)
@@ -41,7 +40,6 @@ def checkOneGridSampleOSFFT (cert : OSWindowCert) (logNu : F128) (core : Blueste
     let δMag96 := Nat.mul h96 dAbs
     let zMag48 := Nat.shiftRight (Nat.mul δMag96 halfDu96) 144
     let rawC := extractCombineOrders40 shBits kBaBc2 wRe wIm dNeg zMag48 0 false Q48 B48 B48 bigs sums
-    -- Exact `F128` rotation angle `φ = (log ν / 2) * t_m - δ_m * (du / 2) - β * d_m²`
     let tF := F128.ofRat false (cert.t0Num + m * cert.hNum) (1 <<< cert.tShift)
     let duHalfF := F128.ofRat false cert.duNum (1 <<< (cert.duShift + 1))
     let hF := F128.ofRat false cert.hNum (1 <<< cert.tShift)
@@ -68,8 +66,6 @@ def checkGridStencilOSFFTAux (cert : OSWindowCert) (logNu : F128) (core : Bluest
     checkOneGridSampleOSFFT cert logNu core bigs sums kBaBc2 halfDu96 h96 halfAlpha96 rawErr48 epsGrid48 mCur s &&
     checkGridStencilOSFFTAux cert logNu core bigs sums kBaBc2 halfDu96 h96 halfAlpha96 rawErr48 epsGrid48 (mCur + 1) ss
 
-/-- Certify a batch of OS-FFT grid stencils `(mStart, sGrid)` against `centeredMainPoly cert.ν`,
-    running `collectConvOrders40` ONCE across all stencils! -/
 def checkGridStencilsOSFFT (cert : OSWindowCert) (core : BluesteinCore) (pb : PackBundle40)
     (logNu : F128) (epsGrid48 : Nat) (stencils : List (Nat × List CN48)) : Bool :=
   if !(Nat.ble 1 cert.R && Nat.ble cert.R 8 &&
@@ -213,7 +209,6 @@ private theorem sum_range_nat_le_28_glue {R : Nat} (hR8 : R ≤ 8) :
     Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hR8) (fun _ _ _ => by positivity)
   exact hle.trans (by norm_num [Finset.sum_range_succ])
 
-/-- Single-sample soundness for `checkOneGridSampleOSFFT`. -/
 private theorem checkOneGridSampleOSFFT_sound
     {cert : OSWindowCert} {logNu : F128} {core : BluesteinCore}
     {bigs : List Nat} {sums : List (Nat × Nat)}
@@ -353,7 +348,6 @@ private theorem checkOneGridSampleOSFFT_sound
       have hpos : 0 ≤ (((m : ℤ) - (cert.cIdx : ℤ) : ℤ) : ℝ) * hR cert * (duR cert / 2) :=
         mul_nonneg (mul_nonneg hdPosR hh0) hhd0
       rw [abs_of_nonneg hpos]
-  -- Step 1: `extractCombineOrders_spec40`
   let targets : Nat → ℂ := fun r =>
     expI (betaR * dInt ^ 2) * ∑ k ∈ range cert.K, expI (-dInt * (k : ℝ) * (duR cert * hR cert)) *
       binTarget tcR (duR cert / 2) (duR cert / 2 + (k : ℝ) * duR cert) (bins k) r
@@ -409,7 +403,6 @@ private theorem checkOneGridSampleOSFFT_sound
           _ = 112 * _ := by ring
       linarith only [h1, hR_le]
     exact add_le_add hA hB
-  -- Step 2: Taylor approximation `BSN.headSumC` vs `expI (-zR - betaR * dInt^2) * sumTarget`
   have htEq : tR = tcR + δR := gridPoint_eq_tCenter_add cert m
   set maxGapZ48 := Nat.add (Nat.shiftRight (Nat.mul (Nat.mul h96 maxDeltaIdx) (Nat.shiftLeft cert.maxGap80 16)) 144) 2
   have htayBound :
@@ -565,7 +558,6 @@ private theorem checkOneGridSampleOSFFT_sound
           have htayR : (taylorRad48 : ℝ) = ((numTay / factNat cert.R : Nat) : ℝ) + 4 := by
             rw [htayEq, nat_add_eq, Nat.cast_add, Nat.cast_ofNat]; rfl
           rw [← hnum, htayR]; linarith only [hd]
-  -- Step 3: Sieve & combined error `≤ rawErr48 / Q48R`
   have hsieveBound : 3.3 * ∑ k ∈ range cert.K, binSieveErr tcR (bins k) ≤ (sieveErr48 : ℝ) / Q48R := by
     rw [show ∑ k ∈ range cert.K, binSieveErr tcR (bins k) =
         ∑ n ∈ Finset.Icc 1 cert.ν, (920 / Q48R + 130 * (tcR + 1) * Real.sqrt n / Q96R) from
@@ -655,7 +647,6 @@ private theorem checkOneGridSampleOSFFT_sound
         (taylorRad48 : ℝ) + 6 * (maxConvErr48 : ℝ) + (sieveErr48 : ℝ) := by push_cast; ring
     rw [hcast] at hdiv2
     exact htri.trans (hdiv2.trans hrawErrGe)
-  -- Step 4: Multiply by `expI ((log ν / 2) * tR)` and compare with `sVal`!
   set φF := ((logNu.divPow2 1).mul (F128.ofRat false (cert.t0Num + m * cert.hNum) (1 <<< cert.tShift))).sub
     ((((F128.ofRat false cert.hNum (1 <<< cert.tShift)).smul ((m : Int) - (cert.cIdx : Int))).mul
       (F128.ofRat false cert.duNum (1 <<< (cert.duShift + 1)))).add
@@ -748,10 +739,6 @@ private theorem checkGridStencilOSFFTAux_sound
       simpa [show mCur + (j' + 1) = mCur + 1 + j' by omega] using
         checkGridStencilOSFFTAux_sound hOne (mCur + 1) ss hok.2 j' (by simp at hj; omega)
 
-/-- **Certified OS-FFT Grid Stencil Soundness Theorem**:
-    Given a verified `core` (`buildBluesteinCore40`) and `pb` (`hPbSpec`, the exact same spec
-    hypothesis used by `checkOSWindowWithCoreV53_zeros`), `checkGridStencilsOSFFT = true` certifies
-    `hGridAcc` for EVERY stencil `(mStart, sGrid) ∈ stencils` against `centeredMainPoly cert.ν`! -/
 theorem checkGridStencilsOSFFT_sound
     {cert : OSWindowCert} {core : BluesteinCore} {pb : PackBundle40}
     {logNu : F128} {epsGrid48 : Nat} {stencils : List (Nat × List CN48)}
@@ -1012,7 +999,7 @@ theorem checkGridStencilsOSFFT_sound
           hmSpec.2.trans (add_le_add (mul_le_mul_of_nonneg_left
             (div_le_div_of_nonneg_right (by exact_mod_cast hl1Le) Q40R_pos.le) (by norm_num)) le_rfl)⟩)
       hmOk
-    · -- `(baseErr48 : ℝ) / (2 * Q48R) ≤ ((baseErr48 + 1) / 2 : Nat) / Q48R`
+    ·
       have hdiv : ∀ b : Nat, (b : ℝ) / (2 * Q48R) ≤ (((b + 1) / 2 : Nat) : ℝ) / Q48R := fun b => by
         have hb : b ≤ 2 * ((b + 1) / 2) := by omega
         have hbR : (b : ℝ) ≤ 2 * (((b + 1) / 2 : Nat) : ℝ) := by exact_mod_cast hb
@@ -1035,8 +1022,6 @@ theorem checkGridStencilsOSFFT_sound
     unfold gridPoint; rw [Nat.cast_add, Nat.cast_mul, add_div, mul_div_assoc]
   rw [← hgrid]; exact h
 
-/-- Lift any verified chunked sieve equality `sieveDirectFull ... = some pb` into the exact
-    `hPbSpec` hypothesis required by `checkGridStencilsOSFFT_sound` and `closedTopWindow_of_v53_and_fallback`! -/
 theorem pbSpec_of_sieveDirectFull {cert : OSWindowCert} {pb : PackBundle40}
     {tcNum h96 du96 halfDu96 alpha96 beta96 maxGap96 invHalfDu48 : Nat} {step2Neg : CN48}
     (htcNum : tcNum = Nat.add cert.t0Num (Nat.mul cert.cIdx cert.hNum))

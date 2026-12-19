@@ -1,7 +1,5 @@
 import Psi094.RS.Sinc
 
-/-! Rational coefficients for the Taylor expansions of all four
-functions. The same remainder bound works for every derivative. -/
 namespace Psi094.RS
 open Set Real Finset
 open scoped ContDiff

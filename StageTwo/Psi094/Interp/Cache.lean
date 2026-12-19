@@ -1,8 +1,5 @@
 import Psi094.Interp.Bracket
 
-/-! Many endpoint stencils overlap. Check expensive grid values in runs,
-then verify that every requested stencil is an exact slice of a checked
-run at the same absolute index. No approximate comparisons are used here. -/
 namespace Psi094.Interp.Cache
 open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge
 open Buthe.Opt.OSFFTSincNarrow

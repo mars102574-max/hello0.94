@@ -7,30 +7,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Exp
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.ShiftBasic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Basic
 
-/-!
-# Separating phases
-
-In the paired system we can replace
-
-    e(S^(a+b) x y) e(-uv)
-
-with
-
-    e(-uv) e(S^a x v) e(S^b y u)
-
-without changing pressure, if the row translations are available:
-taps of `x` at u's pairs and `y` at v's pair, with intercepts
-improved by `a β` and `b β`, respectively.
-
-First scale u by `S^a` and v by `S^b` (in the weights) and do
-the corresponding intercept adjustments, increasing intercepts by
-`a β` and `b β` for thermal, zero for cold.
-
-Now translate the scaled u by `-x` and v by `-y` in the first
-scaled expression to obtain the second. This translation is with
-integral signals, and preserves pressure thanks to the taps.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -71,7 +47,6 @@ local notation "U" => Signal.var (Sum.inr false)
 local notation "V" => Signal.var (Sum.inr true)
 local notation "ι" => Signal.rename Sum.inl
 
-/-- Weight with two separated phases. -/
 @[expose]
 public def separated (x y : Signal R L X) : BoseWeight K L (X ⊕ Bool) :=
   D.pairedWeight w * D.phase a (ι x * V) * D.phase b (ι y * U)
@@ -88,7 +63,6 @@ private lemma offset_vanishes (hx : x.Vanishes) (hy : y.Vanishes) (i) :
   · exact hx.neg
   · exact hy.neg
 
-/-- The translation identity in scaled coordinates. -/
 private lemma conjugate (hx : x.Vanishes) (hy : y.Vanishes) :
     BoseWeight.shift (fun i => Signal.map D.φ (offset x y i))
         (BoseWeight.rescale (factors (D.s ^ a) (D.s ^ b))
@@ -99,12 +73,11 @@ private lemma conjugate (hx : x.Vanishes) (hy : y.Vanishes) :
   have huv := hv.mul_left (-U)
   have hxv := hv.mul_left (ι x)
   have hyu := hu.mul_left (ι y)
-  -- Rescale to the common tag a+b using the three eigenrelations.
   unfold separated pairedWeight
   simp only [map_mul (BoseWeight.rescale _), rescale_rename]
   rw [D.rescale_phase _ 0 (a + b) huv, zero_add, D.rescale_phase _ a b hxv,
     D.rescale_phase _ b a hyu, add_comm b a]
-  · -- Shifting only affects the -uv phase; conclude by a polynomial identity.
+  ·
     have hz := offset_vanishes hx hy
     have hz' := fun i => (hz i).map D.φ
     rw [BoseWeight.shift_mul hz', BoseWeight.shift_rename hz', map_mul,
@@ -152,7 +125,6 @@ private lemma press_separated {P : Pricing R K} {t : ℝ} (ht : 0 < t) (hm : P.m
       ← press_shift P (z := offset x y) ht (h hA) (h hJ) (h hB) (offset_vanishes hx hy)]
   rw [hm, D.conjugate w a b hx hy, press_rescale P ht.ne' ha hb]
 
-/-- Can prove a comparison by separating the product phase. -/
 public lemma balanced_of_separated (h : D.Balanced (T.paired A J B) (D.separated w a b x y)) :
     D.Balanced (T.paired A J B) (D.pairedWeight (w * D.phase (a + b) (x * y))) := by
   refine Rel.mono h (fun _ _ _ ha => ?_) (fun _ _ _ ha => ?_)

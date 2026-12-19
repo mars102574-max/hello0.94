@@ -1,28 +1,5 @@
 import Opt.Stage3Bandlimited
 
-/-!
-# Stage 3 Chirre–Helfgott (2025) / Graham–Vaaler (1981) Zero-Tail Explicit Formula Engine
-
-Builds on `Opt.Stage3Bandlimited` (`gvM_ge_exp`, `gvm_le_exp`) to prove the complete
-zero-tail bandlimited explicit formula for `Chebyshev.psi x` under OpenAI Family 384 (`RH`):
-
-1. **Unconditional Prime-Power Sandwich & Exact Finite-Band Vertical Integral**:
-   - For all `σ > 1`, `H > 0`, `x ≥ 1`,
-     `psiGVm σ H x ≤ Chebyshev.psi x ≤ psiGVM σ H x`.
-   - Exact finite-band identity on `y ∈ [-H, H]` along `Re(s) = σ` (no infinite tail!):
-     `(psiGVM σ H x : ℂ) = (1/2π) ∫_{-H}^0 (-ζ'/ζ(σ+iy)) x^{σ+iy} gvKM_neg(σ+iy) dy
-                         + (1/2π) ∫_0^H (-ζ'/ζ(σ+iy)) x^{σ+iy} gvKM_pos(σ+iy) dy`
-     and analogously for `psiGVm` with `gvKm_neg` / `gvKm_pos`.
-2. **Complex Bernoulli Lipschitz Estimate & Uniform Edge Bounds**:
-   - Via `cBernDenom z = ∫_0^1 e^{-t z} dt`, proves `‖cBernPos z - cBernPos w‖ ≤ 8 ‖z - w‖`
-     on `‖z‖, ‖w‖ ≤ 1/2`, giving `O(1/H²)` bounds on `gvBM`, `gvBm`, and the top/bottom
-     horizontal edges `Im(s) = ±H'` for any `H' ∈ [H - 1, H]`, plus `O(1)` on `Re(s) = -3/2`.
-3. **Local Zero-Counting & `O((log T)²)` Horizontal `logDeriv ζ` Bound** (Section 3, next).
-4. **Three-Rectangle Shift & Master `Buthe.PsiBoundOn` Theorem** (Section 4, next).
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.Opt.Stage3BandlimitedFormula
 
 open Complex Real MeasureTheory Filter Set Topology ArithmeticFunction Buthe
@@ -33,10 +10,6 @@ open scoped Real
 
 noncomputable section
 
-/-! ### 1. Real Integral Identity, Prime-Sum Sandwich & Exact Finite-Band Vertical Integral -/
-
-/-- Exact complex-valued integral identity for `gvM a x` (the imaginary part vanishes by
-    conjugate symmetry `gvHatM a (-ξ) = conj (gvHatM a ξ)`). -/
 lemma gvM_ofReal_eq {a : ℝ} (ha : 0 < a) (x : ℝ) :
     (gvM a x : ℂ) =
       ∫ ξ in (-1 : ℝ)..1, gvHatM a ξ * Complex.exp (2 * Real.pi * I * (x : ℂ) * (ξ : ℂ)) := by
@@ -170,13 +143,11 @@ lemma abs_gvm_le {a : ℝ} (ha : 0 < a) (x : ℝ) :
   rw [hlen] at h2
   linarith
 
-/-- Graham–Vaaler bandlimited majorant sum for `ψ(x)` at shift `σ > 1` and cutoff `H > 0`. -/
 def psiGVM (σ H x : ℝ) : ℝ :=
   ∑' n : ℕ, if n = 0 then 0 else
     Λ n * (x / (n : ℝ)) ^ σ *
       gvM (2 * Real.pi * σ / H) (H / (2 * Real.pi) * (Real.log x - Real.log (n : ℝ)))
 
-/-- Graham–Vaaler bandlimited minorant sum for `ψ(x)` at shift `σ > 1` and cutoff `H > 0`. -/
 def psiGVm (σ H x : ℝ) : ℝ :=
   ∑' n : ℕ, if n = 0 then 0 else
     Λ n * (x / (n : ℝ)) ^ σ *
@@ -239,8 +210,6 @@ lemma summable_psiGVm_term {σ H x : ℝ} (hσ : 1 < σ) (hH : 0 < H) (hx : 0 < 
           mul_le_mul_of_nonneg_left hM (mul_nonneg vonMangoldt_nonneg (by positivity))
       _ = x ^ σ * M * (Λ n / (n : ℝ) ^ σ) := by ring
 
-/-- **Unconditional `Λ(n) ≥ 0` Graham–Vaaler Sandwich**:
-    for all `σ > 1`, `H > 0`, `x ≥ 1`, `psiGVm σ H x ≤ Chebyshev.psi x ≤ psiGVM σ H x`. -/
 theorem psi_gv_sandwich {σ H x : ℝ} (hσ : 1 < σ) (hH : 0 < H) (hx : 1 ≤ x) :
     psiGVm σ H x ≤ Chebyshev.psi x ∧ Chebyshev.psi x ≤ psiGVM σ H x := by
   have hxPos : 0 < x := by linarith
@@ -314,13 +283,9 @@ theorem psi_gv_sandwich {σ H x : ℝ} (hσ : 1 < σ) (hH : 0 < H) (hx : 1 ≤ x
   rw [hEqLo, hEqHi] at hSand
   exact hSand
 
-/-! ### 2. Complex Meromorphic Kernels, Exact Vertical Integral & Complex Bernoulli Bounds -/
-
-/-- Entire denominator `E(z) = ∫_0^1 e^{-t z} dt = (1 - e^{-z}) / z`, with `E(0) = 1`. -/
 def cBernDenom (z : ℂ) : ℂ :=
   ∫ t in (0 : ℝ)..1, Complex.exp (-((t : ℂ) * z))
 
-/-- Complex Bernoulli generating function `b_+(z) = z / (1 - e^{-z})` extended by `1` at `z = 0`. -/
 def cBernPos (z : ℂ) : ℂ := (cBernDenom z)⁻¹
 
 lemma cBernDenom_zero : cBernDenom 0 = 1 := by
@@ -445,8 +410,6 @@ lemma norm_cBernDenom_ge_half {z : ℂ} (hz : ‖z‖ ≤ 1 / 4) :
   rw [norm_one] at htri
   linarith
 
-/-- Uniform Lipschitz bound on `cBernPos`: for all `‖z‖, ‖w‖ ≤ 1/4`,
-    `‖cBernPos z - cBernPos w‖ ≤ 8 * ‖z - w‖`. -/
 lemma norm_cBernPos_sub_le {z w : ℂ} (hz : ‖z‖ ≤ 1 / 4) (hw : ‖w‖ ≤ 1 / 4) :
     ‖cBernPos z - cBernPos w‖ ≤ 8 * ‖z - w‖ := by
   have hEz : (1 / 2 : ℝ) ≤ ‖cBernDenom z‖ := norm_cBernDenom_ge_half hz
@@ -464,32 +427,24 @@ lemma norm_cBernPos_sub_le {z w : ℂ} (hz : ‖z‖ ≤ 1 / 4) (hw : ‖w‖ �
       ≤ (2 * ‖z - w‖) / (1 / 4) := div_le_div₀ (by positivity) hnum (by norm_num) hden
     _ = 8 * ‖z - w‖ := by ring
 
-/-- Meromorphic Graham–Vaaler pole-carrying kernel `A_M(s) = (2π/H) / (1 - e^{-2πs/H})`. -/
 def gvAM (H : ℝ) (s : ℂ) : ℂ :=
   (2 * (Real.pi : ℂ) / (H : ℂ)) / (1 - Complex.exp (-2 * (Real.pi : ℂ) * s / (H : ℂ)))
 
-/-- Meromorphic Graham–Vaaler antisymmetric kernel `B_M(s) = (i/H) (b_+(2πs/H) - b_+(2πσ/H))`. -/
 def gvBM (σ H : ℝ) (s : ℂ) : ℂ :=
   (I / (H : ℂ)) * (cBernPos (2 * (Real.pi : ℂ) * s / (H : ℂ)) - (bernPos (2 * Real.pi * σ / H) : ℂ))
 
-/-- Minorant counterpart `A_m(s) = A_M(s) - 2π/H`. -/
 def gvAm (H : ℝ) (s : ℂ) : ℂ :=
   gvAM H s - 2 * (Real.pi : ℂ) / (H : ℂ)
 
-/-- Minorant counterpart `B_m(s) = B_M(s) - (2πi/H²)(s - σ)`. -/
 def gvBm (σ H : ℝ) (s : ℂ) : ℂ :=
   gvBM σ H s - (2 * (Real.pi : ℂ) * I / ((H : ℂ) ^ 2)) * (s - (σ : ℂ))
 
-/-- Upper-half-plane majorant kernel `K_M^+(s) = A_M(s) + B_M(s)`. -/
 def gvKM_pos (σ H : ℝ) (s : ℂ) : ℂ := gvAM H s + gvBM σ H s
 
-/-- Lower-half-plane majorant kernel `K_M^-(s) = A_M(s) - B_M(s)`. -/
 def gvKM_neg (σ H : ℝ) (s : ℂ) : ℂ := gvAM H s - gvBM σ H s
 
-/-- Upper-half-plane minorant kernel `K_m^+(s) = A_m(s) + B_m(s)`. -/
 def gvKm_pos (σ H : ℝ) (s : ℂ) : ℂ := gvAm H s + gvBm σ H s
 
-/-- Lower-half-plane minorant kernel `K_m^-(s) = A_m(s) - B_m(s)`. -/
 def gvKm_neg (σ H : ℝ) (s : ℂ) : ℂ := gvAm H s - gvBm σ H s
 
 lemma one_sub_exp_gv_ne_zero_of_im_mem {H : ℝ} (hH : 0 < H) {s : ℂ}
@@ -570,7 +525,6 @@ lemma gvKM_neg_eq_formula {σ H : ℝ} (hH : 0 < H) {s : ℂ} (hs : s ≠ 0) :
   rw [hneg]
   ring
 
-/-- Exact match of `gvKM_pos` with `(2π/H) * gvHatM` on the upper vertical segment `y ∈ (0, H]`. -/
 lemma gvKM_pos_eq_hat {σ H y : ℝ} (hσ : 0 < σ) (hH : 0 < H) (hy0 : 0 < y) (hyH : y ≤ H) :
     gvKM_pos σ H ((σ : ℂ) + (y : ℂ) * I) =
       (2 * (Real.pi : ℂ) / (H : ℂ)) * gvHatM (2 * Real.pi * σ / H) (y / H) := by
@@ -678,9 +632,6 @@ lemma gvKm_neg_conj {σ H : ℝ} (hH : 0 < H) {s : ℂ} (hs : s ≠ 0) :
     Complex.conj_I]
   ring
 
-/-- **Exact Finite-Band Vertical Integral for `psiGVM`**:
-    for all `σ > 1`, `H > 0`, `x ≥ 1`,
-    `(psiGVM σ H x : ℂ) = verticalEdge (g * gvKM_neg) σ (-H) 0 + verticalEdge (g * gvKM_pos) σ 0 H`. -/
 theorem psiGVM_eq_vertical_integral {σ H x : ℝ} (hσ : 1 < σ) (hH : 0 < H) (hx : 1 ≤ x) :
     (psiGVM σ H x : ℂ) =
       (∫ y in (-H)..0, (-logDeriv riemannZeta ((σ : ℂ) + (y : ℂ) * I)) *
@@ -718,7 +669,6 @@ theorem psiGVM_eq_vertical_integral {σ H x : ℝ} (hσ : 1 < σ) (hH : 0 < H) (
     have hM := norm_gvHatM_le ha hyabs
     have h1 := mul_le_mul_of_nonneg_left hM (by positivity : 0 ≤ 2 * Real.pi / H)
     exact mul_le_mul_of_nonneg_left h1 (Real.exp_pos _).le
-  -- L-series of `Λ` on `Re(s) = σ > 1`
   have hLsum : ∀ y : ℝ, HasSum
       (fun n : ℕ => LSeries.term (fun k : ℕ => (Λ k : ℂ)) ((σ : ℂ) + (y : ℂ) * I) n)
       (-logDeriv riemannZeta ((σ : ℂ) + (y : ℂ) * I)) := fun y => by
@@ -741,7 +691,6 @@ theorem psiGVM_eq_vertical_integral {σ H x : ℝ} (hσ : 1 < σ) (hH : 0 < H) (
       simp
   have hSumσ : Summable (fun n : ℕ => ‖LSeries.term (fun k : ℕ => (Λ k : ℂ)) (σ : ℂ) n‖) :=
     (ArithmeticFunction.LSeriesSummable_vonMangoldt (s := (σ : ℂ)) (by simpa using hσ)).norm
-  -- Swap `∑' n` and `∫_{Ioc (-H) H}` using `hasSum_integral_of_dominated_convergence`
   set M_K : ℝ := Real.exp (σ * t) * (2 * Real.pi / H * C_hat)
   have hSwap : HasSum
       (fun n : ℕ => ∫ y in Set.Ioc (-H) H,
@@ -768,7 +717,6 @@ theorem psiGVM_eq_vertical_integral {σ H x : ℝ} (hσ : 1 < σ) (hH : 0 < H) (
     · simp_rw [tsum_mul_right]
       exact integrableOn_const (hs := measure_Ioc_lt_top.ne)
     · exact Eventually.of_forall fun y => (hLsum y).mul_right (K y)
-  -- Evaluate each `n`-term integral via `y = H * ξ` and `gvM_ofReal_eq`
   have hTermEval : ∀ n : ℕ,
       (∫ y in Set.Ioc (-H) H,
         LSeries.term (fun k : ℕ => (Λ k : ℂ)) ((σ : ℂ) + (y : ℂ) * I) n * K y) / (2 * (Real.pi : ℂ)) =
@@ -829,7 +777,6 @@ theorem psiGVM_eq_vertical_integral {σ H x : ℝ} (hσ : 1 < σ) (hH : 0 < H) (
       have hpi : (2 * (Real.pi : ℂ)) ≠ 0 := mul_ne_zero (by norm_num) (by exact_mod_cast Real.pi_ne_zero)
       have hHC : (H : ℂ) ≠ 0 := by exact_mod_cast hH.ne'
       push_cast; field_simp [hpi, hHC]
-  -- Conclude `psiGVM = (∫_{-H}^H (-ζ'/ζ) * K) / (2π)` and split at `0`
   have hDiv := hSwap.div_const (2 * (Real.pi : ℂ))
   have hSumEq := hDiv.congr_fun fun n => (hTermEval n).symm
   have hPsi : HasSum
@@ -841,7 +788,6 @@ theorem psiGVM_eq_vertical_integral {σ H x : ℝ} (hσ : 1 < σ) (hH : 0 < H) (
       (∫ y in (-H)..H, (-logDeriv riemannZeta ((σ : ℂ) + (y : ℂ) * I)) * K y) / (2 * (Real.pi : ℂ)) := by
     rw [intervalIntegral.integral_of_le (by linarith : -H ≤ H)]
     exact hPsi.unique hSumEq
-  -- Split `∫_{-H}^H` into `∫_{-H}^0` + `∫_0^H` and rewrite `K` via `gvKM_neg` / `gvKM_pos`
   have hContL : Continuous (fun y : ℝ => -logDeriv riemannZeta ((σ : ℂ) + (y : ℂ) * I)) := by
     refine continuous_iff_continuousAt.mpr fun y => ?_
     have hre : 1 < ((σ : ℂ) + (y : ℂ) * I).re := by simpa using hσ
@@ -896,9 +842,6 @@ theorem psiGVM_eq_vertical_integral {σ H x : ℝ} (hσ : 1 < σ) (hH : 0 < H) (
     dsimp only [K, a, t]
     rw [gvKM_pos_eq_hat hσ0 hH hyI.1 hyI.2]; ring
 
-/-- **Exact Finite-Band Vertical Integral for `psiGVm`**:
-    for all `σ > 1`, `H > 0`, `x ≥ 1`,
-    `(psiGVm σ H x : ℂ) = verticalEdge (g * gvKm_neg) σ (-H) 0 + verticalEdge (g * gvKm_pos) σ 0 H`. -/
 theorem psiGVm_eq_vertical_integral {σ H x : ℝ} (hσ : 1 < σ) (hH : 0 < H) (hx : 1 ≤ x) :
     (psiGVm σ H x : ℂ) =
       (∫ y in (-H)..0, (-logDeriv riemannZeta ((σ : ℂ) + (y : ℂ) * I)) *
@@ -1112,8 +1055,6 @@ theorem psiGVm_eq_vertical_integral {σ H x : ℝ} (hσ : 1 < σ) (hH : 0 < H) (
     dsimp only [K, a, t]
     rw [gvKm_pos_eq_hat hσ0 hH hyI.1 hyI.2]; ring
 
-/-! ### 2B. Uniform `O(1/H²)` Edge Bounds on `gvBM`, `gvBm`, `gvKM_pos/neg`, `gvKm_pos/neg`, and `O(1)` Left Edge -/
-
 lemma norm_gvBM_le {σ H : ℝ} (hσ1 : 0 < σ) (hσ2 : σ ≤ 2) (hH : 200 ≤ H)
     {s : ℂ} (hs : ‖s‖ ≤ 6) :
     ‖gvBM σ H s‖ ≤ 16 * Real.pi * ‖s - (σ : ℂ)‖ / H ^ 2 := by
@@ -1159,8 +1100,6 @@ lemma norm_gvBm_le {σ H : ℝ} (hσ1 : 0 < σ) (hσ2 : σ ≤ 2) (hH : 200 ≤ 
         rw [hlin]; linarith
     _ = 18 * Real.pi * ‖s - (σ : ℂ)‖ / H ^ 2 := by ring
 
-/-- **Key Top-Edge Cancellation Identity**: for `w = s - i H` (`s ≠ 0`),
-    `gvKM_pos σ H (w + i H) = (I / H) * (cBernPos (2π w / H) - b_+(2π σ / H))`! -/
 lemma gvKM_pos_shift_top {σ H : ℝ} (hH : 0 < H) {w : ℂ} (hw0 : w ≠ 0) (hs0 : w + (H : ℂ) * I ≠ 0) :
     gvKM_pos σ H (w + (H : ℂ) * I) =
       (I / (H : ℂ)) * (cBernPos (2 * (Real.pi : ℂ) * w / (H : ℂ)) - (bernPos (2 * Real.pi * σ / H) : ℂ)) := by
@@ -1179,7 +1118,6 @@ lemma gvKM_pos_shift_top {σ H : ℝ} (hH : 0 < H) {w : ℂ} (hw0 : w ≠ 0) (hs
     rw [hsub, Complex.exp_sub, Complex.exp_two_pi_mul_I, div_one]
   rw [h1, hexp]; ring
 
-/-- Uniform `O(1/H²)` bound on `gvKM_pos` near the top edge `Im(s) ∈ [H - 1, H]`, `Re(s) ∈ [-3/2, 2]`. -/
 lemma norm_gvKM_pos_top_le {σ H : ℝ} (hσ1 : 0 < σ) (hσ2 : σ ≤ 2) (hH : 200 ≤ H)
     {s : ℂ} (hre1 : -(3 / 2 : ℝ) ≤ s.re) (hre2 : s.re ≤ 2)
     (him1 : H - 1 ≤ s.im) (him2 : s.im ≤ H) (hs_ne_top : s ≠ (H : ℂ) * I) :
@@ -1207,7 +1145,6 @@ lemma norm_gvKM_pos_top_le {σ H : ℝ} (hσ1 : 0 < σ) (hσ2 : σ ≤ 2) (hH : 
     nlinarith [Real.pi_lt_d4, Real.pi_pos, hws_norm]
   exact hBM.trans hle
 
-/-- Uniform `O(1/H²)` bound on `gvKm_pos` near the top edge `Im(s) ∈ [H - 1, H]`, `Re(s) ∈ [-3/2, 2]`. -/
 lemma norm_gvKm_pos_top_le {σ H : ℝ} (hσ1 : 0 < σ) (hσ2 : σ ≤ 2) (hH : 200 ≤ H)
     {s : ℂ} (hre1 : -(3 / 2 : ℝ) ≤ s.re) (hre2 : s.re ≤ 2)
     (him1 : H - 1 ≤ s.im) (him2 : s.im ≤ H) (hs_ne_top : s ≠ (H : ℂ) * I) :
@@ -1238,7 +1175,6 @@ lemma norm_gvKm_pos_top_le {σ H : ℝ} (hσ1 : 0 < σ) (hσ2 : σ ≤ 2) (hH : 
     _ ≤ 280 / H ^ 2 + 40 / H ^ 2 := add_le_add hM hlin
     _ = 320 / H ^ 2 := by ring
 
-/-- Uniform `O(1/H²)` bound on `gvKM_neg` near the bottom edge `Im(s) ∈ [-H, -(H - 1)]`. -/
 lemma norm_gvKM_neg_bot_le {σ H : ℝ} (hσ1 : 0 < σ) (hσ2 : σ ≤ 2) (hH : 200 ≤ H)
     {s : ℂ} (hre1 : -(3 / 2 : ℝ) ≤ s.re) (hre2 : s.re ≤ 2)
     (him1 : -H ≤ s.im) (him2 : s.im ≤ -(H - 1)) (hs_ne_bot : s ≠ -((H : ℂ) * I)) :
@@ -1277,8 +1213,6 @@ lemma norm_gvKm_neg_bot_le {σ H : ℝ} (hσ1 : 0 < σ) (hσ2 : σ ≤ 2) (hH : 
   simp only [Complex.conj_conj, map_mul, Complex.conj_ofReal, Complex.conj_I, mul_neg] at this
   exact this
 
-/-- Uniform `O(1)` bound on the left vertical line `Re(s) = -3/2` for ALL `|y| ≤ H`:
-    `|1 - e^{3π/H - 2πiy/H}| ≥ e^{3π/H} - 1 ≥ 3π/H`, giving `‖gvAM‖ ≤ 1` and `‖gvKM_pos/neg‖ ≤ 3`. -/
 lemma norm_gvAM_left_le {H : ℝ} (hH : 200 ≤ H) (y : ℝ) :
     ‖gvAM H (-(3 / 2 : ℂ) + (y : ℂ) * I)‖ ≤ 1 := by
   have hHpos : 0 < H := by linarith
@@ -1426,9 +1360,6 @@ lemma norm_gvKm_left_le {σ H : ℝ} (hσ1 : 0 < σ) (hσ2 : σ ≤ 2) (hH : 200
     have t2 := norm_sub_le (gvKM_neg σ H s) (2 * (Real.pi : ℂ) / (H : ℂ))
     linarith
 
-/-! ### 3. Local Zero-Counting & `O((log T)²)` Horizontal `logDeriv ζ` Bound -/
-
-/-- Uniform bound `‖logDeriv riemannZeta (2 + i t)‖ ≤ 4` for ALL `t : ℝ`. -/
 lemma norm_logDeriv_riemannZeta_two_add_im_le (t : ℝ) :
     ‖logDeriv riemannZeta ((2 : ℂ) + (t : ℂ) * I)‖ ≤ 4 := by
   have hre : 1 < ((2 : ℂ) + (t : ℂ) * I).re := by simp
@@ -1492,8 +1423,6 @@ lemma norm_logDeriv_riemannZeta_two_add_im_le (t : ℝ) :
         mul_le_mul_of_nonneg_left (Real.tsum_one_div_nat_add_two_rpow_le_inv_sub_one (by norm_num)) (by norm_num)
     _ = 4 := by norm_num
 
-/-- Sharp explicit vertical-line bound on `Re(s) = σ ∈ (1, 2]`:
-    `‖logDeriv riemannZeta (σ + i y)‖ ≤ 1 / (σ - 1) + 8`. -/
 lemma norm_logDeriv_riemannZeta_sigma_le {σ : ℝ} (hσ1 : 1 < σ) (hσ2 : σ ≤ 2) (y : ℝ) :
     ‖logDeriv riemannZeta ((σ : ℂ) + (y : ℂ) * I)‖ ≤ 1 / (σ - 1) + 8 := by
   have hre : 1 < ((σ : ℂ) + (y : ℂ) * I).re := by simpa using hσ1
@@ -1524,7 +1453,6 @@ lemma norm_logDeriv_riemannZeta_sigma_le {σ : ℝ} (hσ1 : 1 < σ) (hσ2 : σ �
       have hcp : (n : ℂ) ^ (σ : ℂ) = (((n : ℝ) ^ σ : ℝ) : ℂ) := by
         rw [← Complex.ofReal_natCast, Complex.ofReal_cpow (Nat.cast_nonneg n)]
       rw [hcp, ← Complex.ofReal_div, Complex.ofReal_re]
-  -- Evaluate `-(logDeriv ζ σ).re` via `logDeriv_riemannZeta_eq`!
   have hne : ∀ i : RiemannXiZerosIndex, (σ : ℂ) ≠ riemannXiZeros i := fun i h => by
     have := congrArg Complex.re h; simp [riemannXiZeros_re_eq_half i] at this; linarith
   have hσ_ne1 : (σ : ℂ) ≠ 1 := fun h => by
@@ -1586,8 +1514,6 @@ lemma norm_logDeriv_riemannZeta_sigma_le {σ : ℝ} (hσ1 : 1 < σ) (hσ2 : σ �
   have hlogpi : 0 ≤ Real.log Real.pi := Real.log_nonneg (by linarith [Real.pi_gt_three])
   linarith
 
-/-- **Fundamental Positive-Term Zero-Density Sum Bound** (under RH):
-    for ALL `t : ℝ`, `∑'_i (3/2) / (9/4 + (t - γ_i)²) ≤ 1/2 log(|t| + 3) + 12`. -/
 lemma tsum_re_inv_two_add_im_le (t : ℝ) :
     Summable (fun i : RiemannXiZerosIndex => (3 / 2 : ℝ) / (9 / 4 + (t - (riemannXiZeros i).im) ^ 2)) ∧
     ∑' i : RiemannXiZerosIndex, (3 / 2 : ℝ) / (9 / 4 + (t - (riemannXiZeros i).im) ^ 2) ≤
@@ -1620,7 +1546,6 @@ lemma tsum_re_inv_two_add_im_le (t : ℝ) :
   have hRe := congrArg Complex.re hEq
   simp only [Complex.add_re, Complex.sub_re, hSumRe] at hRe
   have hκ0 := hadamardConst_add_tsum_re_inv_riemannXiZeros_eq_zero
-  -- Bound each remaining term in `hRe`
   have hZ : |(logDeriv riemannZeta s).re| ≤ 4 :=
     (Complex.abs_re_le_norm _).trans (norm_logDeriv_riemannZeta_two_add_im_le t)
   have h1s : |(1 / s).re| ≤ 1 := by
@@ -1660,8 +1585,6 @@ lemma tsum_re_inv_two_add_im_le (t : ℝ) :
   linarith [(abs_le.mp hZ).1, (abs_le.mp hZ).2, (abs_le.mp h1s).2, (abs_le.mp h1s1).2,
     (abs_le.mp hdig).2]
 
-/-- Local zero-count bound: in `[T - 2, T + 2]` (both signs `±T`), there are at most
-    `6 * log (T + 3) + 120` nontrivial zeros (with multiplicity) for ALL `T ≥ 2`. -/
 lemma ncard_zeros_near_le {T : ℝ} (hT : 2 ≤ T) :
     ({i : RiemannXiZerosIndex | |(|(riemannXiZeros i).im| - T)| ≤ 2}.Finite) ∧
     (({i : RiemannXiZerosIndex | |(|(riemannXiZeros i).im| - T)| ≤ 2}.ncard : ℝ) ≤
@@ -1727,10 +1650,6 @@ lemma ncard_zeros_near_le {T : ℝ} (hT : 2 ≤ T) :
   linarith
 
 set_option maxHeartbeats 800000 in
-/-- **Zero-Free Horizontal Line with `O((log T)²)` Bound**:
-    for ANY `T ≥ 3`, there exists `y ∈ [T - 1, T - 1/4]` avoiding every `|(ρᵢ).im|` such that
-    for ALL `u ∈ [-3/2, 2]`,
-    `‖logDeriv riemannZeta (u ± i y)‖ ≤ 300 * (Real.log (T + 3) + 25) ^ 2`. -/
 theorem exists_good_height_logDeriv_bound {T : ℝ} (hT : 3 ≤ T) :
     ∃ y ∈ Set.Icc (T - 1) (T - 1 / 4),
       (∀ i : RiemannXiZerosIndex, |(riemannXiZeros i).im| ≠ y) ∧
@@ -1772,7 +1691,6 @@ theorem exists_good_height_logDeriv_bound {T : ℝ} (hT : 3 ≤ T) :
     have hd := hy_avoid_all i (by rw [heq, sub_self, abs_zero]; norm_num)
     rw [heq, sub_self, abs_zero] at hd
     linarith
-  -- Helper: bound `‖logDeriv ζ(u + i v)‖` for `u ∈ [1/2, 5/2]` and `|v| = y` via subtraction from `2 + i v`!
   have hRightHalf : ∀ (u v : ℝ), u ∈ Set.Icc (1 / 2 : ℝ) (5 / 2) → |v| = y →
       ‖logDeriv riemannZeta ((u : ℂ) + (v : ℂ) * I)‖ ≤
         300 * (Real.log (T + 3) + 25) ^ 2 := by
@@ -1790,7 +1708,6 @@ theorem exists_good_height_logDeriv_bound {T : ℝ} (hT : 3 ≤ T) :
       have := congrArg Complex.re h; simp [s0] at this
     have hEq_w := logDeriv_riemannZeta_eq (s := w) (by simp [w]; linarith [hu.1]) hw1 hne_w
     have hEq_s0 := logDeriv_riemannZeta_eq (s := s0) (by simp [s0]) hs01 hne_s0
-    -- Subtract `hEq_s0` from `hEq_w`: `logDeriv ξ 0` and `1/ρᵢ` cancel!
     have hdiff_pf : (∑' i, (1 / (w - riemannXiZeros i) + 1 / riemannXiZeros i)) -
         (∑' i, (1 / (s0 - riemannXiZeros i) + 1 / riemannXiZeros i)) =
         ∑' i, (1 / (w - riemannXiZeros i) - 1 / (s0 - riemannXiZeros i)) := by
@@ -1801,7 +1718,6 @@ theorem exists_good_height_logDeriv_bound {T : ℝ} (hT : 3 ≤ T) :
           1 / 2 * (Complex.digamma (w / 2) - Complex.digamma (s0 / 2)) +
           ∑' i, (1 / (w - riemannXiZeros i) - 1 / (s0 - riemannXiZeros i)) := by
       rw [← hdiff_pf]; linear_combination hEq_w - hEq_s0
-    -- Bound the partial-fraction difference sum split into `i ∈ F_near` vs `i ∉ F_near`
     have hsum_diff : Summable (fun i : RiemannXiZerosIndex =>
         ‖1 / (w - riemannXiZeros i) - 1 / (s0 - riemannXiZeros i)‖) := by
       have h1 := ((summable_partial_fraction hne_w).sub (summable_partial_fraction hne_s0)).norm
@@ -1906,7 +1822,6 @@ theorem exists_good_height_logDeriv_bound {T : ℝ} (hT : 3 ≤ T) :
     have hPF_norm : ‖∑' i, (1 / (w - riemannXiZeros i) - 1 / (s0 - riemannXiZeros i))‖ ≤
         Nloc * (1 / δT + 1) + 4 * (1 / 2 * Real.log (T + 3) + 12) := by
       exact (norm_tsum_le_tsum_norm hsum_diff).trans (by rw [hsplit]; linarith)
-    -- Bound remaining terms in `hsub_eq`
     have hLs0 : ‖logDeriv riemannZeta s0‖ ≤ 4 := norm_logDeriv_riemannZeta_two_add_im_le v
     have hinv_w : ‖1 / w‖ ≤ 1 := by
       rw [one_div, norm_inv]; refine inv_le_one_of_one_le₀ ?_
@@ -1976,7 +1891,6 @@ theorem exists_good_height_logDeriv_bound {T : ℝ} (hT : 3 ≤ T) :
       have hN6 : Nloc + 1 ≤ 6 * (Real.log (T + 3) + 25) := by linarith
       nlinarith
     nlinarith
-  -- Extend to ALL `u ∈ [-3/2, 2]` and BOTH `±y` via functional equation for `u < 1/2`!
   have hBoth : ∀ (u v : ℝ), u ∈ Set.Icc (-(3 / 2 : ℝ)) 2 → |v| = y →
       ‖logDeriv riemannZeta ((u : ℂ) + (v : ℂ) * I)‖ ≤ 320 * (Real.log (T + 3) + 25) ^ 2 := by
     intro u v hu hv

@@ -11,43 +11,25 @@ public import Enclosure.BinarySplit.Taylor
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
 public import Mathlib.Analysis.SpecificLimits.Normed
 
-/-!
-# `arctan` via an even/odd split on the ℕ binary-split engine
-
-`arctan(x) = ∑_{k≥0} (-1)^k x^{2k+1}/(2k+1)` (the alternating `artanh`). As with `sin`, the
-partial sum splits into positive even- and odd-indexed parts, recombined by a single subtraction:
-
-`∑_{i<2M} (-1)^i x^{2i+1}/(2i+1) = E_M − O_M`, where
-`E_M = ∑_{j<M} x^{4j+1}/(4j+1)` and `O_M = ∑_{j<M} x^{4j+3}/(4j+3)`.
-
-The remainder is the alternating-series estimate `≤ x^{4M+1}/(4M+1)` for `0 ≤ x < 1`.
--/
 @[expose] public section
-
 
 namespace BSN
 open Enclosure
 
 open Finset
 
-/-- `∏_{k<j} (4k+5) = (∏_{k<j} (4k+1)) · (4j+1)`. -/
 private theorem prod_arctanEven (j : ℕ) :
     ∏ k ∈ range j, (4 * k + 5) = (∏ k ∈ range j, (4 * k + 1)) * (4 * j + 1) := by
   induction j with
   | zero => simp
   | succ n ih => rw [prod_range_succ, ih, prod_range_succ]; ring
 
-/-- `(∏_{k<j} (4k+7)) · 3 = (∏_{k<j} (4k+3)) · (4j+3)`. -/
 private theorem prod_arctanOdd (j : ℕ) :
     (∏ k ∈ range j, (4 * k + 7)) * 3 = (∏ k ∈ range j, (4 * k + 3)) * (4 * j + 3) := by
   induction j with
   | zero => rfl
   | succ n ih => rw [prod_range_succ, prod_range_succ, ← ih]; ring
 
-/-! ### Taylor remainder: the alternating-series estimate -/
-
-/-- Alternating-series remainder for `arctan`: for `0 ≤ x < 1`, the `2M`-term partial sum is within
-the first omitted term `x^{4M+1}/(4M+1)` of `arctan x`. -/
 theorem arctan_sub_sum_le (x : ℝ) (M : ℕ) (hx : 0 ≤ x) (hx1 : x < 1) :
     |Real.arctan x - ∑ k ∈ range (2 * M), (-1) ^ k * x ^ (2 * k + 1) / (2 * (k : ℝ) + 1)| ≤
       x ^ (4 * M + 1) / (4 * (M : ℝ) + 1) := by
@@ -89,12 +71,6 @@ theorem arctan_sub_sum_le (x : ℝ) (M : ℕ) (hx : 0 ≤ x) (hx1 : x < 1) :
   rw [hsumeq, hfeq] at hbound
   exact hbound
 
-/-! ### Large arguments (the complementary angle)
-
-An argument `u/v ≥ 1` is recast onto the in-range reciprocal by `arctan(u/v) = π/2 − arctan(v/u)`
-(for `u > v`), with the diagonal `arctan(u/u) = π/4` exact. -/
-
-/-- `arctan(u/v) = π/2 − arctan(v/u)` for positive `u`, `v`. -/
 theorem arctan_recip (u v : ℕ) (hu : Nat.ble 1 u = true) (hv : Nat.ble 1 v = true) :
     Real.arctan ((u : ℝ) / v)
         = sfrac false (nat_lit 1) (nat_lit 2) * Real.pi - Real.arctan ((v : ℝ) / u) := by
@@ -105,7 +81,6 @@ theorem arctan_recip (u v : ℕ) (hu : Nat.ble 1 u = true) (hv : Nat.ble 1 v = t
   push_cast
   ring
 
-/-- `arctan(u/u) = π/4`: the exact diagonal. -/
 theorem arctan_diag (u v : ℕ) (hu : Nat.ble 1 u = true) (huv : Nat.beq u v = true) :
     Real.arctan ((u : ℝ) / v) = sfrac false (nat_lit 1) (nat_lit 4) * Real.pi := by
   obtain rfl := Nat.eq_of_beq_eq_true huv
@@ -114,9 +89,6 @@ theorem arctan_diag (u v : ℕ) (hu : Nat.ble 1 u = true) (huv : Nat.beq u v = t
   push_cast
   ring
 
-/-! ### The binary split for `arctan`. -/
-
-/-- Even arctan sub-series running product: `∏ = (u/v)^(4(i+1)) / (4(i+1)+1)`. -/
 theorem arctanEven_fold_term (u v i : ℕ) (hv : v ≠ 0) :
     ∏ k ∈ Finset.Ico 0 (i + 1), ((arctanEvenP u k : ℚ) / (arctanEvenQ v k))
       = (u : ℚ) ^ (4 * (i + 1)) / ((v : ℚ) ^ (4 * (i + 1)) * ((4 * (i + 1) + 1 : ℕ) : ℚ)) := by
@@ -140,7 +112,6 @@ theorem arctanEven_fold_term (u v i : ℕ) (hv : v ≠ 0) :
   push_cast
   field_simp
 
-/-- Even sub-series value: `u·(Qe+Te)/(v·Qe)` is the even arctan sub-series partial sum. -/
 theorem arctanEven_value (u v M T Q P : ℕ) (hv : v ≠ 0) (hM : 1 ≤ M)
     (h : (T, Q, P) = binarySplit (arctanEvenP u) (arctanEvenQ v) 0 (M - 1)) :
     ((u : ℚ) * (Q + T) / (v * Q))
@@ -167,7 +138,6 @@ theorem arctanEven_value (u v M T Q P : ℕ) (hv : v ≠ 0) (hM : 1 ≤ M)
   field_simp
   ring
 
-/-- Odd arctan sub-series running product: `∏ = 3·u^(4(i+1)) / (v^(4(i+1))·(4(i+1)+3))`. -/
 theorem arctanOdd_fold_term (u v i : ℕ) (hv : v ≠ 0) :
     ∏ k ∈ Finset.Ico 0 (i + 1), ((arctanOddP u k : ℚ) / (arctanOddQ v k))
       = 3 * (u : ℚ) ^ (4 * (i + 1)) / ((v : ℚ) ^ (4 * (i + 1)) * ((4 * (i + 1) + 3 : ℕ) : ℚ)) := by
@@ -195,7 +165,6 @@ theorem arctanOdd_fold_term (u v i : ℕ) (hv : v ≠ 0) :
   push_cast
   field_simp
 
-/-- Odd sub-series value: `u³·(Qo+To)/(3·v³·Qo)` is the odd arctan sub-series partial sum. -/
 theorem arctanOdd_value (u v M T Q P : ℕ) (hv : v ≠ 0) (hM : 1 ≤ M)
     (h : (T, Q, P) = binarySplit (arctanOddP u) (arctanOddQ v) 0 (M - 1)) :
     ((u : ℚ) ^ 3 * (Q + T) / (3 * v ^ 3 * Q))
@@ -224,8 +193,6 @@ theorem arctanOdd_value (u v M T Q P : ℕ) (hv : v ≠ 0) (hM : 1 ≤ M)
   field_simp
   ring
 
-/-- Enclosure for `arctan(u/v)` (`u < v`) via binary splitting. `arctan = E − O`; even value
-`u(Qe+Te)/(v·Qe)`, odd `u³(Qo+To)/(3v³·Qo)`; signed centre `±cn/Q`; alternating-series tail. -/
 theorem arctan_dyadic_bound (u v M Mm Q D Te Qe Pe To Qo Po : ℕ) (neg : Bool) (cn : ℕ)
     (huv : u.blt v) (hQe : Nat.ble 1 Qe) (hQo : Nat.ble 1 Qo) (hD : Nat.ble 1 D) (hv : Nat.ble 1 v)
     (hM : Nat.ble 1 M) (hMm : (Mm.succ).beq M)
@@ -290,9 +257,6 @@ theorem arctan_dyadic_bound (u v M Mm Q D Te Qe Pe To Qo Po : ℕ) (neg : Bool) 
   rw [e]
   exact_mod_cast htail
 
-/-! ### Sign-specialized rounding conditions (see `sin_dyadic_bound_f`) -/
-
-/-- `arctan_dyadic_bound` with the centre sign `false` (nonnegative value) baked in. -/
 theorem arctan_dyadic_bound_f (u v M Mm Q D Te Qe Pe To Qo Po cn : ℕ)
     (huv : u.blt v) (hQe : Nat.ble 1 Qe) (hQo : Nat.ble 1 Qo) (hD : Nat.ble 1 D) (hv : Nat.ble 1 v)
     (hM : Nat.ble 1 M) (hMm : (Mm.succ).beq M)
@@ -311,7 +275,6 @@ theorem arctan_dyadic_bound_f (u v M Mm Q D Te Qe Pe To Qo Po cn : ℕ)
   arctan_dyadic_bound u v M Mm Q D Te Qe Pe To Qo Po false cn huv hQe hQo hD hv hM hMm
     heven hodd htail (roundLo_false hr1) (roundHi_false hr2) hQ
 
-/-- `arctan_dyadic_bound` with the centre sign `true` (negative value) baked in. -/
 theorem arctan_dyadic_bound_t (u v M Mm Q D Te Qe Pe To Qo Po cn : ℕ)
     (huv : u.blt v) (hQe : Nat.ble 1 Qe) (hQo : Nat.ble 1 Qo) (hD : Nat.ble 1 D) (hv : Nat.ble 1 v)
     (hM : Nat.ble 1 M) (hMm : (Mm.succ).beq M)

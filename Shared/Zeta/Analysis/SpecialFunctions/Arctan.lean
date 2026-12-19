@@ -8,23 +8,12 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
-/-!
-# Elementary two-sided bounds for the arctangent
-
-A lower bound for `Real.arctan x` on `[0, ∞)`, complementing Mathlib's `Real.arctan_le_self`.
-
-## Main results
-
-* `Real.div_one_add_sq_le_arctan`: `x/(1+x²) ≤ arctan x` for `x ≥ 0`.
--/
 @[expose] public section
-
 
 open scoped Real
 
 namespace Real
 
-/-- `x/(1+x²) ≤ arctan x` on `[0, ∞)`, the lower companion of `Real.arctan_le_self`. -/
 theorem div_one_add_sq_le_arctan {x : ℝ} (hx : 0 ≤ x) : x / (1 + x ^ 2) ≤ arctan x := by
   have hpos : (0 : ℝ) < 1 + x ^ 2 := by positivity
   have hsq : √(1 + x ^ 2) * √(1 + x ^ 2) = 1 + x ^ 2 := mul_self_sqrt hpos.le

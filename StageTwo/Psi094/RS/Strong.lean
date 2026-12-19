@@ -1,8 +1,6 @@
 import Psi094.RS.Solve
 import Zeta.RiemannSiegel.FirstOrder
 
-/-! Transfer the polynomial certificate to the existing linear-free
-Hardy Z approximant. The main sum, phase and cutoff are unchanged. -/
 namespace Psi094.RS
 open Real Zeta.RiemannSiegel
 noncomputable section
@@ -52,4 +50,3 @@ theorem improvement {t : ℝ} (ht : 16 ≤ t / (2*π)) :
 #print axioms improvement
 end
 end Psi094.RS
-

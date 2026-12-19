@@ -10,17 +10,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Box
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Residue
 import OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry
 
-/-!
-# The carry at full precision
-
-We convert progress all the way to depth `N` into a winning admissible
-instance. This is where we actually share the accumulator, thus collecting
-the read cost that has been counted hypothetically in the ledger. To also
-verify the tag condition, we need to encode the full accumulator, not just
-its reduction. So a carry gets sent too. It's cheap to send — this is what
-the tight accumulator width schedule was for.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum
 
 open NumberField Primes Real
@@ -37,7 +26,6 @@ noncomputable section
 private def carryOverhead (Q : DigitPrime K) : ℝ :=
   2 + 2 * Q.C + log 3 + log 2
 
-/-- Log width budget for one carry. -/
 private def carryWidth (Q : DigitPrime K) (m : ℕ) : ℝ :=
   slack m + carryOverhead Q
 
@@ -48,17 +36,14 @@ private lemma carryWidth_nonneg (Q : DigitPrime K) (m : ℕ) :
   have := Q.C_pos
   positivity
 
-/-- Labels of the extended tensor. -/
 private abbrev Extended (Q : DigitPrime K) (s : Scale Q.q sa) (w : Fin n → E → 𝓞 K) :=
   Shares (Fin 3) (residue Q s.N w)
 
-/-- Alphabet for a carry (one lane). -/
 private abbrev Box (Q : DigitPrime K) (s : Scale Q.q sa) :=
   WidthBox K (carryWidth Q s.m)
 
 variable {y w : Fin n → E → 𝓞 K}
 
-/-- Lift of a share into the number ring, in a given lane. -/
 private def liftPart (i : Fin n) (j : Fin 3) (z : Extended Q s w) : 𝓞 K :=
   Q.rep s.N (z.part j i)
 
@@ -66,13 +51,10 @@ private def Decomposition (c : Extended Q s w → Fin n → Box Q s) : Prop :=
   ∀ i, w i ∘ Shares.base =
     (∑ j : Fin 3, liftPart i j) + fun z => Q.β s.N * (c z i).val
 
-/-- Actual closing tensor. -/
 private def close (V : View Plane E) (r : ReadFrame) (c : Extended Q s w → Fin n → Box Q s) :
     View Plane (Extended Q s w) :=
   V.read (residue Q s.N w) r.shares ⊔ View.copy axis c
 
-/-- A carry fits in the box and completes the residue read
-into an integer decomposition. -/
 private lemma exists_carry (hw : ∀ i t, WidthLE (w i t) (accWidth Q s s.N)) :
     ∃ c : Extended Q s w → Fin n → Box Q s, Decomposition c := by
   suffices hc : ∀ (z : Extended Q s w) (i), ∃ b : Box Q s,
@@ -128,10 +110,8 @@ private lemma admissible (prog : Progress s H J D r s.N V a y w)
         exact pow_le_pow_right₀ (by exact_mod_cast s.m_pos) hC
   intro k _ A t ht i P hP
   rcases hr.placement P hP with ⟨u, hu, hg⟩ | ⟨x, hx, rfl, hs, hj⟩
-  · -- An anchor suffices.
+  ·
     exact ht.available.pass (View.Has.holds fun _ _ h => prog.has i u hu (hclose h)) hg
-  -- Otherwise, combine tag on `w−y` from ledger with availability
-  -- of every term in the decomposition of `w`.
   have hdiff : A.Pass s.m (t.eval ((w i - y i) ∘ Shares.base)) (.of x) :=
     prog.tag (t.project _) (ht.project hclose) i x hx hs
   suffices hw : A.Pass s.m (t.eval (w i ∘ Shares.base)) (.of x) by
@@ -156,14 +136,12 @@ private lemma gain_bound [Nonempty E] [NeZero n] [FiniteRead]
     (prog : Progress s H J D r s.N V a y w) (c : Extended Q s w → Fin n → Box Q s) :
     quota Q s D s.N - s.N * log Q.q * r.F.mass - log (Nat.card (Box Q s)) ≤
       gain H J (close V r c) (fun i => (a i).comap Shares.base) (fun i => y i ∘ Shares.base) := by
-  -- Bound H, paying to send the carry.
   have hH := (H.center_sup_le (V.read (residue Q s.N w) r.shares) _).trans
     (add_le_add le_rfl (H.center_copy_le axis c))
   rw [OAI.NumberTheory.Transcendence.Tensor.Flat.Cap.width_pair, dist_zero_left, norm_axis, one_mul,
     log_card_fin_fun] at hH
   have hread := H.readCost_le V (residue Q s.N w) r.F
   rw [log_card_vec] at hread
-  -- Bound J from below by discarding the carry.
   have hJ :
       J.center ((V.withFinal a y).read (residue Q s.N w) r.shares) ≤
         J.center ((close V r c).withFinal (fun i => (a i).comap Shares.base)
@@ -171,7 +149,6 @@ private lemma gain_bound [Nonempty E] [NeZero n] [FiniteRead]
     apply J.center_mono
     rintro _ _ _ ⟨⟨⟨⟨hV, hshare⟩, _⟩, hl⟩, hy⟩
     exact ⟨⟨⟨hV, hl⟩, hy⟩, hshare⟩
-  -- Both bounds include a read; as planned, their baselines cancel.
   have base : ∀ G : Type, [AddCommGroup G] → [Finite G] →
       H.baseline G r.shares = J.baseline G r.shares := by
     intro G _ _
@@ -185,9 +162,6 @@ private lemma gain_bound [Nonempty E] [NeZero n] [FiniteRead]
 
 end
 
-/-- Choose geometry so that the quota pays both for the full read
-(normalized `H` cost upper bound) and for the carry alphabet,
-with an arbitrarily large margin. -/
 private lemma eventually_margin (Q : DigitPrime K) (D : ℕ) (R : ℝ) :
     ∀ᶠ s in Scale.large Q.q sa, ∃ r : ReadFrame, r.Good ∧
       R ≤ quota Q s D s.N - s.N * log Q.q * r.F.mass - log (Nat.card (Box Q s)) := by
@@ -199,7 +173,6 @@ private lemma eventually_margin (Q : DigitPrime K) (D : ℕ) (R : ℝ) :
     (R + 2 * penalty Q D + log Q.q + Module.finrank ℚ K * (carryOverhead Q + log 3))
     (Module.finrank ℚ K) hv)] with s hs
   have hN : (0 : ℝ) < s.N := by exact_mod_cast s.m_pos.trans_le s.m_le_N
-  -- The mass outside the aperture can be made negligible.
   obtain ⟨r, hr, h⟩ := ReadFrame.exists_good (one_div_pos.mpr hN)
   refine ⟨r, hr, ?_⟩
   rw [← sub_le_iff_le_add', le_div_iff₀ hN] at h
@@ -209,7 +182,6 @@ private lemma eventually_margin (Q : DigitPrime K) (D : ℕ) (R : ℝ) :
   rw [quota, credit_end]
   linear_combination hs + log Q.q * h + hcard
 
-/-- Convert a ledger that reached depth `N` into a winning construction. -/
 public lemma unboundedGain_of_full_precision [FiniteRead] (D : ℕ)
     (h : ∀ᶠ s in Scale.large Q.q sa, ∀ r : ReadFrame, r.Good →
       ∃ (n : ℕ) (_ : NeZero n), Attainable Q s H J D r n s.N) :

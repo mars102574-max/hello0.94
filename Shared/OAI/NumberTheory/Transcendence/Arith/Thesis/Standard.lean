@@ -6,11 +6,6 @@ public import OAI.NumberTheory.Transcendence.Shared.Wave
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.Mellin
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.Fourier
 
-/-! # Standard test tensors and gamma factors
-
-See also `Shared.Wave` for the wave computations.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -25,7 +20,6 @@ namespace Place.Infinity
 
 variable {w : InfinitePlace K}
 
-/-- Pullback of a real Hermite wave to the local field. -/
 def wave (hw : w.IsReal) (k : ℕ) (y : ℝ) (x : (inf w).Completion) : ℂ :=
   Wave.G k y (equivReal hw x)
 
@@ -68,7 +62,6 @@ lemma localZeta_wave {w : InfinitePlace K} (hw : w.IsReal) (k : ℕ)
     ψ.localZeta (inf w) (wave hw k 0) s = Wave.J k s :=
   (ψ.localZeta_real hw k hk (fun x => Wave.G k 0 x) s).trans (Wave.G_mellin k hs).2
 
-/-- 0 or 1 at each infinite place. -/
 def parityBit (w : InfinitePlace K) : ℕ :=
   if ψ.parity w = 1 then 0 else 1
 
@@ -88,7 +81,6 @@ lemma parityBit_inv (w : InfinitePlace K) : ψ⁻¹.parityBit w = ψ.parityBit w
 lemma parityBit_one (w : InfinitePlace K) : (1 : Hecke K).parityBit w = 0 := by
   simp [parityBit, parity]
 
-/-- Standard test giving L. -/
 def standard : Tests K
   | .inf w =>
     if h : w.IsReal then wave h (ψ.parityBit w) 0
@@ -129,7 +121,6 @@ lemma localZeta_standard_fin (w : FinPlace K) {s : ℂ} (hs : 0 < s.re) :
   · next h => exact ψ.localZeta_basic w h hs
   · next h => simp [localZeta_unitTest,eulerDen,euler,h]
 
-/-- Gamma factor, with constant from our complex multiplicative measure. -/
 def gammaFactor (w : InfinitePlace K) (s : ℂ) : ℂ :=
   if w.IsReal then Complex.Gammaℝ (s + ψ.parityBit w)
   else Real.pi * Complex.Gammaℂ s
@@ -166,7 +157,6 @@ lemma differentiable_gammaFactor_inv (w : InfinitePlace K) :
   · simp_rw [← Complex.Gammaℝ_mul_Gammaℝ_add_one, mul_inv]
     exact (differentiable_const _).mul (h.mul (h.comp (differentiable_id.add_const _)))
 
-/-- Reciprocal archimedean factor. -/
 def invArch (s : ℂ) : ℂ :=
   ∏ w, (ψ.gammaFactor w s)⁻¹
 
@@ -227,8 +217,6 @@ private lemma hat_ratio [IsTotallyReal K] (v : Place K) :
     rw [hat, standard_real _ hw, standard_real _ hw, parityBit_inv,
       fourier_wave_small hw (ψ.parityBit_small w), localZeta_mul, mul_comm]
 
-/-- The right half-plane product for the dual test is that for the standard test
-times an entire function. -/
 lemma dual_product [IsTotallyReal K] :
     ∃ F : ℂ → ℂ, (∀ s, AnalyticAt ℂ F s) ∧
       ∀ (s Z Z' : ℂ), 0 < s.re →

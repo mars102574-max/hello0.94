@@ -6,19 +6,8 @@ import Mathlib.NumberTheory.Padics.ProperSpace
 import Mathlib.NumberTheory.ClassNumber.Finite
 import Mathlib.NumberTheory.ClassNumber.AdmissibleAbs
 
-/-! # Finite places, embeddings and completions
-
-* `PPlace.ofHom` for an embedding into any ultrametric field over ℚ_p.
-* Normed ℚ_p-algebra and finite dimensionality.
-* Local-global correspondence of embeddings.
-* `PPlace.finrank` and `PPlace.card_fiber` both giving the degree `e f`,
-  proved by applying the norm to a generator of a principal power of a
-  prime ideal.
--/
-
 @[expose] public section
 noncomputable section
-
 
 open NumberField
 open scoped Classical
@@ -42,7 +31,6 @@ lemma exists_place (σ : K →+* F) :
   · change ‖σ p‖ = _
     rw [map_natCast, ← map_natCast (algebraMap ℚ_[p] F), norm_algebraMap', Padic.norm_p]
 
-/-- Place induced by an embedding to an ultrametric field over ℚ_p. -/
 def ofHom (σ : K →+* F) : PPlace K p :=
   (exists_place p σ).choose
 
@@ -177,7 +165,6 @@ lemma algHom_ext {τ₁ τ₂ : v.place.Completion →ₐ[ℚ_[p]] F}
   DFunLike.coe_injective <| v.place.denseRange_algebraMap.equalizer
     (v.continuous_algHom _) (v.continuous_algHom _) (funext h)
 
-/-- Extend a field embedding to a completion. -/
 def extension (σ : K →+* F) (h : ofHom p σ = v) :
     v.place.Completion →ₐ[ℚ_[p]] F :=
   (v.exists_extension σ h).choose
@@ -194,7 +181,6 @@ def extensionEquiv :
   left_inv _ := Subtype.ext (RingHom.ext (v.extension_apply _ _))
   right_inv _ := v.algHom_ext (v.extension_apply _ _)
 
-/-- A chosen embedding into an algebraic closure of ℚ_p. -/
 def embedding : K →+* PadicAlgCl p :=
   ((v.extensionEquiv _).symm IsAlgClosed.lift).val
 

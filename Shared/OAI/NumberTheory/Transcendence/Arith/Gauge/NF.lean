@@ -5,13 +5,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Gauge.Defs
 public import OAI.NumberTheory.Transcendence.Arith.Place.Defs
 public import OAI.NumberTheory.Transcendence.Arith.Geometry.Minima
 
-/-!
-# Gauges over number fields
-
-* `Place K` as a Gauge system.
-* Interface (`MinkowskiLaws`) for adelic minima and counts.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -44,15 +37,12 @@ theorem light_place (f : Place K → ℝ) :
 
 variable {V : Type v}
 
-/-- Points in the adelic ball, with log dilation `t` at infinity. -/
 def ball (g : Place K → V → ℝ) (t : ℝ) : Set V :=
   {x | ∀ w, g w x ≤ exp (arch w t)}
 
 theorem mem_ball {g : Place K → V → ℝ} {t : ℝ} {x : V} :
     x ∈ ball g t ↔ ∀ w, g w x ≤ exp (arch w t) := Iff.rfl
 
-/-- `Rounds g E` budgets the possible loss from rounding finite norms **up**
-to the value group. Examples: `E=0` for lattice norms. -/
 structure Rounds (g : Place K → V → ℝ) (E : Place K → ℝ) : Prop where
   light : Light E
   nonneg (w) : 0 ≤ E w
@@ -61,20 +51,15 @@ structure Rounds (g : Place K → V → ℝ) (E : Place K → ℝ) : Prop where
 
 variable [AddCommGroup V] [Module K V]
 
-/-- Projective-height successive minimum (starting at index zero). -/
 abbrev minHeight (g : Place K → V → ℝ) : ℕ → ℝ := minimum K Set.univ (height g)
 
 variable (K)
 
-/-- Cost of obtaining a bounded field basis of algebraic integers.
-Can be bounded using any particular basis (the set in question is
-nonempty). -/
 def spanLoss : ℝ :=
   max 0 (sInf {t | 0 ≤ t ∧ ∃ b : Basis (Fin (finrank ℚ K)) ℚ K,
     (∀ i, IsIntegral ℤ (b i)) ∧ ∀ w : NumberField.InfinitePlace K,
       (∑ i, w (b i)) ≤ exp t})
 
-/-- A field-dependent bound; not optimized. -/
 def fieldLoss : ℝ :=
   100 + |log (NumberField.discr K)| / finrank ℚ K + spanLoss K
 
@@ -85,18 +70,15 @@ theorem fieldLoss_ge : 100 ≤ fieldLoss K :=
 
 variable {K}
 
-/-- Error per dimension. -/
 def loss (n : ℕ) (E : Place K → ℝ) : ℝ :=
   fieldLoss K + mean E + 4 * log ((n : ℝ) + 1)
 
-/-- Inhomogeneous scalar approximation (assembly interface). -/
 class ScalarCover : Prop where
   cover {K : Type u} [Field K] [NumberField K] {R : Place K → ℝ} (hR : Light R)
     (hfinite : ∀ w : Place K, ¬ w.IsInf → ∃ a : K, w.abv a = exp (R w))
     (hmean : fieldLoss K ≤ mean R) (c : Place K → K) (hc : Function.HasFiniteSupport c) :
     ∃ a : K, a ≠ 0 ∧ ∀ w, w.abv (a - c w) ≤ exp (R w)
 
-/-- Number-field minima and counts (assembly interface). -/
 class MinkowskiLaws : Prop where
   finite {K : Type u} [Field K] [NumberField K]
     {V : Type v} [AddCommGroup V] [Module K V] [FiniteDimensional K V]

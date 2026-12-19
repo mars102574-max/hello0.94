@@ -5,24 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window.Definition
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window.Counting
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window.Newton
 
-/-!
-# Computing series coefficients
-
-Here we extend the representability calculus to packed data — all coefficients of
-a series up to a certain degree. Product of series costs two rounds: one to sum
-over distinct terms, one for the binomial multiplicities. It is helpful to allow
-an overall extra charge, since we need to compute the expression with a marked
-extra slot.
-
-Then we apply this to the Newton iteration of Window. As it already uses products,
-addition/subtraction, and masks, this is fairly direct, taking a bit of care with degree
-zero. For convergence we appeal to the quadratic accuracy theorem. Thus our use of the
-Newton method rather than the paper's degree-by-degree recursion simplifies formula
-complexity control. Our bounds on the number of letter operations are quasi-polynomial in the
-application; we don't need polynomial bounds in the arguments of the paper's window circuits
-lemma.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -30,7 +12,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Formula
 
 open Window Series
 
-/-- Charges associated to a multiset of slots. -/
 def charge {B : ℕ} (s : Multiset (Letter B)) : Charge :=
   ⟨s.card, (s.map Letter.cost).sum, (s.map Letter.scaled).sum, False⟩
 
@@ -44,13 +25,10 @@ lemma charge_add {B : ℕ} (s t : Multiset (Letter B)) :
     charge (s + t) = charge s + charge t := by
   ext <;> simp [charge]
 
-/-- Series depending on letter inputs. -/
 abbrev Family (p : Setup) := ∀ τ : Input p, Series (Letter p.B) (Matrix p.C p.C τ.R)
 
 variable {p : Setup}
 
-/-- Simultaneous guarantee for all coefficients up to degree `2*k`.
-There is no requirement that `c` have positive degree. -/
 def Packed (n : ℕ) (c : Charge) (f : Family p) : Prop :=
   ∀ s : Multiset (Letter p.B), s.card ≤ 2 * p.k →
     Rep n (c + charge s) (fun τ => coeff s (f τ))
@@ -137,8 +115,6 @@ lemma cut (hf : Packed n c f) (hc : 0 < c.deg) (side : Side) (u : ℝ) (offset :
   simp only [coeff_cut]
   exact (hf _ hs).masked (by simp; omega) _
 
-/-- Variant for correcting a factor. In positive degree this applies a mask and
-negates; in degree zero it just returns the identity. -/
 lemma correct (hf : Packed n 0 f) (h : ∀ τ, coeff 0 (f τ) = 1) (side : Side) (u : ℝ) :
     Packed (n + 1) 0 (fun τ => 1 - Window.cut side p.t u 0 (f τ - 1)) := by
   intro s hs
@@ -167,8 +143,6 @@ lemma newton (p : Setup) (u : ℝ) (n : ℕ) :
     · have hy : Packed (7 * n + 5 + 1) 0 y := ih.2.mono (by omega)
       simpa only [add_zero] using! hy.mul (he.correct he0 .slow u)
 
-/-- Both inverse factors are computable within the bounds,
-with `n` logarithmic in `k`. -/
 lemma factors (hn : 2 * p.k < 2 ^ n) (u : ℝ) :
     Packed (7 * n + 1) 0 (fun τ => fast p.t u τ.T) ∧
     Packed (7 * n + 1) 0 (fun τ => slow p.t u τ.T) := by
@@ -181,9 +155,6 @@ lemma factors (hn : 2 * p.k < 2 ^ n) (u : ℝ) :
     simp_rw [← (coeff_iterate p.t u _ n s (hs.trans_lt hn)).2]
     exact hy s hs
 
-/-- Insert a pad slot. The resulting charge includes the requirement for a pad
-block of displacement at least `a` — the `insertWindow` formula makes that
-restriction directly. -/
 lemma insert (hn : 2 * p.k < 2 ^ n) (j : Fin p.B) :
     Packed (7 * n + 11) ⟨1, 0, 1, True⟩
       (fun τ => insertWindow p.t p.a p.b τ.T (.pad j)) := by

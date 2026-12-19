@@ -6,21 +6,6 @@ import OAI.NumberTheory.Transcendence.Tensor.Diagonal.HostCodec
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLArithmetic
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Bound
 
-/-!
-# Local descriptions after wiring the kits
-
-Small kits give fast looms (no knowledge of the internal construction
-of the kits needed). We check local operations on bits:
-
-* Any function of O(1) tile records can be done by table lookup.
-* Headers are longer; the preamble test is a conjunction over positions.
-* For linkage across a cable we also check the correct neighboring pid.
-  It's fine to try all *axes*, not all *slots*. The raw slot index doesn't
-  actually have to be extracted.
-* Arithmetic on clipping parameters only needs modest bit budgets.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -30,7 +15,6 @@ namespace Bus
 
 variable {s : Scale}
 
-/-- The required Kit size bounds. -/
 structure Small (B : Bus s) : Prop where
   dim : Nat.card B.D ≤ s.B 1
   rows : Nat.card B.kit.R ≤ 2^(s.B 200)

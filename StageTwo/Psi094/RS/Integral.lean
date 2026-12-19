@@ -7,9 +7,6 @@ module
 
 public import Psi094.RS.Point
 
-/-! Integration adapted from InnerSharp with the two new rational Gaussians.
-For T ≥ 10000 the constant 2.99 becomes 0.36. -/
-
 public section
 open Complex MeasureTheory
 open scoped Real
@@ -34,7 +31,6 @@ theorem inner {t : ℝ} (ht : 10000 ≤ t / (2 * π)) {ν : ℕ}
   have ht0 : 0 < t := (div_pos_iff_of_pos_right (by positivity : (0 : ℝ) < 2 * π)).mp hT0
   have hhalf : (1 / 2 : ℝ) = (0 : ℤ) + 1 / 2 := by norm_num
   have hs2 : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.2 two_pos
-  -- abbreviations for the splitting radius, the saddle `√T` and the fractional part `p`
   set W : ℝ := sharpSplitRadius t with hWdef
   set S : ℝ := Real.sqrt (t / (2 * π)) with hSdef
   set p : ℝ := S - (ν : ℝ) with hpdef
@@ -46,7 +42,6 @@ theorem inner {t : ℝ} (ht : 10000 ≤ t / (2 * π)) {ν : ℕ}
   have hκ : |1 / 2 - p| ≤ 1 / 2 := by
     rw [abs_le, hpdef]
     constructor <;> linarith
-  -- on the inner region the expansion parameter stays inside the Taylor radius `1/2`
   have hy : ∀ w ∈ Set.Icc (-W) W, ‖line (1 / 2) w - (p : ℂ)‖ ≤ S / 2 := fun w hw ↦ by
     have habs : |w| ≤ W := abs_le.2 ⟨hw.1, hw.2⟩
     rw [hW, le_div_iff₀ (by positivity : (0 : ℝ) < 2 * Real.sqrt 2)] at habs
@@ -56,7 +51,6 @@ theorem inner {t : ℝ} (ht : 10000 ≤ t / (2 * π)) {ν : ℕ}
     (1/(Real.sqrt 2*(t/(2*π)))) * weight (w+(1/2-p)/2)
   have hmaj0 : ∀ w : ℝ, 0 ≤ maj w := fun _ => mul_nonneg (by positivity) (weight_nonneg _)
   have hmajint : Integrable maj := (weight_int _).const_mul _
-  -- integrability of the second-order remainder against the model integrand
   have hExp : Integrable fun w : ℝ ↦ modelIntegrand (p : ℂ) (1 / 2) w
       * exp (saddleDiscrepancy t (line ((ν : ℝ) + 1 / 2) w)) := by
     have h := integrable_modelIntegrand_mul_exp_saddleDiscrepancy ht0 ν
@@ -67,7 +61,6 @@ theorem inner {t : ℝ} (ht : 10000 ≤ t / (2 * π)) {ν : ℕ}
           - saddleLinear (line (1 / 2) w - (p : ℂ)) / (S : ℂ)) :=
     (((hExp.sub (integrable_modelIntegrand (p : ℂ) hhalf)).sub hLin)).congr
       (.of_forall fun w ↦ by simp only [Pi.sub_apply]; ring)
-  -- the pointwise majorant on the inner region
   have key : ∀ w ∈ Set.Icc (-W) W, ‖modelIntegrand (p : ℂ) (1 / 2) w
       * (exp (saddleDiscrepancy t (line ((ν : ℝ) + 1 / 2) w)) - 1
           - saddleLinear (line (1 / 2) w - (p : ℂ)) / (S : ℂ))‖ ≤ maj w := by
@@ -97,4 +90,3 @@ end Narrow
 
 end
 end Zeta.RiemannSiegel
-

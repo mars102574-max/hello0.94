@@ -2,14 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Galois
 
-/-!
-# Characters
-
-Characters valued in the algebraic numbers (`qbar`) with open kernel.
-Used for reciprocity; range not required to be finite (automatic over compact
-domains).
--/
-
 @[expose] public section
 noncomputable section
 
@@ -17,11 +9,9 @@ namespace OAI.NumberTheory.Transcendence.Arith.CFT
 
 open Filter Topology
 
-/-- Character into `qbar` with open kernel. -/
 structure Char (G : Type*) [Group G] [TopologicalSpace G] extends G →* qbar where
   isOpen_ker : IsOpen (toMonoidHom.ker : Set G)
 
-/-- A (finite order, continuous) character of the absolute Galois group. -/
 abbrev GalChar (K : IntermediateField ℚ ℂ) := Char (GK K)
 
 namespace Char
@@ -47,7 +37,6 @@ variable (χ : Char G)
 @[ext] lemma ext {χ ψ : Char G} (h : ∀ g, χ g = ψ g) : χ = ψ :=
   DFunLike.ext _ _ h
 
-/-- Character valued in units. -/
 def toUnits : G →* (↥qbar)ˣ := χ.toMonoidHom.toHomUnits
 
 @[simp] lemma coe_toUnits (g : G) : (χ.toUnits g : qbar) = χ g := rfl
@@ -59,7 +48,6 @@ def toUnits : G →* (↥qbar)ˣ := χ.toMonoidHom.toHomUnits
 
 lemma mem_ker {g : G} : g ∈ χ.ker ↔ χ g = 1 := Iff.rfl
 
-/-- Pull back a character along a continuous homomorphism. -/
 def comp (f : H →* G) (hf : Continuous f) : Char H where
   toMonoidHom := χ.toMonoidHom.comp f
   isOpen_ker := χ.isOpen_ker.preimage hf
@@ -109,7 +97,6 @@ instance : CommGroup (Char G) where
   inv_mul_cancel χ := ext fun g => inv_mul_cancel₀ (χ.ne_zero g)
   mul_comm _ _ := ext fun _ => mul_comm ..
 
-/-- Evaluation at an element as a homomorphism on character group. -/
 def eval (g : G) : Char G →* qbar where
   toFun χ := χ g
   map_one' := one_apply g
@@ -155,7 +142,6 @@ lemma orderOf_pos [CompactSpace G] : 0 < orderOf χ :=
   (χ.orderOf_eq χ.finiteIndex_ker).symm ▸ Nat.pos_of_ne_zero χ.finiteIndex_ker.index_ne_zero
 
 omit [IsTopologicalGroup G] in
-/-- Galois action on values. -/
 def twist (σ : GQ) : Char G where
   toMonoidHom := σ.toMonoidHom.comp χ.toMonoidHom
   isOpen_ker := by
@@ -173,7 +159,6 @@ omit [IsTopologicalGroup G] in
   ext; simp
 
 omit [IsTopologicalGroup G] in
-/-- Restriction to a subgroup. -/
 def restrict (S : Subgroup G) : Char S :=
   χ.comp S.subtype continuous_subtype_val
 
@@ -186,7 +171,6 @@ namespace GalChar
 
 variable {K L : IntermediateField ℚ ℂ}
 
-/-- Restriction to an overfield's Galois group. -/
 def baseChange (χ : GalChar K) (h : K ≤ L) : GalChar L :=
   χ.comp (Subgroup.inclusion (GK_antitone h)) (continuous_subtype_val.subtype_mk _)
 

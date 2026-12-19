@@ -9,24 +9,10 @@ public import Enclosure.Core
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.Analysis.Real.Sqrt
 
-/-!
-# Real interval enclosures: images under functions
-
-Enclosure of `f x` from an enclosure of `x`: the Lipschitz image (`sin`, `cos`), the monotone
-endpoint images (`sqrt`, `inv`), the two-sided sandwich `of_interval`, and the midpoint helper
-`of_endpoints`.
--/
 @[expose] public section
-
 
 namespace Enclosure
 
-/-! ### Function of an enclosure (Lipschitz image)
-
-Enclose `x` about a rational centre `c`, certify `f` at `c`, and widen by the Lipschitz factor. -/
-
-/-- Image of an enclosure under a 1-Lipschitz `f`: from `x` near `c` (radius `ρn/ρd`) and a
-certificate of `f c` (centre `q`, radius `rsn/rsd`), `f x` is near `q` with radius `ρ + r`. -/
 theorem Real.IsNear.lipschitz_image {f : ℝ → ℝ} (hf : ∀ x y, |f x - f y| ≤ |x - y|)
     {x c : ℝ} {nc : Bool} {cn cd ρn ρd : ℕ}
     {sn : Bool} {scn scd rsn rsd : ℕ}
@@ -52,7 +38,6 @@ theorem Real.IsNear.lipschitz_image {f : ℝ → ℝ} (hf : ∀ x y, |f x - f y|
     _ ≤ |x - sfrac nc cn cd| + (rsn : ℝ) / rsd := add_le_add (hf _ _) hsc
     _ ≤ (ρn : ℝ) / ρd + (rsn : ℝ) / rsd := by linarith [hx]
 
-/-- `sin` of an enclosure: `lipschitz_image` at `Real.abs_sin_sub_sin_le`. -/
 theorem Real.IsNear.sin_image {x c : ℝ} {nc : Bool} {cn cd ρn ρd : ℕ}
     {sn : Bool} {scn scd rsn rsd : ℕ}
     (hx : Real.IsNear x nc cn cd ρn ρd)
@@ -62,7 +47,6 @@ theorem Real.IsNear.sin_image {x c : ℝ} {nc : Bool} {cn cd ρn ρd : ℕ}
     Real.IsNear (Real.sin x) sn scn scd ((rsn.mul ρd).add (ρn.mul rsd)) (rsd.mul ρd) :=
   lipschitz_image (fun _ _ => Real.abs_sin_sub_sin_le _ _) hx hc hsc hρd hrsd
 
-/-- `cos` of an enclosure: `lipschitz_image` at `Real.abs_cos_sub_cos_le`. -/
 theorem Real.IsNear.cos_image {x c : ℝ} {nc : Bool} {cn cd ρn ρd : ℕ}
     {sn : Bool} {scn scd rsn rsd : ℕ}
     (hx : Real.IsNear x nc cn cd ρn ρd)
@@ -72,8 +56,6 @@ theorem Real.IsNear.cos_image {x c : ℝ} {nc : Bool} {cn cd ρn ρd : ℕ}
     Real.IsNear (Real.cos x) sn scn scd ((rsn.mul ρd).add (ρn.mul rsd)) (rsd.mul ρd) :=
   lipschitz_image (fun _ _ => Real.abs_cos_sub_cos_le _ _) hx hc hsc hρd hrsd
 
-/-- Midpoint enclosure from rational endpoints: if `a/Q ≤ z ≤ b/Q` (`Q > 0`), then `z` is near the
-midpoint `(a+b)/(2Q)` with radius `(b−a)/(2Q)`. -/
 theorem Real.IsNear.of_endpoints {z : ℝ} {a b Q : ℕ} (hQ : Nat.ble 1 Q)
     (h1 : (a : ℝ) / Q ≤ z) (h2 : z ≤ (b : ℝ) / Q) :
     Real.IsNear z false (a.add b) (Nat.mul (nat_lit 2) Q) (b.sub a) (Nat.mul (nat_lit 2) Q) := by
@@ -90,8 +72,6 @@ theorem Real.IsNear.of_endpoints {z : ℝ} {a b Q : ℕ} (hQ : Nat.ble 1 Q)
   push_cast [hcast]
   exact ⟨by linarith [h1, hc1], by linarith [h2, hc2]⟩
 
-/-- `√` of a nonnegative enclosure `S ∈ [lo, hi]`: from square-to-verify bounds `a/Q ≤ √lo` and
-`√hi ≤ b/Q` on the rational endpoints, `√S` is near `(a+b)/(2Q)` with radius `(b−a)/(2Q)`. -/
 theorem Real.IsNear.sqrt_image {S : ℝ} {cn cd rn rd a b Q : ℕ}
     (hS : Real.IsNear S false cn cd rn rd)
     (hcd : Nat.ble 1 cd) (hrd : Nat.ble 1 rd) (hQ : Nat.ble 1 Q)
@@ -130,8 +110,6 @@ theorem Real.IsNear.sqrt_image {S : ℝ} {cn cd rn rd a b Q : ℕ}
       _ = (b : ℝ) / Q := Real.sqrt_sq (by positivity)
   exact Real.IsNear.of_endpoints hQ h1 h2
 
-/-- Enclosure of `y` from a two-sided sandwich `y1 ≤ y ≤ y2` (enclosures of `y1`, `y2`) plus literal
-result fields whose interval contains `[y1.lo, y2.hi]` (`hL`/`hH`). -/
 theorem Real.IsNear.of_interval {y y1 y2 : ℝ} {n1 n2 nR : Bool}
     {c1 d1 r1 e1 c2 d2 r2 e2 cnR cdR rnR rdR : ℕ}
     (h1 : Real.IsNear y1 n1 c1 d1 r1 e1) (h2 : Real.IsNear y2 n2 c2 d2 r2 e2)
@@ -179,8 +157,6 @@ theorem Real.IsNear.of_interval {y y1 y2 : ℝ} {n1 n2 nR : Bool}
   exact Real.IsNear.mk' (le_trans hloR (le_trans h1.lower hlo))
     (le_trans hhi (le_trans h2.upper hhiR))
 
-/-- Reciprocal of a strictly positive enclosure `x ∈ [lo, hi]` (`lo > 0`): with cross-multiplied
-`Nat.ble` bounds `a/Q ≤ 1/hi` and `1/lo ≤ b/Q`, `x⁻¹ ∈ [a/Q, b/Q]`, returned in midpoint form. -/
 theorem Real.IsNear.inv_image {x : ℝ} {cn cd rn rd a b Q : ℕ}
     (hx : Real.IsNear x false cn cd rn rd)
     (hcd : Nat.ble 1 cd) (hrd : Nat.ble 1 rd) (hQ : Nat.ble 1 Q)

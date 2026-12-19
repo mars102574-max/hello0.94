@@ -5,14 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.Cell
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Width
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Marginal.LocalCost
 
-/-!
-# Reveal from a region
-
-Specialize `cost_reveal` to the plane with holdings, then
-to centered contexts. We state bounds using the width of
-the affected cell (rather than a particular finite site set).
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis

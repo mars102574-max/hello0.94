@@ -3,21 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Robust.TablePush
 public import OAI.NumberTheory.Transcendence.Tensor.Robust.Routes
 
-/-!
-# Amplifying the price saving
-
-Here we use the geometric amplifier as a black box. We deduce that,
-if the block obstruction is valid, the discounted modular
-approximations are impossible.
-
-The price bound we track is affine-linear in the two error exponents of
-the table. The coefficients are scaled down in the packing, so we can
-allow arbitrarily large precision in the final block problem by choosing
-a sufficiently large amplification ratio. Meanwhile, the number of terms
-in the table-expansion for a block is controlled by taking a sufficiently
-large initial tensor power (where we feed in the hypothesis).
--/
-
 @[expose] public section
 noncomputable section
 
@@ -79,34 +64,14 @@ theorem Priced.mono {T : Table I J X} (h : T.Priced L c α β)
     {c' : ℝ} (hc : c ≤ c') : T.Priced L c' α β :=
   fun i j => (h i j).mono <| by unfold price; gcongr
 
-/-! ## Surviving the push
-
-A table survives if its row estimates are strong enough to give
-row estimates after pushing through a route. We allow transforming
-the table depending on the route and a modest loss on the estimates
-(to be absorbed by the amplification ratio).
-
-There will be two versions:
-
-* ℓ¹-error with the minimal confusability relation (below)
-* Frobenius error with support cosets and random transformations
-  (later file)
-
-All price and two-error bookkeeping is common.
--/
-
 variable [Fintype I] [Fintype J]
 
-/-- An exact expansion of the zero-one target satisfying
-divisibility and the affine price bound. -/
 structure Plan (T : Table I J X) (L : Layout Plane X) (P : X → Prop)
     (c α β : ℝ) : Prop where
   total : ∀ x, T.total x = ind (P x)
   divisible : T.Divisible
   priced : T.Priced L c α β
 
-/-- We can satisfy the row estimates after pushing, with
-a loss of (#rows times output dimension). -/
 def Survives [Fintype X] (T : Table I J X)
     (L : Layout Plane X) (P : X → Prop) (r : X → X → Prop) : Prop :=
   ∀ {Z : Type} [Fintype Z] [Nonempty Z] {M : Layout Plane Z} {Q d ok},
@@ -114,7 +79,6 @@ def Survives [Fintype X] (T : Table I J X)
       ∃ S : Table I J X, S.Plan L P c α β ∧
         ∀ i z, ‖(S.push ok).row i z‖ ≤ (2 : ℝ) ^ (-S.a i + (bits I + bits Z))
 
-/-- Survival also in products. -/
 def Ready [Fintype X] (T : Table I J X)
     (L : Layout Plane X) (P : X → Prop) (r : X → X → Prop) : Prop :=
   ∀ (U : Type) [Fintype U] [DecidableEq U] (f : U → Plane → Plane),
@@ -164,10 +128,6 @@ private theorem target_ind {Y : X → ℂ} {w : ℝ}
 
 variable [BlockObstruction]
 
-/-- For nonnegative error prices and any finite table shape,
-a ready expansion cannot have a strict saving.
-Here “saving” refers just to the base term in the affine price
-bound; there is no restriction on the size of the coefficients. -/
 theorem forbid_tile_table (I J : Type) [Fintype I] [Fintype J]
     [Nonempty I] [Nonempty J]
     {Y : X → ℂ} {w : ℝ} [Fintype X] {r : X → X → Prop}
@@ -179,7 +139,6 @@ theorem forbid_tile_table (I J : Type) [Fintype I] [Fintype J]
       ¬ T.Plan (L.pow n) (fun x => tpow Y n x ≠ 0) ((w - 3 * δ) * n) α β := by
   classical
   obtain ⟨W, hW⟩ := h hδ
-  -- Pick forbidden block parameters
   obtain ⟨p, η, hη, hno⟩ : ∃ p η, 0 < η ∧ ¬ Nonempty (BlockDiscount W δ p η) := by
     by_contra! h
     apply BlockObstruction.forbid W δ hδ
@@ -188,19 +147,16 @@ theorem forbid_tile_table (I J : Type) [Fintype I] [Fintype J]
     obtain ⟨k, hk⟩ := exists_nat_gt (C / s)
     filter_upwards [eventually_ge_atTop k] with n hn
     exact (div_le_iff₀ hs).mp (hk.le.trans (by exact_mod_cast hn))
-  -- Ratio large enough to pay for precision and losses
   obtain ⟨R, ⟨a⟩, hR, hb⟩ := (hW.and ((eventually_gt_atTop 0).and
     (large (α * (p + 2 * η + bits W.Index) + β * p) δ hδ))).exists
   have hR' : 0 < (R : ℝ) := by exact_mod_cast hR
   have hcopies : 0 < Fintype.card a.H := Fintype.card_pos
-  -- Power large enough for entropy
   filter_upwards [eventually_gt_atTop 0, large
       (bits ((a.U → I) × (a.U → J))) (η * Fintype.card a.H) (by positivity)]
     with n hn hsize
   intro T hready hplan
   have : NeZero n := ⟨hn.ne'⟩
   let := Fintype.ofFinite W.Index
-  -- Expansion on the wires: take powers on tiles, then push
   have hp := hplan.power a.place (by positivity) a.scale
   obtain ⟨A, ha, ht⟩ := hp.push (hready _ _) (a.pow_route n)
     (fun _ _ hx hy u i => hr _ _ (tpi_ne_zero.mp (hx u) i) (tpi_ne_zero.mp (hy u) i))
@@ -211,7 +167,7 @@ theorem forbid_tile_table (I J : Type) [Fintype I] [Fintype J]
     exact Finset.prod_congr rfl fun _ _ => target_ind W.isTarget _
   · rw [← bits_le_iff, Fintype.card_prod, Fintype.card_fin, Nat.cast_mul]
     exact hsize.trans (le_of_eq (by ring))
-  · -- Saving survives. Log of row count bounded by log of table size.
+  ·
     rw [bits_fun _ W.Index, Nat.card_eq_fintype_card, a.card, Fintype.card_prod, Fintype.card_fin]
     simp only [Nat.cast_mul]
     rw [mul_assoc (R : ℝ), inv_mul_cancel_left₀ hR'.ne']
@@ -232,10 +188,6 @@ private theorem slope {g h u v : ℝ}
     div_pos (sub_pos.mpr hgap) (by positivity), by positivity, ?_, ?_⟩ <;>
     field_simp <;> ring
 
-
-/-- Modular approximations with a saving force failure to be
-ready (we use different error notions guaranteeing readiness
-in different contexts). -/
 theorem not_ready_of_discount [Fintype X]
     {Y : X → ℂ} {w : ℝ} (hY : IsTarget L Y w) (htp : TP L Y w)
     {r : X → X → Prop} (h : Amplifies L Y r w)

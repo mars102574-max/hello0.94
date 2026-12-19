@@ -2,13 +2,6 @@ import OAI.LinearAlgebra.SpectralBooks.PlacementConvexity
 import OAI.LinearAlgebra.SpectralBooks.TangentPrice
 import Mathlib.Analysis.Normed.Module.Basic
 
-/-! # Prices on a Euclidean patch and their infinitesimal limits
-
-The synchronized convexity inequality can be used within a bounded patch.
-At an interior point every fixed finite configuration lies in the patch
-after a sufficiently small dilation.
--/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -22,14 +15,12 @@ section
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Joint convexity of placed prices when all the endpoints belong to a patch. -/
 def JointlyConvexPriceOn (C : Set E) (δ : Finset E → ℝ) : Prop :=
   ∀ (P : Finset (E × E)), P.Nonempty → (∀ p ∈ P, p.1 ∈ C ∧ p.2 ∈ C) →
     ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → a + b = 1 →
       δ (P.image fun p ↦ a • p.1 + b • p.2) ≤
         a * δ (P.image Prod.fst) + b * δ (P.image Prod.snd)
 
-/-- All rescaled finite prices at the same point have the specified limits. -/
 def IsTangentPriceAt (δ : Finset E → ℝ) (y : E) (D : Finset E → ℝ) : Prop :=
   ∀ S : Finset E, S.Nonempty → Tendsto (fun h : ℝ ↦ δ (S.image (fun w ↦ y + h • w)) / h)
     (𝓝[>] 0) (𝓝 (D S))
@@ -45,8 +36,6 @@ theorem eventually_patch_image_subset {C : Set E} {y : E} (hy : y ∈ interior C
   obtain ⟨x, hx', rfl⟩ := Finset.mem_image.mp hz
   exact hh x hx'
 
-/-- Synchronized interpolation specializes to convexity in the dilation parameter
-on any interval for which the dilated sites stay in the patch. -/
 theorem JointlyConvexPriceOn.convexOn_dilation {C : Set E} {δ : Finset E → ℝ}
     (hc : JointlyConvexPriceOn C δ) (S : Finset E) (hS : S.Nonempty) (y : E) {I : Set ℝ}
     (hI : Convex ℝ I) (hloc : ∀ t ∈ I, ∀ x ∈ S, y + t • x ∈ C) :
@@ -64,8 +53,6 @@ theorem JointlyConvexPriceOn.convexOn_dilation {C : Set E} {δ : Finset E → �
       hab, one_smul, add_smul]
   simpa only [P, Finset.image_image, Function.comp_def, haff, smul_eq_mul] using h
 
-/-- The tangent price exists simultaneously on all finite configurations at an
-interior point. Nonnegativity bounds the convex secant slopes from below. -/
 theorem exists_tangentPriceAt {C : Set E} {δ : Finset E → ℝ} (hc : JointlyConvexPriceOn C δ)
     {y : E} (hy : y ∈ interior C) (hy0 : δ {y} = 0)
     (hnonneg : ∀ (S : Finset E), S.Nonempty → (S : Set E) ⊆ C → 0 ≤ δ S) :

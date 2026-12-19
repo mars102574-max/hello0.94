@@ -5,54 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Crossing
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Extension
 public import OAI.NumberTheory.Transcendence.Schanuel.Cube.Geodesic
 
-/-!
-# No fork from crossing
-
-A discrete random walk argument.
-
-Work with prices on finite sets. We have both
-
-* stretch: ability to insert intermediate points
-  (and even with joint convexity), and
-* the metric crossing inequality.
-
-Then intermediate points are necessarily unique (up to d=0).
-Thus stretch yields joint convexity even for
-existing intermediate points, giving geometry as in Hinge.
-
-For uniqueness:
-
-* Consider z,w on xy, not necessarily at the same fraction;
-  paths xy can be different through z and w.
-* If we can advance z by h to z' and w by h to w' toward y, claim
-
-          2 d(z,w) ≤ d(z',w) + d(z,w').
-
-  Indeed apply crossing between xy and zw, rates t and 1;
-  shift bonds by δ=2tc (subleading to t²).
-  Route with centers z,z' or w,w' depending on branch.
-  Taking t large gives
-
-          d(z,w) ≤ max {d(z',w)+hc, d(z,w')−hc}.
-
-  But c was arbitrary.
-* Thus also
-
-          2 d(z,w)^2 ≤ d(z',w)^2 + d(z,w')^2.
-
-* If z,w have i,j steps left respectively (distances ih,jh
-  to y), this gives
-
-          d(z,w)^2 ≤ h²((i−j)^2 + i+j)
-
-  by induction (RHS harmonic in interior). At i=j can let h
-  go to zero, so d=0 as required.
-
-Port/adaptation notice: includes modifications of
-Schanuel.Cube.Geodesic and TensorPrice.Labels.
-Also compare unbalanced shifts in WireGeometry.Crossing.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Crossing
@@ -190,7 +142,6 @@ lemma walk {h : ℝ} (hh : 0 < h) (n i j : ℕ) (hn : i+j ≤ n)
     push_cast
     ring
 
-/-- Uniqueness of intermediate points. -/
 lemma noFork (p : Price K S) {x y z w : S} {t : ℝ}
     (hz : Between p.d x y z t) (hw : Between p.d x y w t) :
     p.d z w = 0 := by

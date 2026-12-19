@@ -1,14 +1,6 @@
 import Opt.FewBlockBuilder
 import Opt.FastRS
 
-/-!
-# Direct `F128` Euler–Maclaurin Close-Pair Fallback (`Opt/MidRange1e8/DirectEMFallback.lean`)
-
-Compact, self-contained 1-shot reflected checker `checkDirectEMBracket` for isolated
-low-height close pairs where `FastRS`'s `RS₀` remainder exceeds `|Z(mid)|`
-(e.g. `#922/#923` at `t ≈ 1329.12` and `#1496/#1497` at `t ≈ 1977.22`).
--/
-
 namespace Buthe.Opt.MidRange1e8.DirectEMFallback
 
 open Complex Real Finset Buthe Buthe.StageTwo Buthe.StageTwo.ZetaWindow Buthe.StageTwo.Opt Native Enclosure HighEndpoint
@@ -26,7 +18,6 @@ private lemma midCoeff_zero_eq_headSumC (tR : ℝ) {N : Nat} (hN : 1 ≤ N) :
   rw [Nat.add_sub_of_le hN]
   refine Finset.sum_congr rfl fun n _ => by simp
 
-/-- Direct `F128` head sum `∑_{n=1}^{N-1} n^{-(1/2 + i t)}` from a valid `FreqTree`. -/
 def evalHeadFromTree (t : FreqTree) (d N : Nat) : Option C128 := do
   let cs ← accumBlockCoeffs t d F128.zero 1 1 (N - 1)
   match cs with
@@ -52,7 +43,6 @@ theorem evalHeadFromTree_encloses {tR : ℝ} {d N : Nat} {t : FreqTree} {out : C
       rw [Nat.add_sub_of_le hN1, midCoeff_zero_eq_headSumC tR hN1] at h0
       simpa using h0
 
-/-- 1-shot reflected Euler–Maclaurin sign-change check on Q80 bracket `[loQ80, hiQ80]`. -/
 def checkDirectEMBracket (d N M tMin tMax phaseCoeff emRem : Nat) (a : ThetaAnchor)
     (loQ80 hiQ80 : Nat) : Bool :=
   match buildSieve (F128.ofQ80 loQ80) d (N + 1), buildSieve (F128.ofQ80 hiQ80) d (N + 1) with

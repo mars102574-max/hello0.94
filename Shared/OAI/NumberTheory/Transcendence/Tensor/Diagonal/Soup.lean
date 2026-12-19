@@ -6,27 +6,10 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Algebra.BigOperators.Finprod
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
-/-!
-# The two description formats for scalar expressions in the diagonal
-
-* `Host`: contraction with a uniform tensor at each processor of
-  a hypercube, thick cable on each edge, with a weighted sum over "pins".
-* `Soup`: weighted enumeration of multisets of rows subject to
-  additive global constraints, called "charges". (For instance,
-  balancing message sends/receives.)
-
-Both compute a scalar given the same external `Input`. This file
-defines the formats and their semantics; complexity constraints on
-formats are given separately.
--/
-
 @[expose] public section
 noncomputable section
 
 namespace Multiset
-
-/-! Convenience lemmas: at most `(Nat.card α+1)^n` multisets of
-cardinality ≤ n. -/
 
 variable {α : Type*}
 
@@ -64,7 +47,6 @@ end Multiset
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 
-/-- See file header. -/
 structure Soup (s : Scale) where
   Row : Type
   Coord : Type
@@ -73,17 +55,13 @@ structure Soup (s : Scale) where
   [coord_fin : Finite Coord]
   [coord_ne : Nonempty Coord]
   [key_fin : Finite Key]
-  /-- Sparse charges emitted by each row -/
   charge : Row → Coord → ℤ
-  /-- Sparse charges emitted by the input -/
   extCharge : s.pid → Bool → Coord → ℤ
-  /-- Threshold a total charge must not exceed (0 or 1) -/
   threshold : Coord → Bool
   exp : Row → ℤ
   weight : Row → ℤ
   weight_bound : ∀ r, |weight r| ≤ 1
   cap : ℕ
-  /-- Grouping key (not needed to define soup value) -/
   key : Row → Key
 
 namespace Soup
@@ -113,7 +91,6 @@ def term (m : Multiset S.Row) : ℝ :=
 
 def val (x : s.Input) : ℝ := ∑ᶠ m : S.Config x, S.term m.val
 
-/-- `pinCounts x i` collects coefficients (net signed counts) at exponent `-i`. -/
 def pinCounts (x : s.Input) (i : ℕ) : ℤ :=
   ∑ᶠ m : S.Config x, if S.exponent m.val = -(i : ℤ) then S.weights m.val else 0
 
@@ -122,10 +99,6 @@ def group (m : Multiset S.Row) (k : S.Key) : Multiset S.Row :=
   m.filter (fun r => S.key r = k)
 
 open Classical in
-/--
-Group sparsity counts the nonempty groups plus, in each group, the number
-of coordinates with nonzero net charge (from the group's rows).
--/
 def sparsity (m : Multiset S.Row) : ℕ :=
   ∑ᶠ k, ((if S.group m k = 0 then 0 else 1) +
     Nat.card {c // S.charges (S.group m k) c ≠ 0})
@@ -135,7 +108,6 @@ structure SmallA : Prop where
   sparse : ∀ x m, S.Valid x m → S.sparsity m ≤ s.N * s.B (peak-gap)
   group : ∀ x m, S.Valid x m → ∀ k, (S.group m k).card ≤ s.B (10^950)
 
-/-- Final size budget is below host bandwidth even allowing large overheads. -/
 def SmallB : Prop := S.cap ≤ s.N * s.B (peak - gap/10)
 
 theorem val_by_pin (x : s.Input) :
@@ -166,7 +138,6 @@ abbrev Pin := Fin (s.D+1)
 
 abbrev Cables := Fin s.L → Fin s.n → Bool
 
-/-- Flip pid in one hypercube dimension. -/
 def neighbor (p : s.pid) (i : Fin s.L) : s.pid :=
   fun j => if j = i then !(p j) else p j
 
@@ -175,7 +146,6 @@ theorem neighbor_neighbor (p : s.pid) (i : Fin s.L) :
   funext j
   by_cases h : j = i <;> simp [neighbor, h]
 
-/-- Each cable is shared by its two processors in reverse order. -/
 def Paired (c : s.pid → s.Cables) : Prop :=
   ∀ p i j, c p i j = c (s.neighbor p i) i j.rev
 
@@ -183,7 +153,6 @@ abbrev Wiring := {c : s.pid → s.Cables // s.Paired c}
 
 end Scale
 
-/-- See file header. -/
 abbrev Host (s : Scale) := s.pid → Bool → s.Pin → s.Cables → ℤ
 
 namespace Host
@@ -196,8 +165,6 @@ def pinCounts (x : s.Input) (i : s.Pin) : ℤ :=
 def val (x : s.Input) : ℝ :=
   ∑ i : s.Pin, (2 : ℝ) ^ (-(i.val : ℤ)) * F.pinCounts x i
 
-/-- To show `F.val x = 1 + S.val x` (for diagonalization), it suffices to check
-integer pin counts. -/
 theorem val_eq_one_add (S : Soup s) (x : s.Input)
     (h : ∀ i, F.pinCounts x i = (if i.val = 0 then 1 else 0) + S.pinCounts x i.val) :
     F.val x = 1 + S.val x := by

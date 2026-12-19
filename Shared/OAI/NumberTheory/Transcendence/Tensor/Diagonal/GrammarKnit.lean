@@ -4,34 +4,17 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.GrammarSocket
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Disk
 public import Mathlib.Basic.Real.Basic
 
-/-!
-# A language of local rules generating disk maps
-
-We call it a "knit." It will let us work with sums of many graphs
-at once, with all data and consistency checks stored locally. We do
-not form a quotient by graph isomorphism: everything starts with
-multisets.
-
-See `Spec` for its use.
--/
-
 @[expose] public section
 
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 
-/-- A knit on `b` terminals with an auxiliary index set `D`.
-Graphs can be assembled from its records by pairing sockets. In
-every nonempty such assembly having at most one root (terminal 0),
-sockets are injective, and we get a valid panel. -/
 structure Knit (b : ℕ) (D : Type) where
-  /-- Record type. -/
   R : Type
   [finite : Finite R]
   terminal : R → Option (Fin b)
   bit : R → Bool
-  /-- Socket alphabet. -/
   K : Type
   sock : R → Port → Socket K
   pos : 0 < b
@@ -39,10 +22,7 @@ structure Knit (b : ℕ) (D : Type) where
       (hm : G.Match (onPorts sock f))
       (hr : ((Multiset.tab f).map terminal).count (some ⟨0,pos⟩) ≤ 1) :
       Function.Injective (onPorts sock f) ∧ G.Panel (terminal ∘ f)
-  /-- Additive statistics. -/
   charge : R → D → ℤ
-  /-- A temperature for the compression algorithm; to users of compression,
-  this field is just some unknown function. -/
   heat : R → ℕ
 
 attribute [instance] Knit.finite
@@ -51,26 +31,21 @@ namespace Knit
 
 variable {b : ℕ} {D : Type} (L : Knit b D)
 
-/-- Number of roots (terminal 0). -/
 def roots (m : Multiset L.R) : ℕ :=
   (m.map L.terminal).count (some ⟨0, L.pos⟩)
 
-/-- Multisets exposing the specified bits at terminals. -/
 def Exposes (x : Fin b → Bool) (m : Multiset L.R) : Prop :=
   ∀ r ∈ m, ∀ i, L.terminal r = some i → L.bit r = x i
 
-/-- Validity of a configuration at inputs x. -/
 structure Valid (x : Fin b → Bool) (m : Multiset L.R) : Prop where
   bal : Bal L.sock m
   roots : L.roots m = 1
   exposes : L.Exposes x m
 
-/-- Configurations with specified terminal bits. -/
 @[ext] structure Cfg (x : Fin b → Bool) where
   rows : Multiset L.R
   valid : L.Valid x rows
 
-/-- Total statistics. -/
 def cost (m : Multiset L.R) : D → ℤ :=
   (m.map L.charge).sum
 
@@ -87,7 +62,6 @@ theorem Valid.nonempty (h : L.Valid x m) {f : V → L.R}
   obtain ⟨⟨v, _⟩⟩ := (Nat.card_pos_iff.mp (Nat.one_pos.trans_eq hcount.symm)).1
   exact ⟨v⟩
 
-/-- Any configuration builds precisely one panel (given a tabulation). -/
 theorem Valid.sound (h : L.Valid x m) {f : V → L.R} (hf : Multiset.tab f = m)
     {G : Map V} (hm : G.Match (onPorts L.sock f)) :
     Function.Injective (onPorts L.sock f) ∧ G.Panel (L.terminal ∘ f) := by
@@ -144,7 +118,6 @@ theorem existsUnique_valid (hb : Bal L.sock m) (hroot : L.roots m ≤ 1) (hne : 
 
 end Knit
 
-/-- Kit = knit with sign weights. -/
 structure Kit (b : ℕ) (D : Type) extends Knit b D where
   wt : R → ℤ
   cheap : ∀ r, |wt r| ≤ 1
@@ -152,7 +125,6 @@ structure Kit (b : ℕ) (D : Type) extends Knit b D where
 def Kit.weight {b : ℕ} {D : Type} (L : Kit b D) (m : Multiset L.R) : ℤ :=
   (m.map L.wt).prod
 
-/-- Public acceptance conditions with an exponent coordinate. -/
 structure CostGate (D : Type) where
   slope : D → ℤ
   limit : D → ℤ
@@ -174,7 +146,6 @@ variable {D I : Type} [Fintype I] {b : I → ℕ}
   (bundle : ∀ i, Kit (b i) D) (C : CostGate D)
 
 open Classical in
-/-- Scalar assembled from compressed slabs after fixing all exposed bits. -/
 def bundleValue (x : ∀ i, Fin (b i) → Bool) (j : ℤ) : ℝ :=
   ∑ c : ∀ i, (bundle i).Cfg (x i),
     let cost := ∑ i, (bundle i).cost (c i).rows

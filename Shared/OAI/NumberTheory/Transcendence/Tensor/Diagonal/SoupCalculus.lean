@@ -3,19 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SoupFast
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLArithmetic
 
-/-!
-# More emission calculus
-
-Derived costs for:
-* case splits,
-* addressing,
-* testing a whole sparse image is zero.
-
-See `SoupFast`. As in `DSL`, correctness is required only for signals
-on the state type. These lemmas are especially for use in the
-second cut in the tensor diagonal; near-linear costs are not needed.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -49,17 +36,12 @@ theorem comp {d : Codec τ} {q : τ → C → ℤ} {f : σ → τ}
   rw [pull_src]
   exact hf.make
 
-/-- Pad emissions to any larger arity, keeping per-slot budgets. -/
 private theorem padLE [Nonempty C] (h : c.Emits w S k q) {n : ℕ} (hn : k ≤ n) :
     Nonempty (c.Emissions w S k q (Fin n)) := by
   obtain ⟨r⟩ := h.pad
   let e : Fin n ≃ Fin k ⊕ Fin (n-k) := Fintype.equivOfCardEq (by simp [Nat.add_sub_of_le hn])
   simpa using Nonempty.intro ((r.add (Emissions.idle Classical.ofNonempty)).reindex e)
 
-/--
-Conditional emissions: each branch may use a promise for the
-states it applies to.
--/
 theorem by_cases {P : σ → Prop} (h : Test w S k P)
     (yes : c.Emits w (S.pull Subtype.val) l (fun s : {s // P s} => q s.val))
     (no : c.Emits w (S.pull Subtype.val) m (fun s : {s // ¬ P s} => q s.val)) :
@@ -119,7 +101,6 @@ theorem bound_two (h : c.Emits w S k q) (s : σ) (a : C) :
 
 def evalCost (n k l : ℕ) := k * ((k+k+2) * (n*(l+k+2) + k + 3))
 
-/-- Checking a single destination (addressable in the state). -/
 theorem eval (h : c.Emits w S k q) {d : σ → C} (hd : c.Easy w S l d) :
     Digits w S (evalCost c.len k l) (fun s => q s (d s)) := by
   have hb := h.bound_two
@@ -133,8 +114,6 @@ theorem eval (h : c.Emits w S k q) {d : σ → C} (hd : c.Easy w S l d) :
 
 def zeroCost (n k : ℕ) := k * ((k+k+2) * (evalCost n k k + 2) + 1)
 
-/-- Testing all destinations; no dependence on coordinate alphabet size
-except code length. -/
 theorem test_zero (h : c.Emits w S k q) :
     Test w S (zeroCost c.len k) (fun s => q s = 0) := by
   obtain ⟨I,_,hI,⟨r⟩⟩ := h
@@ -151,11 +130,8 @@ theorem test_zero (h : c.Emits w S k q) :
 
 end Codec.Emits
 
-/-! ### Case splits on tagged codecs -/
-
 variable {α β : Type} {c : Codec C} {a : Codec α} {b : Codec β}
 
-/-- Promised case of a present option. -/
 private theorem get_present :
     a.Easy w (a.option.src.pull Subtype.val) 0
       (fun s : {x : Option α // x.isSome} => s.val.get s.property) :=

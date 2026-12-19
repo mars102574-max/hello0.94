@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Cvx
 
-/-!
-# Finite-read profiles
-
-A profile is a nonnegative homogeneous PL function on the plane of momenta;
-it specifies the directional depth requested in a read.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -16,7 +9,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
 open OAI.NumberTheory.Transcendence.Tensor
 
-/-- Profile for a finite read: nonnegative, positively homogeneous, piecewise linear. -/
 structure Profile extends PL where
   homog : toPL.Homog
   nonneg : 0 ≤ toPL
@@ -96,7 +88,6 @@ instance : Add Profile where
 @[simp] lemma toPL_add : (f + g).toPL = f.toPL + g.toPL := rfl
 @[simp] lemma add_apply : (f + g) p = f p + g p := rfl
 
-/-- Scale a profile; negative scales are treated as zero. -/
 def scale (a : ℝ) (f : Profile) : Profile :=
   ⟨max a 0 • f.toPL, f.homog.smul _, fun p =>
     mul_nonneg (le_max_right a 0) (f.apply_nonneg p)⟩

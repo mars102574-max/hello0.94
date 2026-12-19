@@ -1,17 +1,6 @@
 import Opt.MidRange1e8.SieveKernel
 import Opt.Stage3MidRangeEndToEnd
 
-/-!
-# Soundness Building Blocks for `Opt/MidRange1e8/SieveKernel.lean`
-
-Public soundness lemmas for the `Stage3MidRangeKernel` primitives reused in the `10^8`
-chunked bitmask block sieve:
-- `popPow2_sound`, `buildSegCompMask_testBit`, `buildAllOddMaskAux_testBit`,
-  `odd_prime_iff_no_odd_dvd`, `smallCompMask16384_prime`,
-- `logStep40_sound`, `nextLog40_sound`, `sq_check_up_sound`, `sq_check_dn_sound`,
-  `psiBoundOn_of_block_bounds`, `testBit_two_pow_sub_one_sub`.
--/
-
 namespace Buthe.Opt.MidRange1e8.SieveSoundBase
 
 open Buthe ArithmeticFunction
@@ -34,8 +23,6 @@ theorem nat_shiftRight_eq (a b : ℕ) : Nat.shiftRight a b = a >>> b := rfl
 theorem nat_div_eq (a b : ℕ) : Nat.div a b = a / b := rfl
 theorem nat_land_one (n : ℕ) : Nat.land n 1 = n % 2 := by
   rw [nat_land_eq_and, Nat.and_one_is_mod]
-
-/-! ### 1. Exact SWAR Popcount & `popPow2_sound` -/
 
 def bitCount (k w : ℕ) : ℕ :=
   (Finset.range k).sum fun j => if w.testBit j then 1 else 0
@@ -289,8 +276,6 @@ theorem testBit_two_pow_sub_one_sub :
       simp only [hnot, ite_false, Nat.add_sub_cancel]
       rw [testBit_two_pow_sub_one_sub k (x / 2) j' hdivLt (by omega), Nat.testBit_succ]
 
-/-! ### 2. Geometric-Series Odd-Multiple Bitmask Sieve Soundness -/
-
 private theorem geoMask_spec {d : ℕ} (hd : 0 < d) :
     ∀ cnt : ℕ,
       let g := ((2 ^ (cnt * d) - 1) / (2 ^ d - 1))
@@ -501,7 +486,6 @@ theorem odd_prime_iff_no_odd_dvd {n : ℕ} (hn3 : 3 ≤ n) (hnOdd : n % 2 = 1) :
       have := Nat.mod_eq_zero_of_dvd h2n; omega
     exact hno p (by have := hpP.two_le; omega) hpOdd hpSq hpDvd
 
-/-- Exact primality characterization of `smallCompMask16384` for odd `3 ≤ n ≤ 16383`. -/
 theorem smallCompMask16384_prime {n : ℕ} (hn3 : 3 ≤ n) (hnLe : n ≤ 16383) (hnOdd : n % 2 = 1) :
     smallCompMask16384.testBit (n / 2) = false ↔ n.Prime := by
   have hj : n / 2 < 8192 := by omega
@@ -519,8 +503,6 @@ theorem smallCompMask16384_prime {n : ℕ} (hn3 : 3 ≤ n) (hnLe : n ≤ 16383) 
     exact h ((d - 3) / 2) hk (hdeq.symm ▸ hd2) (hdeq.symm ▸ hdvd)
   · intro h k hk h1 h2
     exact h (3 + 2 * k) (by omega) (by omega) h1 h2
-
-/-! ### 3. Q40 Sound Interval Log Step (`logStep40_sound`, `nextLog40_sound`) -/
 
 private theorem log_one_add_bounds {u : ℝ} (hu : 0 ≤ u) :
     u - u ^ 2 / 2 + u ^ 3 / 3 - u ^ 4 / 4 ≤ Real.log (1 + u) ∧
@@ -819,8 +801,6 @@ theorem nextLog40_sound {n prevLo prevHi : ℕ} (hn : 2 ≤ n)
     have ⟨hLo, hHi⟩ := hprev (by omega)
     rw [nat_sub_eq]
     simpa only [show n - 1 + 1 = n by omega] using logStep40_sound (W := 1) (by omega : 0 < n - 1) hLo hHi
-
-/-! ### 4. Monotone Block-Sandwich & Q40 Inequality Checks -/
 
 private theorem sub_094_sqrt_mono' {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
     a - (47 / 50 : ℝ) * Real.sqrt a ≤ b - (47 / 50 : ℝ) * Real.sqrt b := by

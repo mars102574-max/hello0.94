@@ -1,7 +1,5 @@
 import Psi094.Corridor.Band
 
-/-! Consolidate real division and casting in one lemma. All instances
-then compare two exact rationals in the kernel. -/
 namespace Psi094.Corridor
 set_option autoImplicit false
 set_option maxHeartbeats 500000

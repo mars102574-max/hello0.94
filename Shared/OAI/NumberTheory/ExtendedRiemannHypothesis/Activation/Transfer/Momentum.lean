@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Defs
 
-/-!
-# Topology and linear coordinates of momentum space
-
-We use ordinary topology of a compact subspace of a product. Note that since the indexing
-is uncountable, it's important not to rely on sequential compactness.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Momentum
@@ -16,7 +9,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Momentum
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 open Set Filter Topology
 open scoped RealInnerProductSpace
-
 
 instance : T2Space Momentum := inferInstanceAs (T2Space ↥(closure (range evalMomentum)))
 instance : CompactSpace Momentum := isCompact_iff_compactSpace.mp isClosed_closure.isCompact
@@ -81,8 +73,6 @@ lemma coord_smul (P : Momentum) (a : ℝ) (u : Plane) :
   refine denseRange_of.induction_on P (isClosed_eq (continuous_coord _) c) ?_
   simp [real_inner_smul_left]
 
-/-- Separation by a coordinate threshold, with nonnegative threshold if one allows swapping
-the points. -/
 lemma exists_separating_cut {P Q : Momentum} (h : P ≠ Q) :
     ∃ (u : Plane) (b : ℝ), 0 ≤ b ∧
       ((P.coord u < b ∧ (b : EReal) < Q.coord u) ∨

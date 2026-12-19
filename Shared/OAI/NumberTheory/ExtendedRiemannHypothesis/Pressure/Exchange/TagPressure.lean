@@ -11,22 +11,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Good
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Phase
 
-/-!
-# Tag pressure comparison
-
-The input is a finite family of simple masks, eligible for
-lowering according to tag certificates. We exchange masks one
-at a time (on both the thermal and cold sides). The new phases
-preserve goodness of the weight by `PhaseLaw`. Induction on the
-size of the family now gives the pressure comparison.
-
-This file proves `tagPressure` (cf. "Tag pressure inequality").
-* We only seek o(1), still uniform over prices.
-* No finiteness assumption on pressure.
-* We state it for normalized pressure. This is equivalent since
-  all dummies agree.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -45,20 +29,16 @@ private lemma Bose.Embeds.eligible
 
 namespace LocalData
 
-/-! ## Why the new phase gives a good weight -/
-
 section
 
 variable (D : LocalData R K p) (T : Bose R L X) (F : SimpleMask) (n : ℕ)
 
--- Swapped system, with fresh row U. Use with D.phaseWeight n.
 private def swapped : Bose R L (X ⊕ Unit) :=
   T.phaseSide (D.loweredDual n F.head) (fun y => D.loweredDual n (F.row y))
 
 private lemma embeds_swapped : T.Embeds (D.swapped T F n) Sum.inl :=
   (T.embeds_addRows _).trans (embeds_addTaps ..)
 
--- U is read by taps on the dual of the lowered profile.
 private lemma tapped_swapped :
     ∃ g, (D.swapped T F n).Tapped (Signal.var (.inr ())) g ∧
       ∀ x, n * D.beta - g (-x) ≤ F.profile x := by
@@ -89,8 +69,6 @@ private lemma good_swapped [PhaseLaw] [Fact p.Prime] [CharZero K] [Finite X] [Fi
 
 end
 
-/-! ## Exchanging one member of a family of masks -/
-
 variable [Finite X] [Finite L] [Finite ι]
 
 section reorder
@@ -105,7 +83,6 @@ variable [Bose.Law] {t} (ht : 0 < t)
 
 include ht
 
--- Isolate one mask on top of the remaining family.
 private lemma peel (i : ι) (a : Pair) (ha : ∀ j, (M i).head j = a)
     (he : ∀ y, IsEmpty ((M i).J y)) :
     familyPress T w M z P t =
@@ -118,8 +95,6 @@ private lemma peel (i : ι) (a : Pair) (ha : ∀ j, (M i).head j = a)
   rw [mask, maskSide, addTaps_embeds_iff, addTap_embeds_iff]
   simp [Mask.Tap, Sum.forall, Mask.tapSig, Mask.tapLoc, ha]
 
--- Move that exchange system through the remaining family.
--- Same Yoneda argument and row swap as press_masks_masks_comm.
 private lemma press_swap_comm [CharZero K] (D : LocalData R K p)
     (F : SimpleMask) (n : ℕ) (x : Signal R L X) :
     (D.swapped (T.masks M z) F n).press P t
@@ -179,8 +154,6 @@ private lemma step_cold {t : ℝ} {P H : Pricing R K} (ha : D.Admissible t P H) 
 
 end step
 
-/-! ## Induction -/
-
 variable [PhaseLaw] {D : LocalData R K p} {T : Bose R L X} {w : BoseWeight K L X}
 
 private lemma raw (hw : D.Good T w)
@@ -208,7 +181,6 @@ private lemma raw (hw : D.Good T w)
         (fun _ _ _ _ => le_rfl)
         (fun _ _ _ ha => (D.step_cold T w z F n i ha).ge)
 
-/-- Thermal-to-cold comparison, with lowering authorized by tags. -/
 public theorem tagPressure (hw : D.Good T w)
     (z : ι → Signal R L X) (F : ι → SimpleMask) (n : ι → ℕ)
     (he : ∀ i, T.Eligible p (z i) (F i) (n i)) :

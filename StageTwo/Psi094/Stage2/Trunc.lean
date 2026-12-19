@@ -1,7 +1,5 @@
 import Opt.OSFFTSincTabQ48
 
-/-! The 26-point bound with a larger Riemann-Siegel truncation index.
-    For ν ≤ 80000, sqrt ν ≤ 283 and sqrt 70805 ≥ 266. -/
 namespace Psi094.Stage2
 open Buthe.Opt.OSFFTSincNarrow
 

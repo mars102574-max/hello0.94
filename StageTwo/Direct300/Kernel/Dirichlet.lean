@@ -1,7 +1,5 @@
 import Direct300.Kernel.Precise
 
-/-! The Euler–Maclaurin branch uses a balanced sum of complex rectangles.
-The phase and reciprocal square root products use the actual fixed-point centres. -/
 namespace Direct300.Kernel
 open Native Enclosure
 set_option autoImplicit false

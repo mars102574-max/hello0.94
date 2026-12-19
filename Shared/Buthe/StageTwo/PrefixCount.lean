@@ -4,8 +4,6 @@ namespace Buthe.StageTwo.ZetaWindow
 
 open Complex Set
 
-/-- The left endpoint of a half-open window is excluded. Even if it is the
-    ordinate of a zero, the analytic open-prefix count there is a valid lower bound. -/
 theorem open_prefix_le_count (h : ℝ) : riemannZeta.N h ≤ (count 0 h : ℝ) := by
   classical
   rw [riemannZeta.N_eq_sum, count_eq_sum, Nat.cast_sum]
@@ -30,8 +28,6 @@ theorem open_prefix_le_count (h : ℝ) : riemannZeta.N h ≤ (count 0 h : ℝ) :
       simpa only [Set.Finite.mem_toFinset, Set.mem_ofPred_eq] using inside
     · intros; positivity
 
-/-- A certified lower analytic prefix and an upper right-closed prefix bound
-    are sufficient for an independent window. No preceding leaf is imported. -/
 theorem window_bound {l r : ℝ} {n m : ℕ} (hl : 0 ≤ l) (hr : l ≤ r)
     (left : (n:ℝ) ≤ riemannZeta.N l) (right : count 0 r ≤ n + m) :
     count l r ≤ m := by

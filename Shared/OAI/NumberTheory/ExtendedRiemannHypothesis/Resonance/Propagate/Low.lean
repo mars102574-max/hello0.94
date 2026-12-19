@@ -9,26 +9,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Derived
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.Polytope
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.SpectralAlgebra
 
-/-!
-# Low digit propagation
-
-We instantiate the propagation induction twice, verifying
-
-* tag propagation for full signals;
-* knowledge propagation for residuals modulo a fixed precision.
-
-At product gates, the complementary walls interplay with momentum
-decomposition in the two variants much as for probe depth.
-Here decomposition comes from
-
-* the virtual spectral algebra product rule (in particular
-  both factors must be in the last spectrum at their momenta);
-* infimal convolution for knowledge.
-
-See `Tagged` for how we can use finite geometry also on
-the compactification.
--/
-
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance
 
@@ -56,7 +36,6 @@ private lemma tracks_thin (p : Params q) (U : Cell) :
 
 variable {k : Type} [Field k] {m : ℕ} {A : SpectralAlgebra k m} {t : CoreTest K A E}
 
-/-- Tag test on full signals. -/
 private def test (t : CoreTest K A E) : (E → 𝓞 K × 𝓞 K) →+* A :=
   t.eval.comp ((RingHom.snd _ _).compLeft E)
 
@@ -69,7 +48,6 @@ private lemma tagged_wall (p : Params q) (hav : t.Available V) {U : Cell} {x} {i
     exact (hz (h.trans (le_trans (by norm_num) (threshold p)))).elim
   · exact .of_forall (fun _ _ => hp)
 
-/-- On the band, pass the tag given by the degree. -/
 private def tagging (w : Window p) (hav : t.Available V) :
     Propagator w V (𝓞 K × 𝓞 K) where
   Good i x := Tagged A i (test t x)
@@ -102,8 +80,6 @@ end Tag
 
 section Peel
 
-/-- If one factor is known at depth one on the needed band, then so is
-the product (using walls where necessary). -/
 private lemma knows_product (p : Params q) [NeZero q] {N : ℕ}
     {A B : Cell} {U S : Set Plane} {x y : E → ZMod (q ^ N)}
     (ha : V.Knows q x A.support)
@@ -120,12 +96,9 @@ private lemma knows_product (p : Params q) [NeZero q] {N : ℕ}
 
 variable (Q : DigitPrime K) (N : ℕ)
 
-/-- Residual at degree `i`, reduced modulo `α^N`. -/
 private def resid (i : ℕ) (x : 𝓞 K × 𝓞 K) : ZMod (Q.q ^ N) :=
   Q.red N (x.2 - Q.α ^ i * x.1)
 
-/-- On the band, attain residual knowledge depth one. We allow knowledge in
-a larger view `W`, since we want to take advantage of low residue copies. -/
 private def peeling {p : Params Q.q} (w : Window p) {W : View Plane E} (hw : V ≤ W) :
     Propagator w V (𝓞 K × 𝓞 K) where
   Good i x U := W.Knows Q.q (fun e => resid Q N i (x e)) (U.indicator 1)
@@ -136,7 +109,6 @@ private def peeling {p : Params Q.q} (w : Window p) {W : View Plane E} (hw : V �
   wall {_ _ i _} hx _ :=
     ((hx.map (resid Q N i)).knows.mono hw).weaken (indicator_wall (fun _ _ => threshold p))
   mul {_ _ _ x y i _} ha hb hx hy _ _ hgeom := by
-    -- full(x) * residual(y) + (α^i * lead(y)) * residual(x)
     refine (View.Knows.add
       (knows_product p ((ha.map (fun z => Q.red N z.2)).knows.mono hw)
         ((hb.map (resid Q N i)).knows.mono hw) hy
@@ -163,7 +135,6 @@ private lemma coord_axis (P : Momentum) : P.coord axis = P.s := by
     fin_cases i <;> simp
   exact congrArg P.coord this
 
-/-- Both low-digit propagation conclusions. -/
 public theorem lowPropagation : LowPropagation where
   tag {K _ _ Q _ s p E V n setup o} ho hk hB lows hx hv hS k _ A t ht γ i P hP := by
     let T := tagging (lowWindow p) ht.available
@@ -176,11 +147,9 @@ public theorem lowPropagation : LowPropagation where
       · exact hS l _ (lowWindow_low p s hB t.mem hf)
       · rw [Low.dest, P'.coord_smul, coord_axis, hs, hv, ← EReal.coe_mul]
         exact EReal.coe_lt_coe_iff.mpr (lt_of_lt_of_le (by norm_num) (lowWindow_dest p hf))
-    -- Propagate to output.
     have h := T.propagate ho.derived le_rfl hY i
     change Tagged A p.k (t.eval (full o i)) _ at h
     rw [((lowWindow p).tracks_band p.k_pos _).tagged_iff] at h
-    -- Scale the output.
     change A.Pass _ (t.eval (γ • full o i)) P
     rw [t.eval_smul]
     have hp := h P ⟨1, by simpa, lowWindow_out p (by omega)⟩
@@ -190,7 +159,6 @@ public theorem lowPropagation : LowPropagation where
   peel {K _ _ Q p E V n setup o} ho lows hv hf γ j hγ N i := by
     let T := peeling Q N (lowWindow p) (V.le_withLows lows)
     have hY (l : Fin n) : T.Good 1 (setup.Y l) ((lowWindow p).band 1 0) := by
-      -- Input residual is recoverable at the low-copy destination.
       obtain ⟨f, hf⟩ := hf l
       have hd : (V.withLows lows).center.Holds (lows l).dest
           (fun e => resid Q N 1 (setup.Y l e)) := by
@@ -202,11 +170,8 @@ public theorem lowPropagation : LowPropagation where
         indicator_apply_le' (fun hb => le_max_of_le_left ?_) (fun _ => le_max_right ..)
       rw [Low.dest, real_inner_smul_left, axis_inner, hv]
       exact lowWindow_dest p (by simpa [Window.band] using hb)
-    -- Propagate to output.
     have h := T.propagate ho.derived le_rfl hY i
     change (V.withLows lows).Knows Q.q _ _ at h
-    -- Homogeneity turns depth one at horizontal one into depth
-    -- at least the positive part of the horizontal momentum.
     refine ((h.const_mul (Q.red N γ)).congr ?_).weaken_homogeneous ?_
     · intro e
       rw [← hγ, resid, ← map_mul, mul_sub, ← mul_assoc]

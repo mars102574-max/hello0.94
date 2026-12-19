@@ -1,10 +1,6 @@
 import Psi094.Weight.Pair
 import Psi094.Tail.EndToEnd
 
-/-! A top-decade criterion using only rational weights and phases.
-A proof of the continuous inequality and a complete valid prefix are
-still required. The tail, the change of kernel and the line shift have
-already been charged in the numerical constants. -/
 namespace Psi094.Weight
 open Buthe Buthe.Opt.OneShotZeroBracket Buthe.Opt.Stage3ExplicitFormula
 open Buthe.Opt.Stage3Bandlimited Buthe.Opt.Stage3BandlimitedFormula

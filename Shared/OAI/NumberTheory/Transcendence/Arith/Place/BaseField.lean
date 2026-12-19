@@ -2,8 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Place.LocalGlobal
 
-/-! # Local norms and traces to ℝ, ℚ_p; signs -/
-
 @[expose] public section
 noncomputable section
 
@@ -168,7 +166,6 @@ variable (v)
 lemma norm_unit_ne (x : (inf v).Completionˣ) : Algebra.norm ℝ x.val ≠ 0 :=
   (Units.map (Algebra.norm ℝ) x).ne_zero
 
-/-- Sign character, trivial at complex places. -/
 def sign : (inf v).Completionˣ →* ℤˣ where
   toFun x := if 0 < Algebra.norm ℝ x.val then 1 else -1
   map_one' := by simp

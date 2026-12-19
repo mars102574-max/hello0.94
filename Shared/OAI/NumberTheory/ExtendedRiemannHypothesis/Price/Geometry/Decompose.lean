@@ -3,18 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Cell
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Cvx
 
-/-! # Support representations
-
-Every nonnegative positively homogeneous PL function is
-* the support of a cell, if convex (`PL.Cvx`, i.e., represented as a finite
-  maximum of affine functions);
-* in general, a finite minimum of supports;
-* convertible into a support by adding a support (DC).
-
-The DC correction can be taken in common for a finite family.
-This is the step needed for common Minkowski addition in the finite-read costs proof.
--/
-
 public section
 noncomputable section
 open scoped Classical RealInnerProductSpace
@@ -25,7 +13,6 @@ namespace PL
 
 variable {f : PL}
 
-/-- Nonnegative homogeneous convex PL functions are supports of cells. -/
 lemma Cvx.exists_cell (hf : f.Cvx) (hh : f.Homog) (hn : 0 ≤ f) :
     ∃ K : Cell, K.support = f := by
   obtain ⟨s, hs, eq⟩ := hf.exists_lin hh
@@ -37,7 +24,6 @@ lemma Cvx.exists_cell (hf : f.Cvx) (hh : f.Homog) (hn : 0 ≤ f) :
   rw [← h]
   exact ⟨And.right, fun h => ⟨(hn P).trans h, h⟩⟩
 
-/-- Every finite-read profile has a list representation. -/
 lemma Homog.exists_cell_inf' (hf : f.Homog) (hn : 0 ≤ f) :
     ∃ (s : Finset Cell) (hs : s.Nonempty), f = s.inf' hs Cell.support := by
   obtain ⟨s, hs, h, rfl⟩ := hf.exists_inf'_cvx
@@ -51,7 +37,6 @@ lemma Homog.exists_cell_inf' (hf : f.Homog) (hn : 0 ≤ f) :
 lemma Homog.exists_cvx_add_cell (hf : f.Homog) :
     ∃ K : Cell, (f + K.support).Cvx := by
   obtain ⟨g, hg, gh, hfg⟩ := hf.exists_cvx_add
-  -- Translate the correcting polytope so that it contains the origin.
   obtain ⟨s, hs, eq⟩ := hg.exists_lin gh
   obtain ⟨x, hx⟩ := hs
   let p : Pair := ⟨x, 0⟩
@@ -68,7 +53,6 @@ end PL
 
 namespace Cell
 
-/-- A finite family can be convexified by adding a common support. -/
 lemma convexify {s : Finset PL} (h : ∀ f ∈ s, f.Homog) :
     ∃ K : Cell, ∀ f ∈ s, (f + K.support).Cvx := by
   induction s using Finset.induction_on with

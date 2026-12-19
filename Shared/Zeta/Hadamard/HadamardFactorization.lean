@@ -13,26 +13,10 @@ public import Mathlib.Analysis.Complex.AbsMax
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import PrimeNumberTheoremAnd.BorelCaratheodory
 
-/-!
-# Growth of the exponent of the Hadamard factorisation of `ξ`
-
-Writing `ξ = exp(h) · P` with `h` entire and `P` the canonical product, this file bounds the real
-part of `h` on a suitable circle (`hadamard_factorization.tex`).
-
-## Main result
-
-* `re_log_riemannXi_div_canonicalProduct_le` (`lem:hf_reH_growth`): on a suitable circle
-  `|s| = R' ∈ [R, 2R]`, `Re h(s) ≤ C·R^{3/2}`.
--/
 @[expose] public section
-
 
 open Complex Filter Topology Set Metric
 
-
-/-- Real-part growth of the exponent (`lem:hf_reH_growth`): if `ξ = exp(h) · P` with `h` entire
-and `P` the canonical product of the zeros of `ξ`, then there is `C > 0` such that for every `R ≥ 2`
-there is a radius `R' ∈ [R, 2R]` on whose circle `Re h(s) ≤ C · R^{3/2}`. -/
 theorem re_log_riemannXi_div_canonicalProduct_le {h : ℂ → ℂ}
     (hrep : ∀ s, riemannXi s =
       Complex.exp (h s) * riemannXiCanonicalProduct riemannXiZeros s) :
@@ -48,13 +32,11 @@ theorem re_log_riemannXi_div_canonicalProduct_le {h : ℂ → ℂ}
   have hR0 : (0 : ℝ) ≤ R := by linarith
   have hs2 : (2 : ℝ) ≤ ‖s‖ := hs ▸ hR.trans hR'mem.1
   have hPpos : 0 < ‖P s‖ := norm_pos_iff.mpr hPne
-  -- `‖ξ(s)‖ = exp(Re h(s)) · ‖P(s)‖ > 0`, so `Re h(s) = log‖ξ(s)‖ - log‖P(s)‖`.
   have hnormξ : ‖riemannXi s‖ = Real.exp ((h s).re) * ‖P s‖ := by
     rw [hrep s, norm_mul, Complex.norm_exp]
   have hξpos : 0 < ‖riemannXi s‖ := by rw [hnormξ]; positivity
   have hre_eq : (h s).re = Real.log ‖riemannXi s‖ - Real.log ‖P s‖ := by
     rw [hnormξ, Real.log_mul (Real.exp_pos _).ne' hPpos.ne', Real.log_exp, add_sub_cancel_right]
-  -- Upper bound on `log‖ξ(s)‖`, via `‖s‖ · log‖s‖ ≤ 2‖s‖^{3/2} ≤ 2·(2R)^{3/2}`.
   have hlogξ : Real.log ‖riemannXi s‖ ≤ Cξ * (‖s‖ * Real.log ‖s‖) :=
     (Real.log_le_iff_le_exp hξpos).2 (hξ s hs2)
   have hsl : ‖s‖ * Real.log ‖s‖ ≤ 2 * ((2 : ℝ) ^ (3 / 2 : ℝ) * R ^ (3 / 2 : ℝ)) := by
@@ -72,4 +54,3 @@ theorem re_log_riemannXi_div_canonicalProduct_le {h : ℂ → ℂ}
     _ ≤ Cξ * (2 * ((2 : ℝ) ^ (3 / 2 : ℝ) * R ^ (3 / 2 : ℝ))) + CP * R ^ (3 / 2 : ℝ) := by
         linarith [mul_le_mul_of_nonneg_left hsl hCξ.le]
     _ = (Cξ * (2 * (2 : ℝ) ^ (3 / 2 : ℝ)) + CP) * R ^ (3 / 2 : ℝ) := by ring
-

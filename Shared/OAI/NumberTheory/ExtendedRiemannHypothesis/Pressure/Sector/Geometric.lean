@@ -5,13 +5,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
 
-/-!
-# Word partition sums
-
-Stars-and-bars, and the sharp growth exponent in copy length of the cardinalities
-with geometric weights. This is for evaluating the single-wire pressure.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded.Word
@@ -48,9 +41,6 @@ theorem card_weight_le (hn : 0 < n) {q : ℝ} (hq₀ : 0 ≤ q) (hq : q < 1) (d 
     Nat.card (Word n d) * q ^ d ≤ (1 / (1 - q)) ^ n :=
   le_hasSum (hasSum_card hn hq₀ hq) d (fun _ _ => by positivity)
 
-/-- Any uniform exponential bound on sector weights bounds the partition function at
-length 1. Instead of a concentration argument at `q`, sum at `x < q` (geometric damping),
-then pass to the limit. -/
 theorem sharp_card_weight {q B : ℝ} (hq₀ : 0 < q) (hq : q < 1) (hB : 0 < B)
     (h : ∀ n, 0 < n → ∀ d : ℕ, Nat.card (Word n d) * q ^ d ≤ B ^ n) :
     1 / (1 - q) ≤ B := by
@@ -70,8 +60,6 @@ theorem sharp_card_weight {q B : ℝ} (hq₀ : 0 < q) (hq : q < 1) (hB : 0 < B)
     rw [mul_assoc, ← mul_pow, mul_div_cancel₀ _ hq₀.ne']
   · exact mul_le_mul_of_nonneg_left (le_max_right ..) (by positivity)
 
-/-- The least upper bound of word rates with dimension cost `r ≥ 0` and score per degree
-`b < 0`. -/
 theorem wire_le_iff {r b z : ℝ} (hr : 0 ≤ r) (hb : b < 0) :
     r * log (1 / (1 - exp (b / r))) ≤ z ↔
     ∀ n, 0 < n → ∀ d : ℕ, (r * log (Nat.card (Word n d)) + b * d) / n ≤ z := by

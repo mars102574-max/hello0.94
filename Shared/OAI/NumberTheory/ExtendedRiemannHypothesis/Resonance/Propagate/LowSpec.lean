@@ -4,29 +4,12 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Circuit
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.TagTest
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.Certificates
 
-/-!
-# Propagation: low digit interface
-
-For a pulse computing pairs (leading, full) of algebraic integers,
-we propose
-
-* `lead o` as digit output;
-* `γ * full o` as activation signal.
-
-Here `o` is the paired output as in `Pulse`, and `γ = β_j / α^k`.
-We use the full input as low signals; their residues give the initial
-residual 'full minus leading term'.
--/
-
 public section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance
 
 open OAI.NumberTheory.Transcendence.Tensor Primes NumberField
 
-/-- Tag and Peel for low digits, from appropriate low signals.
-See the section after (t:prop). -/
 structure LowPropagation : Prop where
-  /-- Tag: at horizontal momentum one we pass the final tag. -/
   tag {K : Type} [Field K] [NumberField K] {Q : DigitPrime K}
       {sa : ScaleParams} {s : Scale Q.q sa} {p : Params Q.q}
       {E : Type} {V : View Plane E} {n : ℕ}
@@ -39,8 +22,6 @@ structure LowPropagation : Prop where
       ∀ {k : Type} [Field k] {A : SpectralAlgebra k s.m} (t : TagTest Q s A E), t.Good V lows →
         ∀ (γ : 𝓞 K) i (P : Momentum), P.s = 1 →
           A.Pass s.m (t.eval (fun e => γ * full o i e)) P
-  /-- Peel: modulo any digit precision the discrepancy
-  `activation − β_j * output` is freely readable. -/
   peel {K : Type} [Field K] [NumberField K] {Q : DigitPrime K} {p : Params Q.q}
       {E : Type} {V : View Plane E} {n : ℕ}
       {setup : Setup p V n (𝓞 K × 𝓞 K)} {o} :

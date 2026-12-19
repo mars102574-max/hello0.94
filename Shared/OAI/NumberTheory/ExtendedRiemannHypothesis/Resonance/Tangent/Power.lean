@@ -7,19 +7,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Derived
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Support
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Tactic
 
-/-!
-# Recovering the power
-
-We apply filtered multiplication to each pair of bins, linearity across
-the fans, and controller compatibility across the two branches. Then
-cancel the lower packet in the graded quotient: we can even do this
-locally, at each stage independently, because the product we compare
-to is already made of two upward factors.
-
-Thus in the quotient the pulse computes an ordinary power: the power
-of a single representative.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -31,8 +18,6 @@ open Probes (Depth)
 variable {q : ℕ} {p : Params q} {l : Tangent p p.psi} {E : Type} {D : Depth q E}
   {n : ℕ} {V : View Plane E} {s : Setup p V n (ZMod q)}
 
-/-- Held vectors get their cell support; derived vectors at the relevant
-degrees and heights are ready. -/
 structure Context (s : Setup p V n (ZMod q)) (D : Depth q E) : Prop where
   cell : ∀ {U : Cell} {x : Sig n E (ZMod q)}, Held V U x → Deep p (lift D x) U.support
   ready : ∀ {i h : ℕ} {x}, Derived s i h x → i ≤ p.k → h ≤ 4 * p.k → Ready p D i x
@@ -91,7 +76,6 @@ theorem lower (l : Tangent p p.psi) (hx : Ready p D i x) (hw : Held V p.Kdown x)
   have := (div_lt_iff₀ (zone_pos hx.pos hz)).mp hn
   rwa [zero_mul] at this
 
-/-- Branch output represents the product. -/
 theorem branch (l : Tangent p p.psi) (hik : i + 1 ≤ p.k) (hh : h + 1 ≤ 4 * p.k)
     (hU : U = p.Kin ∨ U = p.Kdown) {g : Branch p n E (ZMod q)}
     (hg : g.Valid V s.walls U x y) (dx : Derived s 1 h x) (dy : Derived s i h y) :
@@ -107,7 +91,6 @@ theorem branch (l : Tangent p p.psi) (hik : i + 1 ≤ p.k) (hh : h + 1 ≤ 4 * p
   have rc c := t.ready (hg.derived_y dy c) ry.le (by omega)
   have rw' b c w (hw : w ∈ retained (i + 1) b c) :=
     t.ready (hg.derived_w hcom dx dy (mem_retained.mp hw)) hik hh
-  -- Expand both factors into packet representatives.
   have mx : l.Cong 1 (l.rep D 1 x) (∑ b, l.rep D 1 (g.x b)) := by
     apply rx.cong
     rw [← hg.sum_x]
@@ -116,7 +99,6 @@ theorem branch (l : Tangent p p.psi) (hik : i + 1 ≤ p.k) (hh : h + 1 ≤ 4 * p
     apply ry.cong
     rw [← hg.sum_y]
     exact Models.sum fun c _ => (rc c).models l
-  -- Expand the output similarly, and compare at each pair of bins.
   refine (rout.cong (Models.sum fun b _ =>
     Models.sum fun c _ => Models.sum fun w hw => (rw' b c w hw).models l)).trans ?_
   have hm := mx.mul my
@@ -138,11 +120,9 @@ theorem ready_u (hr : Run s u a i v) : Ready p D 1 u :=
 theorem ready_v (hr : Run s u a i v) (hik : i ≤ p.k) : Ready p D i v :=
   t.ready hr.derived hik (by omega)
 
-/-- The two branches combine to one multiplication. -/
 theorem fork (l : Tangent p p.psi) (hr : Run s u a i v)
     (hf : f.Valid s a v) (hik : i + 1 ≤ p.k) :
     l.Cong (i + 1) (l.rep D (i + 1) (f.raw s.ctrl (i + 1))) (l.rep D 1 u * l.rep D i v) := by
-  -- Branch inputs, at height 3i+1.
   have dY : Derived s 1 (3 * i + 1) s.Y := Derived.input.mono (by omega)
   have dinv := hr.derived.perm s.hctrl_inv
   have da := hr.derived_a.mono (show 1 ≤ 3 * i + 1 by omega)
@@ -152,7 +132,6 @@ theorem fork (l : Tangent p p.psi) (hr : Run s u a i v)
   have ra := t.ready da p.k_pos (by omega)
   have rv := t.ready_v hr (by omega)
   have rinv := t.ready dinv rv.le (by omega)
-  -- First branch, after permutation, represents b times v.
   have df := hf.fst.derived_out p.Kcom_le_Kin dY dinv
   have rf := t.ready df hik (by omega)
   have rp := t.ready (df.perm s.hctrl) hik (by omega)
@@ -165,7 +144,6 @@ theorem fork (l : Tangent p p.psi) (hr : Run s u a i v)
     refine (rY.action l rb t.permWall).symm.mul ?_
     simpa only [act_inv, RingEquiv.apply_symm_apply] using
       (rv.action l rinv t.permWall.inv).action t.permWall
-  -- Second branch represents a times v. Combine.
   have rs := t.ready (hf.snd.derived_out p.Kcom_le_Kdown da dv) hik (by omega)
   have second := t.branch l hik (by omega) (.inr rfl) hf.snd da dv
   have rr := t.ready (hr.derived_raw hf) hik (by omega)
@@ -177,9 +155,6 @@ theorem fork (l : Tangent p p.psi) (hr : Run s u a i v)
   rw [← show s.b - a = u by rw [← hr.initial.add_eq, add_sub_cancel_right]]
   exact (rb.models l).sub (ra.models l)
 
-/-- The gap split of an already upper-localized result preserves it
-modulo the ideal: possible shallowness of the difference would have to
-be simultaneously upstairs and downstairs. -/
 theorem gap {z : Sig n E (ZMod q)}
     (hz : Ready p D i z) (hx : Ready p D i x) (hy : Ready p D i y)
     (sp : Gap p V z x y) (h : l.Tight i (l.rep D i z) {P | 0 ≤ P 1}) :
@@ -226,7 +201,6 @@ theorem raw (l : Tangent p p.psi) (hr : Run s u a i v)
   rw [pow_succ', Nat.add_comm i 1]
   exact ((t.ready_u hr).tight l).reflCong.mul (t.run l hr (by omega))
 
-/-- **Power in the graded quotient** (t:power, final degree). -/
 theorem power (l : Tangent p p.psi) {o : Sig n E (ZMod q)} (ho : Pulse s o) :
     Ready p D p.k o ∧ ∃ u a, Gap p V s.b u a ∧ Ready p D 1 u ∧
       l.Cong p.k (l.rep D p.k o) ((l.rep D 1 u) ^ p.k) := by

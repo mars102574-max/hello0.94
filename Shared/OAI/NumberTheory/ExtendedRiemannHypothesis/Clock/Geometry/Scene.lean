@@ -6,13 +6,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Geometry.Rigid
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Seed.Endpoint
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Fan.Tree
 
-/-!
-# Scene of a fan for a clock pitch
-
-This specializes `Tag.Scene`. Given bin times and end bins and a wall per bin,
-we take the cones given by the closed fan and spectral bounds via rigid approximation.
--/
-
 @[expose] public section
 
 open Filter
@@ -23,8 +16,6 @@ open Fan (Bin)
 
 variable {p : Params}
 
-/-- Geometric regions and spectral bounds for a clock pitch, given a timed fan
-and its walls. -/
 def scene (j : Pitch p) {n} (fan : Fan n)
     (time : Bin n → ℝ) (ends : Finset (Bin n)) (walls : Bin n → Cell) :
     Tag.Scene (Bin n) where

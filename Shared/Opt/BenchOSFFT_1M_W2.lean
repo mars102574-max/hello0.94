@@ -1,9 +1,5 @@
 import Opt.OSFFTKernel
 
-/-! Pure-`Init` OS-FFT MegaLeaf Benchmark: BenchOSFFT_1M_W2
-    t0 = 1005952.3125, W = 640.0000, M = 8192, K = 4096, nu = 400, R = 7
-    Certified alternating-sign samples = 1220 -> **1219 distinct critical-line zeros**! -/
-
 namespace Buthe.StageTwo.Opt.BenchOSFFT_1M_W2
 
 open Buthe.StageTwo.Opt.OSKernel

@@ -6,22 +6,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.DigitCircuit
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.SpectralAlgebra
 
-/-!
-# Merging the corrected packets
-
-Given corrections for every lane of every packet, we form the output signal. We need
-to scramble (label-dependent lane permutation) just as for the original packets.
-
-* Widths don't depend on the number of lanes. There is enough slack for summing over packets.
-* The knowledge assertion at profile positive-part-of-horizontal is preserved
-  under scrambling because the controlling permutation is held far away.
-* For tags, the corrected packets pass tag m around horizontal frequency 1 (the
-  `ClockHoriz` band). This allows for a small shift induced by the control signal,
-  so we still get tag m at horizontal frequency 1.
-
-Thus these outputs work in a full digit (assuming remaining inputs like price controls).
--/
-
 public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Upgrade
@@ -30,17 +14,12 @@ open Resonance Primes NumberField OAI.NumberTheory.Transcendence.Tensor
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ} {E : Type} {V : View Plane E}
 
-/-! ### Scrambling -/
-
 section
 
 variable {π : E → Equiv.Perm (Fin n)}
 local notation "far" => (1000 : ℝ) • axis
 local notation "far'" => (-1000 : ℝ) • axis
 
-/-- If X + Y = Z on momenta and the output horizontal is near 1, either
-X pairs high with one of our two distant sites, or Y is in the clock band.
-First pass a closed condition to the limit. -/
 private lemma trichotomy_aux {X Y Z : Momentum} (h : X.SumsTo Y Z) :
     (↑(1 : ℝ) ≤ X.coord far ∨ ↑(1 : ℝ) ≤ X.coord far') ∨ Y.ClockHoriz ∨
       (Z.s ≤ ↑(0.99 : ℝ) ∨ ↑(1.01 : ℝ) ≤ Z.s) := by
@@ -99,15 +78,9 @@ private lemma knows_scramble {q : ℕ} {R : Type} [CommRing R] [Finite R]
 
 end
 
-/-! ### Merge -/
-
 variable {sa : ScaleParams} {Q : DigitPrime K} {H : ColdPrice K} {J : ColdPrice (ZMod Q.q)}
   {s : Scale Q.q sa} {C : ℕ} {F : Profile}
 
-/-- Merge the corrected packets to make a full digit. This is applied in the final
-state, so all the data (including seed bank) should already be pulled to that state.
-Price controls (birth and standalone saturation) and properties of the lows are
-checked separately. -/
 theorem merge [Finite E] {ι : Type} [Fintype ι] {lows : ι → Low Q E}
     {o : Sig n E (𝓞 K)}
     (sz : Size Q s C)

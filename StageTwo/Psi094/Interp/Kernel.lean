@@ -1,9 +1,5 @@
 import Opt.OSFFTKernel
 
-/-! Exact 16-point interpolation of the centered complex grid. The same
-    integer denominator applies to every point in a cell. The division
-    below only proposes weights. Their sum and every scaled coefficient
-    are checked independently, as are both coordinates of the result. -/
 namespace Psi094.Interp
 open Buthe.StageTwo.Opt.OSKernel
 set_option autoImplicit false

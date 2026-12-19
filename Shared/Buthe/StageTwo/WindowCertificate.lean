@@ -7,8 +7,6 @@ inductive HeightKey where
   | gram (index : Nat)
   deriving DecidableEq, Repr
 
-/-- Only the fixed endpoints have a known exact rational height. A Gram key
-    denotes the exact indexed point, with two outward-rounded working bounds. -/
 structure Boundary where
   id : Nat
   key : HeightKey
@@ -31,15 +29,10 @@ def Window.formatOK (w : Window) : Bool :=
   w.left.formatOK && w.right.formatOK &&
     decide (w.id = w.left.id+1 ∧ w.id = w.right.id ∧ w.left.hi < w.right.lo)
 
-/-- Each comparison identifies the whole shared boundary, including the Gram
-    key and both Q80 endpoints. Independent ID or approximate-height checks
-    would allow two windows to disagree at their common end. -/
 def follows (left : Boundary) : List Window → Bool
   | [] => true
   | w :: ws => decide (w.left = left) && w.formatOK && follows w.right ws
 
-/-- Prefix counts are taken against one population of occurrences (including
-    multiplicities) for the whole chain. -/
 def lastBoundary (left : Boundary) : List Window → Boundary
   | [] => left
   | w :: ws => lastBoundary w.right ws
@@ -95,9 +88,6 @@ theorem inspected_input {w : Window} {data : Option Table}
       exact ⟨t,rfl,fmt,of_decide_eq_true bound,geometry⟩
     · cases checked
 
-/-- A candidate table for this exact window and the independent analytic
-    evidence required to populate the assembly theorem. The atOrBelow function
-    is indexed by the exact height key. -/
 structure Evidence {Point : Type u} (height : Point → Ordinate) (onLine : Point → Prop)
     (atOrBelow : HeightKey → Point → Bool) (population : List Point) (w : Window) (t : Table) : Prop where
   input : AcceptedInput w t
@@ -107,8 +97,6 @@ structure Evidence {Point : Type u} (height : Point → Ordinate) (onLine : Poin
   crossings : ∀ b ∈ t.boxes, ∃ z, z ∈ inWindow (atOrBelow w.left.key) (atOrBelow w.right.key) population ∧
     Ordinate.inside b (height z) ∧ onLine z
 
-/-- This implication concerns the supplied population. To apply it to ζ
-    the population must enumerate the actual strip zeros with multiplicity. -/
 theorem assemble {Point : Type u} {height : Point → Ordinate} {onLine : Point → Prop}
     {atOrBelow : HeightKey → Point → Bool} {population : List Point} {w : Window} {t : Table}
     (ev : Evidence height onLine atOrBelow population w t) :
@@ -118,8 +106,6 @@ theorem assemble {Point : Type u} {height : Point → Ordinate} {onLine : Point 
   exact certify_window_from_prefixes height onLine _ _ population t.boxes w.left.hi w.right.lo
     lower ev.nested ev.input.geometry left right ev.crossings
 
-/-- The option is part of the statement; missing input cannot be replaced
-    by an empty list via default projection. -/
 def HasEvidence {Point : Type u} (height : Point → Ordinate) (onLine : Point → Prop)
     (atOrBelow : HeightKey → Point → Bool) (population : List Point)
     (w : Window) (data : Option Table) : Prop :=
@@ -149,8 +135,6 @@ theorem all_missing_unprovable {Point : Type u} (height : Point → Ordinate) (o
       | some t => rw [eq] at head; cases head
     | tail _ h => exact ih tail _ h
 
-/-- For a genuinely empty candidate list, a counted strip zero rules out
-    acceptance even if all input-format and geometry checks succeeded. -/
 theorem empty_requires_zero_count {Point : Type u} {height : Point → Ordinate}
     {onLine : Point → Prop} {atOrBelow : HeightKey → Point → Bool} {population : List Point}
     {w : Window} {t : Table} (ev : Evidence height onLine atOrBelow population w t)
@@ -171,8 +155,6 @@ private theorem chain_count (prefixCount : HeightKey → Nat) (count : Window �
     rw [←common,←Nat.add_assoc,step w (.head _)]
     exact ih w.right tail (fun v hv => step v (.tail _ hv))
 
-/-- Telescope all actual prefix counts, deriving each contribution from the
-    same table used for the crossing witnesses. -/
 theorem assemble_chain {Point : Type u} {height : Point → Ordinate} {onLine : Point → Prop}
     {atOrBelow : HeightKey → Point → Bool} {population : List Point}
     {left : Boundary} {windows : List Window} (table : Window → Table)
@@ -187,9 +169,6 @@ theorem assemble_chain {Point : Type u} {height : Point → Ordinate} {onLine : 
   rw [←(assemble e).count]
   exact prefix_add_window _ _ population e.nested
 
-/-- The caller must prove that the same multiplicity-counted population
-    contains all actual roots in the mathematical window. The phase and
-    total count can therefore never certify an arbitrary sublist of zeros. -/
 theorem covers_every_root {Point : Type u} {height : Point → Ordinate} {onLine : Point → Prop}
     {atOrBelow : HeightKey → Point → Bool} {population : List Point} {w : Window}
     {t : Table} (ev : Evidence height onLine atOrBelow population w t) (rootInWindow : Point → Prop)

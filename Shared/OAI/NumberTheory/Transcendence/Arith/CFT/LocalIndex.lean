@@ -9,18 +9,6 @@ import Mathlib.FieldTheory.Galois.NormalBasis
 import Mathlib.Topology.Algebra.Group.Quotient
 import Mathlib.Topology.Algebra.OpenSubgroup
 
-/-!
-# Non-archimedean local norm index by Herbrand
-
-For completions of a Galois extension of number fields at a finite place, if
-the decomposition group is cyclic then the norm subgroup has index equal
-to the local degree.
-
-Using exp and a normal basis, we obtain a finite-index lattice which is the
-direct product of a regular module and a copy of ℤ. So the result follows
-from the cyclic-module calculation in Herbrand.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Arith.CFT
@@ -169,7 +157,6 @@ open Place
 variable {K L : Type} [Field K] [Field L] [NumberField K] [NumberField L]
   {v : FinPlace K} {w : FinPlace L}
 
-/-- Local norms at finite places form an open subgroup. -/
 lemma open_fin_norm {i : K →+* L} (h : (fin w).comap i = fin v) :
     IsOpen ((normMap h).range : Set (fin v).Completionˣ) := by
   have ho : IsOpen ((powMonoidHom (α := (fin v).Completionˣ) ((fin w).relDeg i)).range :

@@ -7,15 +7,6 @@ import OAI.NumberTheory.Transcendence.Arith.Local.Unramified
 import OAI.NumberTheory.Transcendence.Arith.Local.CycloBasis
 import Mathlib.FieldTheory.Minpoly.IsConjRoot
 
-/-!
-# Complete splitting and cyclotomic characters
-
-This file relates complete splitting to Galois groups and embeddings;
-computes cyclotomic characters on Frobenius and inertia; and proves
-surjectivity results, including for the p-adic character on local inertia.
-See headers of `Local.Basic` and `Local.Action` for scoped instances.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -25,8 +16,6 @@ open IntermediateField Filter
 open scoped Topology
 
 variable {p : ℕ} [Fact p.Prime]
-
-/-! ### Complete splitting -/
 
 section Split
 
@@ -149,8 +138,6 @@ theorem SplitsCompletely.sup {L : IntermediateField ℚ ℂ} [NumberField L]
 
 end Split
 
-/-! ### Global cyclotomic characters -/
-
 @[fun_prop]
 theorem continuous_modCyc (n : ℕ) : Continuous (modCyc n) :=
   (isLocallyConstant_modCyc n).continuous
@@ -191,8 +178,6 @@ private theorem cyclo_isOpen {G H : Type*} [Group G] [TopologicalSpace G]
 
 theorem isOpenMap_cycHat : IsOpenMap cycHat :=
   cyclo_isOpen continuous_cycHat cycHat_surjective
-
-/-! ### Inertia surjectivity at p -/
 
 theorem exists_inertia_of_primitive {n : ℕ} {x y : Qpbar p}
     (hx : IsPrimitiveRoot x (p ^ n)) (hy : IsPrimitiveRoot y (p ^ n)) :
@@ -281,8 +266,6 @@ theorem isOpenMap_cyc_inertia : IsOpenMap (fun g : inertia p => cyc p g) := by
 
 variable {p}
 
-/-! ### Evaluation away from p -/
-
 namespace IsGeoFrob
 
 variable {q : ℕ} {g : GQp p} {n : ℕ}
@@ -363,8 +346,6 @@ theorem cycQ_coe (h : IsGeoFrobK K ι σ) (hne : p ≠ ℓ) :
 
 end IsGeoFrobK
 
-/-! ### Kernels -/
-
 theorem ker_cycHat_le_modCyc (n : ℕ) : cycHat.ker ≤ (modCyc n).ker := by
   intro σ h
   rw [MonoidHom.mem_ker] at h ⊢
@@ -407,8 +388,6 @@ theorem ker_cycHat_le_iff {H : Subgroup GQ} (hH : IsOpen (H : Set GQ)) :
   · rintro ⟨n, _, hn⟩
     exact (ker_cycHat_le_modCyc n).trans hn
 
-/-- The 2-primary Kronecker–Weber theorem for finite abelian
-quotients, in kernel form. Assembly node. -/
 class KWTwo : Prop where
   kernel (H : Subgroup GQ) (op : IsOpen (H : Set GQ))
     (comm : ∀ x y, x * y * x⁻¹ * y⁻¹ ∈ H)

@@ -23,7 +23,6 @@ namespace Parity
 
 variable {V : Type u} [AddCommGroup V]
 
-/-- A bound for the number of points with all differences in `B`. -/
 def Bound (B : Set V) (r : ℝ) : Prop :=
   ∀ (X : Type u) [Fintype X] (f : X → V), Injective f →
     (∀ x y, f x - f y ∈ B) → Fintype.card X ≤ r
@@ -48,7 +47,6 @@ theorem Bound.split {B B' : Set V} (hB : B.Finite)
   have : Module.Free ℤ M := by infer_instance
   let := Fintype.ofFinite (ModN M 2)
   intro X _ f hf hd
-  -- choose a center-or-zero
   have : ∃ v, ∀ x, f x - v ∈ B := by
     cases isEmpty_or_nonempty X
     · exact ⟨0, isEmptyElim⟩
@@ -99,8 +97,6 @@ private theorem prod_max (s : Finset ι) (q : ι → ℝ) :
   next h => rw [max_eq_right h]; exact le_max_right ..
   next h => rw [max_eq_left (le_of_not_ge h), one_mul]; exact le_max_left ..
 
-/-- Iterated splitting. Think `q t i` = radius at scale t / i-th successive
-minimum. The scales can be logarithmic, etc. -/
 theorem count {T : Type*} (s : Finset ι) (d : ℕ)
     (B : T → Set V) (q : T → ι → ℝ) (half : T → T)
     (hq : ∀ t i, 2 * q (half t) i = q t i)
@@ -136,7 +132,6 @@ theorem count {T : Type*} (s : Finset ι) (d : ℕ)
 
 end Parity
 
-/-- Independent choice in basis directions. -/
 theorem prod_le_card_of_basis {K V ι : Type*} [Field K] [AddCommGroup V] [Module K V] [Fintype ι]
     {S : Set V} (hS : S.Finite) (b : Basis ι K V) {q : ι → ℝ} (hq : ∀ i, 0 ≤ q i)
     (u : ι → Finset K) (hu : ∀ i, q i ≤ (u i).card)
@@ -148,8 +143,6 @@ theorem prod_le_card_of_basis {K V ι : Type*} [Field K] [AddCommGroup V] [Modul
     (fun a ha => hS.mem_toFinset.mpr (by
       rw [Basis.equivFun_symm_apply]; exact h a (Fintype.mem_piFinset.mp ha)))
     b.equivFun.symm.injective.injOn
-
-/-! ## Lattice counts -/
 
 namespace GoN
 
@@ -229,7 +222,6 @@ theorem le_card (r : ℝ) (hr : 0 ≤ r) :
   exact (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) hC).trans
     (mul_div_cancel₀ _ (by positivity)).le
 
-/-- Power with base the dimension plus two, for constants in this file. -/
 def k (n m : ℕ) : ℝ := ((n : ℝ) + 2) ^ m
 
 lemma k_one (n) : k n 1 = n + (2:ℝ) := pow_one _
@@ -292,8 +284,6 @@ theorem count (r : ℝ) (hr : 0 ≤ r) {n} (hn : finrank ℝ E = n) :
       (k_le_error _ _ (by ring_nf; omega)) (Nat.cast_nonneg _)),
     (card_le_profile L r).trans (mul_le_mul_of_nonneg_right
       (k_le_error _ _ (by ring_nf; omega)) (profile_nonneg ..))⟩
-
-/-! ## Short basis -/
 
 omit [IsZLattice ℝ L] in
 private theorem exists_reduced {n : ℕ} (R : Fin n → ℝ)
@@ -387,8 +377,6 @@ theorem short_basis {n} (hn : finrank ℝ E = n) :
     refine mul_le_mul_of_nonneg_right (le_trans ?_ (nat_le_k n)) (half_pos (hR i)).le
     exact_mod_cast (Finset.card_erase_le ..).trans_eq (by simp)
 
-/-! ## Volume and count via a short fundamental domain -/
-
 open MeasureTheory Bornology
 open scoped Pointwise ENNReal
 
@@ -404,7 +392,6 @@ theorem min_nonneg (i) : 0 ≤ latticeMin L i := by
     (lowSpan ℝ (L : Set E) (‖·‖) t)}) (fun _ ht => h (lt_of_lt_of_le ht (Submodule.finrank_le _))),
     Real.sInf_empty]
 
-/-- An intentionally loose radius for use with the comparison theorem. -/
 def radius (n : ℕ) : ℝ := gonError n * latticeMin L (n-1)
 
 omit [MeasurableSpace E] [BorelSpace E] in
@@ -483,8 +470,6 @@ theorem measure_compare {n} (hn : finrank ℝ E = n)
       exact zero_le
     simpa [measureReal_def] using ENNReal.toReal_mono ht.measure_lt_top.ne this
 
-/-! ## Covolume and product of minima -/
-
 def prodMin (n : ℕ) := ∏ i ∈ Finset.range n, latticeMin L i
 
 omit [MeasurableSpace E] [BorelSpace E] in
@@ -542,8 +527,6 @@ theorem covol_estimate {n} (hn : finrank ℝ E = n)
       (pow_le_pow_left₀ (by norm_num) this _) (k_pos ..).le) (by positivity)
 
 end GoN
-
-/-! ## Coordinate case -/
 
 open MeasureTheory Fintype
 
@@ -647,8 +630,6 @@ theorem GonLaws.assemblyStep : GonLaws where
       (ZLattice.covolume_pos L volume).le),
      (covol_pi L).2.trans (mul_le_mul_of_nonneg_right (k_le_error _ _ (by ring_nf; omega))
       (prodMin_pos L (Module.finrank_fintype_fun_eq_card ℝ)).le)⟩
-
-/-! ## Mahler compactness -/
 
 open Matrix
 

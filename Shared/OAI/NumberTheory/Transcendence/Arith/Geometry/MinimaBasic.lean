@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Geometry.Minima
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
-/-!
-# Successive minima: attainment
--/
-
 @[expose] public section
 noncomputable section
 
@@ -98,7 +94,6 @@ private lemma greedy {n : ℕ} (hn : n ≤ finrank K V) :
       rw [Fin.snoc_castSucc]
       exact ⟨(gb i).1, (gb i).2.1, fun y ys yu => (gb i).2.2 y ys (fun h => yu (sub h))⟩
 
-/-- The minima are attained as the costs of a basis in `S`. -/
 theorem exists_basis {n : ℕ} (hn : finrank K V = n) :
     ∃ b : Basis (Fin n) K V,
       (∀ i, b i ∈ S) ∧ ∀ i, h (b i) = minimum K S h i := by
@@ -147,7 +142,6 @@ lemma range_filter (t : ℝ) :
   exact ⟨fun ⟨hi, ht⟩ => (d.minimum_le_iff hi).mp ht,
     fun ht => ⟨ht.trans_le (Submodule.finrank_le _), d.minimum_le ht⟩⟩
 
-/-- Span of low vectors in a minimum basis. -/
 theorem lowSpan_eq {n : ℕ} (b : Basis (Fin n) K V) (hb : ∀ i, b i ∈ S)
     (hc : ∀ i, h (b i) = minimum K S h i) (t : ℝ) :
     lowSpan K S h t = Submodule.span K
@@ -173,7 +167,6 @@ lemma minimum_le_of_repr {n : ℕ} (b : Basis (Fin n) K V) (hb : ∀ i, b i ∈ 
   rw [d.lowSpan_eq b hb hc, b.mem_span_image] at hmem
   exact hmem (Finsupp.mem_support_iff.mpr hne)
 
-/-- Compare two costs via inclusion on low spans at a single price. -/
 theorem minimum_compare
     {T : Set V} {k : V → ℝ} (d' : DiscreteCost K T k)
     {i : ℕ} (hi : i < finrank K V) {t : ℝ}

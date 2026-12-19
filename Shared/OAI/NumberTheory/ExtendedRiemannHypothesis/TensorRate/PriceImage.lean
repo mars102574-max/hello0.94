@@ -4,13 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Powers
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.LogApprox
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.FullWidth
 
-/-!
-# Extending ordinary points by compact price slices
-
-The two-object separation criterion for the compact slice of prices
-of width one.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -54,7 +47,6 @@ lemma not_nf_real_card (f : ℝ → F) (hf : Function.Injective f) : ¬ NumberFi
   have : Countable F := (Module.finBasis ℚ F).equivFun.injective.countable
   exact not_countable hf.countable
 
-/-- An infinite field which is not a number field. -/
 lemma exists_big (K : Type) [Field K] :
     ∃ (F : Type) (_ : Field F) (_ : K →+* F), ¬ NumberField F ∧ Infinite F := by
   let F := FractionRing (MvPolynomial ℝ K)
@@ -67,7 +59,6 @@ namespace Full
 
 variable [Finite S]
 
-/-- For nonzero x,y, width-one prices suffice. -/
 lemma exchange {x y : Obj K S} (hx : x ≠ 0) (hy : y ≠ 0)
     (h : ∀ p : Price K S, p.width id = 1 → p.ρ x ≤ p.ρ y) :
     AsymptoticOrder {x} {y} := by

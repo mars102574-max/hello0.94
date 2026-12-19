@@ -1,7 +1,5 @@
 import Opt.OSFFTBridgeConv
 
-/-! # OS-FFT Bridge — Window Theta Plan & Riemann–Siegel Remainder Bounds -/
-
 namespace Buthe.StageTwo.Opt.OSBridge
 
 open Complex Finset Native Enclosure Zeta.RiemannSiegel
@@ -11,9 +9,6 @@ set_option exponentiation.threshold 2048
 set_option maxRecDepth 262144
 set_option maxHeartbeats 400000
 
-/-! ### 4. Soundness of `buildWindowThetaPlan` and `evalThetaFast96` -/
-
-/-- Exact `1`-Lipschitzness of `Real.arctan`: `|arctan a - arctan b| ≤ |a - b|`. -/
 private theorem arctan_sub_le (a b : ℝ) : |Real.arctan a - Real.arctan b| ≤ |a - b| := by
   have h := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (f := Real.arctan) (f' := fun x => 1 / (1 + x ^ 2))
     (s := Set.univ) (C := 1)
@@ -24,7 +19,6 @@ private theorem arctan_sub_le (a b : ℝ) : |Real.arctan a - Real.arctan b| ≤ 
     convex_univ (Set.mem_univ b) (Set.mem_univ a)
   simpa [Real.norm_eq_abs] using h
 
-/-- Elementary `2`-Lipschitzness of `Real.log` on `[1/2, ∞)` (zero calculus!). -/
 private theorem abs_log_sub_log_le_two {u v : ℝ} (hu : 1 / 2 ≤ u) (hv : 1 / 2 ≤ v) :
     |Real.log u - Real.log v| ≤ 2 * |u - v| := by
   have h1 : ∀ a b : ℝ, 1 / 2 ≤ a → a ≤ b → Real.log b - Real.log a ≤ 2 * (b - a) := by
@@ -46,7 +40,6 @@ private theorem abs_log_sub_log_le_two {u v : ℝ} (hu : 1 / 2 ≤ u) (hv : 1 / 
     rw [abs_of_nonneg hnn, abs_of_nonneg (by linarith)]
     exact h1 v u hv hvu
 
-/-- Slowly-varying constant tail of `riemannSiegelThetaApproximant 2 0 t`. -/
 private noncomputable def constTail (t : ℝ) : ℝ :=
   1 / 4 * (Real.pi / 2 - Real.arctan (1 / (2 * t))) +
   (t / 2) / (12 * (1 / 16 + t ^ 2 / 4)) -
@@ -138,8 +131,6 @@ private theorem constTail_lip {t0 t tc Δ : ℝ} (ht0 : 100 ≤ t0) (ht : t0 ≤
     rw [mul_div_assoc, mul_div_assoc, mul_div_assoc, mul_div_assoc]; linarith
   linarith
 
-/-- Soundness specification of `buildWindowThetaPlan` + `evalThetaFast96`!
-    Note: assumes `cert.anchor.logU0.r < 2^80`, which is guaranteed whenever `checkOneSampleDirect` passes. -/
 structure ThetaPlanValid (cert : OSWindowCert) (tp : WindowThetaPlan) : Prop where
   ht0Ge100 : 100 ≤ gridPoint cert 0
   htEndLe : gridPoint cert (cert.M - 1) ≤ 40000000000
@@ -1342,7 +1333,6 @@ theorem buildWindowThetaPlan_spec {cert : OSWindowCert} {tp : WindowThetaPlan}
   set maxX96 := Nat.shiftRight (Nat.mul maxDu96 invUc96) invUcShift
   have hucPosN : 0 < uc96 := Nat.pos_of_ne_zero hucNe0
   have htcNumPos : 0 < tcNum := Nat.pos_of_ne_zero htcNumNe0
-  -- Exact grid bounds: `100 ≤ t0 ≤ tc ≤ tEnd ≤ 40000000000`
   have ht0Ge100 : 100 ≤ gridPoint cert 0 := by
     unfold gridPoint; simp only [zero_mul, add_zero]
     have h1 : (t0Int : ℝ) ≤ (cert.t0Num : ℝ) / ((2 ^ cert.tShift : Nat) : ℝ) := by
@@ -1371,7 +1361,6 @@ theorem buildWindowThetaPlan_spec {cert : OSWindowCert} {tp : WindowThetaPlan}
     have hev : (tc96 / 2 : Nat) * 2 = tc96 := Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero htcEven)
     have hR : ((tc96 / 2 : Nat) : ℝ) * 2 = (tc96 : ℝ) := by exact_mod_cast hev
     linarith [show ((tc96 / 2 : Nat) : ℝ) / Q96R = (((tc96 / 2 : Nat) : ℝ) * 2 / Q96R) / 2 by ring]
-  -- `uc96 / Q96R ≈ u_c = 1/16 + tc^2/4` within `1 / Q96R`!
   set ucR : ℝ := 1 / 16 + (tCenter cert) ^ 2 / 4
   have hucGe : 2500 ≤ ucR := by dsimp only [ucR]; nlinarith only [htcGe100]
   have hucErr : |(uc96 : ℝ) / Q96R - ucR| ≤ 1 / Q96R := by
@@ -1392,7 +1381,6 @@ theorem buildWindowThetaPlan_spec {cert : OSWindowCert} {tp : WindowThetaPlan}
     have h1 : (2499 : ℝ) ≤ (uc96 : ℝ) / Q96R := by linarith [(abs_le.mp hucErr).1]
     have h2 : (2499 : ℝ) * Q96R ≤ (uc96 : ℝ) := (le_div_iff₀ Q96R_pos).mp h1
     unfold Q96R at h2; exact_mod_cast h2
-  -- Exact anchor `u0Val = u0_96 / Q96R` and `logUc96` bound!
   have hu0Eq : u0Val = (u0_96 : ℝ) / Q96R := by
     unfold F80.Encloses at hu0E; rw [hu0r0] at hu0E; simp only [Nat.cast_zero, zero_div] at hu0E
     have heq : u0Val = (cert.anchor.u0.c : ℝ) / ((2 ^ 80 : Nat) : ℝ) :=
@@ -1457,7 +1445,6 @@ theorem buildWindowThetaPlan_spec {cert : OSWindowCert} {tp : WindowThetaPlan}
       · simp only [ite_true]; rw [show -((x0_96 : ℝ) / Q96R) - -((du0 : ℝ) / (u0_96 : ℝ)) = -((x0_96 : ℝ) / Q96R - (du0 : ℝ) / (u0_96 : ℝ)) by ring, abs_neg]; exact h1
     exact (abs_sub_le (if x0Neg then -((x0_96 : ℝ) / Q96R) else (x0_96 : ℝ) / Q96R)
       (((uc96 : ℝ) / Q96R - u0Val) / u0Val) ((ucR - u0Val) / u0Val)).trans (by linarith only [h1s, h2])
-  -- `log1pSigned96 x0Neg x0_96` accuracy vs `log(ucR / u0Val)`:
   set res0 := log1pSigned96 x0Neg x0_96
   have hlog0Spec : |signedQ96Val res0 -
       Real.log (1 + if x0Neg then -((x0_96 : ℝ) / Q96R) else (x0_96 : ℝ) / Q96R)| ≤
@@ -1488,7 +1475,6 @@ theorem buildWindowThetaPlan_spec {cert : OSWindowCert} {tp : WindowThetaPlan}
     exact (abs_sub_le (signedQ96Val res0)
       (Real.log (1 + (if x0Neg then -((x0_96 : ℝ) / Q96R) else (x0_96 : ℝ) / Q96R)))
       (Real.log (ucR / u0Val))).trans (add_le_add hlog0Spec h2)
-  -- `logUc96` accuracy vs `Real.log ucR` (and non-underflow since `logUc ≥ 6`!):
   have hlogU0Eq : |Real.log u0Val - (logU0_96 : ℝ) / Q96R| ≤ (cert.anchor.logU0.r : ℝ) / ((2 ^ 80 : Nat) : ℝ) := by
     have hnat : (cert.anchor.logU0.c.toNat : ℝ) = (cert.anchor.logU0.c : ℝ) := by
       have : (cert.anchor.logU0.c.toNat : Int) = cert.anchor.logU0.c := Int.toNat_of_nonneg hlogU0cPos.le
@@ -1534,7 +1520,6 @@ theorem buildWindowThetaPlan_spec {cert : OSWindowCert} {tp : WindowThetaPlan}
         rw [nat_sub_eq, Nat.cast_sub hleN, sub_div]; ring
     rw [hcastEq]
     exact ⟨rfl, hcombErr, hsumGe6⟩
-  -- Bound `tp.tailMag96 / Q96R` vs `constTail (tCenter cert)` within `2 / Q48R`!
   set inv2tc96 := Nat.div (Nat.shiftLeft 1 (Nat.add 95 cert.tShift)) tcNum
   set atanC96 := arctan96Once inv2tc96
   set corr1C96 := Nat.div (Nat.div (Nat.shiftLeft t2_96 96) uc96) 12
@@ -1653,7 +1638,6 @@ theorem buildWindowThetaPlan_spec {cert : OSWindowCert} {tp : WindowThetaPlan}
         _ = 1 / Q96R := mul_div_cancel_left₀ (1 / Q96R) hdenPos.ne'
     exact (abs_sub_le ((corr1C96 : ℝ) / Q96R) (((t2_96 : ℝ) / Q96R) / (12 * ((uc96 : ℝ) / Q96R)))
       ((tCenter cert / 2) / (12 * ucR))).trans (by linarith only [h1, h2])
-  -- Show `corr2Neg = true` (since `tc ≥ 100 ⇒ t2 ≥ 50 ⇒ t2^3 ≥ 125000 > (3/16)*t2`) and bound `corr2Mag`!
   have ht2Ge50 : 50 * 2 ^ 96 ≤ t2_96 := by
     have : (50 : ℝ) * Q96R ≤ (t2_96 : ℝ) := by
       have : (50 : ℝ) ≤ (t2_96 : ℝ) / Q96R := by rw [ht2Eq]; linarith
@@ -1728,15 +1712,12 @@ theorem buildWindowThetaPlan_spec {cert : OSWindowCert} {tp : WindowThetaPlan}
       dsimp only [ucR] at h2 h3 hrew; linarith
     have hq : (2 : ℝ) / Q48R ≤ 1 := div_Q48R_le_of_le (by norm_num) (by norm_num)
     linarith [(abs_le.mp htailErr).2]
-  -- Now prove `htheta` for EVERY `m < cert.M`!
   refine ⟨ht0Ge100, htEndLe, ?_, ?_, hlogUcEq.2.2, htailLe2,
     buildWindowThetaPlan_sample_spec hShift hrLt hx0Le hucPosN huc96Ge hucErr
       ht0Ge100 htEndLe htcGe100 hlogUcEq.2.1 htailErr htailLe2
       ht0IntGe htEndLtInt hmaxXLe htcEq htcEven htpTc htpInv htpSh htpErrEq⟩
   · rw [htpTc]; exact htcEq
   · rw [htpTc]; exact htcEven
-
-/-! ### 5. Soundness of `checkWindowRSBounds` -/
 
 private theorem checkWindowRSBounds_destruct {cert : OSWindowCert} {invQ48 errRS0_48 : Nat}
     (h : checkWindowRSBounds cert = some (invQ48, errRS0_48)) :
@@ -1893,7 +1874,6 @@ theorem checkWindowRSBounds_spec {cert : OSWindowCert} {invQ48 errRS0_48 : Nat}
     have hle4 : cert.ν + 1 ≤ 4 := by clear * - hlt3; omega
     have hle16 : (cert.ν + 1) * (cert.ν + 1) ≤ 16 := (Nat.mul_le_mul hle4 hle4).trans (by decide)
     exact Nat.not_lt_of_ge hle16 h16
-  -- Monotonic lower bounds on `Tlo48`, `s48`, `q48` and upper bounds on all negative powers!
   set Tlo48 := Nat.shiftRight (Nat.sub Tlo96 epsLo) 48
   set s48 := Nat.sqrt (Nat.shiftLeft Tlo48 48)
   set q48 := Nat.sqrt (Nat.shiftLeft s48 48)
@@ -2032,6 +2012,5 @@ theorem checkWindowRSBounds_spec {cert : OSWindowCert} {invQ48 errRS0_48 : Nat}
     exact h1.trans (div_le_div_of_nonneg_right hc Q48R_pos.le)
   have h16pos : (0 : ℝ) ≤ (16 : ℝ) / Q48R := by positivity
   linarith only [hA, hB, hC, h16pos]
-
 
 end Buthe.StageTwo.Opt.OSBridge

@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Defs
 
-/-!
-# Word axes
-
-A sector's view on the degree word is an actual layout. In particular, local
-matrices are available as usual for appending such axes.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -19,7 +12,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 variable {K L X I : Type} [Finite X] [Finite I] (a : Graded K L X I)
     (n : ℕ) (d : Deg X I)
 
-/-- Layout for the word only: one word leg per axis. -/
 def wordLayout : Layout Plane (Word n d) :=
   let rows := Layout.pi fun x => Layout.atom (a.row x) (Word n (d.1 x))
   let taps := Layout.pi fun i => Layout.atom (a.tap i) (Word n (d.2 i))

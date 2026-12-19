@@ -1,7 +1,5 @@
 import Mathlib.Analysis.Convex.Deriv
 
-/-! # One-sided tangent prices of convex dilation profiles -/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -9,8 +7,6 @@ namespace SpectralBooks
 open Filter Set
 open scoped Topology
 
-/-- At the center of a dilation the price vanishes. Nonnegativity then bounds
-its increasing secant slopes from below, giving a finite tangent price. -/
 theorem exists_tangentPrice {f : ℝ → ℝ} {R : ℝ} (hR : 0 < R)
     (hconv : ConvexOn ℝ (Icc 0 R) f) (hzero : f 0 = 0)
     (hnonneg : ∀ h ∈ Icc 0 R, 0 ≤ f h) :
@@ -27,8 +23,6 @@ theorem exists_tangentPrice {f : ℝ → ℝ} {R : ℝ} (hR : 0 < R)
   simpa only [slope_fun_def_field, hzero, sub_zero] using
     hm.tendsto_nhdsWithin_Ioo_right hne ⟨0, hl⟩
 
-/-- Dilating the configuration by a positive factor multiplies its tangent
-price by the same factor. -/
 theorem tangentPrice_rescale {f : ℝ → ℝ} {D t : ℝ}
     (hf : Tendsto (fun h ↦ f h / h) (𝓝[>] 0) (𝓝 D)) (ht : 0 < t) :
     Tendsto (fun h ↦ f (t * h) / h) (𝓝[>] 0) (𝓝 (t * D)) := by

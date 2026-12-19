@@ -5,14 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Geometry.Motion
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Geometry.Rigid
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Tag.Speed
 
-/-!
-# Transfer speed geometry to compactified momentum space
-
-Both forward and target bounds are decided in rigid approximation, as they're
-given by finitely many linear inequalities. This lets us transfer the local
-propagation estimates for a transition `R = Q + P` to the closed addition relation.
--/
-
 public section
 
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
@@ -26,8 +18,6 @@ namespace Frame
 
 variable (c : Frame p)
 
-/-- The truth of a predicate is eventually locally testable: one sufficiently
-good approximation exhibiting the property means it holds eventually. -/
 private def Testable (P : Momentum) (f : Plane → Prop) : Prop :=
   ∀ᶠ x in P.rigid, f x → ∀ᶠ y in P.rigid, f y
 
@@ -69,8 +59,6 @@ namespace Grid
 
 variable {c : Frame p} (g : Grid c)
 
-/-- Sufficient conditions on the spectral regions of the scene, formulated via
-rigid approximation on the plane. -/
 structure Fits (s : Tag.Scene g.Bin) : Prop where
   time : s.time = g.time
   ends : s.ends = g.ends

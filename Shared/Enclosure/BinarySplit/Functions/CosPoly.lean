@@ -8,25 +8,12 @@ module
 public import Enclosure
 public import Enclosure.BinarySplit.Taylor
 
-/-!
-# The cosine Taylor sum as a single fraction with literal coefficients
-
-`cos_poly_sum` rewrites the degree-18 partial sum of `cos (u/v)` as `(P - N) / (v^18 · 18!)`, with
-`P` and `N` the even- and odd-indexed terms, each a sum of five products of a literal coefficient
-`18!/(2i)!` with `u^{2i} v^{18-2i}`.
-
-Unlike the binary-split form, which carries the split's own denominators and a `binarySplit`
-certificate chain, this is a fixed polynomial in `u` and `v` with numeral coefficients.
--/
-
 @[expose] public section
 
 namespace BSN
 
 open Enclosure Finset
 
-/-- The degree-18 Taylor partial sum of `cos (u/v)` as one fraction over `v^18 · 18!`, term `i`
-becoming `(-1)^i · (18!/(2i)!) · u^{2i} v^{18-2i}`. -/
 theorem cos_poly_sum (u v : ℕ) (hv : v ≠ 0) :
     ∑ i ∈ range 10, (-1 : ℚ) ^ i * ((u : ℚ) / v) ^ (2 * i) / (2 * i).factorial
       = ((6402373705728000 * (v : ℚ) ^ 18
@@ -46,8 +33,6 @@ theorem cos_poly_sum (u v : ℕ) (hv : v ≠ 0) :
   field_simp
   ring
 
-/-- The eight numeral conditions of `cos_poly_bound` as a single `Bool`, with the two polynomial
-sums bound once by `let`. -/
 def cosPolyOk (u v Q D cn : ℕ) : Bool :=
   let N : ℕ := Nat.add (Nat.add (Nat.add (Nat.add
     (Nat.mul 3201186852864000 (Nat.mul (Nat.pow u 2) (Nat.pow v 16)))
@@ -71,10 +56,6 @@ def cosPolyOk (u v Q D cn : ℕ) : Bool :=
       (Nat.add (Nat.mul (Nat.succ cn) (Nat.mul (Nat.pow v 18) 6402373705728000)) (Nat.mul N Q)) &&
     Nat.ble (Nat.mul 2 D) Q
 
-/-- `cos (u/v)` to `1/D`, from the degree-18 Taylor polynomial with literal coefficients, for a
-nonnegative centre. The conditions are plain `Nat` comparisons: `hu`/`hu2` bound the argument for
-the remainder estimate, `htail` bounds the remainder by `1/(2D)` through `20!`, and `hr1`/`hr2`
-make `cn/Q` the floor of the polynomial value. -/
 theorem cos_poly_bound (u v Q D cn : ℕ)
     (hv : Nat.ble 1 v = true) (hD : Nat.ble 1 D = true)
     (hu : Nat.blt u (Nat.mul 21 v) = true)
@@ -120,7 +101,6 @@ theorem cos_poly_bound (u v Q D cn : ℕ)
   have hDr : (0 : ℝ) < D := by exact_mod_cast hDN
   have hQ0 : 0 < Q := by lia
   have hQr : (0 : ℝ) < Q := by exact_mod_cast hQ0
-  -- the polynomial value, as the two sums the statement's conditions use
   set P : ℕ := 6402373705728000 * v ^ 18 + 266765571072000 * (u ^ 4 * v ^ 14)
     + 158789030400 * (u ^ 8 * v ^ 10) + 13366080 * (u ^ 12 * v ^ 6) + 306 * (u ^ 16 * v ^ 2)
     with hP
@@ -128,7 +108,6 @@ theorem cos_poly_bound (u v Q D cn : ℕ)
     + 1764322560 * (u ^ 10 * v ^ 8) + 73440 * (u ^ 14 * v ^ 4) + u ^ 18 with hN
   set Den : ℕ := v ^ 18 * 6402373705728000 with hDen
   have hDenr : (0 : ℝ) < Den := by rw [hDen]; positivity
-  -- the value is the degree-18 partial sum, by `cos_poly_sum`
   have hvalR : ((P : ℝ) / Den - (N : ℝ) / Den)
       = ∑ i ∈ range 10, (-1 : ℝ) ^ i * ((u : ℝ) / v) ^ (2 * i) / (2 * i).factorial := by
     have hq := congrArg (fun r : ℚ ↦ (r : ℝ)) (cos_poly_sum u v hvne)
@@ -167,7 +146,6 @@ theorem cos_poly_bound (u v Q D cn : ℕ)
   exact grid_round _ ((P : ℝ) - N) Den cn Q D (by rwa [div_sub_div_same] at hcos') (by linarith)
     (by linarith) hDenr hDr hQr hQ
 
-/-- `cos_poly_bound` from the packed condition `cosPolyOk`, checked by one reflection proof. -/
 theorem cos_poly_bound_packed (u v Q D cn : ℕ) (h : cosPolyOk u v Q D cn = true) :
     Real.IsNear (Real.cos ((u : ℝ) / v)) false cn Q 1 D := by
   simp only [cosPolyOk, Bool.and_eq_true] at h

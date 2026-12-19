@@ -8,17 +8,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Envelope
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Good
 
-/-!
-# Comparing arbitrary mask families
-
-Proof of the `EnvelopeLaw`. The reference system in the proof
-is obtained by adding the minus masks and normalizing. We
-request simple masks eligible for lowering (exactly covering
-the excess; see `exists_eligible`). After lowering they are
-cost-free in that system, and before lowering they cover
-the plus masks.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData
 
 open Bose Pressure.Exchange
@@ -51,7 +40,7 @@ private lemma relative_to_base
   have hex := tagPressure (D := D) (T := T) Good.one y
     (fun j => F j.1 j.2) (fun j => n j.1 j.2) (fun j => he _ _)
   refine hex.mono (fun t P H ha => ?_) (fun t P H ha => ?_)
-  · -- After adding auxiliary masks, we cover the plus masks.
+  ·
     refine T.normPress_le_of_read P ha.pos _ plus z M y (fun i => ?_)
     let f (o : Option (α i)) :=
       o.elim (0 ⊔ g i) (fun j => (F i j).profile)
@@ -64,14 +53,13 @@ private lemma relative_to_base
       · exact h.trans (le_finSup f none x)
       · obtain ⟨j, hj⟩ := hu i x h
         exact hj.trans (le_finSup f (some j) x)
-  · -- After lowering, every auxiliary mask is covered in the base.
+  ·
     apply T.normPress_le_base_of_read H ha.pos
     rintro ⟨i, j⟩
     exact ⟨_, hr i, ((he i j).lower_neg D).trans_le (le_max_left ..), hl i j⟩
 
 end
 
-/-- Comparison of envelopes, from mask and phase laws. -/
 public theorem envelopeLaw [Mask.Law] [PhaseLaw] : EnvelopeLaw where
   compare D T plus minus z hz h0 hc := by
     have emb := T.embeds_masks minus z

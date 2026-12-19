@@ -3,16 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Decompose
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Conv
 
-/-! # Cell intersections via infimal convolution
-
-The intersection of two cells is again a cell.
-Its support is obtained by infimal convolution: the minimum of the sum
-of supports on all pairs of momenta summing to the given one.
-
-We derive polyhedrality directly from the PL results on convolution,
-thus avoiding the need for a separate polytope duality theory.
--/
-
 public section
 noncomputable section
 
@@ -66,7 +56,6 @@ instance : Lattice Cell where
 
 @[simp] lemma mem_inf {x : Plane} : x ∈ K ⊓ L ↔ x ∈ K ∧ x ∈ L := Iff.rfl
 
-/-- Support functions turn intersections into infimal convolution. -/
 lemma support_inf : (K ⊓ L).support = K.support.conv L.support := by
   obtain ⟨M, h, hM⟩ := K.intersection L
   have he : K ⊓ L = M := SetLike.ext' h.symm

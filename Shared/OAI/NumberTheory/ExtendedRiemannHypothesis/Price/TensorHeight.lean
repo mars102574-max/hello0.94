@@ -22,13 +22,6 @@ import OAI.NumberTheory.Transcendence.Tensor.Tropical.Crossing
 import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Crossing
 import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Kirsz
 
-/-!
-# A tensor profile with a height obstruction
-
-Combine the diagonal estimates with the geometric price bounds and
-transference. Cube amplification then provides the height obstruction.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Height
 
 open OAI.NumberTheory.Transcendence Tensor Diagonal WireGeometry
@@ -43,7 +36,6 @@ private theorem noCrossing : NoCrossing := by
   exact NoCrossing.assemblyStep Host.assemblyStep CrossingImpliesPatch.assemblyStep
     compression phaseA Recut.assemblyStep
 
-/-- A tight conic profile with a height obstruction on each number field containing `i`. -/
 public theorem heightObstruction : TensorHeight.HeightObstruction := by
   have block := @Tropical.assemblyStepBlock PriceGeometry.assemblyStep
     MetricResults.assemblyStep noCrossing

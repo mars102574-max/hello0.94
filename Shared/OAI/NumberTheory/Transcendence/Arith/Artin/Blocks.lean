@@ -2,23 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Scalars
 
-/-!
-# Blocks and determinants of equivariant maps
-
-`post A T` records postcomposition by T on equivariant maps from A.
-Here we prove:
-* Free block coordinates: for irreducible A these vary without constraints
-  and collectively give a full set of coordinates for the equivariant T,
-  over algebraically closed characteristic-zero coefficient field.
-* For T fixed, `det (post A T)` is a multiplicative invariant of A.
-* Such determinants on induced representations; determinant on
-  subgroup invariants.
-
-See also `Scalars` for compatibility of irreducibles, multiplicities etc.
-and `HomBaseChange` for a more direct extension of Hom.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -63,7 +46,6 @@ theorem isMultiplicative_det_post [CompactSpace G] [CharZero k] :
     fun e => det_post_iso _ _ T (isoOfCharacter e),
     fun _ _ => det_post_prod _ _ T⟩
 
-
 theorem det_post_coind [CompactSpace G]
     {H : Type} [Group H] [TopologicalSpace H]
     (W : Artin k H) (f : H →* G) (ho : IsOpenMap f) (hc : Continuous f)
@@ -84,7 +66,6 @@ section Fixed
 
 variable {B C}
 
-/-- Restrict an equivariant map to subgroup-fixed vectors. -/
 def onFixed (H : Subgroup G) :
     B.Hom C →ₗ[k] (B.restrict H).ρ.invariants →ₗ[k] (C.restrict H).ρ.invariants where
   toFun T := T.toLinearMap.restrict (by
@@ -99,7 +80,6 @@ def onFixed (H : Subgroup G) :
     (v : (B.restrict H).ρ.invariants) :
     (onFixed H T v).val = T v.val := rfl
 
-
 variable [IsTopologicalGroup G] [CompactSpace G] {H : Subgroup G} (ho : IsOpen (H : Set G))
 
 theorem homPerm_post (T : B.Hom C) (v : (perm k ho).Hom B) :
@@ -112,12 +92,10 @@ theorem det_onFixed (T : C.Hom C) :
 
 end Fixed
 
-
 section Blocks
 
 variable {ι : Type} (R : ι → Artin k G)
 
-/-- Coordinates via action on multiplicity spaces. -/
 def blocks :
     B.Hom C →ₗ[k] ∀ i, (R i).Hom B →ₗ[k] (R i).Hom C :=
   LinearMap.pi (fun i => post (R i))
@@ -130,7 +108,6 @@ variable [IsTopologicalGroup G] [CompactSpace G] [CharZero k]
 variable (hc : ∀ j ∈ B.constituents, ∃ i, (R i).character = j.character)
 include hc
 
-/-- Coordinates determine a map if source constituents covered. -/
 theorem blocks_injective : Function.Injective (blocks B C R) := by
   intro S T h
   refine IntertwiningMap.ext (B.ext_irred _ _ ?_)
@@ -160,12 +137,10 @@ private theorem blocks_bijective_of_cover [Fintype ι] (hr : ∀ i, (R i).Irred)
 
 omit hc
 
-/-- Free blocks for arbitrary distinct irreducibles. -/
 theorem blocks_surjective (hr : ∀ i, (R i).Irred)
     (hi : Function.Injective (fun i => (R i).character)) :
     Function.Surjective (blocks B C R) := by
   intro u
-  -- Pick a representative and prescribe a block at each constituent.
   have pick (j : B.constituents) :
       ∃ (D : Artin k G) (v : D.Hom B →ₗ[k] D.Hom C),
         D.character = j.val.character ∧
@@ -193,7 +168,6 @@ theorem blocks_surjective (hr : ∀ i, (R i).Irred)
     exact Subsingleton.elim ..
 
 end Blocks
-
 
 section Naturality
 open scoped TensorProduct

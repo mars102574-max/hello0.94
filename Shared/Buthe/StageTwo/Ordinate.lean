@@ -2,8 +2,6 @@ import Buthe.StageTwo.Brackets
 
 namespace Buthe.StageTwo
 
-/-- A nonnegative ordinate is enclosed at precision k in units of 2^(-80-k).
-    Refinement nests the closed intervals after doubling their integer scale. -/
 structure Ordinate where
   low : Nat → Nat
   high : Nat → Nat
@@ -12,7 +10,6 @@ structure Ordinate where
   upperRefines : ∀ k, high (k+1) ≤ 2 * high k
   tight : ∀ k, high k ≤ low k + 1
 
-/-- Scaling a Q80 endpoint to the precision of the k-th enclosure. -/
 def atDepth (v : Nat) : Nat → Nat
   | 0 => v
   | k+1 => 2 * atDepth v k
@@ -40,8 +37,6 @@ private theorem keepUpper (t : Ordinate) (v : Nat) {k m : Nat}
   | step km ih =>
     exact Nat.lt_of_le_of_lt (t.upperRefines _) (Nat.mul_lt_mul_of_pos_left ih (by decide))
 
-/-- Membership witnesses at different precisions are compared at a common
-    refinement; neither endpoint is rounded into the adjacent bracket. -/
 theorem separate_ordinates (a b : Bracket) (sep : a.hi < b.lo) (t : Ordinate)
     (ha : Ordinate.inside a t) (hb : Ordinate.inside b t) : False := by
   obtain ⟨k, _, hk⟩ := ha
@@ -53,8 +48,6 @@ theorem separate_ordinates (a b : Bracket) (sep : a.hi < b.lo) (t : Ordinate)
   have h₂ := keepLower t _ mj hm
   exact Nat.not_le_of_gt (Nat.lt_trans h₁ (Nat.lt_trans (scale_order sep j) h₂)) (t.ordered j)
 
-/-- Instantiate the geometry with concrete ordinates while keeping ζ-specific
-    existence and total multiplicity as explicit proof obligations. -/
 theorem isolate_ordinates {Point : Type u} (ordinate : Point → Ordinate) (onLine : Point → Prop)
     {boxes : List Bracket} {roots : List Point} {left right : Nat}
     (geometry : checkBrackets left right boxes = true)

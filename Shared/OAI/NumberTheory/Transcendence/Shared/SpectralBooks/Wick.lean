@@ -3,24 +3,11 @@ module
 public import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Fermion
 import Mathlib.Tactic.LinearCombination
 
-/-! # Abstract Wick expansion, reversal and CAR
-
-Part of the shifted crossing proof.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.Transcendence.Shared.SpectralBooks
 
-
-section -- Fermion/WickFields
-
-/-! # Normal-ordered fields and single contractions
-
-The creator and annihilator parts of each field take values in an associative
-algebra. Commuting an annihilator through a normal product produces one term
-for each removed field, with a sign determined by its position.
--/
+section
 
 namespace Fermion
 
@@ -28,8 +15,6 @@ open scoped BigOperators
 
 variable {α k E : Type*} [CommRing k] [Ring E] [Algebra k E]
 
-/-- Normal ordering puts the creator part of the first field on the left and
-its annihilator part on the right, crossing every remaining field. -/
 def normal (k : Type*) [CommRing k] [Algebra k E] (C A : α → E) : List α → E
   | [] => 1
   | f :: r => C f * normal k C A r + (-1 : k) ^ r.length • (normal k C A r * A f)
@@ -62,8 +47,6 @@ private theorem contractions_cons (C A : α → E) (κ : α → α → k) (x f :
   simp [hsign, pow_succ, smul_add, smul_smul, mul_comm,
     mul_left_comm]
 
-/-- The one-annihilator Wick identity. The summand with index `j` contracts
-the annihilator against the field at position `j`. -/
 theorem ann_mul_normal (C A : α → E) (κ : α → α → k)
     (hac : ∀ x y, A x * C y + C y * A x = algebraMap k E (κ x y))
     (haa : ∀ x y, A x * A y + A y * A x = 0) (x : α) (r : List α) :
@@ -85,14 +68,7 @@ end Fermion
 
 end
 
-section -- Fermion/WickOrder
-
-/-! # Partial matchings in the product of two normal-ordered fermion words
-
-A matching either retains the first field of the left word, or pairs it with
-one remaining field of the right word and erases that field. The matched
-scalar is central, and its sign counts the intervening fields.
--/
+section
 
 namespace Fermion
 
@@ -100,7 +76,6 @@ open scoped BigOperators
 
 variable {α : Type*}
 
-/-- Partial bipartite matchings of the positions of two words. -/
 def Matching : List α → List α → Type
   | [], _ => Unit
   | _ :: l, r => Matching l r ⊕ Σ j : Fin r.length, Matching l (r.eraseIdx j.val)
@@ -114,14 +89,11 @@ instance matchingFintype : (l r : List α) → Fintype (Matching l r)
 
 namespace Matching
 
-/-- All unmatched fields, in their original order across both blocks. -/
 def residual : {l r : List α} → Matching l r → List α
   | [], r, _ => r
   | x :: _, _, .inl m => x :: residual m
   | _ :: _, _, .inr ⟨_, m⟩ => residual m
 
-/-- The product of all scalar kernels, with the sign from bringing each matched
-pair together in the order first-field then second-field. -/
 def weight {k : Type*} [CommRing k] (κ : α → α → k) :
     {l r : List α} → Matching l r → k
   | [], _, _ => 1
@@ -129,7 +101,6 @@ def weight {k : Type*} [CommRing k] (κ : α → α → k) :
   | x :: l, r, .inr ⟨j, m⟩ =>
     ((-1 : k) ^ l.length * ((-1 : k) ^ j.val * κ x r[j.val])) * weight κ m
 
-/-- Erasing the two fields of a pair preserves the parity of the total length. -/
 theorem residual_sign {k : Type*} [CommRing k] (l r : List α) (p : Matching l r) :
     (-1 : k) ^ (residual p).length = (-1 : k) ^ l.length * (-1 : k) ^ r.length := by
   induction l generalizing r with
@@ -150,7 +121,6 @@ end Matching
 
 variable {k E : Type*} [CommRing k] [Ring E] [Algebra k E]
 
-/-- Evaluate each signed matching on an arbitrary function of its residual word. -/
 def wickSum (κ : α → α → k) (H : List α → E) (l r : List α) : E :=
   ∑ p : Matching l r, p.weight κ • H p.residual
 
@@ -176,9 +146,6 @@ private theorem wickSum_normal_cons (x : α) (l r : List α) :
   rw [Matching.residual_sign, smul_add, mul_smul_comm, smul_mul_assoc, smul_smul, smul_smul,
     mul_comm (m.weight κ) _]
 
-/-- The finite Wick expansion for two normal products. Each partial matching
-contracts only pairs between the two blocks, and the remaining fields stay
-inside a single normal product in their original order. -/
 theorem normal_mul_normal
     (hac : ∀ x y, A x * C y + C y * A x = algebraMap k E (κ x y))
     (haa : ∀ x y, A x * A y + A y * A x = 0) (l r : List α) :
@@ -200,13 +167,7 @@ end Fermion
 
 end
 
-section -- Fermion/WickSkew
-
-/-! # Exchange of blocks in a normal-ordered fermion word
-
-Exchanging adjacent fields inside a normal product negates it. Consequently,
-two consecutive blocks may be exchanged with sign `(-1)^(length₁*length₂)`.
--/
+section
 
 namespace Fermion
 
@@ -226,7 +187,6 @@ private theorem normal_prefix_smul (p l r : List α) (a : k) (hlen : l.length = 
     rw [smul_comm]
 
 include hcc haa in
-/-- Adjacent exchange in any context of the word. -/
 theorem normal_swap_adjacent (p : List α) (x y : α) (s : List α) :
     normal k C A (p ++ x :: y :: s) = -normal k C A (p ++ y :: x :: s) := by
   have hc := eq_neg_of_add_eq_zero_left (hcc x y)
@@ -250,7 +210,6 @@ private theorem normal_move_one (p : List α) (x : α) (r s : List α) :
     simpa [List.append_assoc] using congrArg Neg.neg (ih (p ++ [y]))
 
 include hcc haa in
-/-- Exchange of consecutive subwords with an arbitrary prefix and suffix. -/
 theorem normal_swap_blocks (p l r s : List α) :
     normal k C A (p ++ l ++ r ++ s) =
       (-1 : k) ^ (l.length * r.length) • normal k C A (p ++ r ++ l ++ s) := by
@@ -264,7 +223,6 @@ theorem normal_swap_blocks (p l r s : List α) :
     rw [step₁, step₂, smul_smul]
 
 include hcc haa in
-/-- Exchange the two blocks of a normal-ordered word. -/
 theorem normal_append_swap (l r : List α) :
     normal k C A (l ++ r) = (-1 : k) ^ (l.length * r.length) • normal k C A (r ++ l) := by
   simpa using normal_swap_blocks k C A hcc haa [] l r []
@@ -273,21 +231,17 @@ end Fermion
 
 end
 
-section -- Fermion/WickReversal
-
-/-! # Interchanging the two blocks of a Wick matching -/
+section
 
 namespace Fermion.Matching
 
 variable {α : Type*}
 
-/-- Keep a new first field of the right block unpaired. -/
 def skipCol (x : α) : {l r : List α} → Matching l r → Matching l (x :: r)
   | [], _, _ => ()
   | _ :: _, _, .inl p => .inl (skipCol x p)
   | _ :: _, _, .inr ⟨j, p⟩ => .inr ⟨j.succ, skipCol x p⟩
 
-/-- Insert a pair joining the row at position `j` to a new right-hand field `x`. -/
 def pairAt (x : α) : {l r : List α} → (j : Fin l.length) →
     Matching (l.eraseIdx j.val) r → Matching l (x :: r)
   | [], _, j, _ => Fin.elim0 j
@@ -297,12 +251,10 @@ def pairAt (x : α) : {l r : List α} → (j : Fin l.length) →
     | .inl q => .inl (pairAt x ⟨j, Nat.lt_of_succ_lt_succ h⟩ q)
     | .inr ⟨k,q⟩ => .inr ⟨k.succ, pairAt x ⟨j, Nat.lt_of_succ_lt_succ h⟩ q⟩
 
-/-- The empty matching against a block of length zero. -/
 def noCols : (l : List α) → Matching l []
   | [] => ()
   | _ :: l => .inl (noCols l)
 
-/-- The same edges, with the left and right blocks exchanged. -/
 def reverse : {l r : List α} → Matching l r → Matching r l
   | [], r, _ => noCols r
   | x :: _, _, .inl p => skipCol x (reverse p)
@@ -312,21 +264,17 @@ end Fermion.Matching
 
 end
 
-section -- Fermion/WickResidual
-
-/-! # Ordered unmatched fields under exchange of the two Wick blocks -/
+section
 
 namespace Fermion.Matching
 
 variable {α : Type*}
 
-/-- The fields of the left word that survive the contractions, in their original order. -/
 def leftRest : {l r : List α} → Matching l r → List α
   | [], _, _ => []
   | x :: _, _, .inl p => x :: leftRest p
   | _ :: _, _, .inr ⟨_,p⟩ => leftRest p
 
-/-- The fields of the right word that survive the contractions, in their original order. -/
 def rightRest : {l r : List α} → Matching l r → List α
   | [], r, _ => r
   | _ :: _, _, .inl p => rightRest p
@@ -375,11 +323,9 @@ private theorem rest_reverse {l r : List α} (p : Matching l r) :
     · simpa only [reverse, leftRest, rightRest, (rest_pairAt x j p.reverse).1,
         (rest_pairAt x j p.reverse).2] using ih p
 
-/-- Exchanging the two blocks preserves the unmatched right fields as the new left word. -/
 @[simp] theorem leftRest_reverse {l r : List α} (p : Matching l r) :
     p.reverse.leftRest = p.rightRest := (rest_reverse p).1
 
-/-- Exchanging the two blocks preserves the unmatched left fields as the new right word. -/
 @[simp] theorem rightRest_reverse {l r : List α} (p : Matching l r) :
     p.reverse.rightRest = p.leftRest := (rest_reverse p).2
 
@@ -387,15 +333,12 @@ end Fermion.Matching
 
 end
 
-section -- Fermion/WickReversalSign
-
-/-! # Signs of Wick contractions under exchange of the blocks -/
+section
 
 namespace Fermion.Matching
 
 variable {α k : Type*} [CommRing k]
 
-/-- The number of contracted pairs. -/
 def edges : {l r : List α} → Matching l r → ℕ
   | [], _, _ => 0
   | _ :: _, _, .inl p => edges p
@@ -490,9 +433,6 @@ private theorem sign_pair {l r q j : ℕ} (hj : j ≤ r) :
   simp only [Nat.add_mul, Nat.mul_add, one_mul, mul_one]
   omega
 
-/-- In the reversed term each edge has been reoriented. With a minus sign
-on that reversed kernel, the remaining sign is the product of the original
-block-exchange sign and the sign exchanging the two blocks of unpaired fields. -/
 theorem weight_reverse (κ : α → α → k) {l r : List α} (p : Matching l r) :
     weight (fun x y ↦ -κ y x) (reverse p) =
       (-1 : k)^(l.length*r.length + (l.length-edges p)*(r.length-edges p)) * weight κ p := by
@@ -523,9 +463,7 @@ end Fermion.Matching
 
 end
 
-section -- Fermion/WickResidualLength
-
-/-! # Lengths of the unmatched Wick blocks -/
+section
 
 namespace Fermion.Matching
 
@@ -560,9 +498,7 @@ end Fermion.Matching
 
 end
 
-section -- Fermion/WickReversalEquiv
-
-/-! # Reversing a partial Wick matching twice -/
+section
 
 namespace Fermion.Matching
 
@@ -602,7 +538,6 @@ variable {α : Type*}
     · simp only [reverse, reverse_skipCol, ih]; rfl
     · simp only [reverse, reverse_pairAt, ih]; rfl
 
-/-- Interchanging blocks induces a bijection on all partial Wick matchings. -/
 def reverseEquiv (l r : List α) : Matching l r ≃ Matching r l where
   toFun := reverse
   invFun := reverse
@@ -613,9 +548,7 @@ end Fermion.Matching
 
 end
 
-section -- Fermion/WickReversalTerms
-
-/-! # Block exchange in the Wick expansion -/
+section
 
 namespace Fermion
 
@@ -625,8 +558,6 @@ variable (hcc : ∀ x y, C x * C y + C y * C x = 0)
 variable (haa : ∀ x y, A x * A y + A y * A x = 0)
 
 include hcc haa in
-/-- With the kernel reoriented, each reversed term equals its forward term
-times the sign of the block interchange. -/
 theorem wickTerm_reverse (κ : α → α → k) {l r : List α} (p : Matching l r) :
     p.reverse.weight (fun x y ↦ -κ y x) • normal k C A p.reverse.residual =
       (-1 : k)^(l.length*r.length) • (p.weight κ • normal k C A p.residual) := by
@@ -638,8 +569,6 @@ theorem wickTerm_reverse (κ : α → α → k) {l r : List α} (p : Matching l 
   ring
 
 include hcc haa in
-/-- Reindexing by the reversed matching exchanges the Wick sums with the
-single sign for swapping the original blocks. -/
 theorem wickSum_reverse (κ : α → α → k) (l r : List α) :
     wickSum (fun x y ↦ -κ y x) (normal k C A) r l =
       (-1 : k)^(l.length*r.length) • wickSum κ (normal k C A) l r := by
@@ -653,14 +582,7 @@ end Fermion
 
 end
 
-section -- Fermion/CARWeighted
-
-/-! # Fermionic anticommutation for finite superpositions of modes
-
-A finite linear combination of creation or deletion modes preserves the
-anticommutation rules by bilinearity. The mixed contraction is the scalar
-dot product of the two coefficient families.
--/
+section
 
 namespace Fermion
 
@@ -668,7 +590,6 @@ open Finset
 
 variable {k E ι : Type*} [CommRing k] [Ring E] [Algebra k E] [Fintype ι]
 
-/-- Bilinearity of the anticommutator over a finite set of modes. -/
 private theorem weighted_anticommutator (a c : ι → E) (v w : ι → k) :
     (∑ i, v i • a i) * (∑ j, w j • c j) + (∑ j, w j • c j) * (∑ i, v i • a i) =
       ∑ i, ∑ j, (v i * w j) • (a i * c j + c j * a i) := by
@@ -677,14 +598,12 @@ private theorem weighted_anticommutator (a c : ι → E) (v w : ι → k) :
     ← Finset.sum_add_distrib]
   exact sum_congr rfl fun i _ ↦ by simp [Finset.sum_add_distrib, mul_comm]
 
-/-- Two linear combinations of mutually anticommuting modes anticommute. -/
 theorem weighted_same_modes (a : ι → E) (h : ∀ i j, a i * a j + a j * a i = 0)
     (v w : ι → k) :
     (∑ i, v i • a i) * (∑ j, w j • a j) + (∑ j, w j • a j) * (∑ i, v i • a i) = 0 := by
   rw [weighted_anticommutator]
   simp [h]
 
-/-- The mixed creation–deletion contraction is the scalar pairing of the coefficients. -/
 theorem weighted_mixed_modes [DecidableEq ι] (a c : ι → E)
     (h : ∀ i j, a i * c j + c j * a i = if i = j then 1 else 0) (v w : ι → k) :
     (∑ i, v i • a i) * (∑ j, w j • c j) + (∑ j, w j • c j) * (∑ i, v i • a i) =
@@ -696,13 +615,7 @@ end Fermion
 
 end
 
-section -- Fermion/CARSign
-
-/-! # Signs of the ordered fermion basis
-
-Changing the occupation of mode `j` reverses the wedge sign at `i` exactly
-when `j < i`.
--/
+section
 
 namespace Fermion
 
@@ -728,13 +641,7 @@ end Fermion
 
 end
 
-section -- Fermion/Fock
-
-/-! # Finite fermion creation and annihilation matrices
-
-The basis vectors are ordered subsets of the modes below a finite cutoff.
-Inserting or erasing a mode has the sign of sorting it past the smaller occupied modes.
--/
+section
 
 namespace Fermion
 
@@ -752,11 +659,9 @@ def FockState.insert {N : ℕ} (S : FockState N) (r : Fin N) : FockState N :=
 
 variable (K : Type*) [CommRing K] {N : ℕ}
 
-/-- Exterior multiplication by the basis vector at mode `r`. -/
 def creation (r : Fin N) : Matrix (FockState N) (FockState N) K := Matrix.of fun α β ↦
   if r.val ∈ α.val then if α.erase r = β then (wedgeSign r α.val : K) else 0 else 0
 
-/-- Contraction against the basis vector at mode `r`. -/
 def annihilation (r : Fin N) : Matrix (FockState N) (FockState N) K := (creation K r).transpose
 
 theorem creation_apply (r : Fin N) (α β : FockState N) :
@@ -813,7 +718,6 @@ theorem annihilation_mul_apply (r : Fin N) (B : Matrix (FockState N) (FockState 
   classical
   by_cases h : r.val ∈ α.val <;> simp [Matrix.mul_apply, annihilation_apply, h, ite_mul]
 
-/-- Two creations anticommute, including the repeated-mode case. -/
 theorem creation_mul_creation (i j : Fin N) :
     creation K i * creation K j + creation K j * creation K i = 0 := by
   ext α β
@@ -834,14 +738,11 @@ theorem creation_mul_creation (i j : Fin N) :
       rcases lt_or_gt_of_ne hij with h | h <;> simp [h, not_lt.mpr h.le] <;> ring
     · simp
 
-/-- Two annihilations anticommute. -/
 theorem annihilation_mul_annihilation (i j : Fin N) :
     annihilation K i * annihilation K j + annihilation K j * annihilation K i = 0 := by
   simpa only [annihilation, Matrix.transpose_add, Matrix.transpose_mul, Matrix.transpose_zero]
     using congrArg Matrix.transpose (creation_mul_creation K j i)
 
-/-- Creating a mode and contracting a mode have anticommutator equal to the
-identity for coincident modes and zero for distinct modes. -/
 theorem annihilation_mul_creation (r s : Fin N) :
     annihilation K r * creation K s + creation K s * annihilation K r =
       if r = s then 1 else 0 := by
@@ -878,14 +779,10 @@ end Fermion
 
 end
 
-section -- Fermion/WickContraction
-
-/-! # Scalar contractions between finite fermionic fields -/
+section
 
 namespace Fermion
 
-/-- The scalar obtained when the annihilation part of one field crosses the
-creation part of the other, with the modes truncated at `N`. -/
 noncomputable def contractionPolynomial (N : ℕ) (f g : FieldLabel) : LaurentPolynomial ℤ :=
   ∑ r : Fin N, annihilationCoeff f r.val * creationCoeff g r.val
 
@@ -893,19 +790,15 @@ end Fermion
 
 end
 
-section -- Fermion/WickFinite
-
-/-! # Finite exterior-algebra matrices for the Laurent fields -/
+section
 
 noncomputable section
 namespace Fermion
 
-/-- Creation part of a differentiated field with modes below `N`. -/
 def creationField (N : ℕ) (f : FieldLabel) :
     Matrix (FockState N) (FockState N) (LaurentPolynomial ℤ) :=
   ∑ r : Fin N, creationCoeff f r.val • creation (LaurentPolynomial ℤ) r
 
-/-- Annihilation part of a differentiated field with modes below `N`. -/
 def annihilationField (N : ℕ) (f : FieldLabel) :
     Matrix (FockState N) (FockState N) (LaurentPolynomial ℤ) :=
   ∑ r : Fin N, annihilationCoeff f r.val • annihilation (LaurentPolynomial ℤ) r
@@ -916,9 +809,7 @@ end
 
 end
 
-section -- Fermion/WickFiniteExpansion
-
-/-! # Wick expansion of the truncated differentiated fields -/
+section
 
 noncomputable section
 namespace Fermion
@@ -938,7 +829,6 @@ theorem annihilationField_creationField (N : ℕ) (f g : FieldLabel) :
       algebraMap (LaurentPolynomial ℤ) _ (contractionPolynomial N f g) :=
   weighted_mixed_modes _ _ (annihilation_mul_creation (LaurentPolynomial ℤ)) _ _
 
-/-- Wick expansion for the actual exterior-algebra operators at finite cutoff. -/
 theorem finite_normal_mul_normal (N : ℕ) (l r : List FieldLabel) :
     normal (LaurentPolynomial ℤ) (creationField N) (annihilationField N) l *
       normal (LaurentPolynomial ℤ) (creationField N) (annihilationField N) r =
@@ -946,7 +836,6 @@ theorem finite_normal_mul_normal (N : ℕ) (l r : List FieldLabel) :
         normal (LaurentPolynomial ℤ) (creationField N) (annihilationField N) p.residual :=
   normal_mul_normal _ _ _ (annihilationField_creationField N) (annihilationField_anticommute N) l r
 
-/-- Exchanging two consecutive normal subwords gives the parity of the block exchange. -/
 theorem finite_normal_append_swap (N : ℕ) (l r : List FieldLabel) :
     normal (LaurentPolynomial ℤ) (creationField N) (annihilationField N) (l ++ r) =
       (-1 : LaurentPolynomial ℤ) ^ (l.length * r.length) •

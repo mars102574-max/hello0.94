@@ -7,7 +7,6 @@ namespace Buthe.StageTwo.HighEndpoint
 
 open Complex
 
-/-- A single rational majorant suffices for all factors of the rising factorial. -/
 private theorem pochhammer_bound (s : ℂ) (B : ℝ) (hB : 0 ≤ B) :
     ∀ m : ℕ, (∀ i < m, ‖s + (i : ℂ)‖ ≤ B) → ‖(ascPochhammer ℂ m).eval s‖ ≤ B^m
   | 0, _ => by simp
@@ -29,8 +28,6 @@ private theorem coeff_bound (k : ℕ) (hk : 1 ≤ k) :
       linarith [Real.pi_gt_three]
     _ = _ := by ring
 
-/-- Absolute Euler–Maclaurin remainder with no evaluation of a tiny oscillatory complex power.
-    Discarding the extra factor 1/√N gives a coarser but entirely rational bound. -/
 theorem remainder_bound (t : ℝ) (M N B : ℕ) (ht : 0 ≤ t) (hn : 1 ≤ N)
     (budget : t + (2*M+1 : ℕ) + 1 ≤ B) :
     zetaRemainderBound (1/2 + I * t) M N ≤
@@ -59,8 +56,6 @@ theorem remainder_bound (t : ℝ) (M N B : ℕ) (ht : 0 ≤ t) (hn : 1 ≤ N)
   · exact hnorm m le_rfl
   · exact coeff_bound _ (by omega)
 
-/-- Near a zero the phase error is scaled by the small computed modulus of zeta.
-    Height-dependent order-two Stirling bounds can therefore use an unshifted phase. -/
 theorem hardy_error (t : ℝ) (M N B : ℕ) (ht : 0 < t) (hn : 1 ≤ N)
     (budget : t + (2*M+1 : ℕ) + 1 ≤ B) :
     let z := zetaApproximant (1/2+I*t) M N
@@ -94,7 +89,6 @@ private theorem abs_upper {v : ℝ} {sign : Bool} {a b r d : ℕ}
 
 noncomputable def magnitude (v : Native.Encl) : ℝ := (v.cn:ℝ)/v.cd + (v.rn:ℝ)/v.rd
 
-/-- One strict rational inequality after the three independent enclosures. -/
 theorem sign_of_enclosures (t : ℝ) (M N B : ℕ) (ht : 0 < t) (hn : 1 ≤ N)
     (budget : t + (2*M+1 : ℕ) + 1 ≤ B) (x y v : Native.Encl)
     (hx : x.Encloses (zetaApproximant (1/2+I*t) M N).re)
@@ -121,7 +115,6 @@ theorem sign_of_enclosures (t : ℝ) (M N B : ℕ) (ht : 0 < t) (hn : 1 ≤ N)
     simp only [sfrac, Bool.false_eq_true, ite_false, one_mul] at hv
     linarith only [margin, (abs_le.mp he).1, (abs_le.mp hv).1]
 
-/-- Use the same error budget in the proposal and in the mathematical certificate. -/
 def marginOK (tn td M N B : ℕ) (x y v : Native.Encl) : Bool :=
   let t : ℚ := (tn : ℚ) / td
   let size (e : Native.Encl) : ℚ := (e.cn : ℚ)/e.cd + (e.rn : ℚ)/e.rd

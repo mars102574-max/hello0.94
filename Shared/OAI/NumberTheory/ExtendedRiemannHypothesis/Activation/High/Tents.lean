@@ -5,14 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Window
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.Cover
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Low.Near
 
-/-!
-# Straight tents for the high sensor batches
-
-Nominal, unbent sensor shapes. The gain argument is responsible for bending,
-fragmenting into narrow active sets and applying the activation inequality;
-here we just need the bounds for a nominal tent with strictly positive slack.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High
@@ -29,12 +21,10 @@ private lemma depth_lt : b.stage.depth < steep r :=
   lt_of_le_of_lt b.stage.depth_bounds.2
     ((lt_div_iff₀ r.outer_pos).mpr (by linarith [r.outer_small]))
 
-/-- The tent for a batch. -/
 public def shape : Tent :=
   Tent.near (lt_of_lt_of_le (by norm_num) b.stage.depth_bounds.1)
     (depth_lt r b) b.scale_pos
 
-/-- Fixed bound on the site coordinates. -/
 public def bound : ℝ := 2 * steep r
 
 public lemma bound_pos : 0 < bound r := mul_pos (by norm_num) (steep_pos r)
@@ -84,7 +74,6 @@ private lemma shape_high (hx : x ∈ b.core r) :
     ring]
   linarith [b.stage.depth_bounds.1]
 
-/-- Core high enough for extraction. -/
 public lemma shape_high_core (hx : x ∈ b.core r) :
     1 / 100 * x ≤ (shape r b).W x :=
   le_trans (mul_le_mul_of_nonneg_right (by linarith [b.stage.depth_bounds.1])
@@ -95,13 +84,11 @@ private lemma shape_low (hx : x ∈ b.window r) :
   rw [shape, Tent.W_near]
   linarith [hx.1, mul_nonneg (steep_pos r).le (abs_nonneg (x - b.scale))]
 
-/-- Strict slack for the low-sensor certificate. -/
 public lemma shape_low_core (hx : x ∈ b.window r) :
     (shape r b).W x + b.left r / 100 ≤ 3 / 4 * x :=
   (shape_low hx).trans (mul_le_mul_of_nonneg_right (by linarith [b.stage.depth_bounds.2])
     (Batch.mem_window.mp hx).1.le)
 
-/-- Strict slack for a certificate provided by an installed sensor at an earlier stage. -/
 public lemma shape_low_boost {b₀ : Batch} (hback : b₀.stage.CanBack b.stage)
     (hx : 0 < x) {p : ℝ} (hp : 0 < p) (hxp : x * p ∈ b₀.halfCore r)
     {y : ℝ} (hy : y ∈ b.window r) (hnear : |log y - log x| ≤ r.inner / 2) :

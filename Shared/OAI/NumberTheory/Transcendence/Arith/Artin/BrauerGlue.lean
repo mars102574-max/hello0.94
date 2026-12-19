@@ -3,28 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Artin.BrauerSupport
 public import OAI.NumberTheory.Transcendence.Arith.Artin.BrauerNilpotent
 
-/-!
-# Gluing support from proper subgroups
-
-Suppose for every proper subgroup H containing the center, our additive
-invariant composed with induction from H is supported through q
-(i.e. on irreps, vanishes except on those factoring through q).
-Two criteria for deducing global support, assuming the group is
-not nilpotent:
-* kernel of q central;
-* a connectivity property on proper subgroups.
-
-Both use determination from proper subgroups containing the center
-(by Brauer induction from nilpotent subgroups).
-
-In the connectivity case, choose a proper subgroup hitting the quotient,
-subtract off an invariant factoring through the quotient so as to have
-complete vanishing on induction from that subgroup; propagate such
-vanishing down along inclusions, up along inclusions preserving image
-in the quotient, and by conjugation.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -38,21 +16,18 @@ variable {k : Type} [Field k]
 
 namespace Brauer
 
-/-- Rules for propagating vanishing. -/
 structure Propagation (q : G →* Q) (P : Subgroup G → Prop) : Prop where
   down {H K} : H ≤ K → P K → P H
   twist {H K} (g : G) : (∀ x ∈ H, g*x*g⁻¹ ∈ K) → P K → P H
   up {H K} : H ≤ K → Subgroup.center G ≤ K → K ≠ ⊤ →
     K.map q ≤ H.map q → P H → P K
 
-/-- Connectivity criterion. -/
 def Glues (q : G →* Q) : Prop :=
   ∃ B : Subgroup G, Subgroup.center G ≤ B ∧ B ≠ ⊤ ∧ B.map q = ⊤ ∧
     ∀ P, Propagation q P → P B →
       ∀ H, Subgroup.center G ≤ H → H ≠ ⊤ → P H
 
 end Brauer
-
 
 variable [TopologicalSpace G] [DiscreteTopology G] [Finite G] [CharZero k]
 
@@ -77,7 +52,6 @@ lemma VanishesFrom.down (hd : IsAdditive d) {H K : Subgroup G} (e : H ≤ K)
   intro W
   obtain ⟨V,he⟩ := W.exists_pushSub H.subtype K (by rwa [Subgroup.range_subtype])
   exact (hd.congr he).trans (h V)
-
 
 lemma VanishesFrom.twist (hd : IsAdditive d) {H K : Subgroup G} (g : G)
     (e : ∀ x ∈ H, g*x*g⁻¹ ∈ K)
@@ -111,7 +85,6 @@ lemma eq_of_proper [IsAlgClosed k] (hn : ¬ Group.IsNilpotent G)
   rw [he, Group.isNilpotent_top] at this
   exact hn this
 
-
 namespace LocalSupport
 
 variable {q : G →* Q} (h : LocalSupport q d) (hd : IsAdditive d)
@@ -143,7 +116,6 @@ lemma propagates : Brauer.Propagation q (VanishesFrom d) where
         exact ⟨⟨y,hy⟩,he⟩)
       (fun V => (hd.congr (V.character_push_push _ K.subtype)).trans (hH V)) W
 
-/-- Primitive obstruction. -/
 lemma zero_of_induced {A : Artin k G} (ha : A.Irred) (hk : ¬q.ker ≤ A.ρ.ker)
     (H : Subgroup G) (hZ : Subgroup.center G ≤ H) (hne : H ≠ ⊤)
     (W : Artin k H) (e : A.character = W.pushSub.character) :

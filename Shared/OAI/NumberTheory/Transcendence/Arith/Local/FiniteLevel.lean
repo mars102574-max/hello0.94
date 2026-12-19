@@ -6,11 +6,6 @@ import OAI.NumberTheory.Transcendence.Arith.CFT.FieldLocal
 import Mathlib.NumberTheory.RamificationInertia.Galois
 import Mathlib.LinearAlgebra.FreeModule.IdealQuotient
 
-/-!
-# Finite Galois extensions: places and Frobenius
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -42,7 +37,6 @@ private lemma card_inertia :
     Ideal.ramificationIdxIn_eq_ramificationIdx _ w.asIdeal Gal(L/K)]
   exact rfl
 end
-
 
 variable {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
     (h : K ≤ L) [(GKrel K L).Normal]

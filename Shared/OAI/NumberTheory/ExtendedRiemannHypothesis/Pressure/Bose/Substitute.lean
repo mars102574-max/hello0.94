@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.ShiftCost
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.ShiftBasic
 
-/-!
-# The two row-shift bounds
-
-* A shift by arbitrary signals, when the original system has a weight
-  depending only on the unshifted rows. We leave the weight unchanged.
-* A shift by signals with zero constant term, with arbitrary weight.
-  We shift the weight as well (formal-series substitution).
--/
-
 public section
 
 noncomputable section
@@ -23,11 +14,7 @@ open Slices
 variable {R K L X Y : Type} [CommRing R] [Field K] [Finite X]
   (P : Pricing R K) {t : ℝ}
 
-/-! ## Shifts with independent weight -/
-
 open MvPolynomial in
-/-- Write a polynomial as a `Y` polynomial with series coefficients.
-Translating it implements the substitution on the original polynomial. -/
 private lemma slice_polynomial (z : Y → Signal K L X) (l : L) (p : MvPolynomial (X ⊕ Y) K) :
     ∃ q, embed q = (p : MvPowerSeries (X ⊕ Y) K) ∧
       embed (translate (fun y => (z y l : MvPowerSeries X K)) q) =
@@ -71,8 +58,6 @@ lemma shift_le_independent (ht : 0 < t)
     (MvPolynomial.C (w l) * q)
   rw [map_mul, map_mul, map_mul, MvPolynomial.translate_C, embed_C, hq, htr] at hh
   exact hh
-
-/-! ## Positive-order shifts -/
 
 open MvPowerSeries
 

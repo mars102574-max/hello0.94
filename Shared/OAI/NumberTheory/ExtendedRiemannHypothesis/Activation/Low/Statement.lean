@@ -5,8 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.C
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Eligible
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.Gain
 
-/-! # Low sensors: interface -/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.LowSensors
@@ -14,13 +12,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.LowSensors
 open Primes NumberField
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 
-/-- Eventual existence of low sensors with:
-
-* low total installation cost;
-* bounded archimedean expenses;
-* coverage for extracting the low residues;
-* tag-m certificates on conjugate outputs under the eligibility conditions.
--/
 def Law : Prop :=
   ∀ {K : Type} [Field K] [NumberField K] (Q : DigitPrime K) (sa : ScaleParams) (C : ℕ),
     ∀ᶠ s in Scale.large Q.q sa,

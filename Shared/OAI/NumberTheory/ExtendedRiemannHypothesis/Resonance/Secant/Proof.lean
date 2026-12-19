@@ -9,25 +9,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Tangent.PsiPL
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Derived
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Support
 
-/-!
-# Price secant for pulse saturation
-
-A two-cost argument. Use a conditioning probe on Y to enable
-propagation and depth transfer. We probe o at a varying scale t
-and use two nearby points:
-
-* At c this is free over the conditioning probe.
-* At c(1+σ) we can transmit a boosted depth to b on the target region.
-
-The mirror budget constrains how cheaply this latter depth can be
-available. By extrapolation we will get a lower bound at the
-desired scale τ, hence also on the finite read cost.
-
-See `Accounting` for controlling the two costs (of conditioning
-and completion) and this extrapolation itself. Here we implement
-the argument with the probe rules.
--/
-
 open OAI.NumberTheory.Transcendence.Tensor
 open Filter Topology
 
@@ -39,8 +20,6 @@ open Probes
 namespace Secant
 
 variable {q : ℕ} (p : Params q)
-
-/-! ## Probes -/
 
 private def coord (i : Fin 2) : PL := ⟨fun P => P i, by
   convert IsPL.pair ⟨PiLp.single 2 i (1 : ℝ), 0⟩ using 1
@@ -63,15 +42,11 @@ private lemma probe_taper {a : ℝ} (ha : 0 ≤ a) {f : PL} (hf : f 0 = 0) :
       (gt_mem_nhds (show f 0 < 1 + a by rw [hf]; positivity))] with P h
     exact le_antisymm (le_of_not_gt fun e => h.not_ge (taper_pos p e).1.le) (taper_nonneg p)
 
-/-- The conditioning probe `seed`, used on Y. -/
 private def xProfile : PL := p.c • taperPL p 0 (coord 0)
 
 private lemma probe_x : IsProbe (xProfile p) :=
   (probe_taper p le_rfl rfl).smul p.c_pos.le
 
-/-- Wave profile Φ used to probe the output (at varying scales).
-Cut with the aperture profile F directly since we don't need
-a saturation statement throughout the upper cone. -/
 private def wave (F : Profile) : PL :=
   F.toPL ⊓ ((p.k : ℝ) • taperPL p p.eta (divPL (coord 0) p.k))
 
@@ -90,8 +65,6 @@ private lemma probe_wave (F : Profile) : IsProbe (wave p F) := by
 
 private def rhoPL : PL :=
   divPL (|coord 0| ⊔ divPL |coord 1| (p.T + 1)) p.k
-
-/-! ## Comparing profiles to depths -/
 
 private lemma x_ge_base (P : Plane) : p.seedBase P ≤ xProfile p P := by
   rw [Params.seedBase]
@@ -141,8 +114,6 @@ private lemma yWall_le (P : Plane) : yWall p P ≤ p.Kin.support P := by
   exact max_le (max_le (p.Kin_diagonal P) ((p.Kcom_lower P).trans
     (Cell.support_mono p.Kcom_le_Kin P))) (p.Kin.support_nonneg P)
 
-/-! ## Conditioned depths -/
-
 variable {p} {n : ℕ} {E : Type} {V : View Plane E}
   {s : Setup p V n (ZMod q)} {o : Sig n E (ZMod q)}
 
@@ -155,17 +126,14 @@ include prop hs hx
 private lemma seeded : s.Seeded D :=
   prop.seed s hs (fun j => (hx j).mono (x_ge_base p))
 
-/-- Output is already available at scale c. -/
 private lemma output_depth (ho : Pulse s o) (F : Profile) (j) :
     D.Has (D.ι (o j)) (p.c • wave p F : PL) :=
   (seeded prop hs hx ho.derived le_rfl (by omega) j).nonneg.mono (wave_le_seed p F)
 
-/-- Depth transmitted to b, given output at the boosted scale. -/
 private lemma transmitted [Fact q.Prime] (transfer : DepthTransfer) (ho : Pulse s o)
     {F : Profile} (hap : ApertureProfile F) (j)
     (hw : D.Has (D.ι (o j)) (plus p • wave p F : PL)) :
     D.Has (D.ι (s.b j)) (depth p) := by
-  -- The three sources of depth are the common wall, baseline, and o − (o − b).
   have dw : D.Has (D.ι (s.b j)) (wall p) :=
     (hs (s.held_b j)).mono (fun P => max_le (p.Kcom_horizontal P) (p.Kcom.support_nonneg P))
   have db : D.Has (D.ι (s.b j)) (baseline p) :=
@@ -185,12 +153,9 @@ end
 
 end Secant
 
-/-! ## Prices -/
-
 open Secant
 open Function (swap)
 
-/-- The price secant for pulse saturation. -/
 public theorem pulseSaturation (prop : ProbePropagation) (transfer : DepthTransfer)
     (rules : Rulebook) : PulseSaturation := by
   intro q _ p hB τ ht ht' n E _ _ V s o ho J mirror F hap
@@ -200,14 +165,13 @@ public theorem pulseSaturation (prop : ProbePropagation) (transfer : DepthTransf
   have hX : Good X := .singleBand _ (probe_x p)
   have hw := probe_wave p F
   have hO {t : ℝ} (h : 0 ≤ t) : Good (O t) := .singleBand _ (hw.smul h)
-  -- Conditioning costs at most 'charge' per lane.
   have addX {B} (h : Good B) : R.cost (X ∪ B) ≤ R.cost B + n * charge p := by
     have hinc := R.inc_band h (probe_x p) (swap s.Y) (measurable_yWall p)
       (fun _ => le_max_right _ _) (fun j => (R.supports B (s.hY j)).mono (yWall_le p))
     rwa [Nat.card_fin, Set.union_comm] at hinc
   refine price_secant p hB ht ht' (E := fun t => R.cost (X ∪ O t))
     (R.convex hX hw (swap o)) ?_ ?_ ?_
-  · -- Free conditioned extension at the base scale.
+  ·
     have hu : R.cost X ≤ n * charge p := by
       simpa only [Set.union_empty, R.empty, zero_add] using addX Good.empty
     have hf := hw.smul p.c_pos.le
@@ -215,7 +179,7 @@ public theorem pulseSaturation (prop : ProbePropagation) (transfer : DepthTransf
       (output_depth prop (R.supports X) (R.request_band _ (Set.Subset.refl X)) ho F)
     apply le_trans _ hu
     simpa using hinc
-  · -- Use transmission to save on completion at the boosted scale.
+  ·
     have hb := hX.union (hO (plus_nonneg p))
     have hc := R.complete hb (swap s.b) (measurable_depth p) (depth_nonneg p)
       (fun j => transmitted prop (R.supports _) (R.request_band _ Set.subset_union_left)
@@ -225,7 +189,7 @@ public theorem pulseSaturation (prop : ProbePropagation) (transfer : DepthTransf
       simp [plane_inner, sub_eq_add_neg, add_comm]
     apply le_trans mirror
     simpa only [hi, Nat.card_fin] using! hc
-  · -- The finite read pays for the unconditioned output probes.
+  ·
     have ht0 : 0 ≤ τ := (inv_nonneg.mpr p.B_pos.le).trans ht
     refine (addX (hO ht0)).trans (add_le_add (R.compare _ (hw.smul ht0) _ ?_) le_rfl)
     intro P

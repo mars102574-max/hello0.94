@@ -1,9 +1,6 @@
 import Psi094.Profile.Data
 import Psi094.Orbit.Samples
 
-/-! The five short dyadic continuations share exactly the same model.
-An overlap of seven nodes is sufficient for a central degree-seven
-interpolant. The error applies to the entire sum at each retained node. -/
 namespace Psi094.Profile
 open Data Orbit Buthe.StageTwo.Opt.OSBridge Buthe.StageTwo.Opt.OSKernel
 noncomputable section

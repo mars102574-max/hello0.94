@@ -8,13 +8,6 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Topology.Algebra.InfiniteSum.Order
 
-/-!
-# Dyadic estimates from logarithms
-
-This file records elementary estimates for dyadic radii selected by `⌊logb 2 x⌋₊`.
-The estimates are used to decompose growth bounds into summable geometric shells.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -24,7 +17,6 @@ open Filter
 
 namespace Real
 
-/-- The dyadic lower endpoint associated to `⌊log₂ x⌋` is at most `x`, for `1 ≤ x`. -/
 lemma two_pow_floor_logb_le {x : ℝ} (hx : 1 ≤ x) :
     (2 : ℝ) ^ (⌊Real.logb 2 x⌋₊ : ℝ) ≤ x := by
   have hx0 : 0 < x := lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1) hx
@@ -36,7 +28,6 @@ lemma two_pow_floor_logb_le {x : ℝ} (hx : 1 ≤ x) :
     (x := (⌊Real.logb 2 x⌋₊ : ℝ)) (y := x)
     (by norm_num : (1 : ℝ) < 2) hx0).1 hfloor_le
 
-/-- `x` lies below the next dyadic endpoint after `⌊log₂ x⌋`, for `1 ≤ x`. -/
 lemma lt_two_pow_floor_logb_add_one {x : ℝ} (hx : 1 ≤ x) :
     x < (2 : ℝ) ^ ((⌊Real.logb 2 x⌋₊ : ℝ) + 1) := by
   have hx0 : 0 < x := lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1) hx
@@ -46,7 +37,6 @@ lemma lt_two_pow_floor_logb_add_one {x : ℝ} (hx : 1 ≤ x) :
     (y := (⌊Real.logb 2 x⌋₊ : ℝ) + 1)
     (by norm_num : (1 : ℝ) < 2) hx0).1 hlt
 
-/-- If `k = ⌊log₂ (x / r₀)⌋`, then `r₀ * 2^k` is a lower dyadic bound for `x`. -/
 lemma dyadicShell_lower_bound {r0 x : ℝ} {k : ℕ} (hr0 : 0 < r0) (hx : r0 ≤ x)
     (hk : ⌊Real.logb 2 (x / r0)⌋₊ = k) :
     r0 * (2 : ℝ) ^ (k : ℝ) ≤ x := by
@@ -62,7 +52,6 @@ lemma dyadicShell_lower_bound {r0 x : ℝ} {k : ℕ} (hr0 : 0 < r0) (hx : r0 ≤
     field_simp [hr0ne]
   simpa [mul_assoc, hxEq] using this
 
-/-- If `k = ⌊log₂ (x / r₀)⌋`, then `x` is bounded by the next dyadic endpoint. -/
 lemma dyadicShell_upper_bound {r0 x : ℝ} {k : ℕ} (hr0 : 0 < r0) (hx : r0 ≤ x)
     (hk : ⌊Real.logb 2 (x / r0)⌋₊ = k) :
     x ≤ r0 * (2 : ℝ) ^ ((k : ℝ) + 1) := by
@@ -78,14 +67,12 @@ lemma dyadicShell_upper_bound {r0 x : ℝ} {k : ℕ} (hr0 : 0 < r0) (hx : r0 ≤
     field_simp [hr0ne]
   exact le_of_lt (by simpa [mul_assoc, hxEq] using this)
 
-/-- Some dyadic scale is beyond any prescribed real bound. -/
 lemma exists_nat_le_two_pow (A : ℝ) :
     ∃ k0 : ℕ, ∀ n ≥ k0, A ≤ (2 : ℝ) ^ n := by
   have htend : Tendsto (fun n : ℕ => (2 : ℝ) ^ n) atTop atTop :=
     tendsto_pow_atTop_atTop_of_one_lt (r := (2 : ℝ)) (by norm_num : (1 : ℝ) < 2)
   exact eventually_atTop.1 ((tendsto_atTop.1 htend) A)
 
-/-- Once the dyadic scale is past `r₀⁻¹`, the upper endpoint `r₀ 2^(k+1)` is at least `1`. -/
 lemma one_le_dyadicRadius_succ_of_inv_le_two_pow
     {r0 : ℝ} {k0 kk : ℕ} (hr0 : 0 < r0)
     (hk0 : ∀ n ≥ k0, (1 / r0 : ℝ) ≤ (2 : ℝ) ^ n) (hkk : k0 ≤ kk + 1) :
@@ -104,7 +91,6 @@ lemma one_le_dyadicRadius_succ_of_inv_le_two_pow
     mul_le_mul_of_nonneg_left hpow_rpow hr0.le
   simpa [one_div, hr0ne, mul_assoc] using this
 
-/-- A dyadic radius `r₀ 2^(k+1)` gives polynomial growth bounded by a geometric term. -/
 lemma one_add_abs_two_mul_dyadicRadius_rpow_le {r0 ρ : ℝ} (k : ℕ)
     (hr0 : 0 < r0) (hρ : 0 ≤ ρ) :
     (1 + |2 * (r0 * (2 : ℝ) ^ ((k : ℝ) + 1))|) ^ ρ
@@ -173,8 +159,6 @@ lemma one_add_abs_two_mul_dyadicRadius_rpow_le {r0 ρ : ℝ} (k : ℕ)
     _ = (1 + 4 * r0) ^ ρ * ((2 : ℝ) ^ ρ) ^ k := by
       simpa [mul_assoc] using congrArg (fun t => (1 + 4 * r0) ^ ρ * t) hpow
 
-/-- A finite shell whose radii are bounded below contributes at most
-`card * lower_radius⁻¹ ^ τ` to the inverse-power sum. -/
 lemma tsum_inv_rpow_le_card_mul_of_lower_bound {α : Type*} [Fintype α] {a : α → ℝ}
     {R τ : ℝ} (hR : 0 < R) (hτ : 0 < τ) (ha_nonneg : ∀ x, 0 ≤ a x)
     (ha_lower : ∀ x, R ≤ a x) :
@@ -188,7 +172,6 @@ lemma tsum_inv_rpow_le_card_mul_of_lower_bound {α : Type*} [Fintype α] {a : α
     exact Real.rpow_le_rpow (inv_nonneg.2 (ha_nonneg x)) hinv hτ.le
   simpa [tsum_fintype, Finset.sum_const, nsmul_eq_mul, mul_comm] using hsum_le
 
-/-- Inverse powers of dyadic radii split into the initial radius and a geometric factor. -/
 lemma inv_dyadicRadius_rpow_eq (r0 τ : ℝ) (k : ℕ) (hr0 : 0 ≤ r0) :
     (r0 * (2 : ℝ) ^ (k : ℝ))⁻¹ ^ τ =
       (r0⁻¹ : ℝ) ^ τ * ((2 : ℝ) ^ (-τ)) ^ k := by

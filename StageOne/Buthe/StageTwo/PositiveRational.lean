@@ -2,9 +2,6 @@ import Init
 
 namespace Buthe.StageTwo
 
-/-- Nonnegative rational used by the analytic enclosure code. Keeping the
-    numerator and positive denominator unreduced makes comparison a pure
-    integer decision and never needs a normalization oracle. -/
 structure PosRat where
   num : Nat
   den : Nat
@@ -155,8 +152,6 @@ theorem inv_antitone {a b : PosRat} (ap : 0 < a.num) (bp : 0 < b.num)
   rw [Nat.mul_comm b.den, Nat.mul_comm a.den]
   exact ab
 
-/-- Coefficientwise monotonicity of Horner evaluation on a positive argument.
-    This is the enclosure step for the positive majorant of a signed series. -/
 def horner (x : PosRat) : List PosRat → PosRat
   | [] => zero
   | c :: cs => c.add (x.mul (horner x cs))

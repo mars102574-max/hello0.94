@@ -3,40 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Scl.Rules
 public meta import OAI.NumberTheory.Transcendence.Arith.Scl.AppKey
 
-/-!
-# Generating the log-linear diagram for `scl`
-
-Given real comparisons, introduce LP variables for real expressions occurring
-in them and for auxiliary expressions including logarithms. Add guarded
-linear constraints (rules) by applying theorems about supported operations.
-
-* `Gen.M`: builder monad. Intern real expressions as variables. Some light
-  head normalization by *definitional* equality. Otherwise syntactic,
-  except that definitional equality is also tried on apparent matches up to
-  implicit/proof arguments.
-* `lemmaAt`: apply rule theorem(s) based on the syntax. We assume standard
-  instances, numerals etc. Proof checking up to Lean as usual.
-* `visit`: emit rules based on the syntax, which can introduce more terms.
-  E.g., a product will generally introduce logs — important for cancellation
-  across inequalities with common factors. `close`: breadth-first expansion.
-* Numerical coefficients: recognize some syntax trees as syntactically
-  evaluating to rational numbers and shortcut this expansion (for speed
-  and simplicity). In particular, multiplying by the coefficient gives
-  a linear equation, recorded without conditions or auxiliary quantities.
-  Preserve the log aspect too, with approximation of logs of constants.
-* `deepen`: heuristically add more logs, increasing coverage where log
-  cuts could help.
-* `Monomial`: short AC product keys with proofs.
-* `Expand`:
-  * lift "rewrites" such as x = y + z (a rule on linear terms, possibly
-    guarded) to products: from a product involving x add the corresponding
-    products involving y and z, and a rule by distributivity. Don't go
-    for full expansion; do some of it when it seems affordable.
-  * create explicit "gap" terms (`gapsFor`), especially for asymptotics
-    with exponents known strictly ordered. E.g., with a < b, this can
-    help show that b log x beats a log x by a lot.
--/
-
 public meta section
 
 namespace OAI.NumberTheory.Transcendence.Arith.Scl.Gen
@@ -72,9 +38,6 @@ def add (r : Rule) : M Unit := do
   if (← get).rules.size >= 8192 then throwError "scl: too many rules"
   modify fun s => {s with rules := s.rules.push r}
 
-/-- On a hash tie, confirm a structural match (so we don't run costly
-defeq on accidental collisions, notably between large numerals).
-Give up on complicated matches. -/
 partial def compatible (s : AppKey.State) (x y : Expr) : Bool :=
   same x y 96 != 0
 where
@@ -99,8 +62,6 @@ where
     | .proj _ i a, .proj _ j b => if i == j then same a b k else 0
     | _, _ => 0
 
-/-- Request an LP variable. Expects normalized input. Rules are emitted
-later during a BFS traversal. -/
 def internCore (x : Expr) : M Nat := do
   if let some i := (← get).ids[x]? then return i
   if (← readThe Cfg).canon then
@@ -131,8 +92,6 @@ def twoTerm : M Expr := do
   let lhs := (← getConstInfo ``Rules.logb_two_rule).type.bindingBody!.appFn!.appArg!
   return lhs.getArg! 0
 
-/-- Pick representatives at the head. These equalities are definitional
-(for standard operations). -/
 def atHead (x : Expr) : M Expr := do
   if isTwo x then return ← twoTerm
   let cfg ← readThe Cfg
@@ -171,8 +130,6 @@ def sideVar (x : Expr) : M Side := do
         return .var (← intern (mkApp2 x.appFn!.appFn! (mkRawNatLit n) (mkRawNatLit d)))
   return .var (← intern x)
 
-/-- Parse a linear template. Deliberately does not descend into arbitrary
-user arguments when matching a variable here. -/
 partial def parseSide (args : Array Expr) (pat : Expr) : M Side := do
   match_expr (meta := false) pat with
   | RealTerm.neg a => return .neg (← parseSide args a)
@@ -298,7 +255,6 @@ where
     let lem := mkConst (if div then ``Rules.Scale.div else ``Rules.Scale.mul)
     return ⟨s.neg != t.neg, n, d, mkAppN lem (#[a, b] ++ s.args ++ t.args ++ #[s.pf, t.pf])⟩
 
-/-- `none` operand means 1. -/
 def scaled? (z : Expr) : Option (Scalar × Option Expr) := do
   if let some s := scalar? z then return (s, none)
   match_expr (meta := false) z with
@@ -341,8 +297,6 @@ def scaleLog (b z : Expr) (s : Scalar) (x : Option Expr) : M Bool := do
   lemmaAt ``Rules.Scale.lift (#[b, z, x] ++ s.args ++ #[s.pf, Farkas.finishTrue])
   return false
 
-/-- Keep exact log relations for powers/products of a few small primes,
-particularly powers of 2 and 10. -/
 def visitK (b : Expr) (n d : Nat) : M Unit := do
   if n == 0 || d == 0 || n.log2 > 4096 then return
   let t := Farkas.finishTrue
@@ -421,7 +375,6 @@ def intPow (b x k : Expr) (z : Bool) : M Unit := do
     preset
     lemmaAt (pick ``Rules.powEither ``Rules.zpowEither) #[x, k]
 
-/-- Extra rules on nonzeroness via absolute values. -/
 def visitAbs (b x : Expr) : M Unit := do
   if let some (s, y) := scaled? x then
     if s.n != 0 then
@@ -486,7 +439,7 @@ def visit (i : Nat) : M Unit := do
     if α.isConstOf ``Complex then lemmaAt ``Rules.complex_norm #[a]
   | Real.pi => lemmaAt ``Rules.pi_rules #[]
   | Real.log a =>
-    if !c.binary then return -- already transformed atHead
+    if !c.binary then return
     lemmaAt ``Rules.real_log_true #[a]
     if numeral? a == some 2 then lemmaAt ``Rules.real_log_two #[]
   | Real.logb a y =>
@@ -521,7 +474,6 @@ partial def close : M Unit := do
 
 def deepen (first : Bool) (skip : Expr → Bool) : M Unit := do
   let bits := (← get).marked
-  -- Avoid introducing logarithms for a purely linear diagram.
   if first && bits == 0 && (← get).logs.countP Option.isSome ≤ 2 then return
   let L := logFn (← readThe Cfg)
   for i in [:(← get).xs.size] do
@@ -553,16 +505,6 @@ def Problem.size (p : Problem) : String := s!"{p.xs.size} vars / {p.rules.size} 
 
 end OAI.NumberTheory.Transcendence.Arith.Scl.Gen
 end
-
-/-!
-# Distributivity
-
-The diagram already supports scale-separated inequalities through
-logs even without using distributivity explicitly. Here we target
-tighter ones and exact cancellation, by lifting linear relations
-to products. A particularly important case: the law of exponents
-`L(x^(a+b)) = (a+b)*Lx = a*Lx + b*Lx`.
--/
 
 namespace OAI.NumberTheory.Transcendence.Arith.Scl.Monomial
 
@@ -608,7 +550,6 @@ end
 public meta section
 open Lean
 
-/-- Canonical AC key; sorted list of variable IDs (repetitions allowed). -/
 abbrev Key := List Nat
 
 def combine (a b : Key) : Key := a.merge b (· ≤ ·)
@@ -619,11 +560,10 @@ structure Env where
   one : Expr
   deriving Inhabited
 
-/-- A proof that a term agrees with the denotation of a key. -/
 structure Rep where
   key : Key
   val : Expr
-  cert : Thunk (Expr × Expr) -- normal chain, proof
+  cert : Thunk (Expr × Expr)
   deriving Inhabited
 
 def Rep.unit (e : Env) : Rep :=
@@ -679,12 +619,10 @@ def Table.add (t : Table) (r : Rep) (i : Nat) : Table :=
   {t with entries := t.entries.insert r.key ⟨r, i⟩}
 
 def Env.mkM : Gen.M Env := do
-  -- Read real operations from theorem conclusions.
   let l := (← getConstInfo ``Proof.left).type.bindingBody!.appFn!.appArg!
   let g := (← getConstInfo ``Proof.gap).type.bindingBody!.bindingBody!.appArg!.appArg!
   return ⟨l.appFn!.appFn!, g.appFn!.appFn!, (← get).xs[0]!⟩
 
-/-- Flatten products, capped to keep keys short. -/
 partial def baseReps (e : Env) (s : Gen.State) (arity : Nat) : Array Rep := Id.run do
   let mut rs : Array (Option Rep) := Array.replicate s.xs.size none
   for i in [:rs.size] do rs := (dfs rs i 0).2
@@ -719,7 +657,6 @@ def table (arity : Nat) : Gen.M Table := do
     else t := t.add r i
   return t
 
-/-- Witness `d*x=y`, independent of facts. -/
 structure Hom where
   x : Expr
   y : Expr
@@ -797,9 +734,6 @@ structure Cfg where
   arity : Nat := 6
   degree : Nat := 2
 
-/-- Rewrite a factor `x` using a linear decomposition from the diagram.
-If guarded (e.g. log of a product requiring nonzero), lifts will
-have the same guards. -/
 structure Rewrite where
   rel : Lit
   cost : Nat
@@ -837,14 +771,12 @@ structure State where
 
 abbrev M := StateRefT State Gen.M
 
-/-- Return representative; introduce a new variable if necessary. -/
 def enter (r : Rep) : M Entry := do
   if let some o := (← get).t.find? r.key then return o
   let i ← Gen.intern r.val
   modify fun s => {s with t := s.t.add r i, keys := s.keys.push r.key}
   return ⟨r, i⟩
 
-/-- Representative of a key. Prefer reusing existing terms. Does not add. -/
 def repr (t : Table) : Key → Rep
   | [] => Rep.unit t.e
   | i :: is =>
@@ -862,7 +794,6 @@ def atom (d : Rep) (i : Nat) : M Step := do
   return (← multiply d (← get).t.base[i]!).2
 
 def expand (cfg : Cfg) (xs : Array Expr) (rules : Array (Option Rewrite)) : M Unit := do
-  -- Queue all nonsingleton keys of ground products.
   modify fun s => Id.run do
     let mut keys := #[]
     for r in s.t.base, i in [:s.t.base.size] do
@@ -875,14 +806,12 @@ def expand (cfg : Cfg) (xs : Array Expr) (rules : Array (Option Rewrite)) : M Un
     if m.length < 2 || m.length > cfg.arity then continue
     let some (rw, i) := choose? rules m | continue
     if m.length > cfg.degree && !(m.length <= cfg.degree + 1 && rw.cost <= 1) then continue
-    -- rare: recursive keys with stale non-atom; skip
     if (← get).t.base[i]!.key != [i] then continue
     let d := repr (← get).t (m.erase i)
     let a ← morph d.val (atom d) rw.rel.lhs
     let b ← morph d.val (atom d) rw.rel.rhs
     for r in rw.rules do Gen.add (liftRule xs d.val r a b)
 
-/-- Remove one key from another. -/
 def divide : Key → Key → Option Key
   | m, [] => some m
   | [], _ :: _ => none
@@ -891,8 +820,6 @@ def divide : Key → Key → Option Key
     else if i == j then divide is js
     else (divide is (j :: js)).map (i :: ·)
 
-/-- Given x < y, and some monomial d multiplying one side,
-introduce gap g=y-x and the product dg as well. -/
 def gapsFor (pf : Pf) (x y : Rep) (keys : Array Key) (budget : Nat) :
     M Nat := do
   let sx := (Gen.scalar? x.val).isSome

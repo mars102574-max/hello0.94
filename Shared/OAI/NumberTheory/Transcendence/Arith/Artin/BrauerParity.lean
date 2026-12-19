@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Artin.BrauerRelative
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Span
 
-/-!
-# Brauer induction of prescribed parity
-
-Relative Brauer induction tests d on subgroups containing the center.
-Thus projection to a specified sign under a central involution tests
-only characters of that sign.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -22,7 +13,6 @@ open Arith
 
 variable {G : Type} [Group G] [TopologicalSpace G] [DiscreteTopology G] [Finite G]
 
-/-- Relative Brauer induction in subgroup form. -/
 lemma span
     (N : Subgroup G) (hn : commutator G ≤ N)
     (S : AddSubgroup (G → qbar))
@@ -40,7 +30,6 @@ lemma span
       prod := fun _ _ => by rw [character_prod,map_add]
     }
   · exact fun H hz χ hx => (QuotientAddGroup.eq_zero_iff _).mpr (ht H hz χ hx)
-
 
 lemma span_neg
     (N : Subgroup G) (hn : commutator G ≤ N)

@@ -2,11 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Additive
 
-/-!
-# Scalar actions and kernels
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -18,7 +13,6 @@ namespace Artin
 variable {k G : Type} [Field k] [Group G] [TopologicalSpace G]
   (A B C : Artin k G)
 
-/-- A specified element acts by a specified scalar. -/
 def Acts (g : G) (c : k) : Prop := A.ρ g = c • 1
 
 namespace Acts
@@ -49,7 +43,6 @@ lemma sub (h : B.Acts g c) (f : A.Hom B) (hf : Function.Injective f) :
     change f (A.ρ g x) = f (c • x)
     rw [map_smul, f.map_rho, h.apply])
 
-
 lemma unique (h : A.Acts g c) (h' : A.Acts g d) (hp : 0 < A.dim) : c = d := by
   have := A.dim_pos_iff.mp hp
   exact (algebraMap k (Module.End k A.V)).injective (h.symm.trans h')
@@ -79,7 +72,6 @@ lemma dual (h : A.Acts g c) : A.dual.Acts g c⁻¹ :=
 
 lemma prod (h : A.Acts g c) (h' : B.Acts g c) : (A.prod B).Acts g c :=
   LinearMap.ext fun x => Prod.ext (h.apply x.1) (h'.apply x.2)
-
 
 lemma tensor (h : A.Acts g c) (h' : B.Acts g d) :
     (A.tensor B).Acts g (c*d) := by
@@ -121,7 +113,6 @@ theorem ker_congr [IsTopologicalGroup G] [CompactSpace G] [CharZero k]
     (h : A.character = B.character) : A.ρ.ker = B.ρ.ker :=
   ker_iso (isoOfCharacter h)
 
-
 @[simp] theorem ker_dual [IsTopologicalGroup G] :
     A.dual.ρ.ker = A.ρ.ker := by
   ext g
@@ -139,7 +130,6 @@ theorem ker_congr [IsTopologicalGroup G] [CompactSpace G] [CharZero k]
   change f (A.ρ g⁻¹⁻¹ x) = _ at this
   rwa [inv_inv] at this
 
-
 theorem acts_of_dim_one (h : A.dim = 1) (g : G) : A.Acts g (A.character g) := by
   have := A.dim_pos_iff.mp (by omega)
   have e : Module.finrank k (Module.End k A.V) = 1 :=
@@ -147,7 +137,6 @@ theorem acts_of_dim_one (h : A.dim = 1) (g : G) : A.Acts g (A.character g) := by
   obtain ⟨c,hc⟩ := (finrank_eq_one_iff_of_nonzero' 1 one_ne_zero).mp e (A.ρ g)
   have ha : A.Acts g c := hc.symm
   rw [ha.character, h, Nat.cast_one, mul_one]; exact ha
-
 
 namespace Irred
 
@@ -166,9 +155,7 @@ theorem le_ker_of_fixed (h : A.Irred) (N : Subgroup G) [N.Normal]
     have : y ∈ W.toSubmodule := ht.symm ▸ Submodule.mem_top
     exact this ⟨g,hg⟩
 
-
 variable [IsAlgClosed k]
-
 
 theorem exists_acts (h : A.Irred) {g : G} (hg : ∀ t, Commute (A.ρ g) (A.ρ t)) :
     ∃ c : k, A.Acts g c := by

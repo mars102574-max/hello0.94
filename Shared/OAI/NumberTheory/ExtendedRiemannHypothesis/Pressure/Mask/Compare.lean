@@ -3,16 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Law
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Reindex
 
-/-!
-# Normalization and comparison for mask families
-
-The lower mask law means that, after subtracting each dummy cost,
-adding masks can only increase pressure. This gives a comparison
-principle: to bound normalized pressure for a family `M` in terms of
-that of `N`, it suffices to bound `M` relative to a system with `N`
-already present.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Bose
@@ -46,7 +36,6 @@ lemma normPress_add_le :
   refine EReal.sub_le_sub ?_ le_rfl
   exact EReal.add_le_of_le_sub ((T.masks M x).press_le_normPress P ht _ N _)
 
-/-- Compare two families by adding one family to a system with the other. -/
 lemma normPress_compare {C : EReal}
     (h : (T.masks N y).normPress P t M (fun i => Signal.rename Sum.inl (x i))
         (BoseWeight.rename Sum.inl w) ≤

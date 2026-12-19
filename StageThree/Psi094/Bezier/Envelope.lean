@@ -1,8 +1,6 @@
 import Psi094.Bezier.Control
 import Psi094.Bezier.Static
 
-/-! Uniform bound on the interpolating polynomial of the *exact*
-samples. The evaluated control values are perturbed only once. -/
 namespace Psi094.Bezier
 open Finset Psi094.Orbit.Pilot Psi094.Continuous
 noncomputable section

@@ -7,16 +7,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Measure.Radial
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Radial
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
-/-!
-# Thin walls
-
-For the split in r:cutmask, use masks whose clauses achieve walls around the sign
-cells of the arrangement. At each point outside the cuts, as we steepen the walls
-the minimum wall is eventually low. This gives low cost; instead of estimating
-the rate as in the paper we simply apply dominated convergence for a measure
-majorizing the Bose measures of all scales.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Transfer
@@ -25,8 +15,6 @@ open Filter Set Topology MeasureTheory
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 open scoped RealInnerProductSpace
 
-/-- A wall for each sign cell; a mask achieving those walls. Multiple clauses are
-allowed on the same cell; we'll combine them after applying the mask. -/
 structure WallMask (C : Finset Cut) (H : ℝ) where
   M : Mask
   assign : Option M.Y → Set C
@@ -42,14 +30,12 @@ namespace WallMask
 variable {C : Finset Cut}
 
 open scoped Classical in
-/-- Positive on the wrong side. -/
 private def residual (s : Set C) (c : C) : PL :=
   let q := (Pair.mk c.val.u (-c.val.b)).pl
   if c ∈ s then -q else q
 
 variable [Nonempty C] {s : Set C}
 
-/-- Max violation; negative in the desired strict cell. -/
 private def violation (s : Set C) : PL := finSup (residual s)
 
 private lemma violation_convex (s : Set C) : (violation s).Cvx := by
@@ -160,7 +146,6 @@ private lemma cheap_index {ε : ℝ} (hH : 0 < H) (hε : 0 < ε) (f : ℕ → PL
   have nn (n x) : 0 ≤ F n x := le_max_right ..
   have mf n : AEStronglyMeasurable (F n) radial :=
     ((f n).continuous.max continuous_const).aestronglyMeasurable
-  -- Away from the cuts, use the sign cell; its maximum violation is negative.
   have lim : ∀ᵐ x ∂radial, Tendsto (fun n => F n x) atTop (𝓝 0) := by
     filter_upwards [violation_sign_ae (C := C)] with x hx
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
@@ -168,8 +153,6 @@ private lemma cheap_index {ε : ℝ} (hH : 0 < H) (hε : 0 < ε) (f : ℕ → PL
     filter_upwards [steep_eventually H hx] with n hn
     exact max_le ((hi n _ x).le.trans
       (add_le_of_nonpos_left (target_le le_rfl (hn.trans (by norm_num))))) (err_mem n).1.le
-  -- Domination: the sign cell always gives a constant upper bound, and near zero
-  -- the central wall gives strict negativity uniformly.
   let v := violation (∅ : Set C)
   obtain ⟨a, ha, ha'⟩ := exists_between (show v 0 < 0 from violation_zero)
   let A := {x | a ≤ v x}
@@ -200,7 +183,6 @@ private lemma cheap_index {ε : ℝ} (hH : 0 < H) (hε : 0 < ε) (f : ℕ → PL
     · unfold b
       rw [indicator_of_notMem hx]
       exact max_le (hn x hx).le le_rfl
-  -- Pass to integrals.
   have conv := tendsto_integral_filter_of_dominated_convergence b (f := fun _ => 0)
     (.of_forall mf) bd ib lim
   rw [integral_zero] at conv
@@ -209,7 +191,6 @@ private lemma cheap_index {ε : ℝ} (hH : 0 < H) (hε : 0 < ε) (f : ℕ → PL
   exact (integral_mono_measure (bose_le_radial t) (.of_forall (nn n))
     (ib.mono' (mf n) hb)).trans he
 
-/-- Make a wall mask of arbitrarily low cost against zero. -/
 lemma exists_cheap {ε : ℝ} (hH : 0 < H) (hε : 0 < ε) :
     ∃ W : WallMask C H, ∀ t, (∫ x, max (W.M.profile x) 0 ∂(bose t)) ≤ ε := by
   choose M assign lo hi using fun n => Mask.exists_approx (fun s : Set C =>
@@ -223,8 +204,6 @@ lemma exists_cheap {ε : ℝ} (hH : 0 < H) (hε : 0 < ε) :
             nonneg := fun {s} hs => by rw [target, ite_eq_right hs]; exact le_sup_right
             le_clause := fun c x => by simpa using lo n c x
             neg := hn }, hc⟩
-
-/-! ### Applying the mask -/
 
 variable {R L X : Type} [CommRing R] {T : Bose R L X}
   (W : WallMask C H) {x : Signal R L X} {j : W.M.Y → X}

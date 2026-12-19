@@ -4,26 +4,12 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Low.Allowanc
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.LowSignal
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Width
 
-/-!
-# Low sensor accounts
-
-Envelope allowances for two comparisons, per low signal:
-
-* Cost of installing its sensors (`install`).
-* Loss from lowering all its sensors at once (`lower`), used to bound
-  archimedean expenses. This uses the angular budget.
-
-We also bound the entropy error per low signal.
--/
-
 public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.LowSensors.Resolution
 
 open MeasureTheory Real
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
-
-/-! ### Excess over cell support -/
 
 private def excess (C : Cell) (u : ℝ) (P : Plane) : ℝ :=
   max (u * P 0 - C.support P) 0
@@ -76,8 +62,6 @@ private lemma mass_le (hu : 0 ≤ u) : mass C u ≤ u := by
   simpa only [zero_add, mass_zero] using mass_add C 0 hu
 end
 
-/-! ### Restricting to widened bands -/
-
 variable {K : Type} [Field K] [NumberField K]
 variable {Q : DigitPrime K} {E : Type} (r : Resolution) (a : Low Q E)
 variable {B b : ℝ}
@@ -104,9 +88,6 @@ private lemma allowance {u : ℝ} (hu : 0 ≤ u) (hcard : a.S.card ≤ B) :
   have := r.pos
   gcongr
 
-/-! ### Installation cost -/
-
-/-- Allowance above support for installing all low sensors on this signal. -/
 lemma install (ht : r.Tuned (log Q.q) B b)
     (hcard : a.S.card ≤ B) (hv : a.v ≤ B) :
     ∃ g : Plane → ℝ, (∀ P, 0 ≤ g P) ∧ Integrable g radial ∧
@@ -119,7 +100,7 @@ lemma install (ht : r.Tuned (log Q.q) B b)
   have hu : 0 ≤ (1 + 4 * r.η) * a.v := by positivity
   obtain ⟨g, hg, hi, he, h⟩ := r.allowance a hu hcard
   refine ⟨g, hg, hi, he.trans ?_, ?_⟩
-  · -- Replacing the widened bands and slopes costs ≤ 1/B
+  ·
     have hm : mass a.cell ((1 + 4 * r.η) * a.v) ≤ mass a.cell a.v + 4 * r.η * B := by
       rw [add_mul, one_mul]
       refine (mass_add a.cell a.v (by positivity)).trans ?_
@@ -139,14 +120,10 @@ lemma install (ht : r.Tuned (log Q.q) B b)
     · exact hz.trans (add_nonneg (a.cell.support_nonneg_apply P) (hg P))
     · exact (r.ceiling _ j _).trans (sub_le_iff_le_add'.mp (h j P hz))
 
-/-! ### Paying for a joint intercept shift -/
-
 lemma low_validCut (j : r.Index a.S) :
     (r.tent a.v_pos j).ValidCut (a.s / 2) :=
   r.validCut _ a.s_pos (fun _ => a.s_le) j
 
-/-- If one sensor exceeds support, the excess density at twice the destination
-depth has a uniform lower bound there. -/
 private lemma double {j : r.Index a.S} {P : Plane}
     (h : a.cell.support P < (r.tent a.v_pos j).W (P 0)) :
     a.s * a.v ≤ 4 * (2 * a.v * P 0 - a.cell.support P) := by
@@ -160,7 +137,6 @@ private lemma double {j : r.Index a.S} {P : Plane}
     exact r.factor_le
   linarith only [hsup, mul_le_mul_of_nonneg_left hx.le hp.le]
 
-/-- Lost-depth allowance over support and lowered sensors. -/
 lemma lower (ht : r.Tuned (log Q.q) B b)
     (hcard : a.S.card ≤ B) {α : ℝ} (hα : 0 ≤ α) :
     ∃ g : Plane → ℝ, (∀ P, 0 ≤ g P) ∧ Integrable g radial ∧
@@ -179,7 +155,7 @@ lemma lower (ht : r.Tuned (log Q.q) B b)
   obtain ⟨f, hf, hi, he, h⟩ := r.allowance a (show 0 ≤ 2 * a.v by positivity) hcard
   have hn (P) := mul_nonneg hw (hf P)
   refine ⟨fun P => w * f P, hn, hi.const_mul w, ?_, ?_⟩
-  · -- Factoring to match the budget
+  ·
     rw [integral_const_mul]
     refine (mul_le_mul_of_nonneg_left he hw).trans ?_
     let M := mass a.cell (2 * a.v)
@@ -211,8 +187,6 @@ lemma lower (ht : r.Tuned (log Q.q) B b)
       rw [div_mul_eq_mul_div, mul_assoc]
       exact (le_div_iff₀ (mul_pos hs hv)).mpr (mul_le_mul_of_nonneg_left hd hδ)
     · exact le_add_of_le_of_nonneg (hsup.trans (le_max_left _ _)) (hn P)
-
-/-! ### Entropy error -/
 
 lemma entropy (ht : r.Tuned (log Q.q) B b)
     (hcard : a.S.card ≤ B) (hs : a.s⁻¹ ≤ B) :

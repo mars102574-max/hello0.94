@@ -11,15 +11,6 @@ public import Mathlib.Analysis.Meromorphic.Divisor
 public import Mathlib.Analysis.Meromorphic.Order
 public import Mathlib.Analysis.Analytic.Order
 
-
-/-!
-# Fibers of the divisor index type
-
-This file studies the fiber `{p : divisorZeroIndex₀ f univ | divisorZeroIndex₀_val p = z₀}`.
-It provides a canonical `Finset` for this fiber and identifies its cardinality with the divisor
-multiplicity and (for holomorphic functions) with `analyticOrderNatAt`.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -28,10 +19,6 @@ open Set
 open scoped Topology BigOperators
 
 namespace Complex.Hadamard
-
-/-!
-## Divisor values vs analytic order (holomorphic functions)
--/
 
 lemma divisor_univ_eq_analyticOrderNatAt_int {f : ℂ → ℂ} (hf : Differentiable ℂ f) (z : ℂ) :
     MeromorphicOn.divisor f (Set.univ : Set ℂ) z = (analyticOrderNatAt f z : ℤ) := by
@@ -46,10 +33,6 @@ lemma divisor_univ_eq_analyticOrderNatAt_int {f : ℂ → ℂ} (hf : Differentia
       simp [han.meromorphicOrderAt_eq, h]
   | coe n =>
       simp [han.meromorphicOrderAt_eq, h]
-
-/-!
-## The multiplicity fiber is finite and has the expected cardinality
--/
 
 theorem divisorZeroIndex₀_fiber_finite (f : ℂ → ℂ) (z₀ : ℂ) :
     ({p : divisorZeroIndex₀ f (Set.univ : Set ℂ) | divisorZeroIndex₀_val p = z₀} :
@@ -69,7 +52,6 @@ theorem divisorZeroIndex₀_fiber_finite (f : ℂ → ℂ) (z₀ : ℂ) :
       (B := ‖z₀‖) this)
   exact hfin.subset hsub
 
-/-- The finite fiber over `z₀` in the divisor-index type `divisorZeroIndex₀`. -/
 def divisorZeroIndex₀_fiberFinset (f : ℂ → ℂ) (z₀ : ℂ) :
     Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ)) :=
   (divisorZeroIndex₀_fiber_finite (f := f) z₀).toFinset
@@ -98,7 +80,6 @@ lemma divisorZeroIndex₀_fiberFinset_card_eq_toNat_divisor (f : ℂ → ℂ) {z
   have hcard : Nat.card S = n := by
     classical
     have : Fintype S := hS.fintype
-    -- `S` is the fiber over `z₀`, hence equivalent to `Fin (Int.toNat (divisor z₀))`.
     let e : S ≃ Fin n :=
       { toFun := by
           intro x

@@ -11,18 +11,8 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Tag.Job
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Fan.Tree
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Birth.Can
 
-/-!
-# Putting together a clock job
-
-* Fan and timings by geometry.
-* Correction formula by the ordered factorization, interpolation and efficiency arguments.
-* Compute integrally. For this step we assume splitting is available.
-* On the computation trace, derive both tag and peel guarantees.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock
 
-/-- The job theorem, assuming the fan split theorem. -/
 public theorem jobThm (split : Fan.SplittingThm) : JobThm := by
   intro K _ _
   obtain ⟨b, h⟩ := realization split K

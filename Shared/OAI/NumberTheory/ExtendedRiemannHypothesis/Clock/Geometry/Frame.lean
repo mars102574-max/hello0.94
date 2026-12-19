@@ -5,21 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Params
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Axis
 import OAI.NumberTheory.Transcendence.Arith.Scl
 
-/-!
-# Angular clock coordinates
-
-Clock frame for a high-seed summand (geometry `ClockTriple`).
-* `ell P` measures the vertical displacement from the slope of the bit sector in
-  units of the gap between bit and anchor sectors.
-* `lag t P` is `P 0 - t * ell P`. Thus, in the region `ell > 0`, the sign of
-  `lag t` expresses time `(P 0)/(ell P)` compared to `t`.
-
-Time is only needed near the path from the anchor to an endpoint. We restrict time to
-`[L,H] = [1 - 1/q, 1 + 3/q]`, and later use a grid on that interval for fan splits.
-This simpler time assignment (only bin times are used, no global Lipschitz clock
-required) will suffice also in Peel.
--/
-
 @[expose] public noncomputable section
 
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
@@ -29,19 +14,14 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Geometry
 
 variable (p : Params)
 
-/-- Inverse of the fixed split prime. -/
 def ρ : ℝ := 1 / p.q
 
-/-- Lower end of the clock interval. -/
 def L : ℝ := 1 - ρ p
 
-/-- Upper end of the clock interval. -/
 def H : ℝ := 1 + 3 * ρ p
 
-/-- Grid resolution and one-step slack. -/
 def δ : ℝ := p.a / 100
 
-/-- Convenient linear estimates for `linarith`. -/
 lemma rates :
     0 < ρ p ∧ ρ p ≤ 1 / 1000 ∧
       0 < p.a ∧ p.a ≤ ρ p ∧ p.a ≤ p.b ∧
@@ -70,7 +50,6 @@ lemma cum_slack {i : ℕ} (hi : i ≤ 2 * p.k) :
 
 lemma M_large : 1000 ≤ p.M := by scl -generic only [p.q_lower, p.M_lower]
 
-/-- Sector geometry for a packet (fields of `Pitch` relevant to the angular estimates). -/
 structure Frame where
   Ix : ClockSector
   Iy : ClockSector
@@ -81,23 +60,18 @@ namespace Frame
 
 variable {p} (c : Frame p)
 
-/-- Slope gap between sectors for the bit and for the anchor. -/
 def gap : ℝ := c.Iy.lo - c.Ix.hi
 
 lemma gap_pos : 0 < c.gap :=
   (one_div_pos.mpr (by linarith only [M_large p])).trans_le c.triple.mg
 
-/-- The other coordinate vector defining the clock `s / ℓ`. -/
 def normal : Plane :=
   c.gap⁻¹ • (EuclideanSpace.single 1 1 - c.Ix.hi • axis)
 
-/-- Normal representing the lag functional. -/
 def normalLag (t : ℝ) : Plane := axis - t • c.normal
 
-/-- Coordinate adapted to the slope gap. -/
 def ell (P : Plane) : ℝ := ⟪c.normal, P⟫
 
-/-- Linear functional comparing angular time to `t`. -/
 def lag (t : ℝ) (P : Plane) : ℝ := P 0 - t * c.ell P
 
 lemma normal_1 : c.normal 1 = c.gap⁻¹ := by
@@ -150,9 +124,6 @@ lemma abs_lag_le {t : ℝ} (ht : |t| ≤ 2) (P : Plane) :
   have hx : |P 0| ≤ ‖P‖ := PiLp.norm_apply_le P 0
   scl -generic +abs unfold [lag] only [ht, hx, c.abs_ell_le P, M_large p]
 
-/-! ## Slope geometry -/
-
-/-- Second-to-first coordinate ratio (`ell/s`) as a function of slope. -/
 def ratio (t : ℝ) : ℝ := (t - c.Ix.hi) / c.gap
 
 lemma strictMono_ratio : StrictMono c.ratio := by
@@ -201,10 +172,8 @@ lemma ell_output {P : Plane} (hw : c.Iw.interior P) :
   rw [c.ell_of_ratio hw.1]
   exact mul_le_mul_of_nonneg_right (c.ratio_output ⟨hw.2.1.le, hw.2.2.le⟩).1 hw.1.le
 
-/-- Lower endpoint of times in the output sector. -/
 def openTime : ℝ := (c.ratio c.Iw.hi)⁻¹
 
-/-- Upper endpoint of times in the output sector. -/
 def closeTime : ℝ := (c.ratio c.Iw.lo)⁻¹
 
 private lemma ratio_lo : 1 - 2 * ρ p ≤ c.ratio c.Iw.lo :=
@@ -240,7 +209,6 @@ lemma interior_output_iff {P : Plane} (h : 0 < P 0) :
     c.strictMono_ratio.lt_iff_lt, c.strictMono_ratio.lt_iff_lt]
   exact ((and_iff_right h).trans and_comm)
 
-/-- In the bit sector the Euclidean size is controlled by the horizontal coordinate. -/
 lemma norm_bit {P : Plane} (hx : c.Ix.interior P) : ‖P‖ ≤ (1 + p.M) * P 0 := by
   have h1 := (lt_div_iff₀ hx.1).mp (c.triple.Mx.1.trans_lt hx.2.1)
   have h2 := (div_lt_iff₀ hx.1).mp (hx.2.2.trans_le c.triple.Mx.2)

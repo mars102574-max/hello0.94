@@ -2,10 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Modular
 
-/-!
-# Sizes and dilation
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -16,7 +12,6 @@ open Tensor
 open Schanuel TensorPrice
 open scoped Classical
 
-/-- Scale and normalization. -/
 class ScalingLaws : Prop where
   nonneg {K S : Type} [Field K] (p : Rates K S) (x) : 0 ≤ p x
   zero {K S : Type} [Field K] (p : Rates K S) : p 0 = 0

@@ -2,14 +2,6 @@ module
 public import OAI.NumberTheory.Transcendence.PadicLogarithms.Log.Basic
 public import OAI.NumberTheory.Transcendence.PadicLogarithms.Log.Disc
 
-/-!
-# Exponential and logarithm
-
-We verify the exponential series' exact convergence disc
-(Cp, and normed extensions of Qp), and prove norm estimates
-and the inverse relationship between exponential and logarithm.
--/
-
 noncomputable section
 
 namespace PadicComplex
@@ -200,7 +192,6 @@ private lemma norm_log_exp_error (hf : IsLog p f) {x : K} (hx : ‖x‖ < expRad
   rw [← sub_add_sub_cancel (f (exp x)) (exp x - 1) x]
   exact (IsUltrametricDist.norm_add_le_max ..).trans (max_le h (norm_exp_error hx))
 
-/-- Invert the series: the error bound at p^n ⋅ x divided by ‖p^n‖ tends to zero. -/
 public lemma log_exp (hf : IsLog p f) {x : K} (hx : ‖x‖ < expRadius p) :
     f (exp x) = x := by
   have lim := (tendsto_pow_p p K).norm.mul_const (‖x‖^2 / expRadius p)

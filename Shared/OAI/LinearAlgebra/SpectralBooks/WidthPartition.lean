@@ -1,12 +1,6 @@
 import OAI.LinearAlgebra.SpectralBooks.Width
 import OAI.LinearAlgebra.SpectralBooks.GaussianTies
 
-/-! # Splitting mean width over the maximizing sites
-
-The normal cones cover all directions and have Gaussian-null pairwise overlaps.
-This yields the sum of the marginal integrals at the end of the flat diagonal law.
--/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -20,7 +14,6 @@ section
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- Translate the sites so that the specified vertex is the origin. -/
 def centeredSites (S : Finset E) (v : E) : Finset E := S.image (· - v)
 
 theorem mem_normalConeAtZero_centeredSites (S : Finset E) (v u : E) :
@@ -46,8 +39,6 @@ theorem sum_normalCone_indicators {S : Finset E} (h0 : 0 ∈ S) (u : E)
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-/-- Summing over all original sites gives the width exactly when the origin is
-among the sites. The Gaussian hyperplanes on which the maximizer ties are null. -/
 theorem sum_normalCone_marginals {S : Finset E} (h0 : 0 ∈ S) :
     ∑ v ∈ S, Real.sqrt (2 * Real.pi) *
       ∫ u in normalConeAtZero (centeredSites S v), max ⟪u, v⟫ 0 ∂stdGaussian E =

@@ -5,22 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Tag.Speed
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window.API
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.SpectralAlgebra
 
-/-!
-# Path semantics for the clock potential
-
-Instantiate the additive and multiplicative path calculus `Pot` in the tag test, using
-spectra. A component has:
-
-* position (cell);
-* degree (number of letter steps from the anchor, upper bound);
-* credit (number of tags passed everywhere in the target region for the degree).
-
-All components also respect the forward reachability bound for the degree. A matrix of
-grade `(d,c)` sends such signals to signals of degree increased by `d` and credit by `c`,
-up to degree `2k`, block by block. This replaces explicit path tracing (§"Displacement
-along a contributing path").
--/
-
 @[expose] public section
 noncomputable section
 
@@ -28,7 +12,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Tag
 
 variable {k : Type} [Field k]
 
-/-- Elements with spectrum confined to a given set (at a given tag). -/
 def confined {m : ℕ} (A : SpectralAlgebra k m) (i : ℕ) (S : Set Momentum) :
     Submodule k A where
   carrier := {x | A.spec i x ⊆ S}
@@ -38,8 +21,6 @@ def confined {m : ℕ} (A : SpectralAlgebra k m) (i : ℕ) (S : Set Momentum) :
 
 namespace Speed
 
-/-- On the last spectrum, passed tags are bounded by tau (even for an arbitrary
-tag index). -/
 private lemma credit_le_tau {m i : ℕ} {A : SpectralAlgebra k m} {x : A} {P : Momentum}
     (hp : P ∈ A.spec m x) (h : A.Pass i x P) : i ≤ A.tau x P :=
   h.le_tau (lt_of_not_ge fun hle ↦ h.of_le hle hp).le
@@ -47,7 +28,6 @@ private lemma credit_le_tau {m i : ℕ} {A : SpectralAlgebra k m} {x : A} {P : M
 variable {p : Params} {C : Type} {s : Scene C}
 variable (w : Speed p s) (A : SpectralAlgebra k p.m)
 
-/-- Signals with given cell, degree, and credit. -/
 def state (i : C) (n h : ℕ) : Submodule k A :=
   confined A p.m (s.cone i ∩ w.forward n) ⊓ confined A h (w.target n)ᶜ
 
@@ -71,7 +51,6 @@ lemma state_mono {i : C} {n n' h h' : ℕ} (hn : n ≤ n') (hh : h' ≤ h) :
 
 variable (A)
 
-/-- Matrices of grade `(d,c)` in the spectral path interpretation. -/
 def grade (d c : ℕ) : AddSubgroup (Matrix C C (Module.End k A)) where
   carrier := {M | ∀ (i j : C) (n h : ℕ), n + d ≤ 2 * p.k →
     ∀ x ∈ w.state A j n h, M i j x ∈ w.state A i (n + d) (h + c)}
@@ -83,7 +62,6 @@ def grade (d c : ℕ) : AddSubgroup (Matrix C C (Module.End k A)) where
 
 variable [Fintype C] [DecidableEq C]
 
-/-- Path potential used with the correction formula criterion. -/
 def pot : Pot C (Module.End k A) where
   grade := w.grade A
   mono hd hc _ hM i j n h hn x hx :=
@@ -111,10 +89,6 @@ def pot : Pot C (Module.End k A) where
 variable {A} (D : Cuts A s.cone)
 
 omit [DecidableEq C] in
-/-- Propagation of the credit bound in a single block. The `gain` hypothesis ensures
-that the desired credit increment `c`, if positive, is supplied by the letter and that the
-exceptional zero pair doesn't occur. This need only hold along steps in the forward-target
-intersection, so it is vacuous if speed estimates exclude such a step. -/
 private lemma block
     {i j : C} {n h c : ℕ} {u x : A}
     (hu : A.spec p.m u ⊆ s.letter) (hn : n < 2 * p.k)
@@ -191,7 +165,6 @@ private lemma anchor_state {y : A} (hy : A.spec p.m y ⊆ s.anchor) (j : C) :
   · rw [A.spec_bot]
     exact Set.empty_subset _
 
-/-- A full-credit matrix gives no contribution at any endpoint. -/
 lemma full_discard {y : A} (hy : A.spec p.m y ⊆ s.anchor)
     {M : Matrix C C (Module.End k A)} (hm : M ∈ (w.pot A).grade (2 * p.k) p.m)
     (i : C) :
@@ -204,10 +177,6 @@ lemma full_discard {y : A} (hy : A.spec p.m y ⊆ s.anchor)
   intro P hp hep
   exact h.2 hp (w.endpoint_target hep)
 
-/-- A slow matrix (even with no credits required) gives no contribution either.
-Indeed, for a block in row `i`, column `j` to contribute, the anchor piece in `j` would
-have to contribute somewhere in the target region. But then `gap` forces the time
-difference to be large. -/
 lemma slow_discard {y : A} (hy : A.spec p.m y ⊆ s.anchor)
     {M : Matrix C C (Module.End k A)} (hm : M ∈ (w.pot A).grade (2 * p.k) 0)
     (hslow : ∀ i j, M i j ≠ 0 → s.time i - s.time j < 2 * p.k * p.a)

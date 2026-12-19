@@ -7,13 +7,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Rate
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Presentation
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.API
 
-/-!
-# Pressure adds under tensor products
-
-For the lower bound each side can use powers of different lengths. To
-synchronize them we use repetition from the kernel argument.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded
@@ -47,7 +40,6 @@ theorem cost_prod (n : ℕ) (d : Deg (X ⊕ Y) (I ⊕ J)) :
     simp only [tmul, sector, ← Finset.prod_mul_distrib]
     rfl
 
-/-- Nonvanishing and rate of a product sector. -/
 private theorem sector_prod (n : ℕ) (hn : 0 < n) (d : Deg (X ⊕ Y) (I ⊕ J)) :
     ((a.prod b).sector n d ≠ 0 ↔
      a.sector n (split d).1 ≠ 0 ∧ b.sector n (split d).2 ≠ 0) ∧

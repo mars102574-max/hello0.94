@@ -1,8 +1,6 @@
 import Opt.OSFFTBridgeTheta
 import Opt.OSFFTChunkedKernel
 
-/-! # Unconditional Soundness Bridge for the Pure-`Init` 1-Mul Kronecker OS-FFT Kernel -/
-
 namespace Buthe.StageTwo.Opt.OSBridge
 
 open Complex Finset Native Enclosure Zeta.RiemannSiegel
@@ -11,8 +9,6 @@ open Buthe.StageTwo Buthe.StageTwo.Opt Buthe.StageTwo.Opt.OSKernel Buthe.StageTw
 set_option exponentiation.threshold 2048
 set_option maxRecDepth 262144
 set_option maxHeartbeats 2400000
-
-/-! ### 6. Soundness of `checkOneSampleDirect`, `extAndCheckTree`, and `checkOSWindow` -/
 
 private theorem peel_eq_fun {α : Type} {v x : α} (hx : x = v) (f : α → Bool)
     (h : f v = true) : f x = true :=
@@ -242,7 +238,6 @@ private theorem sum_range_nat_le_28 {R : Nat} (hR : R ≤ 8) :
   have h2 : ∑ r ∈ range 8, (r : ℝ) = 28 := by simp [Finset.sum_range_succ]; norm_num
   linarith
 
-/-- Complete unconditional soundness of `checkOneSampleDirect` for ONE sample `m < cert.M`! -/
 private theorem checkOneSampleDirect_sound {cert : OSWindowCert} {tp : WindowThetaPlan}
     {tNegQuarterHi48 baseErr48 errRS0_48 kBaBc2 : Nat}
     {orderSums : List (Nat × Nat)} {shBits wChunk : Nat} {chunks : List Nat}
@@ -416,7 +411,6 @@ private theorem checkOneSampleDirect_sound {cert : OSWindowCert} {tp : WindowThe
       have : (zMag48 + 1) * 2 ≤ Q48 := by unfold Q48 at hzMagLeN ⊢; omega
       unfold Q48R; exact_mod_cast this
     linarith [(abs_le.mp hzMagErr).1]
-  -- Step 1: Destruct `checkOneSampleDirect` in O(1) (opaque `set` bindings, ZERO `let` unfolding) and extract `rawC` error!
   set wRaw := Nat.land (Nat.shiftRight wChunk shBits) KRON_MASK264
   set wRe := Nat.land wRaw KRON_MASK88
   set wIm := Nat.shiftRight wRaw KRON_SUB
@@ -504,7 +498,6 @@ private theorem checkOneSampleDirect_sound {cert : OSWindowCert} {tp : WindowThe
           _ = 112 * _ := by ring
       linarith
     exact add_le_add hA hB
-  -- Step 2: Taylor approximation `headSumC` vs `expI (-δR*(duR/2) - betaR*dInt^2) * sumTarget`!
   have hmaxDeltaLe : Nat.mul h96 (max cert.cIdx (Nat.sub (Nat.sub cert.M 1) cert.cIdx)) ≤ 2 ^ 114 := by
     have hmulLe : Nat.mul (Nat.mul h96 (max cert.cIdx (Nat.sub (Nat.sub cert.M 1) cert.cIdx))) halfDu96 <
         (2 ^ 47) * (2 ^ 144) := by
@@ -524,7 +517,6 @@ private theorem checkOneSampleDirect_sound {cert : OSWindowCert} {tp : WindowThe
       ‖BSN.headSumC (1 / 2 + Complex.I * (tR : ℂ)) (cert.ν + 1) -
         expI (-zR - betaR * dInt ^ 2) * sumTarget‖ ≤ (taylorRad48 : ℝ) / (2 * Q48R) := by
     rw [headSumC_eq_sum_dirTerm, ← sum_bins_eq_Icc hBinsPart]
-    -- Rewrite `expI (-zR - betaR * dInt^2) * sumTarget` as a double sum over bins `k` and `n ∈ bins k`:
     have hsumTargetEq : expI (-zR - betaR * dInt ^ 2) * sumTarget =
         ∑ k ∈ range cert.K, ∑ n ∈ bins k,
           dirTerm tcR n * expI (-δR * (duR cert / 2 + (k : ℝ) * duR cert)) *
@@ -664,7 +656,6 @@ private theorem checkOneSampleDirect_sound {cert : OSWindowCert} {tp : WindowThe
           have htay2 : taylorRad48 = numTay / factNat cert.R + 4 := htayEq
           rw [← hnum, htay2, Nat.cast_add, show ((4 : Nat) : ℝ) = 4 from Nat.cast_ofNat]
           linarith only [hd]
-  -- Step 3: Compare `2 * ‖rawC - sumTarget‖ + 2 * ‖headSumC - expI(...) * sumTarget‖ ≤ baseErr48 / Q48R`!
   have hsieveBound : 3.3 * ∑ k ∈ range cert.K, binSieveErr tcR (bins k) ≤ (sieveErr48 : ℝ) / Q48R := by
     have hsum : ∑ k ∈ range cert.K, binSieveErr tcR (bins k) =
         ∑ n ∈ Finset.Icc 1 cert.ν, (920 / Q48R + 130 * (tcR + 1) * Real.sqrt n / Q96R) := by
@@ -743,7 +734,6 @@ private theorem checkOneSampleDirect_sound {cert : OSWindowCert} {tp : WindowThe
       rwa [show (2 : ℝ) * ((taylorRad48 : ℝ) / (2 * Q48R)) = (taylorRad48 : ℝ) / Q48R by ring] at this
     rw [hBaseEq]; simp only [nat_add_eq, nat_mul_eq, Nat.cast_add, Nat.cast_mul, add_div, mul_div_assoc]
     rw [show ((6 : Nat) : ℝ) = 6 from Nat.cast_ofNat]; linarith only [hraw2, htay2]
-  -- Step 4: Phase error & `msN48` vs `mainSumOfPhase (riemannSiegelThetaApproximant 2 0 tR) tR cert.ν`!
   have hθV := htp.htheta m hm
   have hθLe : θ96 ≤ 2 ^ 137 := hθV.1
   have hθErr : |(θ96 : ℝ) / Q96R - riemannSiegelThetaApproximant 2 0 tR| ≤ (tp.thetaErr48 : ℝ) / Q48R := hθV.2
@@ -948,7 +938,6 @@ private theorem checkOneSampleDirect_sound {cert : OSWindowCert} {tp : WindowThe
     exact (abs_sub_le (n48Val msN48) (2 * (expI φEx * cn48Val rawC).re)
       (2 * (Complex.exp (Complex.I * (riemannSiegelThetaApproximant 2 0 tR : ℂ)) *
         BSN.headSumC (1 / 2 + Complex.I * (tR : ℂ)) (cert.ν + 1)).re)).trans (by linarith only [hphaseErr, hmid])
-  -- Step 5: Split on lazy branch vs fallback branch of `checkOneSampleDirect`!
   set T : ℝ := tR / (2 * Real.pi)
   have hT16 : 16 ≤ T := hRS.1
   have hTpos : 0 < T := lt_of_lt_of_le (by norm_num) hT16
@@ -960,7 +949,7 @@ private theorem checkOneSampleDirect_sound {cert : OSWindowCert} {tp : WindowThe
   have hremLe : |Zeta.hardyZ tR - hardyZApproximantRS₀ tR| ≤ (errRS0_48 : ℝ) / Q48R :=
     hremRS.trans hRS.2.2.2
   rcases hBranch with ⟨hlazy, hsignLazy⟩ | ⟨hq48Pos, corrB, termB, zN48, hcorr, htermB, hzN48, hstrict, hsign⟩
-  · -- LAZY BRANCH: `|(-1)^ν * T^{-1/4} * correction pR| ≤ 3 * tNegQuarterHi48 / Q48R`!
+  ·
     have hcorrTerm : |(-1 : ℝ) ^ cert.ν * T ^ (-(1 / 4) : ℝ) * correction pR| ≤
         3 * ((tNegQuarterHi48 : ℝ) / Q48R) := by
       rw [abs_mul, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul,
@@ -985,7 +974,7 @@ private theorem checkOneSampleDirect_sound {cert : OSWindowCert} {tp : WindowThe
       rw [show ((3 : Nat) : ℝ) = 3 from Nat.cast_ofNat]
       exact (abs_sub_le (Zeta.hardyZ tR) (hardyZApproximantRS₀ tR) (n48Val msN48)).trans (by linarith only [hremLe, happroxDiff])
     exact sign_of_n48_bound hzDist hlazy hsignLazy
-  · -- FALLBACK BRANCH: explicit `correctionN48 p96` + `invQ48`!
+  ·
       have htM96R : (tM96 : ℝ) / Q96R = tR := by
         dsimp only [tM96]
         cases hd : dNeg
@@ -1032,7 +1021,6 @@ private theorem checkOneSampleDirect_sound {cert : OSWindowCert} {tp : WindowThe
           rw [Q48R_eq_pow48]
           exact div_le_div_of_nonneg_left (by norm_num) (pow_pos zero_lt_two _) (pow_le_pow_right₀ (by norm_num) (by decide))
         exact (abs_sub_le ((T48 : ℝ) / Q48R) ((T96 : ℝ) / Q96R) T).trans (by linarith only [h1, h2, hT96Err])
-      -- Helper for `|Nat.sqrt (a <<< k) / 2^k - √x|`
       have hs96Err : |(s96 : ℝ) / Q96R - Real.sqrt T| ≤ 1 / Q48R := by
         have hlo : (s96 : ℝ) ^ 2 ≤ (T96 : ℝ) * Q96R := by
           have h1 : s96 * s96 ≤ Nat.shiftLeft T96 96 := Nat.sqrt_le _
@@ -1258,8 +1246,6 @@ private theorem checkOneSampleDirect_sound {cert : OSWindowCert} {tp : WindowThe
         rw [abs_sub_comm] at hzApproxErr
         exact (abs_sub_le (Zeta.hardyZ tR) (hardyZApproximantRS₀ tR) (n48Val zN48)).trans (by linarith only [hremLe, hzApproxErr])
       exact sign_of_n48_bound hzDist hstrict hsign
-
-/-! ### 6b. Tree-Traversal Soundness (`checkLeafItems`, `extAndCheckTree`, `strictlySortedLt`) -/
 
 private theorem splitBigsHi_len (sh : Nat) (bigs : List Nat) :
     (splitBigsHi sh bigs).length = bigs.length := by
@@ -1558,8 +1544,6 @@ private theorem strictlySortedLt_sound (M : Nat) : ∀ (xs : List Nat),
         | head => exact hxy
         | tail _ hzt => exact hxy.trans ((List.pairwise_cons.mp hPair).1 z hzt), hPair⟩⟩
 
-/-! ### 6c. `collectConvOrders` Helpers and Top-Level `checkOSWindow_sound` -/
-
 private theorem collectConvOrders_len {R K pConv : Nat} {hasPartial : Bool} {pb : PackBundle}
     (hR : R ≤ 8) : (collectConvOrders R K pConv hasPartial pb).length = R := by
   unfold collectConvOrders; simp [hR]
@@ -1643,10 +1627,6 @@ private theorem extractSums_get : ∀ (os : List ConvOrderProd) (r : Nat) (hr : 
   | _ :: _, 0, _ => rfl
   | _ :: rest, r + 1, hr => extractSums_get rest r (by simp at hr; omega)
 
-/-- Soundness of `checkOSWindowFromPB`: given ANY `pb : PackBundle` satisfying the binning
-    and packing invariants (from either monolithic `sieveBinPackAux` or chunked `sieveDirectFull`),
-    `checkOSWindowFromPB cert pb = true` proves strict alternating signs of `Zeta.hardyZ` at EVERY
-    certified grid sample in `cert.sampleIdxs`! -/
 theorem checkOSWindowFromPB_sound {cert : OSWindowCert} {pb : PackBundle} (hValid : cert.Valid)
     (hPbSpec : ∀ (hR8 : cert.R ≤ 8) (hK1 : 1 ≤ cert.K) (hKLe : cert.K ≤ 65536) (hνLe : cert.ν ≤ 80000)
       (hShift : cert.tShift ≤ 80) (hduShift : cert.duShift ≤ 80) (hM1 : 1 ≤ cert.M) (hcIdx : cert.cIdx < cert.M)
@@ -1706,7 +1686,6 @@ theorem checkOSWindowFromPB_sound {cert : OSWindowCert} {pb : PackBundle} (hVali
   rename_i tp
   rw [hTPopt] at hok; dsimp only at hok
   have htp := buildWindowThetaPlan_spec hValid hShift hM1 hcIdx hTPopt
-  -- Prove `cert.ν ≤ 80000` directly from `htp.htEndLe` (`t_m ≤ 4 * 10^{10}`) and `⌊√(t_m / 2π)⌋₊ = cert.ν`!
   have hνLe : cert.ν ≤ 80000 := by
     have hRS0 := hRS 0 (by omega)
     have ht0Le : gridPoint cert 0 ≤ 40000000000 := (gridPoint_mono cert (Nat.zero_le _)).trans htp.htEndLe
@@ -1783,7 +1762,6 @@ theorem checkOSWindowFromPB_sound {cert : OSWindowCert} {pb : PackBundle} (hVali
     hPbSpec hR8 hK1 hKLe hνLe hShift hduShift hM1 hcIdx hν1 hνGe4 hAlphaLe hHalfDuLb hDG.2 hgapDiv htcLe
   have hpbGood : pb.Good (tCenter cert) (duR cert / 2) ((core.beta96 : ℝ) / Q96R) cert.R bins := by
     rw [hcoreBeta]; exact hpbGood0
-  -- Check `hduAlpha : |2 * betaR - duR * hR| ≤ 2 / Q96R`
   have hduAlpha : |2 * ((core.beta96 : ℝ) / Q96R) - (2 * (duR cert / 2)) * hR cert| ≤ 2 / Q96R := by
     have hsh := abs_nat_shiftRight_sub_le (Nat.mul du96 h96) 96
     have hq : ((2 ^ 96 : Nat) : ℝ) = Q96R := rfl; rw [hq] at hsh
@@ -1803,7 +1781,6 @@ theorem checkOSWindowFromPB_sound {cert : OSWindowCert} {pb : PackBundle} (hVali
       exact div_le_div_of_nonneg_right (abs_le.mpr ⟨by linarith only [h2], by linarith only [h1]⟩) Q96R_pos.le
     rw [show 2 * (duR cert / 2) = duR cert by ring]
     exact (abs_sub_le (2 * ((core.beta96 : ℝ) / Q96R)) ((alpha96 : ℝ) / Q96R) (duR cert * hR cert)).trans (by linarith only [hA, hB])
-  -- Apply `buildSampleIdxTree_covers` and `extAndCheckTree_sound`!
   set maxConvErr48 := maxConvErrAux convProds 0
   set bigs := extractBigs convProds
   set sums := extractSums convProds
@@ -1887,7 +1864,6 @@ theorem checkOSWindowFromPB_sound {cert : OSWindowCert} {pb : PackBundle} (hVali
           9 * ((pb.getSt 0).l1A >>> 12) + 2 * cert.K * 2 ^ 18 + 1024 := by
         unfold finalizeOrder; simp only [nat_add_eq, nat_mul_eq, nat_shiftLeft_mul, one_mul]; rfl
       rw [h0eq, hdef] at hge0; clear * - hge0; omega
-    -- Also `maxL1` is attained at some order `r*` (since `convProds` is nonempty and `acc = 0`):
     have hex : ∃ o ∈ convProds, maxL1 = o.l1A := by
       have haux : ∀ (os : List ConvOrderProd) (acc : Nat),
           maxL1Aux os acc = acc ∨ ∃ o ∈ os, maxL1Aux os acc = o.l1A := by
@@ -1981,10 +1957,6 @@ theorem checkOSWindowFromPB_sound {cert : OSWindowCert} {pb : PackBundle} (hVali
     (fun m _ => ⟨by simp only [Nat.sub_zero], fun r _ _ => by simp only [Nat.sub_zero]⟩) hExt
   exact ⟨hMemM, hPair, fun i hi => hAll i hi (hMemM cert.sampleIdxs[i] (List.getElem_mem hi))⟩
 
-/-- MAIN SOUNDNESS THEOREM for the pure-`Init` pure-`Nat` 1-mul Kronecker OS-FFT verifier!
-    Given ONLY `cert.Valid` (a verified mathematical anchor `(u0, log u0)`) and the kernel-checked
-    Boolean `checkOSWindow cert = true`, proves strict alternating signs of `Zeta.hardyZ` at EVERY
-    certified grid sample in `cert.sampleIdxs`! -/
 theorem checkOSWindow_sound {cert : OSWindowCert} (hValid : cert.Valid)
     (hok : checkOSWindow cert = true) :
     (∀ m ∈ cert.sampleIdxs, m < cert.M) ∧
@@ -2149,9 +2121,6 @@ theorem checkOSWindow_sound {cert : OSWindowCert} (hValid : cert.Valid)
       hinitGood hPbOpt
   simpa only [hcoreBeta] using hspec
 
-/-! ### 7. Verified Critical-Line Zeros, End-to-End `Buthe.CriticalLineOn`, and Adjacent-Window Gluing -/
-
-/-- Consecutive pairs `(m_0, m_1), (m_1, m_2), ...` of a sample index list. -/
 def adjacentPairs : List Nat → List (Nat × Nat)
   | a :: b :: rest => (a, b) :: adjacentPairs (b :: rest)
   | _ => []
@@ -2205,8 +2174,6 @@ private theorem zero_in_open_of_opposite_signs {a b : ℝ} (ha : 0 ≤ a) (hab :
     lt_of_le_of_ne ht.2 (fun heq => right_ne_zero_of_mul hne (heq ▸ hzero))⟩,
     (hardyZ_eq_zero_iff_riemannZeta (ha.trans ht.1)).mp hzero⟩
 
-/-- Lift any alternating-sign witness on `cert.sampleIdxs` into `cert.sampleIdxs.length - 1`
-    pairwise-disjoint critical-line zeros of `riemannZeta`! -/
 theorem zeros_of_alternating_signs {cert : OSWindowCert}
     (hPair : List.Pairwise (· < ·) cert.sampleIdxs)
     (hSigns : ∀ (i : Nat) (hi : i < cert.sampleIdxs.length),
@@ -2242,10 +2209,6 @@ theorem zeros_of_alternating_signs {cert : OSWindowCert}
   obtain ⟨t, ht, hζ⟩ := zero_in_open_of_opposite_signs ha0 hle hopp
   exact ⟨t, ht.1, ht.2, hζ⟩
 
-/-- Every adjacent sample pair in a verified `OSWindowCert` contains a strict critical-line zero
-    `riemannZeta (1/2 + I * t) = 0` inside the open interval `(gridPoint cert p.1, gridPoint cert p.2)`!
-    Since all `sampleIdxs.length - 1` open intervals are pairwise disjoint, this certifies
-    `cert.sampleIdxs.length - 1` distinct critical-line zeros of `riemannZeta`! -/
 theorem checkOSWindow_zeros {cert : OSWindowCert} (hValid : cert.Valid)
     (hok : checkOSWindow cert = true) :
     List.Pairwise (fun p q => gridPoint cert p.2 ≤ gridPoint cert q.1) (adjacentPairs cert.sampleIdxs) ∧
@@ -2255,12 +2218,6 @@ theorem checkOSWindow_zeros {cert : OSWindowCert} (hValid : cert.Valid)
   obtain ⟨_, hPair, hSigns⟩ := checkOSWindow_sound hValid hok
   exact zeros_of_alternating_signs hPair hSigns
 
-/-- END-TO-END BRIDGE TO `Buthe.CriticalLineOn lo hi` (directly compatible with `Buthe.SliceZeroEvidence.tailOnLine`)!
-    Combines:
-    1. Pure-`Init` OS-FFT certificate (`checkOSWindow cert = true` with `[propext]` only),
-    2. Endpoint containment (`lo ≤ gridPoint cert first` and `gridPoint cert last ≤ hi`),
-    3. Upper zero-count bound (`ZetaWindow.count lo hi ≤ cert.sampleIdxs.length - 1`, e.g. from `FastRS` Turing bounds),
-    to prove `Buthe.CriticalLineOn lo hi` AND simplicity (`(ZetaWindow.occurrences lo hi).Nodup`)! -/
 theorem criticalLineOn_of_osWindow {lo hi : ℕ} {cert : OSWindowCert}
     (hValid : cert.Valid) (hok : checkOSWindow cert = true)
     (hEnds : ∀ p ∈ adjacentPairs cert.sampleIdxs,
@@ -2288,7 +2245,6 @@ theorem criticalLineOn_of_osWindow {lo hi : ℕ} {cert : OSWindowCert}
   have hmem : z ∈ ZetaWindow.occurrences (lo : ℝ) (hi : ℝ) := ZetaWindow.mem_occurrences.mpr hz
   exact (iso.covers z hmem).1
 
-/-- Glues two adjacent certified critical-line bands `[a, b]` and `[b, c]` at exact seam `b`. -/
 theorem criticalLineOn_append {a b c : ℕ}
     (h1 : Buthe.CriticalLineOn a b) (h2 : Buthe.CriticalLineOn b c) :
     Buthe.CriticalLineOn a c := by

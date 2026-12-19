@@ -5,16 +5,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.MaskCost
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.CostComparison
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.Representation
 
-/-!
-# Triangularity estimate
-
-Adding a carry in an independent context to a saturated signal preserves
-saturation up to controlled losses, when moving to full depth. This is
-the triangularity estimate, here with the sign convention that we read `x+y`,
-where `x` is the carry and `y` has standalone saturation. The lemma
-compares read costs. The induction step uses the estimate to track saturation.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum
 
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
@@ -34,7 +24,6 @@ private lemma shallow (V : View Plane E) (x : E → G) (f : Profile)
     (p.convexOn_readCost V x f).2 (Set.mem_Ici.mpr zero_le_one) Set.self_mem_Ici
       hτ (sub_nonneg.mpr hτ') (add_sub_cancel ..)
 
-/-- Bound a read cost after an auxiliary read. -/
 private lemma after_aux (V : View Plane E) (x : E → G) (s : ι → Finset Plane)
     (y : E → G) (f : Profile) :
     p.readCost (V.read x s) (y ∘ Shares.base) f ≤
@@ -48,13 +37,10 @@ end
 
 variable [ReadKnowledge] (V : View Plane E) (W : View Plane F) (x : E → G) (y : F → G)
 
-/-- After providing the auxiliary read, a read at the same depth
-costs as though we hadn't added any carry. -/
 private lemma same_depth (s : ι → Finset Plane) :
     p.readCost ((V.prod W).read (fun a => x a.1) s)
         ((fun a => x a.1 + y a.2) ∘ Shares.base) (Profile.mask s) =
       p.readCost W y (Profile.mask s) := by
-  -- First remove the carry by knowledge; then cancel an independent factor.
   trans p.readCost ((V.prod W).read (fun a => x a.1) s) (fun z => y z.base.2) (Profile.mask s)
   · apply p.readCost_eq_of_sub_valid
     convert ReadKnowledge.of_read p (V.prod W) (fun a => x a.1) s using 1
@@ -63,7 +49,6 @@ private lemma same_depth (s : ι → Finset Plane) :
   exact (p.maskCost_comap _ (y ∘ Prod.snd) _ _ (Shares.prod ι x F).surjective).trans
     (p.maskCost_prod_snd _ _ _ _)
 
-/-- Use an auxiliary read (of the carry at depth `τ`) and extrapolate. -/
 public lemma readCost_add_lower_bound (f : Profile) {τ : ℝ} (hτ : 0 ≤ τ) (hτ' : τ ≤ 1) :
     p.readCost W y (f.scale τ) ≤
       τ * (p.readCost (V.prod W) (fun a => x a.1 + y a.2) f +

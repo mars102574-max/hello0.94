@@ -2,10 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Basic
 
-/-!
-# Spectral comparison and uniform approximation
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -16,8 +12,6 @@ open Tensor
 open Schanuel TensorPrice
 open scoped Classical
 
-/-- Proposition 3.1: compactness, strict comparison, and equality
-of all possible joint evaluations after scalar extension. -/
 class Spectral : Prop where
   compact (K S : Type) [Field K] [Finite S] [Nontrivial S] :
     CompactSpace (Point K S)

@@ -14,7 +14,6 @@ open Primes
 
 variable {K : Type} [Field K] [NumberField K] {sa : ScaleParams}
 
-/-- Data of a tag test. -/
 structure TagTest (Q : DigitPrime K) (s : Scale Q.q sa)
     {k : Type} [Field k] (A : SpectralAlgebra k s.m) (E : Type)
     extends CoreTest K A E where
@@ -25,7 +24,6 @@ structure TagTest (Q : DigitPrime K) (s : Scale Q.q sa)
 variable {Q : DigitPrime K} {s : Scale Q.q sa}
 variable {k : Type} [Field k] {A : SpectralAlgebra k s.m} {E ι : Type}
 
-/-- Initial conditions. -/
 structure TagTest.Good (t : TagTest Q s A E)
     (V : View Plane E) (lows : ι → Low Q E) : Prop where
   available : t.toCoreTest.Available V
@@ -39,7 +37,6 @@ namespace TagTest
 
 variable {F : Type}
 
-/-- Restrict a test to base labels. -/
 def project (t : TagTest Q s A E) (f : E → F) : TagTest Q s A F where
   toCoreTest := t.toCoreTest.project f
   q_ne := t.q_ne
@@ -54,8 +51,6 @@ def project (t : TagTest Q s A E) (f : E → F) : TagTest Q s A F where
 variable {t : TagTest Q s A E} {f : E → F} {V : View Plane E} {W : View Plane F}
 variable {lows : ι → Low Q E}
 
-/-- Initial conditions inherited if each low signal of the base system occurs
-in the extension (and the views are compatible). -/
 lemma Good.project_of_mem (h : t.Good V lows)
     (hf : W.comap f ≤ V.center) {ι' : Type} {base : ι' → Low Q F}
     (hlows : ∀ i, ∃ j, lows j = (base i).comap f) :

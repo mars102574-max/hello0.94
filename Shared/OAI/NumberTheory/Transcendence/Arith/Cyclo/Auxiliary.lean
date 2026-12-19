@@ -4,8 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.CFT.Spec
 public import OAI.NumberTheory.Transcendence.Arith.Cyclo.Character
 public import OAI.NumberTheory.Transcendence.Torsion.ZHat
 
-/-! # Idèle character modulo m -/
-
 @[expose] public section
 noncomputable section
 
@@ -74,7 +72,6 @@ end Idele
 namespace CFT
 
 variable (K) in
-/-- Hecke character via cyclotomy mod `m`. -/
 def cycloHecke {m : ℕ} [NeZero m] (φ : (ZMod m)ˣ →* qbar) : Hecke K where
   toMonoidHom := φ.comp (Idele.cycloMod m)
   isOpen_ker := (isOpen_discrete {x | φ x = 1}).preimage (Idele.continuous_cycloMod m)

@@ -2,8 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Place.RelativeLemmas
 
-/-! # Local-global decompositions and stabilizers -/
-
 @[expose] public section
 noncomputable section
 
@@ -19,7 +17,6 @@ section
 
 variable [Algebra K L]
 
--- Only used locally: never use when completions alias on both sides.
 abbrev Above.algebra (w : Above (algebraMap K L) v) :
     NormedAlgebra v.Completion w.val.Completion :=
   mapAlgebra _ w.property
@@ -73,7 +70,6 @@ lemma tensorMap_bijective : Bijective (tensorMap L v) := by
   rw [Module.finrank_baseChange, Module.finrank_pi_fintype, ← sum_relDeg K L v]
   exact Finset.sum_congr rfl fun w _ => (finrank_eq w.property).symm
 
-/-- Decomposition over places lying over v. -/
 def tensorEquiv : v.Completion ⊗[K] L ≃ₐ[v.Completion]
     ((w : Above (algebraMap K L) v) → w.val.Completion) :=
   AlgEquiv.ofBijective _ (tensorMap_bijective L v)
@@ -85,7 +81,6 @@ def tensorEquiv : v.Completion ⊗[K] L ≃ₐ[v.Completion]
 variable (F : Type*) [Field F] [Algebra K F] [Algebra v.Completion F]
   [IsScalarTower K v.Completion F]
 
-/-- Restrict a completion embedding to L. -/
 def resEmb : (Σ w : Above (algebraMap K L) v, w.val.Completion →ₐ[v.Completion] F) →
     (L →ₐ[K] F)
   | ⟨w, σ⟩ =>
@@ -316,7 +311,6 @@ lemma stabilizerHom_bijective :
   rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, card_stabilizer,
     IsGalois.card_aut_eq_finrank, finrank_eq h]
 
-/-- Stabilizer of a place as local Galois group. -/
 def stabilizerEquiv :
     letI := mapAlgebra _ h
     stabilizer Gal(L/K) w ≃* Gal(w.Completion/v.Completion) :=

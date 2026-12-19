@@ -7,13 +7,6 @@ import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.Meromorphic.Order
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
-/-!
-# API for the analytic interface
-
-Linearity, uniqueness, conjugation symmetry and locally finite support
-of the residue functions.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.HasResidues
 
 open Complex Filter
@@ -54,7 +47,6 @@ public lemma sum {ι : Type*} {t : Finset ι} {w : ι → Nat.Primes → ℂ} {r
     exact (h i (Finset.mem_insert_self ..)).add
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
-/-- Changing finitely many coefficients adds an entire function. -/
 public lemma congr_cofinite (h : HasResidues w r) (he : w =ᶠ[cofinite] w') :
     HasResidues w' r := by
   classical
@@ -109,7 +101,6 @@ public lemma unique (h : HasResidues w r) (h' : HasResidues w r')
   filter_upwards [meromorphicOrderAt_eq_top_iff.mp hz'] with s h
   exact congrArg ((s - z) * ·) (sub_eq_zero.mp h)
 
-/-- Finitely many poles in any compact part of the half-plane. -/
 public lemma finite (h : HasResidues w r) {s : Set ℂ}
     (hs : IsCompact s) (hRe : ∀ z ∈ s, 1 / 2 < z.re) :
     (s ∩ Function.support r).Finite := by

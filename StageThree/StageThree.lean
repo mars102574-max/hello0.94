@@ -2,8 +2,6 @@ import Psi094.Final.Checks
 import Psi094.Range34.Closed42
 import Psi094.EM.Complete16384
 
-/-! Conditional on the Direct300 zero certificates and the twelve signed mesh checks.
-The lower real interval and the initial zero prefix have independent Lean proofs. -/
 namespace StageThree
 open Buthe Psi094 Psi094.Final
 open Psi094.EM Psi094.EM.At8192 Psi094.EM.At16384

@@ -2,10 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Circuit
 
-/-!
-# Holdings of pulse vectors
--/
-
 @[expose] public section
 noncomputable section
 

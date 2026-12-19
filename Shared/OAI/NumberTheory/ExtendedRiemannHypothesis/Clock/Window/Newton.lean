@@ -3,16 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window.Definitions
 import Mathlib.Tactic.NoncommRing
 
-/-!
-# Quadratic convergence of the clock factorization algorithm
-
-The key estimate on the factorization used for circuit construction: powers of two
-degrees are correct after logarithmically many iterations. We also show that the
-factorization equation holds in the limit. The only property of the projections used
-here is that they sum to the identity and preserve degree. Slope control is proved
-separately.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -22,7 +12,6 @@ variable {R α : Type*} [Ring R]
 
 namespace Series
 
-/-- Vanishing through degree `n-1`. -/
 def Vanishes (n : ℕ) (f : Series α R) : Prop :=
   ∀ s : Multiset α, s.card < n → coeff s f = 0
 
@@ -137,7 +126,6 @@ private theorem stable (n : ℕ) (s : Multiset α) (hs : s.card < 2 ^ n) :
   · dsimp only
     rw [mul_sub, mul_one, map_sub, (h.cut t u .slow).mul_left _ s hs, sub_zero]
 
-/-- Quadratic convergence. -/
 theorem coeff_iterate (n : ℕ) (s : Multiset α) (hs : s.card < 2 ^ n) :
     coeff s (iterate t u T n).1 = coeff s (fast t u T) ∧
     coeff s (iterate t u T n).2 = coeff s (slow t u T) := by
@@ -163,7 +151,6 @@ theorem coeff_fast_empty : coeff 0 (fast t u T) = 1 :=
 theorem coeff_slow_empty : coeff 0 (slow t u T) = 1 :=
   (coeff_iterate_empty t u T 0).2
 
-/-- Factorization equation, in terms of the inverse factors. -/
 theorem sandwich :
     fast t u T * expo T * slow t u T = 1 := by
   apply sub_eq_zero.mp

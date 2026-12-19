@@ -1,28 +1,5 @@
 import Opt.OSFFTV5Phase3
 
-/-!
-# Pure-`Init` v5.2 Ultra-Fast Branchless Leaf-Vectorized Phase-3 Verifier
-
-Pushes Stage-2 Phase-3 beyond `OSFFTV5Phase3` (`21.73s B / 24.22s LC` at `T = 3.15 × 10^{10}`)
-by collapsing ALL per-sample polynomial, bias, and branched `n48Mul` work into leaf-level vectors:
-
-1. **Pre-Folded `64`-Slot `rawPack` via `6`-Mask Binary `d · F1`**:
-   Evaluates `f(z_mid)` and `f'(z_mid)` across all `64` slots in `11` scalar-vector `Nat.mul`s,
-   computes `d · f'(z_mid)` for all `64` slots simultaneously via `6` bit-masks (`Nat.land`) +
-   `5` shifts (ZERO per-sample loop!), multiplies by scalar `dz48` ONCE, and packs both
-   `VB`-biased `rawRe` and `rawIm` into ONE `64`-slot `rawPack` `Nat` (`1` shift per sample!).
-2. **Pre-Packed `64`-Slot `lpPack` + Window-Wide `VB`-Biased `quadRotTab`**:
-   Generates `r64, i64` via `5` `vecCMul` binary doublings and packs `r64 + (i64 <<< 64)` into ONE
-   `8,192`-bit `Nat` (`1` shift per sample!).
-3. **Branchless `VB`-Biased Complex Product + Single-`Nat.blt` Threshold**:
-   Eliminates all `6` branched `n48Mul` calls, `amp48`, `msAbs`, and `fastBound` inside the
-   `5,451`-sample hot loop: each sample executes ONLY `3` shifts, `6` `60`-bit `Nat.mul`s, and
-   `1` `Nat.blt` against window-constant `negThresh` / `posThresh`!
-   Any sample not clearing the tight bound (`~10 / 5,451`) falls back cleanly to exact scalar RS.
-
-ZERO Mathlib imports, ZERO `sorry`, ZERO `native_decide`.
--/
-
 namespace Buthe.StageTwo.Opt.OSV52P3
 
 open Buthe.StageTwo.Opt.OSKernel
@@ -30,8 +7,6 @@ open Buthe.StageTwo.Opt.OSChunked
 open Buthe.StageTwo.Opt.OSV4
 open Buthe.StageTwo.Opt.OSV5
 open Buthe.StageTwo.Opt.OSV5P3
-
-/-! ### 1. `132`-Bit & `264`-Bit Leaf Vector Constants (Computed ONCE at Module Init) -/
 
 def ONES128_132 : Nat :=
   Nat.div (Nat.sub (Nat.shiftLeft 1 (Nat.mul 128 132)) 1) (Nat.sub (Nat.shiftLeft 1 132) 1)
@@ -45,11 +20,10 @@ abbrev MASK132     : Nat := Nat.sub (Nat.shiftLeft 1 132) 1
 abbrev MASK264     : Nat := KRON_MASK264
 abbrev FIVE_BIAS80 : Nat := Nat.mul 5 BIAS_80
 abbrev FOUR_BIAS80 : Nat := Nat.mul 4 BIAS_80
-abbrev BIAS_F0     : Nat := Nat.shiftLeft 1 85          -- `2^85 >> 2^84`, zero underflow even at padding slots!
-abbrev VB_Q48      : Nat := Nat.shiftLeft VB 48         -- `2^106`
-abbrev TWO_VB2     : Nat := Nat.mul 2 (Nat.mul VB VB)   -- `2 * 2^116`
+abbrev BIAS_F0     : Nat := Nat.shiftLeft 1 85
+abbrev VB_Q48      : Nat := Nat.shiftLeft VB 48
+abbrev TWO_VB2     : Nat := Nat.mul 2 (Nat.mul VB VB)
 
-/-- Build a `64`-slot `264`-bit-stride bit-mask selecting slots where bit `bitIdx` of `d` is `1`. -/
 def mkSlotBitMaskAux (bitIdx : Nat) : Nat → Nat → Nat → Nat
   | 0, _, acc => acc
   | rem + 1, d, acc =>
@@ -66,7 +40,6 @@ def BMASK3 : Nat := mkSlotBitMaskAux 3 64 0 0
 def BMASK4 : Nat := mkSlotBitMaskAux 4 64 0 0
 def BMASK5 : Nat := mkSlotBitMaskAux 5 64 0 0
 
-/-- `Σ_{d=0}^{63} (d + 32) · 2^{264·d}` for cancelling the `d`-dependent bias of `(d - 32) · f1`. -/
 def mkBiasD32VecAux : Nat → Nat → Nat → Nat
   | 0, _, acc => acc
   | rem + 1, d, acc =>
@@ -76,8 +49,6 @@ def mkBiasD32VecAux : Nat → Nat → Nat → Nat
 def BIAS_D32_VEC : Nat := mkBiasD32VecAux 64 0 0
 def BIAS64_F0_VEC : Nat := Nat.mul ONES64_264 (Nat.mul 64 BIAS_F0)
 def F0_TO_VB_VEC  : Nat := Nat.mul ONES64_264 (Nat.sub BIAS_F0 VB)
-
-/-! ### 2. `132`-Bit Sub-Lane Leaf Decode & Pre-Folded `rawPack64` -/
 
 @[inline] def decodeOrder64_132 (kB92_vec wRe36V wIm36V wSum36V ch : Nat) (ov : OrderDecVec) : Nat :=
   let rr := Nat.land ch MASK88_64
@@ -106,9 +77,6 @@ def F0_TO_VB_VEC  : Nat := Nat.mul ONES64_264 (Nat.sub BIAS_F0 VB)
 @[inline] def scaleLeaf132 (v s : Nat) : Nat :=
   Nat.land (Nat.shiftRight (Nat.mul v s) 48) MASK84_132
 
-/-- Multiply every `264`-bit slot `d ∈ {0..63}` of `f1` by `(d - 32) * dz48 >>> 48` in ONE pass
-    using `6` bit-masks + `1` scalar `Nat.mul` (`biasCorrVec = BIAS_D32_VEC * (dz48 <<< 37)`),
-    and add directly into `BIAS_F0`-biased `f0` to yield `VB`-biased `raw` (`< 2^64` per slot)! -/
 @[inline] def foldLinear64 (f0 f1 dz48 biasCorrVec : Nat) : Nat :=
   let df1 :=
     Nat.add (Nat.add (Nat.add (Nat.land f1 BMASK0) (Nat.shiftLeft (Nat.land f1 BMASK1) 1))
@@ -118,8 +86,6 @@ def F0_TO_VB_VEC  : Nat := Nat.mul ONES64_264 (Nat.sub BIAS_F0 VB)
   let delta := Nat.land (Nat.shiftRight (Nat.mul dSub32 dz48) 48) MASK96_64
   Nat.land (Nat.sub (Nat.add f0 delta) (Nat.add biasCorrVec F0_TO_VB_VEC)) MASK64_264
 
-/-- Compute ALL `64` slots of `raw(m) = f(z_mid) + (d - 32) * dz * f'(z_mid)` packed as
-    `rawRe + (rawIm <<< 64)` (`VB`-biased) in each `264`-bit slot! -/
 @[inline] def buildRawPack64 (dNeg : Bool) (zMid48 dz48 biasCorrVec : Nat) (dec : Chunks7) : Nat :=
   let s1 := zMid48
   let s2 := Nat.shiftRight (Nat.mul s1 zMid48) 49
@@ -127,7 +93,6 @@ def F0_TO_VB_VEC  : Nat := Nat.mul ONES64_264 (Nat.sub BIAS_F0 VB)
   let s4 := Nat.shiftRight (Nat.mul s3 zMid48) 50
   let s5 := Nat.shiftRight (Nat.mul (Nat.shiftRight (Nat.mul s4 zMid48) 48) inv5_48N) 48
   let s6 := Nat.shiftRight (Nat.mul (Nat.shiftRight (Nat.mul s5 zMid48) 48) inv6_48N) 48
-  -- Value `f(z_mid)`: 6 vector muls
   let q1 := scaleLeaf132 dec.b1 s1
   let q2 := scaleLeaf132 dec.b2 s2
   let q3 := scaleLeaf132 dec.b3 s3
@@ -142,7 +107,6 @@ def F0_TO_VB_VEC  : Nat := Nat.mul ONES64_264 (Nat.sub BIAS_F0 VB)
   let eIm := Nat.land (Nat.shiftRight evenV0 132) MASK88_64
   let oRe := Nat.land oddV0 MASK88_64
   let oIm := Nat.land (Nat.shiftRight oddV0 132) MASK88_64
-  -- Derivative `f'(z_mid)`: 5 vector muls
   let p2 := scaleLeaf132 dec.b2 s1
   let p3 := scaleLeaf132 dec.b3 s2
   let p4 := scaleLeaf132 dec.b4 s3
@@ -156,7 +120,6 @@ def F0_TO_VB_VEC  : Nat := Nat.mul ONES64_264 (Nat.sub BIAS_F0 VB)
   let deIm := Nat.land (Nat.shiftRight dEvenV 132) MASK88_64
   let doRe := Nat.land dOddV MASK88_64
   let doIm := Nat.land (Nat.shiftRight dOddV 132) MASK88_64
-  -- Combine `f0Re, f0Im, f1Re, f1Im` as `BIAS_F0`-biased `264`-bit-stride vectors!
   let f0Re :=
     if dNeg then
       Nat.sub (Nat.add eRe (Nat.mul ONES64_264 (Nat.add oBias0 BIAS_F0)))
@@ -189,8 +152,6 @@ def F0_TO_VB_VEC  : Nat := Nat.mul ONES64_264 (Nat.sub BIAS_F0 VB)
   let rawIm := foldLinear64 f0Im f1Im dz48 biasCorrVec
   Nat.add rawRe (Nat.shiftLeft rawIm 64)
 
-/-! ### 3. Window-Wide `VB`-Biased `quadRotTab` & Pre-Packed `lpPack64` -/
-
 def buildQuadRotTabVBAux (c2T96 : Nat) : Nat → Nat → Nat → Nat
   | 0, _, acc => acc
   | rem + 1, d, acc =>
@@ -203,12 +164,9 @@ def buildQuadRotTabVBAux (c2T96 : Nat) : Nat → Nat → Nat → Nat
     let acc1 := Nat.add acc (Nat.shiftLeft entry (Nat.shiftLeft d 7))
     buildQuadRotTabVBAux c2T96 rem (Nat.add d 1) acc1
 
-/-- Precompute `VB`-biased `exp(-i d² c_2)` (`re + (im <<< 64)`) for `d ∈ {0..63}` ONCE per window! -/
 def buildQuadRotTabVB (c2T96 : Nat) : Nat :=
   buildQuadRotTabVBAux c2T96 64 0 0
 
-/-- Generate `exp(i(Φ(m_0) + d · ω_0))` for ALL `64` slots via `5` `vecCMul` doublings,
-    pre-packed into ONE `8,192`-bit `Nat` (`lpRe + (lpIm <<< 64)` per `128`-bit lane, `VB`-biased)! -/
 @[inline] def phaseLeafPack64 (qp : WindowPhaseQuadPlan) (cIdx m0 : Nat) : Nat :=
   let d0Neg := Nat.blt m0 cIdx
   let d0Abs := if d0Neg then Nat.sub cIdx m0 else Nat.sub m0 cIdx
@@ -252,8 +210,6 @@ def buildQuadRotTabVB (c2T96 : Nat) : Nat :=
             let r64 := Nat.add r32 (Nat.shiftLeft r32' 4096)
             let i64 := Nat.add i32 (Nat.shiftLeft i32' 4096)
             Nat.add r64 (Nat.shiftLeft i64 64)
-
-/-! ### 4. Exact Scalar Fallback & Branchless Fast Leaf Loop -/
 
 @[inline] def combineDecoded7_132 (shBits : Nat) (dNeg : Bool) (zMag48 : Nat) (dec : Chunks7) : CN48 :=
   let get2 (b : Nat) : Nat :=
@@ -351,7 +307,6 @@ def checkLeafScalar132 (kM1 cIdx ν : Nat) (qp : WindowPhaseQuadPlan)
         lo dec132 (!wantNeg) rest
     else none
 
-/-- Ultra-tight branchless per-sample check: ONLY `3` shifts, `6` `60`-bit `Nat.mul`s, and `1` `Nat.blt`! -/
 @[inline] def checkOneSampleBranchless (cIdx ν m0 : Nat) (qp : WindowPhaseQuadPlan)
     (h96 halfDu96 tNegQuarterHi48 baseErr48 errRS0_48 negThresh posThresh quadRotTab : Nat)
     (rawPack lpPack : Nat) (dec132 : Chunks7) (wantNeg : Bool) (m : Nat) : Bool :=
@@ -367,7 +322,6 @@ def checkLeafScalar132 (kM1 cIdx ν : Nat) (qp : WindowPhaseQuadPlan)
   let qr := Nat.land (Nat.shiftRight quadRotTab sh128) MASK128
   let qrRe := Nat.land qr MASK64
   let qrIm := Nat.shiftRight qr 64
-  -- Branchless `VB`-biased `t = lp * raw`, `re1 = Re(t * qr)` (ZERO `if`, ZERO `n48Mul`!)
   let tRe := Nat.shiftRight
     (Nat.sub (Nat.add (Nat.add (Nat.mul lpRe rawRe) (Nat.shiftLeft (Nat.add lpIm rawIm) 58)) VB_Q48)
              (Nat.add (Nat.mul lpIm rawIm) (Nat.shiftLeft (Nat.add lpRe rawRe) 58))) 48
@@ -440,8 +394,6 @@ def extAndCheckTreeV52 (kM1 cIdx ν : Nat) (qp : WindowPhaseQuadPlan)
       extAndCheckTreeV52 kM1 cIdx ν qp h96 halfDu96 dz48 biasCorrVec tNegQuarterHi48 baseErr48 errRS0_48
         negThresh posThresh quadRotTab sv r wHi hi wantMid
 
-/-! ### 5. Drop-In v5.2 Phase-3 Verifier (`checkOSWindowWithCoreV52`) -/
-
 def checkOSWindowWithCoreV52 (cert : OSWindowCert) (core : BluesteinCore) (pb : PackBundle) : Bool :=
   if !(Nat.ble cert.tShift BITS80 && Nat.ble cert.duShift BITS80 &&
        Nat.beq cert.R 7 &&
@@ -509,12 +461,10 @@ def checkOSWindowWithCoreV52 (cert : OSWindowCert) (core : BluesteinCore) (pb : 
               let maxDz32 := Nat.add (Nat.shiftLeft dz48 5) 2
               let dzSq48 := Nat.shiftRight (Nat.mul maxDz32 maxDz32) 48
               let leafPolyErr48 := Nat.add (Nat.shiftRight (Nat.mul dzSq48 (Nat.add maxL1 (Nat.shiftLeft 1 30))) 29) 512
-              -- Uniform window amplitude bound `≤ 4 * maxL1 + Q48` (strictly dominates `|rawRe|+|rawIm|+1`):
               let maxAmp48 := Nat.add (Nat.shiftLeft maxL1 20) Q48
               let phaseMulErr48 := Nat.add (Nat.shiftRight (Nat.mul maxAmp48 (Nat.add qp.phaseErr48 2304)) 47) 16
               let fastBound := Nat.add (Nat.add (Nat.add baseErr48 leafPolyErr48) phaseMulErr48)
                 (Nat.add (Nat.mul 3 tNegQuarterHi48) errRS0_48)
-              -- Since `ms = 2 * re1`, threshold on `|re1|` is `(fastBound >>> 1) + 2`!
               let halfBound := Nat.add (Nat.shiftRight fastBound 1) 2
               if !Nat.blt halfBound VB then false
               else

@@ -1,7 +1,5 @@
 import Psi094.Weight.Pair
 
-/-! Separate the term of order H⁻². This permits smaller window
-heights on the intermediate ranges while retaining the same weights. -/
 namespace Psi094.Corridor
 open Complex Buthe Buthe.Opt.Stage3Bandlimited Buthe.Opt.Stage3BandlimitedFormula
 open Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedMain

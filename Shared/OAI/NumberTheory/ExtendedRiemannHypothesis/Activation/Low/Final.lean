@@ -6,20 +6,11 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Law
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Low.Expense
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Low.Test
 
-/-!
-# Low sensors: conclusion
-
-The low sensors give both coverage and, via transfer, the initial
-activation tags to be used by the high sensors. Installation cost and
-archimedean expenses satisfy the promised bounds by tuning resolution.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.LowSensors
 
 open Momentum Primes Real Set NumberField IsLocalRing
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 
-/-- Tag-m certificate by transfer (r:eligible). -/
 private lemma eligible (tr : Transfer.Theorem)
     {K : Type} [Field K] [NumberField K]
     {Q : DigitPrime K} {sa : ScaleParams} {s : Scale Q.q sa}
@@ -33,7 +24,6 @@ private lemma eligible (tr : Transfer.Theorem)
   intro T hT
   refine ⟨ρ, hρ, ?_⟩
   intro v hf hv x hx hℓ
-  -- Compact target strip: horizontal coordinate log-close to x
   let I := Icc (exp (log x - ρ)) (exp (log x + ρ))
   let D := Momentum.s ⁻¹' ((fun μ : ℝ => (μ : EReal)) '' I)
   have hc : IsCompact D :=
@@ -49,7 +39,6 @@ private lemma eligible (tr : Transfer.Theorem)
     rintro P ⟨u, -, e⟩
     rw [← e]
     simp
-  -- Transfer with gap μ · 3/4
   let gap := fun P => μ P * (3 / 4)
   have hgap (P) (hP : P ∈ D) : 0 < gap P := mul_pos (hs P hP).2.1 (by norm_num)
   apply Bose.VTag.mono (req := fun f => ∀ P ∈ D, ↑(gap P) < f.eval P)
@@ -81,7 +70,6 @@ private lemma ample {n m b : ℝ} (hn : 0 ≤ n) (hm : 1 ≤ m) (hb : 2 ≤ b) :
       exact hb.trans (le_self_pow₀ hb' (by decide))
     _ = _ := by ring
 
-/-- Low sensor law from transfer, sensor and mask results. -/
 public theorem law [Sensors.Law] [Mask.Law] (tr : Transfer.Theorem) : Law := by
   intro K _ _ Q sa C
   filter_upwards [Scale.tendsto_b_real.eventually

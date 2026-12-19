@@ -35,8 +35,6 @@ theorem merge_good {cn cd W K anchor start len more : ℕ} {a b : List Rect}
   rw [add]
   exact ⟨Fx.add_encloses ar br, Fx.add_encloses ai bi⟩
 
-/-- The page tree bounds kernel recursion depth. Each page keeps the same
-    centre, grid and logarithmic anchor even when the last page is shorter. -/
 def packet (cn cd W K anchor start : ℕ) (len : ℕ) : Option (List Rect) :=
   if _h : len ≤ 32 then coefficientPage cn cd W K anchor start len else do
     let mid := len / 2
@@ -68,8 +66,6 @@ private theorem offset_sound (p c d W : ℕ) (hd : 0 < d) :
   Fx.sub_encloses (Fx.ofRat_encloses (dyadic_pos W) hd false)
     (Fx.ofRat_encloses (dyadic_pos W) hd false)
 
-/-- The same certified packet can be applied to as many rational heights as
-    occur in its band. Only these endpoint-specific results vary. -/
 theorem atPoint {point center denominator W first stop K : ℕ} {cs : List Rect} {r : Rect}
     (hd : 0 < denominator) (hf : 0 < first) (hk : 0 < K) (hfs : first ≤ stop)
     (size : 64*(stop-1-first) ≤ first)
@@ -92,8 +88,6 @@ theorem atPoint {point center denominator W first stop K : ℕ} {cs : List Rect}
 def project (W : ℕ) (r : Rect) : Encl × Encl :=
   (Fx.toEncl (dyadic W) r.1, Fx.toEncl (dyadic W) r.2)
 
-/-- Literal rectangles at each endpoint can be consumed by the ordinary
-    complex arithmetic layer without recomputing the shared packet. -/
 theorem checked (point center denominator W first stop K : ℕ) (cs : List Rect)
     (x y : Encl) (good : PacketGood center denominator W K first first (stop-first) cs)
     (hd : 0 < denominator) (hf : 0 < first) (hk : 0 < K) (hfs : first ≤ stop)

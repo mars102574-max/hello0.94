@@ -1,9 +1,6 @@
 import Opt.FastRS
 import Opt.FastEndpoint
 
-/-! Fixed Euler–Maclaurin parameters for 1100 ≤ t ≤ 2010. The head
-has 1023 terms, and log(1024), 1/1024 and 1/sqrt(1024) are exact
-consequences of log(2) and rational operations. -/
 namespace Psi094.EM
 open Complex Buthe Buthe.StageTwo Buthe.StageTwo.Opt Native Enclosure
 set_option autoImplicit false

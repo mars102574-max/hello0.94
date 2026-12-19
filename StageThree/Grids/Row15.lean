@@ -9,7 +9,6 @@ set_option Elab.async false
 
 def row15Job := Eval.job Final.row15 Nodes.row15 list16384 p15
 
--- The domain is [0, cells). The final argument only controls subdivision.
 grid_proof row15Pass row15Job 632929771952 1048576
 
 theorem row15Checked :

@@ -2,19 +2,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorTree
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorProgress
 
-/-!
-# A bounded-arity decision rule
-
-To find a heavy candidate among the neighbors of a block—to decide to
-which other block to attach it—we need not record the entire histogram of
-neighbor names. Any candidate whose edge weight is more than 1/1024 of
-degree appears among just 1024 quantiles. A quantile claim needs just two
-additive stats. We'll also count edges to the candidate *that meet the
-eligibility condition* (earlier survivor).
-
-The round's decisions are unique by priority-order triangularity.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
@@ -127,7 +114,6 @@ theorem pick (i : Fin M) (q : Trial → Fin M) (P : Trial → Prop) :
   · have := not_exists.mp h
     simp [Pick, this]
 
-/-- Greater load, then lower name first. -/
 abbrev Before (i j : Fin M) (h h' : ℕ) := h' < h ∨ (h = h' ∧ i < j)
 
 theorem before_wf (h : Fin M → ℕ) :

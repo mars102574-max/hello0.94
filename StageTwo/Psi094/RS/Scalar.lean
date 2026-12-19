@@ -1,9 +1,6 @@
 import Psi094.RS.Interval
 import Psi094.RS.Scale
 
-/-! Certify a sign from an enclosure of the rotated main sum.
-Neither the main sum enclosure nor the fractional coordinate is
-trusted without the corresponding inequalities. -/
 namespace Psi094.RS.Horner
 open Real
 set_option autoImplicit false
@@ -23,4 +20,3 @@ theorem sign {t : ℝ} {ν m e : ℕ} {a : ℤ} {neg : Bool}
 
 #print axioms sign
 end Psi094.RS.Horner
-

@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Embedding
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.TapPL
 
-/-!
-# Reading from applied masks
-
-For each clause we can read its share at the corresponding profile,
-indeed by taps because the clause is convex. Thus we can read
-the input signal at the whole mask profile.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis

@@ -15,11 +15,9 @@ namespace Arith.CFT.Char
 
 variable {K : IntermediateField ℚ ℂ}
 
-/-- Totally odd character of a totally real field. -/
 def IsOdd [NumberField K] [IsTotallyReal K] (χ : GalChar K) : Prop :=
   ∀ g, χ (archConjK K g) = -1
 
-/-- Nontrivial on the kernel of cyclotomy at p. -/
 def Good (χ : GalChar K) (p : ℕ) [Fact p.Prime] : Prop :=
   ∃ g : GK K, cycQ p g = 1 ∧ χ g ≠ 1
 

@@ -10,10 +10,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Trivial
 import OAI.NumberTheory.Transcendence.Arith.Thesis.LTheory
 import OAI.NumberTheory.Transcendence.Arith.Artin.AnalyticContinuation
 
-/-!
-# Corollary 1.2 from Theorem 1.1
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
 open OAI.NumberTheory.Transcendence Arith

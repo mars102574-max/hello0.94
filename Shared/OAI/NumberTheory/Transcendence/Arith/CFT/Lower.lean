@@ -16,15 +16,6 @@ import OAI.NumberTheory.Transcendence.Arith.Place.BaseField
 import OAI.NumberTheory.Transcendence.Arith.Place.Unramified
 import OAI.NumberTheory.Transcendence.Arith.CFT.LocalIndex
 
-/-!
-# Lower bound on cyclic norm index
-
-For cyclic L/K and a sufficiently large finite set of primes S, the S-units
-satisfy Hilbert 90. Thus the S-unit norm index is determined by the underlying
-rational representation, and we evaluate it using Dirichlet's theorem. The
-idele norm index inequality then reduces to the local index calculation.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Arith.CFT
@@ -165,7 +156,6 @@ private def embed : (places L s → Multiplicative ℤ) →* SUnits L s × Multi
     (a.toMul, Multiplicative.ofAdd n)) (by
       intro x y
       simp only
-      -- additive
       rw [show (fun w ↦ ((x*y) w).toAdd) =
         (fun w ↦ (x w).toAdd) + (fun w ↦ (y w).toAdd) from rfl, map_add]
       rfl)
@@ -199,8 +189,6 @@ private lemma embed_equiv (g : Gal(L/K)) (x : places L s → Multiplicative ℤ)
 
 end
 
-/-- The S-unit norm index formula, assuming S contains all ramification
-and clears the base class group. -/
 public lemma index_sunits (hs : s.Finite) (hc : Idele.Clears K s)
     (he : ∀ w : FinPlace L, w.resPrime ∉ s → w.relE (algebraMap K L) = 1)
     [IsCyclic Gal(L/K)] [Fintype (places K s)]
@@ -262,7 +250,6 @@ public lemma mem_norm_id (x : Idele K) :
 
 open Subgroup
 
--- As in Mathlib Subgroup.index_pi, with dependent fibers.
 public lemma index_pi_dep {ι : Type*} [Fintype ι] {A : ι → Type*} [∀ i, Group (A i)]
     (H : ∀ i, Subgroup (A i)) :
     (Subgroup.pi Set.univ H).index = ∏ i, (H i).index := by
@@ -353,7 +340,6 @@ private lemma global_index [IsCyclic Gal(L/K)] (hs : s.Finite)
   rw [e, ← index_sunits hs hc he (fun v ↦ z v.val)]
   exact mul_dvd_mul_right hd _
 
-/-- Assembly from local inputs. -/
 public lemma lower_of_local
     (open_local : ∀ v w (h : (w : Place L).comap (algebraMap K L) = v),
       IsOpen ((normMap h).range : Set v.Completionˣ))
@@ -399,7 +385,6 @@ public lemma lower_of_local
   intro _
   exact global_index hs (hck.mono (fun _ h ↦ .inl (.inl h)))
     (hcl.mono (fun _ h ↦ .inl (.inr h))) he z U hu (fun v ↦ index_local _ _ _) ho
-
 
 public theorem NormBound.assemblyStep : NormBound := by
   intro K L _ _ _ _ _ _

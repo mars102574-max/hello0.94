@@ -1,8 +1,6 @@
 import Psi094.EM.EndToEnd
 import Psi094.Stream.Charge
 
-/-! Each new sign bracket yields one zero, and an upper bound on the
-total count excludes all omissions as well as excess multiplicities. -/
 namespace Psi094.EM
 open Buthe Buthe.StageTwo Buthe.Opt.OneShotZeroBracket
 open Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage2ClosedWindowDemo

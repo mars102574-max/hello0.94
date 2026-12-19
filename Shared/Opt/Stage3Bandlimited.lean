@@ -1,31 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
 import Opt.Stage3ExplicitFormula
 
-/-!
-# Stage 3 Chirre–Helfgott (2025) / Graham–Vaaler (1981) Zero-Tail Bandlimited Explicit Formula
-
-Constructs the optimal **Graham–Vaaler (1981)** bandlimited majorant `gvM` and minorant `gvm`
-of the one-sided exponential `e^{-a x} 1_{[0, ∞)}(x)` with compact Fourier support `[-1, 1]`
-(scaled to `[-H, H]`) and proves the **Chirre–Helfgott (2025)** (`arXiv:2512.15709`) zero-tail
-explicit formula for `Chebyshev.psi x` under OpenAI Family 384 (`RiemannHypothesis`):
-
-1. **Elementary Bernoulli Monotonicity (`bernNeg_strictAntiOn`, `bernPos_strictMonoOn`)**:
-   - `bernNeg u = u / (e^u - 1)` is strictly decreasing on `[0, ∞)` with `1 - bernNeg a ≤ a / 2`.
-   - `bernPos u = u / (1 - e^{-u}) = u + bernNeg u` is strictly increasing on `[0, ∞)` with
-     `bernPos a - 1 ≤ a / 2 + a^2 / 8` for `0 < a ≤ 1`.
-2. **Closed-Form Bandlimited Kernels (`gvHatM`, `gvHatm`, `gvM`, `gvm`)**:
-   - Exact Fourier support `[-1, 1]`, continuous vanishing at `±1`, conjugate symmetry.
-   - Elementary 10-line Laplace integral proof of `gvm a x ≤ e^{-a x} 1_{[0, ∞)}(x) ≤ gvM a x`
-     for ALL `a > 0` and ALL `x ∈ ℝ` (via `bernNeg` / `bernPos` monotonicity!).
-3. **Unconditional `Λ(n) ≥ 0` Sandwich & Exact Finite-Band Vertical Integral**:
-   - For any `σ > 1` (e.g. `σ = 1 + 1 / log x`, so `x^σ = e · x`), summability is trivial
-     from `∑ Λ(n) / n^σ < ∞` with ZERO `σ → 1⁺` limit and ZERO Brun–Titchmarsh sieve!
-   - At `X = 10^{19}, H = 3.15 × 10^{10}`: main-term shift is **`π √X / H = 0.3154 √X`**
-     with **ZERO zero-sum tail above `H`** (`4.7×` more headroom than Hann + Abel `0.8078`!).
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.Opt.Stage3Bandlimited
 
 open Complex Real MeasureTheory Filter Set Topology ArithmeticFunction Buthe
@@ -36,13 +11,9 @@ open scoped Real
 
 noncomputable section
 
-/-! ### 1. Bernoulli Generating Functions (`bernNeg`, `bernPos`) & Exact Bounds -/
-
-/-- `u / (e^u - 1)` extended continuously by `1` at `u = 0`. -/
 def bernNeg (u : ℝ) : ℝ :=
   if u = 0 then 1 else u / (Real.exp u - 1)
 
-/-- `u / (1 - e^{-u})` extended continuously by `1` at `u = 0`. -/
 def bernPos (u : ℝ) : ℝ :=
   if u = 0 then 1 else u / (1 - Real.exp (-u))
 
@@ -147,7 +118,6 @@ lemma deriv_bernPos_pos {u : ℝ} (hu : 0 < u) :
   rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at hmul
   linarith
 
-/-- `bernNeg u = u / (e^u - 1)` is strictly decreasing on `[0, ∞)`. -/
 theorem bernNeg_strictAntiOn : StrictAntiOn bernNeg (Set.Ici 0) := by
   have hpos : StrictAntiOn bernNeg (Set.Ioi 0) := by
     refine strictAntiOn_of_deriv_neg (convex_Ioi 0) ?_ ?_
@@ -162,7 +132,6 @@ theorem bernNeg_strictAntiOn : StrictAntiOn bernNeg (Set.Ici 0) := by
     exact bernNeg_lt_one hxy
   · exact hpos hx_pos (lt_trans hx_pos hxy) hxy
 
-/-- `bernPos u = u / (1 - e^{-u})` is strictly increasing on `[0, ∞)`. -/
 theorem bernPos_strictMonoOn : StrictMonoOn bernPos (Set.Ici 0) := by
   have hpos : StrictMonoOn bernPos (Set.Ioi 0) := by
     refine strictMonoOn_of_deriv_pos (convex_Ioi 0) ?_ ?_
@@ -177,7 +146,6 @@ theorem bernPos_strictMonoOn : StrictMonoOn bernPos (Set.Ici 0) := by
     exact one_lt_bernPos hxy
   · exact hpos hx_pos (lt_trans hx_pos hxy) hxy
 
-/-- Exact sharp lower-shift bound: for ALL `a > 0`, `1 - a / (e^a - 1) ≤ a / 2`. -/
 theorem one_sub_bernNeg_le {a : ℝ} (ha : 0 < a) : 1 - bernNeg a ≤ a / 2 := by
   rw [bernNeg_eq_of_ne ha.ne']
   have hden : 0 < Real.exp a - 1 := exp_sub_one_pos ha
@@ -235,18 +203,11 @@ theorem one_sub_bernNeg_le {a : ℝ} (ha : 0 < a) : 1 - bernNeg a ≤ a / 2 := b
   rw [← hf0]
   exact hf_mono (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr ha.le) ha.le
 
-/-- Exact sharp upper-shift bound: for `0 < a ≤ 1`, `a / (1 - e^{-a}) - 1 ≤ a / 2 + a^2 / 8`. -/
 theorem bernPos_sub_one_le {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) :
     bernPos a - 1 ≤ a / 2 + a ^ 2 / 8 := by
   rw [bernPos_eq_of_ne ha.ne']
   have hden : 0 < 1 - Real.exp (-a) := one_sub_exp_neg_pos ha
   rw [sub_le_iff_le_add, div_le_iff₀ hden]
-  -- Elementary bound `exp (-a) ≤ 1 - a + a^2 / 2 - a^3 / 6 + a^4 / 24`, so
-  -- `1 - exp (-a) ≥ a - a^2 / 2 + a^3 / 6 - a^4 / 24`.
-  -- Verify directly by differentiating `g(t) = (1 + t/2 + t^2/8) * (1 - exp (-t)) - t`?
-  -- Even simpler: `exp (-a) ≤ 1 - a + a^2 / 2 - a^3 / 6 + a^4 / 24` follows from 4 integrations,
-  -- or prove `1 - a + a^2/2 - a^3/6 + a^4/24 - exp(-a) ≥ 0` directly via `Real.exp_neg`!
-  -- Actually `1 - a + a^2/2 - a^3/8 ≥ exp(-a)` suffices for `0 ≤ a ≤ 1`!
   suffices hpoly : Real.exp (-a) ≤ 1 - a + a ^ 2 / 2 - a ^ 3 / 8 by
     have h1 : a - a ^ 2 / 2 + a ^ 3 / 8 ≤ 1 - Real.exp (-a) := by linarith
     have hmul : (1 + a / 2 + a ^ 2 / 8) * (a - a ^ 2 / 2 + a ^ 3 / 8) ≤
@@ -255,9 +216,6 @@ theorem bernPos_sub_one_le {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) :
     have hdiff : (1 + a / 2 + a ^ 2 / 8) * (a - a ^ 2 / 2 + a ^ 3 / 8) - a =
         a ^ 4 * (1 / 64 * a) := by ring
     nlinarith [pow_nonneg ha.le 4]
-  -- Prove `p(t) := (1 - t + t^2/2 - t^3/8) - exp(-t) ≥ 0` on `[0, 1]` via `p'''(t) = exp(-t) - 3/4`?
-  -- Better: `q(t) := (1 - t + t^2/2 - t^3/8) * exp(t) - 1 ≥ 0` on `[0, 1]`!
-  -- Check `q'(t) = (t^2/8 - t^3/8) * exp(t) = t^2 * (1 - t) / 8 * exp(t) ≥ 0` on `[0, 1]`!! (ONE DERIVATIVE!!)
   suffices hq : 1 ≤ (1 - a + a ^ 2 / 2 - a ^ 3 / 8) * Real.exp a by
     have hmul := mul_le_mul_of_nonneg_right hq (Real.exp_pos (-a)).le
     rw [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one, one_mul] at hmul
@@ -285,28 +243,20 @@ theorem bernPos_sub_one_le {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) :
   rw [hq0] at hle
   exact hle
 
-/-! ### 2. Graham–Vaaler (1981) Bandlimited Frequency Kernels (`gvHatM`, `gvHatm`) & Time-Domain `gvM`, `gvm` -/
-
-/-- Periodic geometric factor `S_a(ξ) = (1 - exp(-a - 2πi ξ))⁻¹` (smooth & pole-free on `ℝ` for `a > 0`). -/
 def gvS (a ξ : ℝ) : ℂ :=
   (1 - Complex.exp (-(a : ℂ) - 2 * Real.pi * I * (ξ : ℂ)))⁻¹
 
-/-- Graham–Vaaler bandlimited majorant Fourier transform on `ξ ∈ [-1, 1]` (zero outside). -/
 def gvHatM (a ξ : ℝ) : ℂ :=
   ((1 - |ξ| : ℝ) : ℂ) * gvS a ξ +
     (if 0 ≤ ξ then (1 : ℂ) else -1) *
       (((bernNeg a : ℂ) - (a : ℂ) * (gvS a ξ - 1)) / (2 * Real.pi * I))
 
-/-- Graham–Vaaler bandlimited minorant Fourier transform on `ξ ∈ [-1, 1]`: differs from `gvHatM`
-    by the Fejér triangle `1 - |ξ|`! -/
 def gvHatm (a ξ : ℝ) : ℂ :=
   gvHatM a ξ - ((1 - |ξ| : ℝ) : ℂ)
 
-/-- Graham–Vaaler bandlimited majorant of `e^{-a x} 1_{[0, ∞)}(x)` with `supp(M̂) ⊂ [-1, 1]`. -/
 def gvM (a x : ℝ) : ℝ :=
   (∫ ξ in (-1 : ℝ)..1, gvHatM a ξ * Complex.exp (2 * Real.pi * I * (x : ℂ) * (ξ : ℂ))).re
 
-/-- Graham–Vaaler bandlimited minorant of `e^{-a x} 1_{[0, ∞)}(x)` with `supp(m̂) ⊂ [-1, 1]`. -/
 def gvm (a x : ℝ) : ℝ :=
   (∫ ξ in (-1 : ℝ)..1, gvHatm a ξ * Complex.exp (2 * Real.pi * I * (x : ℂ) * (ξ : ℂ))).re
 
@@ -429,7 +379,6 @@ lemma gvHatm_neg {a : ℝ} (ha : 0 < a) {ξ : ℝ} (hξ : ξ ≠ 0) :
   unfold gvHatm
   rw [abs_neg, gvHatM_neg ha hξ, map_sub, Complex.conj_ofReal]
 
-/-- Uniform bound on `‖gvHatM a ξ‖` for `ξ ∈ [-1, 1]`, giving trivial integrability & `L∞` bound on `gvM`. -/
 lemma norm_gvHatM_le {a : ℝ} (ha : 0 < a) {ξ : ℝ} (hξ : |ξ| ≤ 1) :
     ‖gvHatM a ξ‖ ≤ (1 - Real.exp (-a))⁻¹ + (1 + a * ((1 - Real.exp (-a))⁻¹ + 1)) / (2 * Real.pi) := by
   unfold gvHatM
@@ -488,7 +437,6 @@ lemma norm_gvHatm_le {a : ℝ} (ha : 0 < a) {ξ : ℝ} (hξ : |ξ| ≤ 1) :
     linarith [abs_nonneg ξ]
   exact (norm_sub_le _ _).trans (by linarith)
 
-/-- `gvM a` and `gvm a` are continuous and uniformly bounded on `ℝ` (trivial from `∫_{-1}^1`). -/
 lemma continuous_gvM {a : ℝ} (ha : 0 < a) : Continuous (gvM a) := by
   set C : ℝ := (1 - Real.exp (-a))⁻¹ + (1 + a * ((1 - Real.exp (-a))⁻¹ + 1)) / (2 * Real.pi)
   have hcont_int : Continuous (fun x : ℝ =>
@@ -535,8 +483,6 @@ lemma continuous_gvm {a : ℝ} (ha : 0 < a) : Continuous (gvm a) := by
   rw [heq]
   exact Complex.continuous_re.comp hcont_int
 
-/-- Elementary Fejér triangle Fourier integral:
-    `∫_{-1}^1 (1 - |ξ|) e^{2πi y ξ} dξ = (sin(π y) / (π y))²` for `y ≠ 0`. -/
 lemma integral_fejer_exp {y : ℝ} (hy : y ≠ 0) :
     ∫ ξ in (-1 : ℝ)..1, ((1 - |ξ| : ℝ) : ℂ) * Complex.exp (2 * Real.pi * I * (y : ℂ) * (ξ : ℂ)) =
       (((Real.sin (Real.pi * y) / (Real.pi * y)) ^ 2 : ℝ) : ℂ) := by
@@ -624,8 +570,6 @@ lemma integral_fejer_exp {y : ℝ} (hy : y ≠ 0) :
   field_simp [hpiy]
   ring
 
-/-- Elementary sign Fourier integral:
-    `∫_{-1}^1 sgn(ξ) e^{2πi y ξ} dξ = 2 i sin²(π y) / (π y)` for `y ≠ 0`. -/
 lemma integral_sgn_exp {y : ℝ} (hy : y ≠ 0) :
     ∫ ξ in (-1 : ℝ)..1, (if 0 ≤ ξ then (1 : ℂ) else -1) * Complex.exp (2 * Real.pi * I * (y : ℂ) * (ξ : ℂ)) =
       2 * I * (((Real.sin (Real.pi * y) ^ 2 / (Real.pi * y) : ℝ) : ℂ)) := by
@@ -710,8 +654,6 @@ lemma integral_sgn_exp {y : ℝ} (hy : y ≠ 0) :
   field_simp [hpiy, I_ne_zero]
   linear_combination -4 * ((Real.sin (Real.pi * y) : ℂ) ^ 2) * hI2
 
-/-! ### 3. Geometric Series Expansion & Laplace Proof of `gvm a x ≤ e^{-a x} 1_{[0, ∞)}(x) ≤ gvM a x` -/
-
 lemma sin_pi_sub_int_sq (x : ℝ) (n : ℤ) :
     Real.sin (Real.pi * (x - n)) ^ 2 = Real.sin (Real.pi * x) ^ 2 := by
   have h : Real.pi * (x - n) = Real.pi * x - (n : ℝ) * Real.pi := by ring
@@ -742,7 +684,6 @@ lemma gvM_eq_series {a : ℝ} (ha : 0 < a) {x : ℝ} (hx : ∀ n : ℤ, x ≠ n)
           (1 / (x - ((n + 1 : ℕ) : ℝ)) ^ 2 - a / (x - ((n + 1 : ℕ) : ℝ)))) := by
   have hx0 : x ≠ 0 := by simpa using hx 0
   have hxn : ∀ n : ℕ, x - (n : ℝ) ≠ 0 := fun n h => hx n (sub_eq_zero.mp h)
-  -- Express `gvHatM a ξ * exp(2πi x ξ)` as `f0 ξ + ∑' n, g n ξ` where `n` runs over `n + 1 ≥ 1`
   let f0 : ℝ → ℂ := fun ξ =>
     (((1 - |ξ| : ℝ) : ℂ) +
       (if 0 ≤ ξ then (1 : ℂ) else -1) * ((bernNeg a : ℂ) / (2 * Real.pi * I))) *
@@ -806,7 +747,6 @@ lemma gvM_eq_series {a : ℝ} (ha : 0 < a) {x : ℝ} (hx : ∀ n : ℤ, x ≠ n)
               rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha]]
         _ ≤ 1 + a / (2 * Real.pi) := by linarith
     exact mul_le_mul_of_nonneg_right hfac (Real.exp_pos _).le
-  -- Compute `∫_{-1}^1 f0`
   have hInt_f0 : ∫ ξ in (-1 : ℝ)..1, f0 ξ =
       (((Real.sin (Real.pi * x) / Real.pi) ^ 2 * (1 / x ^ 2 + bernNeg a / x) : ℝ) : ℂ) := by
     have hfejer := integral_fejer_exp hx0
@@ -836,7 +776,6 @@ lemma gvM_eq_series {a : ℝ} (ha : 0 < a) {x : ℝ} (hx : ∀ n : ℤ, x ≠ n)
     have hpi : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
     have hxC : (x : ℂ) ≠ 0 := by exact_mod_cast hx0
     push_cast; field_simp [hpi, hxC, I_ne_zero]
-  -- Compute `∫_{-1}^1 gTerm n`
   have hInt_g : ∀ n : ℕ, ∫ ξ in (-1 : ℝ)..1, gTerm n ξ =
       (((Real.sin (Real.pi * x) / Real.pi) ^ 2 *
         (Real.exp (-a * ((n + 1 : ℕ) : ℝ)) *
@@ -882,7 +821,6 @@ lemma gvM_eq_series {a : ℝ} (ha : 0 < a) {x : ℝ} (hx : ∀ n : ℤ, x ≠ n)
       rw [Complex.ofReal_exp]; congr 1; push_cast; ring
     rw [hexpC, div_pow, hsin_eq]
     push_cast; field_simp [hpi, hyC, I_ne_zero]
-  -- Swap `∫_{-1}^1` and `∑' n` using `MeasureTheory.integral_tsum` on `volume.restrict (Set.Ioc (-1) 1)`
   have hSwap : ∫ ξ in (-1 : ℝ)..1, (∑' n : ℕ, gTerm n ξ) = ∑' n : ℕ, ∫ ξ in (-1 : ℝ)..1, gTerm n ξ := by
     simp only [intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
     have hmeas_g : ∀ n : ℕ, AEStronglyMeasurable (gTerm n) (volume.restrict (Set.Ioc (-1 : ℝ) 1)) := fun n => by
@@ -1019,8 +957,6 @@ lemma gvm_eq_series {a : ℝ} (ha : 0 < a) {x : ℝ} (hx : ∀ n : ℤ, x ≠ n)
     field_simp [Real.pi_ne_zero, hx0]
   rw [hfeq]; ring
 
-/-! ### 4. Elementary Laplace Integrals & Positivity of `gvM a x - e^{-a x} 1_{[0,∞)}(x)` and `e^{-a x} 1_{[0,∞)}(x) - gvm a x` -/
-
 lemma integral_Ioi_exp_neg_mul {y : ℝ} (hy : 0 < y) :
     ∫ t in Set.Ioi (0 : ℝ), Real.exp (-y * t) = 1 / y := by
   have hd : ∀ t ∈ Set.Ici (0 : ℝ),
@@ -1111,13 +1047,10 @@ lemma integral_Ioc_sub_exp {a u : ℝ} (hu : u ≠ 0) :
   simp only [sub_self, zero_div, zero_sub, neg_neg, sub_zero, neg_zero, zero_mul, Real.exp_zero, mul_one]
   ring
 
-/-- `gvM a x ≥ 0` and `gvm a x ≤ 0` for all `x < 0` (`x ∉ ℤ`), via the 5-line Laplace integral
-    with `bernPos` / `bernNeg` monotonicity! -/
 lemma gvM_nonneg_and_gvm_nonpos_of_neg {a x : ℝ} (ha : 0 < a) (hx_neg : x < 0)
     (hx : ∀ n : ℤ, x ≠ n) : 0 ≤ gvM a x ∧ gvm a x ≤ 0 := by
   have hx0 : x ≠ 0 := hx_neg.ne
   have hnx : 0 < -x := neg_pos.mpr hx_neg
-  -- Step 1: Rewrite `∑' n, exp(-a*(n+1)) * (1/(x-(n+1))^2 - a/(x-(n+1)))` as `∫_{Ioi 0} exp(x t) bernNeg(t + a)`
   have hterm_laplace : ∀ n : ℕ,
       Real.exp (-a * ((n + 1 : ℕ) : ℝ)) *
         (1 / (x - ((n + 1 : ℕ) : ℝ)) ^ 2 - a / (x - ((n + 1 : ℕ) : ℝ))) =
@@ -1336,8 +1269,6 @@ lemma gvM_nonneg_and_gvm_nonpos_of_neg {a x : ℝ} (ha : 0 < a) (hx_neg : x < 0)
       (bernNeg_strictAntiOn (Set.mem_Ici.mpr ha.le) (Set.mem_Ici.mpr (by linarith)) (by linarith)).le
     exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (sub_nonpos.mpr hle)
 
-/-! ### 4B. Euler Cotangent Identity & Global Positivity (`gvm a x ≤ e^{-a x} 1_{[0,∞)}(x) ≤ gvM a x`) -/
-
 private lemma summable_inv_sq_add_nat (x : ℝ) (hx : ∀ n : ℤ, x ≠ (n : ℝ)) :
     Summable (fun n : ℕ => (1 : ℝ) / (x + (n : ℝ)) ^ 2) := by
   have hp : Summable (fun n : ℕ => (4 : ℝ) * (1 / (n : ℝ) ^ 2)) :=
@@ -1411,8 +1342,6 @@ private lemma summable_inv_sq_int (x : ℝ) (hx : ∀ n : ℤ, x ≠ (n : ℝ)) 
     exact hneg.sum_le_tsum _ (fun _ _ => by positivity)
   linarith
 
-/-- Euler's partial-fraction identity for `(π / sin(π x))²` split into `n ≤ 0` and `n ≥ 1`,
-    derived directly from Mathlib's `iteratedDerivWithin_cot_pi_mul_eq_mul_tsum_div_pow`. -/
 lemma tsum_inv_sq_split {x : ℝ} (hx : ∀ n : ℤ, x ≠ (n : ℝ)) :
     Summable (fun j : ℕ => (1 : ℝ) / (x + (j : ℝ)) ^ 2) ∧
     Summable (fun n : ℕ => (1 : ℝ) / (x - ((n + 1 : ℕ) : ℝ)) ^ 2) ∧
@@ -1474,7 +1403,6 @@ lemma tsum_inv_sq_split {x : ℝ} (hx : ∀ n : ℤ, x ≠ (n : ℝ)) :
     simp only [pow_one, Nat.factorial_one, Nat.cast_one, mul_one, neg_mul, one_mul,
       show (1 + 1 : ℕ) = 2 by rfl] at hcot
     exact neg_inj.mp hcot
-  -- Take `m → ∞`
   have hz_tend : Tendsto z atTop (𝓝 (x : ℂ)) := by
     have h0 : Tendsto (fun m : ℕ => (1 : ℝ) / ((m + 1 : ℕ) : ℝ)) atTop (𝓝 0) :=
       tendsto_one_div_add_atTop_nhds_zero_nat.congr fun m => by push_cast; rfl
@@ -1549,8 +1477,6 @@ lemma tsum_inv_sq_split {x : ℝ} (hx : ∀ n : ℤ, x ≠ (n : ℝ)) :
   simp only [Int.cast_zero, Nat.cast_zero] at *
   rw [hneg_eq, hpos_eq]; ring
 
-/-- `gvM a x ≥ e^{-a x}` and `gvm a x ≤ e^{-a x}` for all `x > 0` (`x ∉ ℤ`), via exact Laplace
-    integrals on `(0, a]` and `(0, ∞)` with `bernPos` / `bernNeg` monotonicity! -/
 lemma gvM_ge_exp_and_gvm_le_exp_of_pos {a x : ℝ} (ha : 0 < a) (hx_pos : 0 < x)
     (hx : ∀ n : ℤ, x ≠ (n : ℝ)) :
     Real.exp (-a * x) ≤ gvM a x ∧ gvm a x ≤ Real.exp (-a * x) := by
@@ -1560,7 +1486,6 @@ lemma gvM_ge_exp_and_gvm_le_exp_of_pos {a x : ℝ} (ha : 0 < a) (hx_pos : 0 < x)
     obtain ⟨k, hk⟩ := Real.sin_eq_zero_iff.mp h0
     exact hx k (mul_left_cancel₀ Real.pi_ne_zero (by linarith))
   obtain ⟨hsum_pos, hsum_neg, heuler⟩ := tsum_inv_sq_split hx
-  -- Express `e^{-a x}` as `(sin(π x)/π)² * [e^{-a x} ∑_{j≥0} 1/(x+j)² + ∑_{n≥0} e^{-a x}/(x-(n+1))²]`
   have hexp_euler : Real.exp (-a * x) = (Real.sin (Real.pi * x) / Real.pi) ^ 2 *
       (Real.exp (-a * x) * (∑' j : ℕ, (1 : ℝ) / (x + (j : ℝ)) ^ 2) +
        ∑' n : ℕ, Real.exp (-a * x) / (x - ((n + 1 : ℕ) : ℝ)) ^ 2) := by
@@ -1574,7 +1499,6 @@ lemma gvM_ge_exp_and_gvm_le_exp_of_pos {a x : ℝ} (ha : 0 < a) (hx_pos : 0 < x)
       _ = ((Real.sin (Real.pi * x) / Real.pi) ^ 2 * (Real.pi / Real.sin (Real.pi * x)) ^ 2) *
             Real.exp (-a * x) := by rw [hmul]
       _ = _ := by ring
-  -- 1. Elementary integrals on `Ioc 0 a` and `Ioi 0`
   have hIoc_exp : ∫ t in Set.Ioc (0 : ℝ) a, Real.exp (-t * x) = (1 - Real.exp (-a * x)) / x := by
     rw [← intervalIntegral.integral_of_le ha.le]
     have hd : ∀ t : ℝ, HasDerivAt (fun s : ℝ => -Real.exp (-s * x) / x) (Real.exp (-t * x)) t := fun t => by
@@ -1636,7 +1560,6 @@ lemma gvM_ge_exp_and_gvm_le_exp_of_pos {a x : ℝ} (ha : 0 < a) (hx_pos : 0 < x)
   have h1x2_split : 1 / x ^ 2 = (∫ t in Set.Ioc (0 : ℝ) a, t * Real.exp (-t * x)) +
       (∫ t in Set.Ioi (0 : ℝ), (a + t) * Real.exp (-(a + t) * x)) := by
     rw [hIoc_mul, hIoi_mul]; ring
-  -- 2. Sum over `n ≥ 0` (`x - (n + 1)` terms) = `- ∫_{Ioc 0 a} e^{-t x} bernNeg(a - t) dt`
   let fn : ℕ → ℝ → ℝ := fun n t => Real.exp (-t * x) * (a - t) * Real.exp (-(a - t) * ((n + 1 : ℕ) : ℝ))
   have hfn_term : ∀ n : ℕ,
       Real.exp (-a * ((n + 1 : ℕ) : ℝ)) *
@@ -1742,7 +1665,6 @@ lemma gvM_ge_exp_and_gvm_le_exp_of_pos {a x : ℝ} (ha : 0 < a) (hx_pos : 0 < x)
     have hcompl : ∀ᵐ t : ℝ, t ∉ ({a} : Set ℝ) := by rw [ae_iff]; simpa using hnull
     filter_upwards [hcompl] with t ht hIoc
     exact hfn_tsum_pt t ⟨hIoc.1, lt_of_le_of_ne hIoc.2 ht⟩
-  -- 3. Sum over `j ≥ 0` (`x + j` terms) = `∫_{Ioi 0} e^{-(a + t) x} bernPos t dt`
   let gj : ℕ → ℝ → ℝ := fun j t => Real.exp (-(a + t) * x) * t * Real.exp (-t * (j : ℝ))
   have hgj_term : ∀ j : ℕ,
       Real.exp (-a * x) * (1 / (x + (j : ℝ)) ^ 2) = ∫ t in Set.Ioi (0 : ℝ), gj j t := fun j => by
@@ -1839,7 +1761,6 @@ lemma gvM_ge_exp_and_gvm_le_exp_of_pos {a x : ℝ} (ha : 0 < a) (hx_pos : 0 < x)
     rw [← MeasureTheory.integral_tsum (fun j => (by fun_prop : Continuous (gj j)).aestronglyMeasurable)
       hgj_lint_ne_top]
     exact setIntegral_congr_fun measurableSet_Ioi hgj_tsum_pt
-  -- Integrability helpers on `Ioc 0 a` and `Ioi 0`
   have hint_Ioc_1 : IntegrableOn (fun t : ℝ => Real.exp (-t * x)) (Set.Ioc 0 a) volume :=
     (by fun_prop : Continuous fun t : ℝ => Real.exp (-t * x)).integrableOn_Ioc
   have hint_Ioc_t : IntegrableOn (fun t : ℝ => t * Real.exp (-t * x)) (Set.Ioc 0 a) volume :=
@@ -1893,7 +1814,6 @@ lemma gvM_ge_exp_and_gvm_le_exp_of_pos {a x : ℝ} (ha : 0 < a) (hx_pos : 0 < x)
     have hexp : Real.exp (-(a + t) * x) = Real.exp (-a * x) * Real.exp (-x * t) := by
       rw [← Real.exp_add]; congr 1; ring
     rw [hexp]; ring
-  -- Summability of the series in `gvM_eq_series` so we can subtract termwise
   have hsum_gv : Summable (fun n : ℕ => Real.exp (-a * ((n + 1 : ℕ) : ℝ)) *
       (1 / (x - ((n + 1 : ℕ) : ℝ)) ^ 2 - a / (x - ((n + 1 : ℕ) : ℝ)))) := by
     have hgeom : Summable (fun n : ℕ => (1 + a) * Real.exp (-a) * (Real.exp (-a)) ^ n) :=
@@ -1936,7 +1856,6 @@ lemma gvM_ge_exp_and_gvm_le_exp_of_pos {a x : ℝ} (ha : 0 < a) (hx_pos : 0 < x)
     have h2 : Summable (fun n : ℕ => Real.exp (-a * x) / (x - ((n + 1 : ℕ) : ℝ)) ^ 2) :=
       (hsum_neg.mul_left (Real.exp (-a * x))).congr fun n => by ring
     rw [← hsum_gv.tsum_sub h2, hSum1]
-  -- 4. Conclude `gvM a x - e^{-a x} ≥ 0` and `gvm a x - e^{-a x} ≤ 0`!
   constructor
   · rw [← sub_nonneg, gvM_eq_series ha hx, hexp_euler, ← mul_sub]
     refine mul_nonneg (sq_nonneg _) ?_
@@ -2041,8 +1960,6 @@ lemma gvM_ge_exp_and_gvm_le_exp_of_pos {a x : ℝ} (ha : 0 < a) (hx_pos : 0 < x)
         (bernNeg_lt_one ha).le.trans (one_lt_bernPos (Set.mem_Ioi.mp ht)).le
       exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (sub_nonpos.mpr hle)
 
-/-- **Graham–Vaaler Majorant Theorem**: for all `a > 0` and ALL `x : ℝ`,
-    `e^{-a x} 1_{[0, ∞)}(x) ≤ gvM a x`. -/
 theorem gvM_ge_exp {a : ℝ} (ha : 0 < a) (x : ℝ) :
     (if 0 ≤ x then Real.exp (-a * x) else 0) ≤ gvM a x := by
   by_cases hInt : ∃ m : ℤ, x = (m : ℝ)
@@ -2109,8 +2026,6 @@ theorem gvM_ge_exp {a : ℝ} (ha : 0 < a) (x : ℝ) :
     · rw [if_pos hx_pos.le]
       exact (gvM_ge_exp_and_gvm_le_exp_of_pos ha hx_pos hInt).1
 
-/-- **Graham–Vaaler Minorant Theorem**: for all `a > 0` and ALL `x : ℝ`,
-    `gvm a x ≤ e^{-a x} 1_{[0, ∞)}(x)`. -/
 theorem gvm_le_exp {a : ℝ} (ha : 0 < a) (x : ℝ) :
     gvm a x ≤ (if 0 ≤ x then Real.exp (-a * x) else 0) := by
   by_cases hInt : ∃ m : ℤ, x = (m : ℝ)

@@ -2,22 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Bridge
 
-/-!
-# The face principle on taps
-
-Weight row variables and taps with arbitrary signed numbers.
-A series lies above a plane if the row weight at each degree of its
-support is at least the given charge. Its face series keeps only
-the coefficients exactly at the charge.
-
-We develop just enough elementary face algebra to use the following rule.
-If each tap series lies above a plane (charge given by the tap weight),
-we can replace it by its face series without increasing pressure, provided
-the system weight series has weight zero on its support. See
-`Bose.press_face` for a version that also works with a face of
-the weight series.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -28,7 +12,6 @@ section Series
 
 variable {B K : Type} [CommSemiring K]
 
-/-- A coefficient and its face value, at given height above the plane. -/
 structure OnFace (h : ℝ) (x y : K) : Prop where
   nonneg : x ≠ 0 → 0 ≤ h
   eqn : y = if h = 0 then x else 0
@@ -75,7 +58,6 @@ end OnFace
 
 open MvPowerSeries
 
-/-- All coefficients are at or above a plane, with a specified face series. -/
 def IsFace (w : B → ℝ) (c : ℝ) (F G : MvPowerSeries B K) : Prop :=
   ∀ d, OnFace (Finsupp.weight w d - c) (coeff d F) (coeff d G)
 
@@ -160,14 +142,11 @@ end IsFace
 
 end Series
 
-/-! ## Application to Bose systems -/
-
 open Graded
 
 variable {R K L X Y : Type} [CommRing R] [Field K]
   (P : Pricing R K) (t : ℝ)
 
-/-- A homogeneous linear signal. -/
 lemma face_lin [Fintype Y] (l : L) (a : Y → R) {w : X → ℝ} {f : Y → X}
     {c : ℝ} (hf : ∀ y, w (f y) = c) :
     IsFace w c
@@ -194,7 +173,6 @@ variable (T : Bose R L X) (w : X → ℝ) (c : T.I → ℝ)
 
 include hz hu
 
-/-- Tap faces are respected through to the entries of the graded array. -/
 lemma entry_face (l : L) (d : Deg X T.I) :
     OnFace (Finsupp.weight w d.1 - Finsupp.weight c d.2)
       (T.entry P u l d) (({ T with tap := z } : Bose R L X).entry P v l d) := by
@@ -214,7 +192,6 @@ lemma entry_face (l : L) (d : Deg X T.I) :
   rw [← zero_add (Finsupp.weight c d.2)]
   exact (hu l).mul (hp _) _
 
-/-- Discard high-weight terms from taps and from the weight series. -/
 lemma press_face [Graded.Law] [Finite L] [Finite X] :
     ({ T with tap := z } : Bose R L X).press P t v ≤ T.press P t u := by
   let h : Deg X T.I →+ ℝ := (Finsupp.weight w).coprod (-Finsupp.weight c)

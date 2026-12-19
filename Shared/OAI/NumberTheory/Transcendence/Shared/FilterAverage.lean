@@ -5,17 +5,6 @@ public import Mathlib.Order.Filter.Basic
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Order.Filter.Germ.Basic
 
-/-! # Averaging along a filter
-
-Given a proper filter, construct "averaging" linear maps on all families
-of vectors (finite-dimensional target space), commuting with all linear
-maps and picking out the eventual value on eventually constant families.
-This is algebraic only. Useful to solve systems of linear equations for
-vectors in possibly infinitely many different finite-dimensional spaces:
-if for each finite set of constraints we have some solution on those,
-averaging over the finite sets gives a simultaneous solution.
--/
-
 open Filter
 
 noncomputable section
@@ -50,9 +39,6 @@ private theorem dual_ext {v w : V} (h : ∀ φ : V →ₗ[K] K, φ v = φ w) : v
 
 public section
 
-/-- Algebraic averaging along a proper filter, natural in finite-dimensional vector spaces.
-For an improper filter, any family would have every possible eventual value; we do not
-define that case. -/
 def filterAverage : (ι → V) →ₗ[K] V where
   toFun f := (exists_average F K f).choose
   map_add' f g := by

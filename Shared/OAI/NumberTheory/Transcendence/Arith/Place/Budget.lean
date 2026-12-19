@@ -3,17 +3,8 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Place.Product
 public import Mathlib.NumberTheory.Height.NumberField
 
-/-! # Height budgets and denominators in number fields
-
-* `Place.logHeight_eq`: rewrite Mathlib's logarithmic height per degree as
-  a sum with the absolute weights.
-* `Place.exists_denominator'`: simultaneous archimedean and denominator
-  bounds for a tuple.
--/
-
 @[expose] public section
 noncomputable section
-
 
 open NumberField Function Filter
 open scoped Classical
@@ -26,7 +17,6 @@ namespace Place
 
 variable (v : Place K)
 
-/-- Local sup of a tuple (intended for finite range). -/
 def abvMax (x : ι → K) : ℝ := ⨆ i, v.abv (x i)
 
 lemma abvMax_nonneg (x : ι → K) : 0 ≤ v.abvMax x :=

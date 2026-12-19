@@ -2,8 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Defs
 
-/-! Angular integral in the mirror bound. -/
-
 @[expose] public noncomputable section
 
 open OAI.NumberTheory.Transcendence.Tensor

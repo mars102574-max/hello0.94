@@ -2,11 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Basic
 
-/-!
-# Restriction and quotients of Artin representations
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -50,7 +45,6 @@ theorem pair_comp (hs : Function.Surjective f) :
     (A.comp f hf).pair (B.comp f hf) = A.pair B :=
   (A.homCompEquiv B f hf hs).finrank_eq.symm
 
-
 def subrepComp (hs : Function.Surjective f) :
     Subrepresentation A.ρ ≃o Subrepresentation (A.comp f hf).ρ where
   toFun W := ⟨W.toSubmodule, fun h => W.apply_mem_toSubmodule (f h)⟩
@@ -64,7 +58,6 @@ theorem irred_comp (hs : Function.Surjective f) :
   (A.subrepComp f hf hs).isSimpleOrder_iff.symm
 
 end
-
 
 section
 variable (f : G →* H) (hs : Function.Surjective f)
@@ -82,7 +75,6 @@ lemma descended_apply (g : G) : A.descended f hs ha (f g) = A.ρ g := by
   rw [e.symm_apply_apply]
   rfl
 
-/-- Pass through an epimorphism. -/
 @[implicit_reducible] def descend (hs : Function.Surjective f)
     (ho : IsOpenMap f) (ha : f.ker ≤ A.ρ.ker) : Artin k H where
   V := A.V
@@ -97,7 +89,6 @@ lemma descended_apply (g : G) : A.descended f hs ha (f g) = A.ρ g := by
 
 @[simp] theorem descend_apply (g : G) : (A.descend f hs ho ha).ρ (f g) = A.ρ g :=
   descended_apply ..
-
 
 @[simp] theorem descend_comp (hf : Continuous f) : (A.descend f hs ho ha).comp f hf = A := by
   cases A
@@ -114,7 +105,6 @@ lemma descended_apply (g : G) : A.descended f hs ha (f g) = A.ρ g := by
 
 end
 
-
 def kernel : OpenNormalSubgroup G where
   toSubgroup := A.ρ.ker
   isOpen' := A.isOpen_ker
@@ -123,7 +113,6 @@ def kernel : OpenNormalSubgroup G where
 section
 variable [IsTopologicalGroup G] (N : Subgroup G) [N.Normal]
 
-/-- As a representation of a quotient group. -/
 @[implicit_reducible]
 def quotient (h : N ≤ A.ρ.ker) : Artin k (G ⧸ N) :=
   A.descend (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
@@ -145,7 +134,6 @@ variable (h : N ≤ A.ρ.ker)
 
 end
 
-
 variable [IsTopologicalGroup G] [CompactSpace G]
 
 theorem uniform_order : ∃ n : ℕ, 0 < n ∧ ∀ g, A.ρ g ^ n = 1 := by
@@ -160,7 +148,6 @@ theorem finite_range : (Set.range A.ρ).Finite := by
   exact (Set.finite_range B.ρ).subset (by
     rintro _ ⟨g,rfl⟩
     exact ⟨↑g, A.quotient_apply ..⟩)
-
 
 end Artin
 

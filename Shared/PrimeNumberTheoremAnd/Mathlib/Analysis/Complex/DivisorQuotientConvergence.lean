@@ -7,15 +7,6 @@ module
 
 public import PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.DivisorPartialProductFactor
 
-
-/-!
-# Quotient convergence for divisor-indexed canonical products
-
-This file develops the convergence of quotients of finite partial products and of the
-divisor-indexed canonical product by powers `(z - z₀)^k` away from `z₀`. It also proves the key
-local identity on a punctured ball used later in removable-singularity arguments.
--/
-
 @[expose] public section
 
 open Filter Function Complex Finset Topology
@@ -41,12 +32,6 @@ theorem tendstoLocallyUniformlyOn_divisorPartialProduct_univ
         (Set.univ : Set ℂ) :=
     hasProdLocallyUniformlyOn_divisorCanonicalProduct_univ (m := m) (f := f) h_sum
   simpa [HasProdLocallyUniformlyOn, divisorPartialProduct] using! hprod
-
-/-!
-## Quotient convergence on compacts avoiding `z₀`
-
-If `K` is compact and avoids `z₀`, then multiplying by `((z - z₀)^k)⁻¹` preserves uniform
-convergence on `K`. -/
 
 theorem tendstoUniformlyOn_divisorPartialProduct_div_pow_sub
     (m : ℕ) (f : ℂ → ℂ)
@@ -97,10 +82,6 @@ theorem tendstoUniformlyOn_divisorPartialProduct_div_pow_sub
         hunif hh)
   simpa [h, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using hunif'
 
-/-!
-## Quotient locally uniform convergence on the punctured plane `ℂ \ {z₀}`
--/
-
 theorem tendstoLocallyUniformlyOn_divisorPartialProduct_div_pow_sub
     (m : ℕ) (f : ℂ → ℂ)
     (h_sum : Summable (fun p : divisorZeroIndex₀ f (Set.univ : Set ℂ) =>
@@ -124,14 +105,6 @@ theorem tendstoLocallyUniformlyOn_divisorPartialProduct_div_pow_sub
     exact by simpa [Set.mem_sdiff, Set.mem_singleton_iff] using this.2
   exact tendstoUniformlyOn_divisorPartialProduct_div_pow_sub
     (m := m) (f := f) h_sum (z₀ := z₀) (k := k) (hK := hK) hKz
-
-/-!
-## Passing the fiber/complement factorization to the infinite product (punctured neighborhood)
-
-This is the local factorization used for removability: near `z₀`, the quotient
-`divisorCanonicalProduct / (z - z₀)^k` agrees (on a punctured ball) with the product of
-`divisorComplementCanonicalProduct` and the analytic factor `u` coming from the fiber-only product.
--/
 
 open Filter
 
@@ -236,12 +209,6 @@ theorem exists_ball_eq_divisorCanonicalProduct_div_pow_eq
     exact (hG.congr' heq')
   exact tendsto_nhds_unique hF hG'
 
-/-!
-## Boundedness of the quotient on a punctured ball
-
-We only need boundedness of the analytic factor `u` near `z₀`, so `ContinuousAt` at `z₀` suffices.
--/
-
 theorem bddAbove_norm_divisorCanonicalProduct_div_pow_puncturedBall
     (m : ℕ) (f : ℂ → ℂ)
     (h_sum : Summable (fun p : divisorZeroIndex₀ f (Set.univ : Set ℂ) =>
@@ -301,13 +268,6 @@ theorem bddAbove_norm_divisorCanonicalProduct_div_pow_puncturedBall
       _ ≤ C * (‖u z₀‖ + 1) := by
             exact mul_le_mul hCz huZ (norm_nonneg _) hCnonneg
   simpa [Function.comp, hq] using hmul
-
-/-!
-## Nonvanishing of the complement canonical product near `z₀`
-
-Pointwise, the complement canonical product is an infinite product of factors of the form `1 + aₚ`
-with `∑ ‖aₚ‖` summable, hence the product is nonzero.
--/
 
 theorem divisorComplementCanonicalProduct_ne_zero_at
     (m : ℕ) (f : ℂ → ℂ) (z₀ : ℂ)
@@ -403,7 +363,7 @@ theorem divisorComplementCanonicalProduct_ne_zero_at
     have hp_ne : divisorZeroIndex₀_val p ≠ z₀ := by
       intro h
       have : ‖divisorZeroIndex₀_val p‖ ≤ R := by
-        simp [h, R]  -- `‖z₀‖ ≤ max ‖z₀‖ 1`
+        simp [h, R]
       exact (not_lt_of_ge this) (lt_trans (by nlinarith [hRpos]) hp)
     have ha : ‖a p‖ = ‖weierstrassFactor m (z₀ / divisorZeroIndex₀_val p) - 1‖ := by
       simp [a, Φ, hp_ne, sub_eq_add_neg]
@@ -453,13 +413,6 @@ theorem exists_ball_divisorComplementCanonicalProduct_ne_zero
   have : divisorComplementCanonicalProduct m f z₀ z ∈ ({0} : Set ℂ)ᶜ := hr hz
   simpa using this
 
-/-!
-## Eventually: partial products factor at `z₀` with the fiber multiplicity
-
-Along `atTop`, sufficiently large partial products contain the fiber, hence each such partial
-product is locally divisible by `(z - z₀)^k`, where `k` is the fiber cardinality.
--/
-
 theorem eventually_exists_analyticAt_eq_pow_smul_divisorPartialProduct
     (m : ℕ) (f : ℂ → ℂ) (z₀ : ℂ) :
     ∀ᶠ s : Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ)) in (Filter.atTop : Filter _),
@@ -474,14 +427,6 @@ theorem eventually_exists_analyticAt_eq_pow_smul_divisorPartialProduct
     ⟨g, hg, hg0, hEq⟩
   refine ⟨g, hg, hg0, ?_⟩
   simpa [divisorPartialProduct] using hEq
-
-/-!
-## On `𝓝[≠] z₀`, large partial product quotients agree with an analytic function
-
-This is the punctured-neighborhood version of
-`eventually_exists_analyticAt_eq_pow_smul_divisorPartialProduct`,
-obtained by dividing the factorization by `(z - z₀)^k` away from `z₀`.
--/
 
 theorem eventually_eq_punctured_quotient_of_factorization
     (m : ℕ) (f : ℂ → ℂ) (z₀ : ℂ) :

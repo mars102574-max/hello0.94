@@ -3,23 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.Certificates
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.FiniteRead
 
-/-!
-# Soundness of free knowledge
-
-Assuming the read/knowledge API, we justify reading
-at every certified profile with zero cost. We work in the
-centered-label setting with the `Valid` notion of
-extension (in particular, labels for each price evaluation are nonempty and finite)
-for a cold price in characteristic `q`. Momenta in free-knowledge
-profiles always range over the ordinary plane, not its compactification.
-
-Each derivation actually gives validity at a genuine profile
-majorizing the one claimed, except that for a zero signal we
-may have no majorant (and still have validity at every profile).
-This convention simplifies the syntax e.g. for sums and products
-where there is no a priori growth bound on the profiles.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.View.Knows
@@ -31,8 +14,6 @@ variable [ReadKnowledge] {E : Type} {V : View Plane E}
   {G : Type} [AddCommGroup G] [fG : Finite G]
   {x : E → G} {f : Plane → ℝ}
 
-/-- If `x` is nonzero, we are really justified up to
-a genuine profile dominating the claimed one. -/
 theorem valid_majorant (hx : V.Knows q x f) (J : ColdPrice K) :
     x = 0 ∨ ∃ g : Profile, J.Valid V x g ∧ ∀ P, f P ≤ g P := by
   induction hx generalizing fG with
@@ -84,9 +65,6 @@ theorem valid_majorant (hx : V.Knows q x f) (J : ColdPrice K) :
     · exact .inl h
     exact .inr ⟨f ⊔ g, hf.sup hg, fun P => max_le_max (d P) (e P)⟩
 
-/-- Soundness of free knowledge on a genuine profile.
-
-If you only know on a larger profile, use `(hx.weaken ...).valid J`. -/
 theorem valid {g : Profile} (hx : V.Knows q x g) (J : ColdPrice K) :
     J.Valid V x g := by
   rcases hx.valid_majorant J with rfl | ⟨f, hf, d⟩

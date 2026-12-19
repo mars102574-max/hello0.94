@@ -2,20 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchCut
 
-/-!
-# Polygon webs
-
-A polygon is a partition function model with local state and strands
-between sites (chords carry labels). This is where we will uncross
-chords to straighten a patch.
-
-We don't explicitly index local state at every site. Instead our
-finite state spaces have a mix operation along every cut, analogous
-to how at a cut we splice boundary inputs. Locality of endpoint
-readouts, and multiplicativity of the kernel weight, are expressed
-entirely via mixing.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -82,7 +68,6 @@ lemma Separable.pull {g : Y.el → ℤ} (hg : Separable g)
     {p : X.el → Y.el} (hp : Preserves p) :
     Separable (fun x => g (p x)) := fun S x y => by beta_reduce; rw [hp,hp,hg]
 
-/-- Sorted edge. -/
 @[ext] structure Edge (N : ℕ) where
   src : ℕ
   tgt : ℕ
@@ -135,7 +120,6 @@ lemma Strand.split (s : Strand X e) {k : ℕ} (hk : k ≤ s.d) :
     (Nat.sub_add_cancel hk).symm, fun x => ?_⟩
   exact f.injective.eq_iff.symm.trans Prod.ext_iff
 
-/-- Web puts a strand (possibly width zero) on every edge. -/
 structure Web (N : ℕ) (X : Space) where
   strand : (e : Edge N) → Strand X e
 
@@ -213,7 +197,6 @@ theorem split {k : ℕ} (hd : k ≤ W.d e) :
   exact ⟨a,b,V,ha,hb,fun p hp => congrArg Strand.d (rest p hp),
     V.change_effect (fun p hp => (rest p hp).symm) h hok⟩
 
-/-- Read off the labels on all strands crossing the cut. -/
 abbrev Tag (S : Slice) :=
   (p : {e : Edge N // e.cuts S}) → Label (W.d p)
 
@@ -234,7 +217,6 @@ def tag (x : X.el) : W.Tag S :=
 
 variable {S}
 
-/-- Restricted to a fixed tag, admissibility is closed under mixing. -/
 theorem rect {t : W.Tag S} {x y}
     (hx : W.Ok x ∧ W.tag S x = t) (hy : W.Ok y ∧ W.tag S y = t) :
     W.Ok (X.mix S x y) ∧ W.tag S (X.mix S x y) = t := by
@@ -254,19 +236,16 @@ theorem rect {t : W.Tag S} {x y}
     · exact congrFun hx.2 p
     · exact congrFun hy.2 p
 
-/-- Fat strand at width k. -/
 def Fat (k a b : ℕ) : Prop :=
   ∃ e, e.src = a ∧ e.tgt = b ∧ k ≤ W.d e
 
 end Web
 
-/-- Incidence weight for load (loops count twice). -/
 def inc (i : ℕ) (e : Edge N) : ℕ :=
   (if i = e.src then 1 else 0) + (if i = e.tgt then 1 else 0)
 
 def band (a b : ℕ) : Slice := fun i => decide (a ≤ i ∧ i < b)
 
-/-- Energy per bit on a strand. -/
 def potential (e : Edge N) : ℕ :=
   (e.tgt - e.src) * (N - (e.tgt - e.src))
 
@@ -318,14 +297,12 @@ def terminal (w s : ℕ) : Space := Space.family (@Fin.val s) (fun _ => Msg w)
 
 abbrev Joint (w s : ℕ) (X : Space) := (terminal w s).prod X
 
-/-- Polygon with N sites and s terminals. -/
 structure Polygon (N w s : ℕ) where
   Ω : Space
   web : Web N (Joint w s Ω)
   g : (Joint w s Ω).el → ℤ
   sep : Separable g
 
-/-- Summing out a space preserves rectangle identity. -/
 lemma SeparableAt.trace {S : Slice} {g : (X.prod Y).el → ℤ} (hg : SeparableAt S g) :
     SeparableAt S (fun x : X.el => ∑ y : Y.el, g (x,y)) := by
   intro x x'
@@ -421,7 +398,6 @@ theorem Small.interval_span (h : P.Small C)
     refine (Nat.mul_le_mul hsave ht).trans ?_
     rw [← pow_add, ← add_mul]
 
-/-- With no fat crossings a polygon has a narrow decoder. -/
 theorem Small.thin (h : P.Small C)
     {k : ℕ} (hk : (N*N)*k ≤ w) (hs : 0 < s) (hsN : s ≤ N)
     (hsave : (2*C)*w + 100*w + 2 ≤ 2^(35*w))

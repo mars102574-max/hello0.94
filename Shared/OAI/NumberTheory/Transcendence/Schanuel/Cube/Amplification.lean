@@ -13,7 +13,6 @@ namespace Challenge
 
 variable {K ι : Type} [Field K] [Fintype ι]
 
-/-- Requirements on coefficient A and coarse grid r. -/
 structure Ready (c : Challenge K ι) (A : ℝ) (r : Batch) : Prop where
   nn : 0 ≤ A
   motion {X : Type} (p : Price K X) (f g : ι → X) {W} :
@@ -47,7 +46,6 @@ lemma prep [Laws] (c : Challenge K ι) : ∃ A r, Ready c A r := by
 
 variable [Laws] [Geometry K] {c : Challenge K ι} {A : ℝ} {r b : Batch}
 
-/-- Microscopic prices on a regularized stencil, with small mean error. -/
 lemma Ready.frame (ok : Ready c A r)
     {X : Type} [MetricSpace X] [Space X] {p : Price K X} (e : p.d = dist)
     {a : Boundary ι r → X} (near : c.Near (p.pull a))
@@ -67,7 +65,6 @@ lemma Ready.frame (ok : Ready c A r)
   let q := p.scale (N r b) (by positivity)
   let f := stencil D.g x
   let g := D.y x
-  -- Price upper bounds for the chord positions.
   have up W (hW : W ∈ c.L) : q.pull g W ≤ c.price W + c.η := by
     have t := Geodesic.chord p e (fun _ => D.g x) D.F (Frame.time r b) W
     rw [show p.pull (fun _ => D.g x) W = 0 from Laws.colocate .., mul_zero, zero_add] at t
@@ -81,7 +78,7 @@ lemma Ready.frame (ok : Ready c A r)
   constructor
   · change c.price c.T ≤ q.pull f c.T + _
     rcases le_total (D.bill x) (c.η^2) with small|big
-    · -- The scaled-back chord configuration passes the finite test.
+    ·
       have l : c.price c.T - 1/8 ≤ q.pull g c.T := by
         refine c.cert _ (fun i j => ?_) up
         rw [Price.d_pull, d]
@@ -90,7 +87,7 @@ lemma Ready.frame (ok : Ready c A r)
       simp_rw [show ∀ i, q.d (g i) (f i) = q.d (f i) (g i)
         from fun _ => (Geometry.wirelaws q).comm ..] at h
       linarith only [bill, l, h]
-    · -- Outlier; charge the entire target.
+    ·
       linarith only [ok.pay.trans (mul_le_mul_of_nonneg_right big ok.nn),
         (q.pull f).nonneg c.T]
   · intro W hW
@@ -130,7 +127,6 @@ lemma hull (q : Price K (Sites ι r b)) :
       rw [clip_val]
   rwa [eq]
 
-/-- Tile lower bound given moderate scaffold excess. -/
 lemma Ready.tile_bound (ok : Ready c A r) (q : Price K (Sites ι r b))
     (h : c.Near (q.pull Sum.inl))
     (cheap : q (scaffold K ι r b).obj ≤
@@ -220,7 +216,6 @@ lemma wins (c : Challenge K ι) : c.Won := by
 
 end Challenge
 
-/-- Assembly step: cube amplifier. -/
 public theorem of_estimates [Laws] : Amplification := by
   intro K _ _ e
   have := Geodesic.geometry e

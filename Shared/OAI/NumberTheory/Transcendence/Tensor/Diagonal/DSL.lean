@@ -7,27 +7,6 @@ public import Mathlib.Basic.Finite.Sigma
 public import Mathlib.Data.Int.Bitwise
 public import Mathlib.Data.Nat.Log
 
-/-!
-# Bit constraints for witness graphs
-
-This file sets up *bookkeeping* of bits needed to construct the little planar
-graphs used in diagonalization. We track derived bits semantically (the Boolean
-function on an arbitrary type of situations), with an inference rule allowing any
-local combination below the width cutoff. Evidence describing one finite derivation
-is all that will matter for turning the job into a graph.
-
-This file defines `Makes` (many bits at once), `Bit` / `Test` / `Digits` (cost per
-requested bit), and `Codec`, a record of what bits represent a structured value.
-For an application, there is no obligation that a derived bit be correct outside
-the domain of situations modeled. The separate hypothesis `Codec.Fast` asks for
-testing wellformedness, on arbitrary bit strings. No dependence on table sizes
-of local combinations, only on their width.
-
-The specific semantic formalism lets the API handle partial functions and promised
-inputs directly; existing network libraries about fixed fan-in or explicit addressed
-programs would not give the same rules unchanged.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -39,12 +18,9 @@ variable {σ α : Type}
 
 abbrev Signals (σ : Type) := Set (σ → Bool)
 
-/-- Available bits (constants are available free of charge). -/
 def available (S : Signals σ) : Signals σ :=
   S ∪ Set.range (fun b _ => b)
 
-/-- `Makes w S k D`: derive all bits D from S in at most k steps, combining up to
-`max 4 w` bits per step. -/
 inductive Makes (w : ℕ) : Signals σ → ℕ → Signals σ → Prop
   | stop {S : Signals σ} {k} {D} (h : D ⊆ available S) : Makes w S k D
   | step {S : Signals σ} {k} {D} {n : ℕ} (hn : n ≤ max 4 w)
@@ -59,7 +35,6 @@ def Test (w : ℕ) (S : Signals σ) (k : ℕ) (P : σ → Prop) : Prop :=
 def Digits (w : ℕ) (S : Signals σ) (k : ℕ) (z : σ → ℤ) : Prop :=
   ∀ i, Bit w S k (fun x => (z x).testBit i)
 
-/-- Binary presentation of a type of legal labels. -/
 structure Codec (α : Type) where
   idx : Type
   [finite : Finite idx]
@@ -68,7 +43,6 @@ structure Codec (α : Type) where
 
 attribute [instance] Codec.finite
 
-/-- Raw bits. -/
 def coords (I : Type) : Signals (I → Bool) :=
   Set.range fun i u => u i
 
@@ -78,21 +52,16 @@ variable {β : Type} (c : Codec α)
 
 def len : ℕ := Nat.card c.idx
 
-/-- Encoder outputs. -/
 def ofFn (x : σ → α) : Signals σ := Set.range fun i s => c.val (x s) i
 
 def src : Signals α := c.ofFn id
 
-/-- Cost per encoded bit of a label-valued function. -/
 def Easy (w : ℕ) (S : Signals σ) (k : ℕ) (x : σ → α) : Prop :=
   ∀ i, Bit w S k (fun s => c.val (x s) i)
 
-/-- Recognizable presentation at cost `k` and using at most `k` bits. -/
 structure Fast (c : Codec α) (w k : ℕ) : Prop where
   len_le : c.len ≤ k
   test : Test w (coords c.idx) k (fun u => u ∈ Set.range c.val)
-
-/-! ### Codecs -/
 
 def word (I : Type) [Finite I] : Codec (I → Bool) where
   idx := I
@@ -213,8 +182,6 @@ theorem Codec.finite_dom (c : Codec α) : Finite α :=
 
 instance (n : ℕ) : Finite (Signed n) := (Codec.signed n).finite_dom
 
-/-! ### Monotonicity and composition -/
-
 variable {S D E : Signals σ} {w k : ℕ}
 
 theorem available_sup (h : S ⊆ available D) : available S ⊆ available D := by
@@ -279,12 +246,6 @@ theorem bit (h : Makes w S k D) {b : σ → Bool} (hb : b ∈ D) : Bit w S k b :
   h.sub (Set.singleton_subset_iff.mpr hb)
 
 end Makes
-
-/-! ### Monotonicity for per-bit forms
-
-For each of `Bit`, `Test`, `Digits`, `Codec.Easy`, the same names:
-`mono` in cost, `widen` in gate arity, `more` inputs, `const`, `congr`, `after`
-(postcompose a derivation). -/
 
 namespace Bit
 variable {b : σ → Bool}

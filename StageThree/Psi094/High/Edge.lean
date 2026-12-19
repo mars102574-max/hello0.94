@@ -1,7 +1,5 @@
 import Opt.Stage3BandlimitedWeighted
 
-/-! Bounds for the two kernel coefficients near the upper edge.
-    The apparent pole at the cutoff cancels before taking absolute values. -/
 namespace Psi094.High
 open Complex Buthe.Opt.Stage3Bandlimited Buthe.Opt.Stage3BandlimitedFormula
 open Buthe.Opt.Stage3BandlimitedMain Buthe.Opt.Stage3BandlimitedWeighted
@@ -57,8 +55,6 @@ theorem reflect_bern {z : ℂ} (hz : ‖z‖ ≤ 3/10) : cBernPos (-z) = cBernPo
   field_simp
   linear_combination hm
 
--- Rebase the shifted majorant identity from Opt.Stage3BandlimitedWeighted.
-/-- Shifted complex Bernoulli coordinate `v(γ) = π/H - 2π i (1 - γ/H)` near the upper cutoff `γ = H`. -/
 def edgeCoord (H γ : ℝ) : ℂ :=
   ((Real.pi / H : ℝ) : ℂ) - (((2 * Real.pi * (1 - γ / H) : ℝ) : ℂ)) * I
 

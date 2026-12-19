@@ -14,14 +14,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobAPI
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.Restriction
 
-/-!
-# The arithmetic bound
-
-This follows r:bound in the manuscript, in the adjusted context
-of our finite comparison. It gives an upper bound of five for
-the gain per lane.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 open NumberField Primes OAI.NumberTheory.Transcendence.Tensor Real
 
@@ -61,7 +53,6 @@ private lemma residue {K A : Type} [Field K] [NumberField K] [Field A]
     ∃ J : ColdPrice (ZMod p), Extraction.IsReduction (H.global i) ρ J :=
   hPF.exists_reduction ρ (ZMod.ringHom_surjective ρ)
 
-/-- The bound before existentially quantifying prices or the constant. -/
 private theorem estimate [Extraction.Law] (low : LowSensors.Law) (high : High.Law)
     {K A : Type} [Field K] [NumberField K] [Field A] [IsAlgClosed A]
     (cheb : Chebotarev K) (Q : DigitPrime K)
@@ -84,7 +75,6 @@ private theorem estimate [Extraction.Law] (low : LowSensors.Law) (high : High.La
   obtain ⟨ρ⟩ := hs.exists_map
   obtain ⟨J', hJ'⟩ := residue hPF ρ
 
-  -- Install low sensors, then sensors on outputs (conjugated).
   obtain ⟨S, hS, hc, cover, cert⟩ := low' (H.global i) adm
   have hz (j : Fin n) (e : E) :
       WidthLE ((g • y) j e) (High.height s (Module.finrank ℚ K) C) :=
@@ -93,7 +83,6 @@ private theorem estimate [Extraction.Law] (low : LowSensors.Law) (high : High.La
   obtain ⟨T, hST, cover', hT⟩ := stage' g excess p.val p.property.one_lt hp'
     H i hPF V (g • y) S h0 hz hc (cert g)
 
-  -- Recover the label tensor with final copies.
   have bound := ext' H i Q J hJ p.val ρ J' hJ' hp V lows (g • y) T
     (fun a => (cover a).mono hST) cover' (fun j e => (hz j e).mono hw)
   rw [withFinal_conj] at bound
@@ -105,7 +94,6 @@ end Activation
 
 open Activation
 
-/-- Upper bound on normalized excess price, following `r:bound`. -/
 public theorem arithmeticBound : ArithmeticBound := by
   have := Mask.law
   have := LocalData.envelope

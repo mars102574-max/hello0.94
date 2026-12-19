@@ -4,23 +4,11 @@ public import OAI.NumberTheory.Transcendence.Shared.MvPolynomial.Norm
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Analysis.Complex.Exponential
 
-/-!
-# Absolute summability for a polynomial coefficient array
-
-Archimedean input to the activation cost estimate. Give each row (variable)
-and tap (power) a budget. The hypothesis is that the polynomial defining each
-tap has weighted ℓ¹ norm, at row radii given by exponentiating their budgets,
-strictly less than the exponential of that tap's budget. Then all the
-coefficients of all products of tap powers are summable after adjustment
-for the budgets.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Arch
 open MvPolynomial Real
 
-/-- A partial rectangular sum bound, in an injection-friendly form. -/
 theorem sum_pi_le {I A B : Type*} [Fintype I] (f : I → B → ℝ)
     (hnn : ∀ i x, 0 ≤ f i x) (hf : ∀ i, Summable (f i))
     {e : A → I → B} (he : Function.Injective e) (s : Finset A) :
@@ -62,7 +50,6 @@ variable {X I R : Type*} [Fintype X] [Fintype I] [CommRing R]
 
 open scoped NNReal
 
-/-- The exponential radius of a budget. -/
 @[expose] noncomputable def radius (x : ℝ) : ℝ≥0 := ⟨exp x, exp_nonneg _⟩
 
 private theorem hasSum_weighted (v : MulRingNorm R) (a : X → ℝ)
@@ -78,7 +65,6 @@ private theorem hasSum_weighted (v : MulRingNorm R) (a : X → ℝ)
   have : p.coeff d = 0 := not_not.mp (mt mem_support_iff.mpr hd)
   rw [this, map_zero, zero_mul]
 
-/-- Summability after damping by a linear function of degrees. -/
 theorem summable_weighted (v : MulRingNorm R) (a : X → ℝ) (b : I → ℝ)
     (t : I → MvPolynomial X R) (ht : ∀ i, l1 v (radius ∘ a) (t i) < exp (b i)) :
     Summable fun d : (X →₀ ℕ) × (I →₀ ℕ) =>

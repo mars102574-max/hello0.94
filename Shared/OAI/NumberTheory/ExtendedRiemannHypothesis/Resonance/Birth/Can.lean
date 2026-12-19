@@ -2,33 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Birth.Square
 
-/-!
-# Building sequences of births
-
-Convenient proof rules for `Can`. With these rules one can reflect
-the linear order of construction in a Lean proof.
-
-A typical step is of the form
-
-    refine h.bind δ ?_ ?_
-
-where `h : Can S ε P`. We must check the budget for the whole
-construction is at least ε + δ. Then
-
-    intro T f x hx
-
-gives a signal `x : T.E → A` and a guarantee
-
-    hx : ∀ U g, P U (f.trans g) (x ∘ g)
-
-(which may be tested at the identity); the remaining goal concerns
-building in `T` with budget δ. Subsequent manipulations of the signal
-in this or later states are by pure functions using `x` pulled back
-along the appropriate projections.
-
-Independent constructions can be put together with `Can.pi`.
--/
-
 public section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Birth
 
@@ -52,15 +25,12 @@ theorem Can.bind {budget : ℝ} (h : Can S ε P) (δ : ℝ) (hδ : ε + δ ≤ b
   obtain ⟨U, g, hb', y, hy⟩ := k T f x hx
   exact ⟨U, f.trans g, (hb.trans hb').mono hδ, y, hy⟩
 
-/-- Convenient binding with budget bookkeeping delayed by subtraction. -/
 theorem Can.thenDo (h : Can S ε P)
     (k : ∀ T (f : Hom S T) (x : T.E → A),
       (∀ U (g : Hom T U), P U (f.trans g) (x ∘ g)) →
       Can T (δ - ε) (fun U g => Q U (f.trans g))) : Can S δ Q :=
   h.bind _ (by linarith) k
 
-/-- Finish by a pure computation on the signal. This may depend
-on the original labels too. -/
 theorem Can.map (h : Can S ε P) (φ : S.E → A → B)
     (k : ∀ T f x, P T f x → Q T f (fun t => φ (f t) (x t))) :
     Can S ε Q := by
@@ -74,7 +44,6 @@ theorem Can.weaken {P' : (T : State) → Hom S T → (T.E → A) → Prop}
     Can S ε P' :=
   h.map (fun _ x => x) k
 
-/-- A construction can be postponed and used at a later state. -/
 theorem Can.push (h : Can S ε P) (g : Hom S T) :
     Can T ε (fun U i => P U (g.trans i)) := by
   obtain ⟨U, f, hb, x, hx⟩ := h

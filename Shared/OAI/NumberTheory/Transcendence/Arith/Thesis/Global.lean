@@ -5,11 +5,6 @@ public import OAI.NumberTheory.Transcendence.Arith.CFT.Hecke
 public import OAI.NumberTheory.Transcendence.Arith.Place.Product
 public import Mathlib.MeasureTheory.Group.FundamentalDomain
 
-/-! # Global tests and twists
-
-Tests here are pure tensors, basic at almost every place.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -23,8 +18,6 @@ variable {K : Type*} [Field K] [NumberField K]
 open Function
 
 namespace RProd
-
-/- Elementary helpers -/
 
 open scoped RestrictedProduct
 
@@ -59,7 +52,6 @@ lemma eventually_norm_le (x : Adele K) : ∀ᶠ v in cofinite, ‖x v‖ ≤ 1 :
   filter_upwards [x.eventually_mem, Place.eventually_not_isInf] with v h hv
   exact (v.mem_subring _).mp h hv
 
-/-- Product of local size bounds. -/
 def height (x : Adele K) : ℝ := ∏ᶠ v, max 1 (Place.moduleCharacter v (x v))
 
 @[fun_prop] lemma continuous_height : Continuous (height (K := K)) := by
@@ -97,7 +89,6 @@ lemma finite_moduleCharacter (t : Idele K) :
     filter_upwards [t.eventually_norm_eq] with v hv
     simp [Place.moduleCharacter_def, hv]
 
-/-- Idelic norm. -/
 def moduleCharacter : Idele K →* ℝ where
   toFun t := ∏ᶠ v : Place K, v.moduleCharacter (t v)
   map_one' := by
@@ -132,14 +123,11 @@ lemma moduleCharacter_pos (t : Idele K) : 0 < moduleCharacter t :=
   intro w h
   rw [single_ne h, Units.val_one, map_one]
 
-/-- Normalized on some compact neighborhood box (suffices by uniqueness of Haar
-up to scale). -/
 def CorrectVolume (μ : Measure (Idele K)) : Prop :=
   ∃ B : ∀ v : Place K, Set v.Completionˣ, (∀ v, IsCompact (B v)) ∧
     (∀ v, B v ∈ 𝓝 1) ∧ (∀ᶠ v in cofinite, B v = v.subgroup) ∧
     μ {x | ∀ v, x v ∈ B v} = ∏ᶠ v : Place K, v.dmul (B v)
 
-/-- Restricted product multiplicative Haar. -/
 def dmul (K : Type*) [Field K] [NumberField K] : Measure (Idele K) :=
   if h : ∃ μ : Measure (Idele K), μ.IsHaarMeasure ∧ CorrectVolume μ
   then h.choose else Measure.haar
@@ -151,7 +139,6 @@ instance : (dmul K).IsHaarMeasure := by
   · infer_instance
 
 variable (K) in
-/-- Choice of fundamental domain for principal ideles. -/
 def fund : Set (Idele K) :=
   Classical.epsilon fun s => IsFundamentalDomain ((diag (K := K)).range) s (dmul K)
 
@@ -163,7 +150,6 @@ instance : SigmaFinite (classSlice K) := by
   unfold classSlice
   infer_instance
 
-/-- Periodization along principal ideles. -/
 def periodize {E : Type*} [AddCommMonoid E] [TopologicalSpace E]
     (f : Idele K → E) (t : Idele K) : E :=
   ∑' x : Kˣ, f (t * diag x)
@@ -175,7 +161,6 @@ namespace Thesis
 variable (K) in
 abbrev Tests := ∀ v : Place K, v.Completion → ℂ
 
-/-- Pure tensor. -/
 def tensor {M : Type*} [CommMonoid M]
     (f : ∀ v : Place K, v.Completion → M) (x : Adele K) : M :=
   ∏ᶠ v, f v (x v)
@@ -221,7 +206,6 @@ lemma Test.dilate (hf : Test f) (t : Idele K) : Test (Thesis.dilate f t) where
     funext x
     rw [Thesis.dilate, hv, Place.basic_dilate _ ht]
 
-/-- Theta sum, including zero. -/
 def theta (f : Tests K) (t : Idele K) : ℂ :=
   ∑' x : K, tensor f (t.toAdele * algebraMap K (Adele K) x)
 
@@ -252,7 +236,6 @@ open Thesis
 
 namespace CFT
 
-/-- Test on local units. -/
 def Char.unitTest (v : Place K) (χ : Char v.Completionˣ) (x : v.Completion) : ℂ :=
   if ‖x‖ = 1 then (χ (unitOf x) : ℂ) else 0
 
@@ -284,7 +267,6 @@ namespace Hecke
 
 variable (ψ : Hecke K)
 
-/-- χ times |·|^s. -/
 def zetaTwist (s : ℂ) : Idele K →* ℂ where
   toFun t := (ψ t : ℂ) * (Idele.moduleCharacter t : ℂ)^s
   map_one' := by simp
@@ -316,11 +298,9 @@ lemma localTwist_apply (v : Place K) (s) (x) :
     Continuous (ψ.localTwist v s) :=
   (ψ.continuous_zetaTwist s).comp (Idele.continuous_single v)
 
-/-- Local zeta integral. -/
 def localZeta (v : Place K) (f : v.Completion → ℂ) (s : ℂ) : ℂ :=
   ∫ x : v.Completionˣ, f x * ψ.localTwist v s x ∂v.dmul
 
-/-- Mellin integral of theta over idele classes. -/
 def thetaZeta (f : Tests K) (s : ℂ) : ℂ :=
   ∫ t : Idele K, theta f t * ψ.zetaTwist s t ∂Idele.classSlice K
 

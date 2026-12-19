@@ -2,12 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Gaussian.Kernel
 
-/-!
-# Gaussian inversion on a line of absolute convergence
-
-Here `w` already includes the analog of `log p / p`.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -19,7 +13,6 @@ open scoped Real Topology ComplexConjugate
 
 open Complex (I)
 
-/-- Integral along the full vertical line at 2. -/
 def vertical (f : ℂ → ℂ) : ℂ := (∫ y : ℝ, f (2 + y * I)) / (2 * π)
 
 lemma integrable_norm_kernel {v : ℝ} (hv : 0 < v) (t : ℝ) :
@@ -37,7 +30,6 @@ def AtTwo (F : ℂ → ℂ) (w : Nat.Primes → ℝ) : Prop :=
   ∀ z : ℂ, z.re = 2 →
     HasSum (fun p => w p * Complex.exp ((1 - z) * Real.log p.val)) (F z)
 
-/-- Series of absolute values along the right edge. -/
 def massTwo (w : Nat.Primes → ℝ) : ℝ :=
   ∑' p, |w p| * Real.exp (-Real.log p.val)
 
@@ -61,7 +53,6 @@ lemma AtTwo.bound (h : AtTwo F w) {z : ℂ} (hz : z.re = 2) :
     ‖F z‖ ≤ massTwo w :=
   (h z hz).norm_le_of_bounded h.mass fun p => (norm_term p hz).le
 
-/-- Gaussian inversion, moving the series through the right-edge integral. -/
 lemma AtTwo.hasSum_density (h : AtTwo F w) {v : ℝ} (hv : 0 < v) (t : ℝ) :
     HasSum (fun p => w p * density v (Real.log p.val - t))
       (vertical (fun z => F z * kernel v t z)).re := by
@@ -103,7 +94,6 @@ lemma AtTwo.integrable_vertical (h : AtTwo F w) {v : ℝ} (hv : 0 < v) (t : ℝ)
     rw [norm_mul]
     exact mul_le_mul_of_nonneg_right (h.bound (by simp)) (norm_nonneg _)
 
-/-- Truncation error controlled by the same absolute series. -/
 lemma AtTwo.vertical_le (h : AtTwo F w) {v t E : ℝ}
     (hv : 0 < v) (hE : 0 ≤ E) (s : Finset Nat.Primes)
     (hout : ∀ p ∉ s, density v (Real.log p.val - t) ≤ Real.exp (-Real.log p.val) * E) :

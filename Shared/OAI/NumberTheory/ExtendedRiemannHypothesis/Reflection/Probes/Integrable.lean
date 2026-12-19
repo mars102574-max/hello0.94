@@ -4,13 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Probes.Batch
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Defs
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Radial
 
-/-!
-# Probe cost bounds involve convergent integrals
-
-Probe profiles are bounded and vanish near zero, so integrable even
-against the limiting measure `radial`.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Probes

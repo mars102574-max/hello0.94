@@ -2,19 +2,8 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Galois
 
-/-!
-# Relative Galois groups
-
-Group-centric wrappers for extensions of algebraic subfields of the
-complex numbers. For `K ≤ L` and `(GKrel K L).Normal`, use
-`GK K ⧸ GKrel K L` to reason about the relative group; to access
-the natural action on the bigger field turn on `letI := incAlg h`
-and use `galRelEquiv`.
--/
-
 @[expose] public section
 noncomputable section
-
 
 namespace OAI.NumberTheory.Transcendence
 
@@ -22,10 +11,8 @@ open IntermediateField Topology
 
 variable {K L M : IntermediateField ℚ ℂ}
 
-/-- Ring-hom inclusion. -/
 abbrev inc (h : K ≤ L) : K →+* L := (inclusion h).toRingHom
 
-/-- Algebra structure of an inclusion. -/
 abbrev incAlg (h : K ≤ L) : Algebra K L := (inc h).toAlgebra
 
 lemma inc_comp_inc (h : K ≤ L) (h' : L ≤ M) :
@@ -37,8 +24,6 @@ lemma tower_inc (h : K ≤ L) (h' : L ≤ M) :
   let := incAlg h; let := incAlg h'; let := incAlg (h.trans h')
   exact IsScalarTower.of_algebraMap_eq fun _ => rfl
 
-/-- Absolute Galois group of the overfield as subgroup of the base
-group (when `K ≤ L`). -/
 abbrev GKrel (K L : IntermediateField ℚ ℂ) : Subgroup (GK K) :=
   (GK L).subgroupOf (GK K)
 
@@ -58,7 +43,6 @@ lemma GKrel_sup [NumberField L] [NumberField M] :
 
 @[simp] lemma GKrel_self : GKrel K K = ⊤ := by ext; simp
 
-/-- Relative form of `exists_GK_eq`. -/
 lemma exists_GKrel_eq [NumberField K] (U : Subgroup (GK K)) (hU : IsOpen (U : Set (GK K))) :
     ∃ L : IntermediateField ℚ ℂ, NumberField L ∧ K ≤ L ∧ GKrel K L = U := by
   obtain ⟨L, hL, h⟩ := exists_GK_eq (U.map (GK K).subtype)
@@ -74,7 +58,6 @@ variable [Algebra.IsAlgebraic ℚ K] [Algebra.IsAlgebraic ℚ L]
 
 lemma alg_le_qbar : K ≤ qbar := le_algebraicClosure ℚ ℂ K
 
-/-- Inclusions of algebraic fields into our fixed closure. -/
 abbrev inclAlg (K : IntermediateField ℚ ℂ) [Algebra.IsAlgebraic ℚ K] : K →+* qbar :=
   inc alg_le_qbar
 
@@ -93,7 +76,6 @@ lemma GK_le_iff_alg : GK K ≤ GK L ↔ L ≤ K :=
     (forall_GK_apply_eq_iff K (x := inclAlg L ⟨x,hx⟩)).mp
       fun _ hg => mem_GK_iff_alg.mp (h hg) _, fun h => GK_antitone h⟩
 
-/-- Algebra structure on `qbar`. -/
 abbrev qbAlg (K : IntermediateField ℚ ℂ) [Algebra.IsAlgebraic ℚ K] : Algebra K qbar :=
   incAlg alg_le_qbar
 
@@ -109,7 +91,6 @@ lemma tower_qb (h : K ≤ L) :
     letI := incAlg h
     IsScalarTower K L qbar := tower_inc h alg_le_qbar
 
-/-- Switch base algebra on the Galois group. -/
 def GKEquiv (K : IntermediateField ℚ ℂ) [Algebra.IsAlgebraic ℚ K] :
     GK K ≃* Gal(qbar/K) where
   toFun g :=
@@ -143,7 +124,6 @@ variable (h : K ≤ L) [(GKrel K L).Normal]
 lemma galoisRel : letI := incAlg h; IsGalois K L :=
   (normal_GKrel_iff h).mp inferInstance
 
-/-- Restriction to the extension. -/
 def restrictRel :
     letI := incAlg h
     GK K →* Gal(L/K) :=
@@ -187,7 +167,6 @@ lemma restrictRel_surjective : Function.Surjective (restrictRel h) := by
   rwa [inclAlg_restrictRel, inclAlg_restrictRel]
 
 set_option synthInstance.maxHeartbeats 200000 in
-/-- Identification of the quotient with the Galois group. -/
 def galRelEquiv :
     letI := incAlg h
     GK K ⧸ GKrel K L ≃ₜ* Gal(L/K) := by

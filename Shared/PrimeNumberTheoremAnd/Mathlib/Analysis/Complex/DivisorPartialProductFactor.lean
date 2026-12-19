@@ -10,15 +10,6 @@ public import PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.DivisorFiber
 public import Mathlib.Analysis.Analytic.Order
 public import Mathlib.Analysis.Analytic.Uniqueness
 
-
-/-!
-# Local factorization of finite divisor-indexed products
-
-This file packages the finite-order computation for partial products of Weierstrass factors indexed
-by `divisorZeroIndex₀`, and deduces a local factorization at a point `z₀` once the finset contains
-the full fiber over `z₀`.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -29,19 +20,12 @@ open Set
 
 namespace Complex.Hadamard
 
-/-!
-## Finite product multiplicity at a point
-
-For a finite product of elementary factors indexed by divisor-indices, the analytic order at `z₀`
-equals the number of indices whose value is exactly `z₀`.
--/
-
 theorem analyticOrderAt_finset_prod_weierstrassFactor_divisorZeroIndex₀
     (m : ℕ) (f : ℂ → ℂ)
     (s : Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ))) (z₀ : ℂ) :
     analyticOrderAt (fun z : ℂ => ∏ p ∈ s, weierstrassFactor m (z / divisorZeroIndex₀_val p))
         z₀ = ((s.filter (fun p => divisorZeroIndex₀_val p = z₀)).card : ℕ∞) := by
-  classical -- needed
+  classical
   refine Finset.induction_on s ?base ?step
   · simp [analyticOrderAt_eq_zero]
   · intro p s hp hs

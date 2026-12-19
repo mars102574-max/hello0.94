@@ -3,11 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.CFT.GalLocal
 public import OAI.NumberTheory.Transcendence.Arith.Local.PointedFrob
 
-/-!
-# Galois character finite local API
-
--/
-
 @[expose] public section
 noncomputable section
 

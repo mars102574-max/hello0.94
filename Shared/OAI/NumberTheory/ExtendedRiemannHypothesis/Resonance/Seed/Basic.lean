@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Seed.Bank
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Width
 
-/-!
-# Seed payload basics
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.SeedBank
@@ -16,7 +12,6 @@ open NumberField OAI.NumberTheory.Transcendence.Tensor
 variable {K : Type} [Field K] [NumberField K] {q m n C : ℕ} {Z : ℝ}
 variable {E : Type} {V : View Plane E} {o : Sig n E (𝓞 K)} {S : SeedBank K n E}
 
-/-- Pass to larger uniform constant. -/
 theorem ValidAt.mono (h : S.ValidAt q m C Z V o) {C' : ℕ}
     (hm : 1 ≤ m) (hl : 1 ≤ Real.log m) (hc : C ≤ C') :
     S.ValidAt q m C' Z V o :=
@@ -27,7 +22,6 @@ theorem ValidAt.mono (h : S.ValidAt q m C Z V o) {C' : ℕ}
     width_x i j e := (h.width_x i j e).mono (pow_le_pow_right₀ hl hc)
     width_y i j e := (h.width_y i j e).mono (pow_le_pow_right₀ hl hc) }
 
-/-- Pull the payload along a projection respecting centered views. -/
 theorem ValidAt.pull (h : S.ValidAt q m C Z V o)
     {E' : Type} {V' : View Plane E'} {f : E' → E} (hf : V.center.comap f ≤ V'.center) :
     (S.pull f).ValidAt q m C Z V' (fun i ↦ o i ∘ f) :=

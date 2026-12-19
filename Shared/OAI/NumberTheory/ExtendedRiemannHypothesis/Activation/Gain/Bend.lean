@@ -2,16 +2,6 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
-/-!
-# A bend with independently variable affine pieces
-
-In the perturbation argument we need a very small convex PL addend (a "bend") on a given
-interval. Each affine piece has a center, and can attain the maximum only close to its center.
-The construction uses quadratic tangents on a net as in the manuscript.
-
-Importantly we can perturb the intercepts independently while preserving these conditions.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -21,8 +11,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain
 open Filter Set
 open scoped Topology
 
-/-- Finite family of affine functions used to bend a clause. The `main` one is intended to have
-highest intercept. -/
 structure Bend where
   I : Type
   [fin : Fintype I]
@@ -42,7 +30,6 @@ instance : Nonempty b.I := ⟨b.main⟩
 def piece (θ : b.I → ℝ) (i : b.I) (s : ℝ) : ℝ :=
   b.slope i * s + (b.intercept i + θ i)
 
-/-- Properties to maintain under perturbations θ. -/
 structure Valid (d u ρ η : ℝ) (θ : b.I → ℝ) : Prop where
   center_mem (i) : b.center i ∈ Icc d u
   slope_mem (i) : b.slope i ∈ Ioo 0 η
@@ -66,7 +53,6 @@ private lemma tangent_close {κ δ x y s v e e' : ℝ}
   apply lt_of_mul_lt_mul_left _ hκ.le
   linarith [mul_lt_mul_of_pos_left h₁ hκ, mul_nonneg hκ.le (sq_nonneg δ)]
 
-/-- Construct a bend valid also after small perturbations. -/
 lemma exists_valid {d u ρ η : ℝ}
     (hd : 0 < d) (hu : d ≤ u) (hρ : 0 < ρ) (hη : 0 < η) :
     ∃ b : Bend, ∀ᶠ θ in 𝓝 0, b.Valid d u ρ η θ := by
@@ -79,7 +65,6 @@ lemma exists_valid {d u ρ η : ℝ}
   let T := insert d t
   have htT : T ⊆ Icc d u := insert_subset_iff.mpr ⟨left_mem_Icc.mpr hu, ht⟩
   let := (htfin.insert d).fintype
-  -- Tangents to κ * (v + s^2) at the points of T
   let v := u ^ 2 + 1
   have hv : 0 < v := by unfold v; positivity
   obtain ⟨κ, hκ, hκ'⟩ := exists_between (div_pos hη hv)
@@ -136,7 +121,6 @@ lemma exists_valid {d u ρ η : ℝ}
   exact (hlog s hsi _ (hc' i)
     (tangent_close hκ hδ hnear (heδ i j) (hm j))).le
 
-/-- Actual bend value. -/
 def value (θ : b.I → ℝ) (s : ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun i => b.piece θ i s
 

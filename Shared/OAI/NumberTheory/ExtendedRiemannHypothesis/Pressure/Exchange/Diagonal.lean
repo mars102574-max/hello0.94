@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Law
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Pure
 
-/-!
-# Lossless diagonal maps
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded
@@ -14,8 +10,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded
 variable {L K X I Y J : Type} [Field K] [Finite L] [Finite X] [Finite I] [Finite Y] [Finite J]
     {v : AbsoluteValue K ℝ} {p : PlanePrice v}
 
-/-- If the factors in a diagonal map are invertible and the scores
-exact, we have equality of pressures. -/
 lemma Laws.diagonal_eq (h : Laws p)
     (a : Graded K L X I) (b : Graded K L Y J)
     (r : Deg Y J ≃+ Deg X I)

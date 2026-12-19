@@ -3,17 +3,7 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.NoFork
 public import OAI.NumberTheory.Transcendence.Schanuel.CAT.LimitGeometry
 
--- Reuse substantial hull construction (private 'terms'),
--- not the public version with heavier prerequisites (TensorPrice.Laws).
 import all OAI.NumberTheory.Transcendence.Schanuel.Cube.Geodesic
-
-/-!
-# Complete hull and limits
-
-Uses Cube.Geodesic (last step modified to not require Laws)
-and CAT.UL. Use pointed limit to get both complete and
-extension from any starting price; no iteration needed.
--/
 
 public noncomputable section
 
@@ -51,7 +41,6 @@ lemma tendsto_place (p : Price K T) (x : Obj K S) {l : Filter I}
   tendsto_move (fun _ => p) x (fun _ => g) f tendsto_const_nhds
     (fun s => (hg s).congr (fun _ => p.d_symm ..))
 
-/-- Price limit with a chosen representing family. -/
 lemma systemLimit (u : Ultrafilter I) {A : I → Type}
     (p : ∀ i, Price K (A i)) (f : ∀ i, S → A i)
     (d : S → S → ℝ)

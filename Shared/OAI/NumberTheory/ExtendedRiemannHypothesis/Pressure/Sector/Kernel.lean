@@ -6,13 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Comparison
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Pure
 
-/-!
-# Specializing the comparison lemma
-
-The same-label kernel comparison, and repetition
-(the identity kernel has only one possible source total).
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded
@@ -58,7 +51,6 @@ theorem pressure_kernel [Finite L] : b.pressure p ≤ a.pressure p + η :=
 
 end
 
-/-- Passing to multiples of the sector length and total degree. -/
 theorem repeat_rate [Finite L] (a : Graded K L X I)
     {m n : ℕ} (hm : 0 < m) (hn : 0 < n) {e} (h : a.sector n e ≠ 0) :
     a.sector (m * n) (m • e) ≠ 0 ∧ a.rate p n e ≤ a.rate p (m * n) (m • e) := by

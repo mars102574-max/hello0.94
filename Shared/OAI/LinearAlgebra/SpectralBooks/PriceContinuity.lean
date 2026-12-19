@@ -4,13 +4,6 @@ import Mathlib.Analysis.Normed.Affine.Convex
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.InnerProductSpace.Dual
 
-/-! # Uniform support bounds control polytope prices
-
-A fixed polytope containing the unit ball absorbs errors in support values.
-Separation of a point from a finite convex hull detects inclusion by testing
-against unit vectors.
--/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -65,8 +58,6 @@ private theorem subset_hull_add_of_support_le (S T Q : Finset E) (hS : S.Nonempt
     simpa only [inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq, hu,
       one_pow, mul_one, hr] using hl.trans (h u hus)
 
-/-- Uniform support approximation on the unit sphere bounds the price error by
-the same error times the price of a fixed polytope containing the unit ball. -/
 theorem exists_price_lipschitz_of_jointConvex (δ : Finset E → ℝ)
     (hjoint : JointlyConvexPrice δ)
     (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)

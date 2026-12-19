@@ -2,9 +2,6 @@ import Psi094.Arc.Local
 import Psi094.Profile.Input
 import Psi094.Corridor.Band
 
-/-! Consume a single, moving low-frequency bound across all ten heights.
-The tests on the high-frequency remainder are separate for the two signs.
-Neither the midpoint allowance nor the contour loss is charged twice. -/
 namespace Psi094.Arc
 open Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedMain
 open Psi094.Weight Psi094.Tail Psi094.Continuous

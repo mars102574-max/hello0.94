@@ -4,13 +4,11 @@ namespace Buthe.StageTwo.SharedBand
 
 open Native Enclosure Complex
 
-/-- One frequency block from the shared band certificate. -/
 structure BlockSpec where
   first : Nat
   stop : Nat
   values : List Rect
 
-/-- Every coordinate depends on the same ordered partition and checked coefficients. -/
 def BlocksGood (center den W K : Nat) : Nat → Nat → List BlockSpec → Prop
   | first, last, [] => first = last
   | first, last, s :: rest =>
@@ -24,7 +22,6 @@ def headReplay (W K : Nat) (off : Fx) (acc : Rect) : List BlockSpec → Option R
     let r ← replay W s.first s.stop K off s.values
     headReplay W K off (acc.1.add r.1, acc.2.add r.2) rest
 
-/-- The order of the frozen logarithms is bound to the certified frequency partition. -/
 def bandAnchors (W : Nat) : List BlockSpec → Option (List Fx)
   | [] => some []
   | s :: rest => do
@@ -39,7 +36,6 @@ def headPrepared (W K : Nat) (off : Fx) (weights : List Fx) (acc : Rect) :
     headPrepared W K off weights (acc.1.add r.1, acc.2.add r.2) rest anchors
   | _, _ => none
 
-/-- Resume the original reduction from a separately checked partial sum. -/
 theorem headPrepared_page (W K n : Nat) (off : Fx) (weights : List Fx)
     (acc mid final : Rect) (specs : List BlockSpec) (anchors : List Fx)
     (page : headPrepared W K off weights acc (specs.take n) (anchors.take n) = some mid)
@@ -114,7 +110,6 @@ private theorem headReplay_sound {point center den W K last : Nat}
       (Nat.beq_eq.mpr (Nat.add_sub_of_le hle))]
     exact ⟨Fx.add_encloses previous.1 block.1, Fx.add_encloses previous.2 block.2⟩
 
-/-- Project the whole head sum once. No per-frequency proof terms are needed at an endpoint. -/
 theorem head_checked (point center den W K last : Nat) (specs : List BlockSpec) (x y : Encl)
     (good : BlocksGood center den W K 1 last specs)
     (hd : 0 < den) (hk : 0 < K)
@@ -142,7 +137,6 @@ theorem head_checked (point center den W K last : Nat) (specs : List BlockSpec) 
   have h := headReplay_sound hd hk w good zero hv
   exact ⟨Fx.toEncl_encloses h.1, Fx.toEncl_encloses h.2⟩
 
-/-- Check the literal logarithm vector once per band and the weights once per endpoint. -/
 theorem head_prepared_checked (point center den W K last : Nat) (specs : List BlockSpec)
     (anchors weights : List Fx) (x y : Encl) (good : BlocksGood center den W K 1 last specs)
     (logs : bandAnchors W specs = some anchors)
@@ -158,4 +152,3 @@ theorem head_prepared_checked (point center den W K last : Nat) (specs : List Bl
   exact head_checked point center den W K last specs x y good hd hk width ok
 
 end Buthe.StageTwo.SharedBand
-

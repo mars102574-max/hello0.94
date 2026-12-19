@@ -5,12 +5,8 @@ namespace Buthe.StageTwo
 private theorem distRight (a b c : Nat) : (a+b)*c=a*c+b*c := by
   rw [Nat.mul_comm (a+b) c,Nat.mul_add,Nat.mul_comm c a,Nat.mul_comm c b]
 
-/-- Strict separation in the nonnegative rational setoid. -/
 def PosRat.Strict (a b : PosRat) : Prop := a.num*b.den < b.num*a.den
 
-/-- Comparison up to every positive natural-denominator resolution is exact.
-    One deliberately chosen resolution, 1/(2 a.den b.den), separates unequal
-    rationals. No quotient, real-number axioms or completeness are needed. -/
 theorem PosRat.le_of_all_eps {a b : PosRat}
     (h : ∀ q : Nat, (qp : 0 < q) → a ≤ b.add ⟨1,q,qp⟩) : a ≤ b := by
   let d := a.den*b.den
@@ -31,9 +27,6 @@ theorem PosRat.le_of_all_eps {a b : PosRat}
   have chain := Nat.le_trans big near
   exact Nat.not_succ_le_self (b.num*a.den*q+d) chain
 
-/-- A nonnegative real presented by lower and upper rational sequences. The
-    last field gives arbitrarily tight enclosures; no fixed working precision
-    is part of the mathematical value. -/
 structure EnclosedReal where
   ball : Nat → RationalBall
   nestedLower : ∀ n, (ball n).lower ≤ (ball (n+1)).lower
@@ -41,12 +34,9 @@ structure EnclosedReal where
   tight : ∀ q : Nat, (qp : 0 < q) → ∃ n,
     (ball n).upper ≤ (ball n).lower.add ⟨1,q,qp⟩
 
-/-- Closed upper cut: every lower approximation of the real is below b. -/
 def EnclosedReal.AtMost (x : EnclosedReal) (b : PosRat) : Prop :=
   ∀ k, (x.ball k).lower ≤ b
 
-/-- One-sided convergence suffices to transfer a uniform bound on a sequence.
-    This requires approximating each lower endpoint of the same real value. -/
 theorem EnclosedReal.limit_below {x : EnclosedReal} {bound : PosRat} {s : Nat → PosRat}
     (finite : ∀ n, s n ≤ bound)
     (approx : ∀ k q : Nat, (qp : 0 < q) → ∃ n, (x.ball k).lower ≤ (s n).add ⟨1,q,qp⟩) :

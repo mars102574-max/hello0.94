@@ -10,15 +10,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.MaskConvexity
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.Cell
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Lattice
 
-/-!
-# Knowledge theorem
-
-Verification of the semantic invariant. Except for raising to a maximum,
-the rules use that actual sharings suffice to verify knowledge. For a
-maximum we compare against a free variable via the marginal cost bound in
-positive characteristic.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -30,8 +21,6 @@ variable {K E ι κ G H J : Type} [Field K] [Finite ι] [Finite κ]
 variable [AddCommGroup G] [AddCommGroup H] [AddCommGroup J]
 
 attribute [local instance] finiteRead
-
-/-! ## Operations on sharings -/
 
 def interMask (s : ι → Finset Plane) (t : κ → Finset Plane) (ij : ι × κ) :
     Finset Plane :=
@@ -86,8 +75,6 @@ lemma biadd {y : E → H} (hx : V.Shared x s) (hy : V.Shared y t) (m : G →+ H 
 
 end View.Shared
 
-/-! ## Validity from actual sharings -/
-
 namespace ColdPrice
 
 variable [Finite G] [Finite H] [Finite J] [Nonempty ι] [Nonempty κ]
@@ -99,7 +86,6 @@ lemma valid_of_shared (p : ColdPrice K) {V : View Plane E} {x : E → G}
   rw [readCost_mask]
   exact p.maskCost_eq_zero (hx.pull hj)
 
-/-- To transfer a rule from actual sharings to knowledge, first read both inputs. -/
 lemma valid_transfer {p : ColdPrice K} {V : View Plane E}
     {x : E → G} {y : E → H} {z : E → J}
     {s : ι → Finset Plane} {t : κ → Finset Plane} {f : Profile}
@@ -108,7 +94,6 @@ lemma valid_transfer {p : ColdPrice K} {V : View Plane E}
       W.Shared (x ∘ j) s → W.Shared (y ∘ j) t → p.Valid W (z ∘ j) f) :
     p.Valid V z f := by
   intro _ _ _ W j hj
-  -- Prior knowledge lets us first do both reads without affecting the bill.
   rw [← (hx.pull hj).readCost_after, ← ((hy.pull hj).read _ _).readCost_after]
   refine (h _ (j ∘ Shares.base ∘ Shares.base) ?_ ?_).eq_zero
   · exact (W.shared_read (x ∘ j) s).pull ((View.comap_le_read ..).trans le_sup_left)
@@ -135,8 +120,6 @@ lemma valid_biadd {p : ColdPrice K} {V : View Plane E} {x : E → G} {y : E → 
   refine ⟨_, ?_, interMask_attained s t⟩
   exact valid_transfer hx hy fun _ _ sx sy => p.valid_of_shared (sx.biadd sy m)
 
-/-! ## Raising to the maximum -/
-
 open Read
 
 lemma readCost_fresh (p : ColdPrice K)
@@ -151,7 +134,6 @@ lemma fresh_third (p : ColdPrice K)
     (G : Type) [AddCommGroup G] [Finite G] (s : ι → Finset Plane) (t : κ → Finset Plane) :
     p.readCost ((View.read ⊥ (id : G → G) s).read Shares.base t)
       (Shares.base ∘ Shares.base) (mask s ⊔ mask t) = 0 := by
-  -- In the fresh + s context, compare t then sup with sup then t.
   obtain ⟨_, _, _, u, hu⟩ := (mask s ⊔ mask t).exists_mask
   let W := View.read ⊥ (id : G → G) s
   have ht : p.Valid (W.read Shares.base u) (Shares.base ∘ Shares.base) (mask t) :=
@@ -167,8 +149,6 @@ lemma valid_sup {p : ColdPrice K} {q n : ℕ} [Fact q.Prime] [CharP K q]
   obtain ⟨_, _, _, s, rfl⟩ := f.exists_mask
   obtain ⟨_, _, _, t, rfl⟩ := g.exists_mask
   intro _ _ _ W j hj
-  -- Again first do both reads; now the third read's cost can be controlled
-  -- from above by the same increment starting fresh.
   rw [← (hf.pull hj).readCost_after, ← ((hg.pull hj).read _ _).readCost_after]
   refine le_antisymm ?_ (p.readCost_nonneg ..)
   obtain ⟨_, _, _, u, hu⟩ := (mask s ⊔ mask t).exists_mask

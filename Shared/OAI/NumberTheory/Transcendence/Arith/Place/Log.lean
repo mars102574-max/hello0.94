@@ -5,13 +5,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Place.Padic
 public import OAI.NumberTheory.Transcendence.PadicLogarithms.Log.Exp
 import Mathlib.NumberTheory.Padics.RingHoms
 
-/-!
-# Logarithms at finite places
-
-A common API for exponentials and logarithms over completions of number fields,
-including lattice estimates and multiplicative powers indices.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -22,9 +15,6 @@ open Filter Topology
 
 variable {K : Type*} [Field K] [NumberField K]
 variable {p : ℕ} [Fact p.Prime]
-
-
-/-! ## Logarithms -/
 
 def FinPlace.log (v : FinPlace K) : v.place.Completion → v.place.Completion :=
   Classical.epsilon (IsLog v.resPrime.val)
@@ -146,8 +136,6 @@ lemma bounded_log : ∃ C : ℝ, ∀ x, ‖v.log x‖ ≤ C := by
     v.isLog.zpow, v.isLog.at_p, mul_zero, add_zero] at h
   exact h.trans (le_max_left _ _)
 
-/-! ## Exponential on the small ball -/
-
 def exp (x : v.place.Completion) : v.place.Completionˣ :=
   if h : ‖x‖ < expRadius p then
     Units.mk0 (NormedSpace.exp x) (close_ne (by
@@ -251,9 +239,6 @@ lemma exists_small_equivariant_exp :
 
 end FinPlace
 
-
-/-! ## Norm-trace formula -/
-
 lemma _root_.PadicComplex.IsLog.prod {F : Type*} [NormedField F] {g : F → F}
     {q : ℕ} (hg : IsLog q g) {ι : Type*} (s : Finset ι) (x : ι → F)
     (hx : ∀ i ∈ s, x i ≠ 0) : g (∏ i ∈ s, x i) = ∑ i ∈ s, g (x i) := by
@@ -298,8 +283,6 @@ lemma log_norm_rel {L : Type*} [Field L] [NumberField L] (w : PPlace L p)
   w.log_norm_formula v.log (IsAlgClosed.lift (R := ℚ_[p])) (v.log_algHom _) x
 
 end PPlace
-
-/-! ## Index of multiplication-by-n -/
 
 section
 variable {A B : Type*} [AddCommGroup A] [AddCommGroup B]
@@ -377,10 +360,6 @@ lemma nsmul_index_padicInt {n : ℕ} (hn : n ≠ 0) :
 
 end
 
-/-! ## Lattices -/
-
-/-- In a finite-dimensional normed space, every neighborhood contains the image
-of an injective map from a free integral lattice, still a neighborhood. -/
 lemma exists_small_padic_lattice {E : Type*} [NormedAddCommGroup E] [NormedSpace ℚ_[p] E]
     [FiniteDimensional ℚ_[p] E] {d : ℕ} (hd : Module.finrank ℚ_[p] E = d)
     {s : Set E} (hs : s ∈ 𝓝 0) :
@@ -414,7 +393,6 @@ lemma exists_small_padic_lattice {E : Type*} [NormedAddCommGroup E] [NormedSpace
 namespace PPlace
 variable (v : PPlace K p)
 
-/-- Compact-by-cyclic implies these open subgroups have finite index. -/
 lemma finiteIndex_of_isOpen_of_rationalPrime
     (H : AddSubgroup (Additive v.place.Completionˣ))
     (ho : IsOpen (H : Set (Additive v.place.Completionˣ)))
@@ -436,8 +414,6 @@ lemma finiteIndex_of_isOpen_of_rationalPrime
   have : Finite (Additive v.place.Completionˣ ⧸ H) := finite_of_compact_of_discrete
   exact ⟨Nat.card_pos.ne'⟩
 
-/-- Up to finite index, the local multiplicative group is a copy of
-`ℤ × ℤ_p^d`. -/
 lemma exists_lattice :
     ∃ f : (ℤ × (Fin v.val.deg → ℤ_[p])) →+ Additive v.place.Completionˣ,
       Function.Injective f ∧ f.range.FiniteIndex := by

@@ -4,10 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.MaskPrice.De
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Law
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Coeff
 
-/-!
-# Changing ring or labels in a masked system
--/
-
 public section
 
 open OAI.NumberTheory.Transcendence.Tensor

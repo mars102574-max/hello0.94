@@ -6,14 +6,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.CopyLaw
 import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Blocks
 import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
-/-!
-# Pricing a tagged family
-
-* Lower bound for equal-priced payloads: the common price plus the
-  price of the tag. This is the uniform-probability instance of `CopyLaw`.
-* Upper bound on a union via some member of a partition.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Twist
@@ -34,8 +26,6 @@ lemma tagObj_eq_stamp [Fintype I] (b : B → S) (L : Layout S X) (t : I → X �
 
 variable [Nonempty B] [Finite I]
 
-/-- If each branch is nonzero of price `r`, the tagged tensor costs at
-least `r` plus the price of an independent diagonal on `b`. -/
 lemma tag_lower [PriceCorrespondence] (copy : CopyLaw) [Nonempty I]
     (p : Price K S) (b : B → S) (L : Layout S X)
     (t : I → X → K) (r : ℝ) (hne : ∀ i, (Raw.of L (t i)).obj ≠ 0)
@@ -75,8 +65,6 @@ lemma tag_lower [PriceCorrespondence] (copy : CopyLaw) [Nonempty I]
   simp only [cost, avg] at h
   simpa [w, bits, Nat.card_eq_fintype_card, Real.logb_inv] using h
 
-/-- Keep a high-price part of a partition of the tag values, losing at most width
-times the log number of parts. The tag alphabet in the conclusion is the part itself. -/
 lemma tag_partition {F D : Type} [Finite F] [Nonempty F] [Finite D] [Nonempty D]
     (p : Price K S) (b : B → S) (L : Layout S X)
     (t : I → X → K) (f : I → F) (sites : D → S)
@@ -98,7 +86,6 @@ lemma tag_partition {F D : Type} [Finite F] [Nonempty F] [Finite D] [Nonempty D]
   unfold tagObj at hne ⊢
   rw [h] at hne ⊢
   obtain ⟨a, nz, ha⟩ := p.sum_hit _ _ _ hs hne
-  -- The a-tag part pads locally to the summand `u a`.
   let Ia := {i // f i = a}
   let e (z : X × (B → Ia)) : X × (B → I) := (z.1, fun c => z.2 c)
   have he : (L.prod (Layout.shared b Ia)).Local (L.prod (Layout.shared b I)) e :=

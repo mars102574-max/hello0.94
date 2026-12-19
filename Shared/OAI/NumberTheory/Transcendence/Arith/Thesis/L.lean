@@ -4,13 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.CFT.Hecke
 public import Mathlib.Analysis.Meromorphic.NormalForm
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
-/-! # Hecke L-functions — interface
-
-Chosen as a meromorphic continuation of the Euler product (with fallback), unique
-as meromorphic function in normal form; value at a pole defined to be zero.
-`Thesis.LTheory` is the assembly node giving the continuation and its properties.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -27,17 +20,14 @@ namespace CFT.Hecke
 
 variable (ψ : Hecke K) (S : Finset (FinPlace K))
 
-/-- The inverse local Euler factor. Arithmetic-Frobenius normalization. -/
 def eulerDen (v : FinPlace K) (s : ℂ) : ℂ :=
   1 - (ψ.euler v : ℂ) * (v.asIdeal.absNorm : ℂ) ^ (-s)
 
-/-- Specification of the (S-imprimitive) L-function. -/
 structure IsL (f : ℂ → ℂ) : Prop where
   nf : MeromorphicNFOn f univ
   euler : ∀ s : ℂ, 1 < s.re →
     HasProd (fun v => if v ∈ S then 1 else (ψ.eulerDen v s)⁻¹) (f s)
 
-/-- Hecke L-function omitting primes in S. -/
 def L : ℂ → ℂ :=
   if h : ∃ f, ψ.IsL S f then h.choose else 0
 

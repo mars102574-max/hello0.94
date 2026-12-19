@@ -1,8 +1,6 @@
 import Psi094.EM.EndToEnd
 import Psi094.Orbit.Pilot
 
-/-! Direct, order-preserving comparison with the certified zero intervals.
-The list of integer frequencies is allowed only through this exact test. -/
 namespace Psi094.Orbit.Pilot
 open Data Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedMain
 open Psi094.EM

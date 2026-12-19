@@ -2,13 +2,9 @@ import Buthe.StageTwo.Brackets
 
 namespace Buthe.StageTwo
 
-/-- A zero with ordinate equal to the left endpoint is already in the prefix.
-    The right endpoint is included. Each list entry is one occurrence. -/
 def inWindow (leftClosed rightClosed : α → Bool) (zeros : List α) : List α :=
   zeros.filter fun z => !(leftClosed z) && rightClosed z
 
-/-- Subtract closed prefix counts without removing or duplicating a shared
-    boundary. Nesting must hold for every counted occurrence. -/
 theorem prefix_add_window (leftClosed rightClosed : α → Bool) (zeros : List α)
     (nested : ∀ z ∈ zeros, leftClosed z = true → rightClosed z = true) :
     (zeros.filter leftClosed).length + (inWindow leftClosed rightClosed zeros).length =
@@ -52,8 +48,6 @@ private theorem cancelPrefix (p n m : Nat) (h : p + n ≤ p + m) : n ≤ m := by
   | zero => exact h
   | succ _ ih => exact ih (Nat.le_of_succ_le_succ h)
 
-/-- A Turing proof can give a cumulative lower bound at the left and an
-    upper bound at the right. Their difference bounds the assigned window. -/
 theorem window_upper_of_prefix_bounds (leftClosed rightClosed : α → Bool)
     (zeros : List α) (leftLower budget : Nat)
     (nested : ∀ z ∈ zeros, leftClosed z = true → rightClosed z = true)

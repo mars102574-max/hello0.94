@@ -3,18 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.API
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Sum
 
-/-!
-# Pricing centered label tensors
-
-Specialize the cost API to a tensor presented as a sum of basis terms,
-coefficient one, including a copy of the full label of the term at the
-origin (so no cancellation). For any finite nonempty collection of
-labels this yields a finite, nonnegative price `Price.center`.
-
-Here we work at the generality of abstract site sets, leaving plane
-geometry to later modules.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -77,15 +65,12 @@ lemma center_mono {V W : View S E} (h : V ≤ W) :
 lemma center_nonneg (V : View S E) : 0 ≤ p.center V :=
   p.center_bot.symm.trans_le (p.center_mono bot_le)
 
-/-- Restrict or even repeat terms as desired, thanks to their labels
-at the center. -/
 lemma center_comap_le (V : View S E) (f : F → E) :
     p.center (V.comap f) ≤ p.center V := by
   cases isEmpty_or_nonempty F
   · rw [center_isEmpty]; exact p.center_nonneg V
   exact WithBot.unbotD_mono (p.cost_center_ne_bot _) (p.cost_center_comap V f 1)
 
-/-- Equality of price on repeating labels (if surjective). -/
 lemma center_comap (V : View S E) (f : F → E) (hf : Function.Surjective f) :
     p.center (V.comap f) = p.center V := by
   refine le_antisymm (p.center_comap_le ..) ?_
@@ -117,7 +102,6 @@ lemma center_pow [Nonempty E] (V : View S E) (n : ℕ) :
     p.center (V.pow n) = n * p.center V := by
   simp [View.pow, center_pi]
 
-/-- Contexts with coupled labels do not cost more than independent ones. -/
 lemma center_sup_le (V W : View S E) :
     p.center (V ⊔ W) ≤ p.center V + p.center W := by
   cases isEmpty_or_nonempty E
@@ -159,7 +143,6 @@ lemma center_copy_le (s : S) (x : E → F) :
     p.center (View.copy s x) ≤ w {0, s} * Real.log (Nat.card F) := by
   simpa only [View.copies_singleton] using p.center_copies_le {s} x
 
-/-- Exact price in terms of actual number of values of the signal. -/
 lemma center_copies_range (s : Finset S) {A : Type} (x : E → A) :
     p.center (View.copies s x) =
       w (insert 0 s) * Real.log (Nat.card (Set.range x)) := by

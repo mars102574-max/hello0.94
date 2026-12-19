@@ -5,8 +5,6 @@ import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 import Mathlib.Topology.ContinuousMap.Compact
 
-/-! # Uniform density from separation of finite Borel measures -/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -30,8 +28,6 @@ private theorem exists_measure_of_positiveLinearMap (P : C(X, ℝ) →ₚ[ℝ] �
   let fc : C_c(X, ℝ) := ⟨f, HasCompactSupport.of_compactSpace _⟩
   exact RealRMK.integral_rieszMeasure Λ fc
 
-/-- A family which determines finite Borel measures on a compact Hausdorff
-space spans a uniformly dense subspace of the real continuous functions. -/
 theorem dense_span_of_separates_measures (S : Set C(X, ℝ))
     (hsep : ∀ (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν],
       (∀ f ∈ S, ∫ x, f x ∂μ = ∫ x, f x ∂ν) → μ = ν) :
@@ -66,8 +62,6 @@ open scoped RealInnerProductSpace Classical
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- Triangle support functions, including degenerate triangles, span a uniformly
-dense subspace of the continuous functions on the unit sphere. -/
 theorem dense_span_triangleSupports :
     Dense (Submodule.span ℝ (triangleSupports E) : Set C(Metric.sphere (0 : E) 1, ℝ)) := by
   apply dense_span_of_separates_measures

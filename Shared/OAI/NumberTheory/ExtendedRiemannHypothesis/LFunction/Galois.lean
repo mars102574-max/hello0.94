@@ -5,13 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.LFunction.FinitePlace
 public import Mathlib.RingTheory.Frobenius
 public import OAI.NumberTheory.Transcendence.Arith.Relative
 
-/-! # Finite Galois extension transport
-
-Rename a finite Galois extension across field isomorphisms, matching
-places, inertia and arithmetic Frobenius. In particular this lets us
-move external Artin data to subfields of ℂ without changing Euler factors.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -23,7 +16,6 @@ open OAI.NumberTheory.Transcendence.Arith
 variable (k l K L : Type) [Field k] [Field l] [Field K] [Field L]
   [Algebra k l] [Algebra K L]
 
-/-- Identify two field extensions. -/
 structure Square where
   bot : k ≃+* K
   top : l ≃+* L
@@ -33,7 +25,6 @@ namespace Square
 
 variable {k l K L} (e : Square k l K L)
 
-/-- Identify Galois groups. -/
 def gal : Gal(l/k) ≃* Gal(L/K) :=
   letI : Algebra k K := e.bot.toRingHom.toAlgebra
   letI : Algebra k L := ((algebraMap K L).comp e.bot.toRingHom).toAlgebra
@@ -89,7 +80,6 @@ end Square
 
 open OAI.NumberTheory.Transcendence
 
-/-- Realize both fields (and the embedding) in ℂ. -/
 theorem exists_square [NumberField K] [NumberField L] [IsGalois K L] :
     ∃ (k l : IntermediateField ℚ ℂ) (h : k ≤ l),
       NumberField k ∧ NumberField l ∧

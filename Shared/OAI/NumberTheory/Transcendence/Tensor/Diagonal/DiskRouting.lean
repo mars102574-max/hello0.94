@@ -5,26 +5,12 @@ import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
 import Mathlib.LinearAlgebra.Dimension.Constructions
 
-/-!
-# Routing boundary flows and a minor sparsity estimate
-
-For the sparsity estimate see the last two sections.
-
-Every connected port map, irrespective of genus, allows routing arbitrary
-zero-sum flows on its exposed stubs in *some* boundary order, achieving the
-corresponding area exactly. The routing can be taken linear.
-
-We simply merge the cyclic words at vertices along a spanning tree, using
-the rotation given by port order, and setting non-tree edges to zero.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map
 
 variable {V : Type} {G : Map V}
 
-/-- Bundle two scalar flows. -/
 abbrev pair {α : Type} (x y : α → ℚ) (a : α) : Plane := (x a,y a)
 
 theorem Flow.pair {l : List (Dart V)} {x y : Dart V → ℚ}
@@ -78,13 +64,10 @@ theorem Routing.openLift {l : List (Dart V)} (r : G.Routing l) (hl : l.Nodup) :
     List.map_congr_left fun d hd => Prod.ext (r.agree x d hd) (r.agree y d hd),
     r.area_eq _ _ hx hy⟩
 
-
 namespace Route
 
 abbrev Endo (V : Type) := (Dart V → ℚ) →ₗ[ℚ] (Dart V → ℚ)
 
-/-- A partial merger of vertices on `s`. The boundary list `l` still
-includes both darts of any internal edges not used for merging. -/
 structure Partial (G : Map V) (s : Finset V) (l : List (Dart V)) (R : Endo V) : Prop where
   nodup : l.Nodup
   inside (d) : d ∈ l → d.1 ∈ s
@@ -103,7 +86,6 @@ private theorem partial_empty (G : Map V) : Partial G ∅ [] .id where
   neg _ _ h := h
   sum := by simp
   areas := by simp
-
 
 private theorem partial_singleton (G : Map V) (v : V) :
     Partial G {v} (List.ofFn fun p => (v,p)) .id where
@@ -126,7 +108,6 @@ private theorem partial_singleton (G : Map V) (v : V) :
 
 variable {s : Finset V} {R : Endo V}
 
-/-- Rotate the boundary to start at the edge used to merge. -/
 private theorem Partial.rotate {l k : List (Dart V)}
     (h : Partial G s (l ++ k) R) : Partial G s (k ++ l) R := by
   have p : (k ++ l).Perm (l ++ k) := List.perm_append_comm
@@ -272,7 +253,6 @@ private theorem Partial.insert (d e : Dart V) (hflip : G.flip d = e)
     · rw [← List.sum_append, ← List.map_append, list_sum_pair, hx, hy]
       rfl
 
-
 end Merge
 
 private theorem partial_univ [Fintype V] (conn : G.Preconn) :
@@ -306,7 +286,6 @@ private theorem partial_univ [Fintype V] (conn : G.Preconn) :
     omega
   exact ⟨l,R,all ▸ hp⟩
 
-
 end Route
 
 theorem sum_map_ite_filter {α M : Type} [AddMonoid M]
@@ -335,7 +314,6 @@ private def wipe (p : Dart V → Prop) [DecidablePred p] : Endo V where
   map_smul' c x := by funext d; by_cases h : p d <;> simp [h]
 
 end Route
-
 
 theorem exists_routing [Finite V] (conn : G.Preconn)
     (p : Dart V → Prop) (fixed : ∀ d, p d → G.flip d = d) :
@@ -392,13 +370,6 @@ theorem HasOpenLift.assemblyStep : HasOpenLift where
       exact r.openLift hl
 
 end OAI.NumberTheory.Transcendence.Tensor.Diagonal
-
-/-! ## Contraction lemma
-
-For the sparse-minor bound we need a linear version of patch replacement,
-where each patch is collapsed to a single high-valence vertex. A low rank
-bound (`Limited`) passes to the contracted graph with an appropriate choice
-of cyclic words. -/
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map.Minor
 
@@ -555,26 +526,6 @@ theorem contraction [Finite V] [Fintype I] {G : Map V} {k : ℕ} (hg : G.Limited
 
 end OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map.Minor
 
-/-! ## Simple minor edge bound
-
-Here we give a direct proof, bypassing Euler's formula.
-
-Take independent uniform colors (red, green, blue) at vertices. In each red
-vertex list, group the neighbors two at a time. A green-blue pair is a slot.
-Given parameters, one scalar per slot, we send the first flow (x-coordinate)
-along red-green edges corresponding to slots, and the second flow along
-red-blue edges, using the slot parameter in both cases.
-
-Crucially, total signed area is **positive definite** in the parameters:
-at each red vertex each slot contributes a square and different slots don't
-interact. At every other vertex one of the flows is absent, so area is zero.
-
-Thus the linear constraints for balancing and testing the flows must be
-injective: if they vanish we'd have total area zero. This bounds the number
-of slots by 2·(number of relevant vertices) + k, controlling total list
-length after averaging over colors.
--/
-
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map.Minor
 
 variable {I : Type}
@@ -590,7 +541,6 @@ private theorem slots_vanish (c : I → Fin 3) (i : I) (h : c i ≠ 0) :
   | [] => rfl
   | [_] => rfl
   | a :: b :: l => by simp [slots, h, slots_vanish c i h l]
-
 
 section
 
@@ -622,7 +572,6 @@ private theorem colors_count (i a b : I) (ia : i ≠ a) (ib : i ≠ b) (ab : a �
     simpa [force,ji,ja,jb] using congrFun he j
   simpa [Fintype.card_subtype, success] using Fintype.card_le_of_injective f inj
 
-
 private theorem slots_many (i : I) : ∀ l : List I, l.Nodup → i ∉ l →
     Fintype.card (I → Fin 3) * l.length ≤
       54 * (∑ c : I → Fin 3, slots c i l) + Fintype.card (I → Fin 3)
@@ -643,7 +592,6 @@ private structure RowOk (c : I → Fin 3) (l : List I) {n : ℕ}
   outside t j : j ∉ l → r t j = 0
   diagonal t : (l.map (r t)).sum.1 = (l.map (r t)).sum.2
   area_sq t : area (l.map (r t)) = ∑ k, t k ^ 2
-
 
 private theorem RowOk.skip {c : I → Fin 3} {l : List I} {n : ℕ}
     {r : (Fin n → ℚ) →ₗ[ℚ] (I → Plane)}

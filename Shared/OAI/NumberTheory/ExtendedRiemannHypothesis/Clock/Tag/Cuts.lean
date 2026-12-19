@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Defs
 public import Mathlib.LinearAlgebra.Matrix.Module
 
-/-!
-# Linear matrices attached to angular cuts
-
-Used only within a tag test on a high-digit job (ERH manuscript, §"Commuting operators and
-the integral circuit"). These cuts preserve spectral bounds at every tag. Idempotence and
-orthogonality are *not* required.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -18,7 +10,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Tag
 
 variable {k : Type} [Field k] {m : ℕ} {C : Type} [Fintype C]
 
-/-- Linear angular cuts, indexed by the cells `C` of a fan. -/
 structure Cuts (A : SpectralAlgebra k m) (cone : C → Set Momentum) where
   proj : C → Module.End k A
   sum_proj (x : A) : ∑ i, proj i x = x
@@ -29,14 +20,8 @@ namespace Cuts
 
 variable {A : SpectralAlgebra k m} {cone : C → Set Momentum} (D : Cuts A cone)
 
-/-- Vector of cut pieces. -/
 def cut (x : A) (i : C) : A := D.proj i x
 
-/-- The matrix for adding up, multiplying by a letter, and cutting again.
-
-The cuts sum to the identity, making these matrices multiplicative and hence commuting.
-The homomorphism is not assumed unital.
--/
 def mat : A →ₙₐ[k] Matrix C C (Module.End k A) where
   toFun u := Matrix.of fun i _ ↦ D.proj i ∘ₗ LinearMap.mulLeft k u
   map_zero' := by ext; simp

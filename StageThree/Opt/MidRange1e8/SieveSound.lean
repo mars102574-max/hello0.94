@@ -1,16 +1,5 @@
 import Opt.MidRange1e8.SieveSoundBase
 
-/-!
-# Chunked Soundness Proof for `Opt/MidRange1e8/SieveKernel.lean` (up to `100,663,296 > 10^8`)
-
-Proves:
-- `initSmall16384_sound` and `checkInit1e8_sound` (initialization up to `16,384 = 2^14`),
-- `PPValidRange` and `ppValidRange_split` (higher prime-power list partitioning across chunks),
-- `checkOddPrimesForEnd_sound` (per-chunk filtered prime lists),
-- `checkSieveChunk1e8_sound` (independent per-chunk verification handoff yielding
-  `ChunkStateGood endB ...` and `Buthe.PsiBoundOn (max CHECK_FROM_1E8 startB) (max CHECK_FROM_1E8 endB)`).
--/
-
 namespace Buthe.Opt.MidRange1e8.SieveSound
 
 open Buthe ArithmeticFunction
@@ -22,8 +11,6 @@ open Buthe.Opt.MidRange1e8.SieveSoundBase
 
 set_option maxRecDepth 262144
 set_option maxHeartbeats 400000
-
-/-! ### 1. Higher Prime Powers & `initSmall16384_sound` -/
 
 def isHigherPP (m : ℕ) : Prop :=
   ∃ p k : ℕ, p.Prime ∧ 2 ≤ k ∧ m = p ^ k
@@ -405,19 +392,16 @@ private theorem initSmallAux_spec_16384 {compMask maxN powFuel : ℕ}
         have hne : p ≠ n := fun heq => hp (heq ▸ hpP)
         exact hops2 p hp3 (by omega) hpOdd hpP hpSq
 
-/-- Sound enclosure of `Chebyshev.psi (effB)` and `Real.log (effB)` at boundary `effB`. -/
 def ChunkStateGood (effB psiLo psiHi lgLo lgHi : ℕ) : Prop :=
   (psiLo : ℝ) / Q40R ≤ Chebyshev.psi (effB : ℝ) ∧
   Chebyshev.psi (effB : ℝ) ≤ (psiHi : ℝ) / Q40R ∧
   (lgLo : ℝ) / Q40R ≤ Real.log (effB : ℝ) ∧
   Real.log (effB : ℝ) ≤ (lgHi : ℝ) / Q40R
 
-/-- Soundness of odd sieve primes covering all odd primes `p` with `p^2 ≤ bound`. -/
 def OddPrimesGood (bound : ℕ) (ops : List ℕ) : Prop :=
   (∀ d ∈ ops, 3 ≤ d ∧ d % 2 = 1 ∧ d.Prime) ∧
   (∀ p, 3 ≤ p → p % 2 = 1 → p.Prime → p * p ≤ bound → p ∈ ops)
 
-/-- Complete strictly-ordered list of ALL higher prime powers `p^k ∈ (lo, hi]` with sound Q40 logs. -/
 def PPValidRange (lo hi : ℕ) (pp : List PPEntry) : Prop :=
   pp.Pairwise (fun a b => a.pk < b.pk) ∧
   (∀ e ∈ pp, lo < e.pk ∧ e.pk ≤ hi ∧ isHigherPP e.pk ∧
@@ -497,8 +481,6 @@ theorem checkOddPrimesForEnd_sound {maxN endB : ℕ} {allOps subOps : List ℕ}
   rw [List.mem_filter]
   exact ⟨hAll.2 p hp3 hpOdd hpP (hpSq.trans hLe), Nat.ble_eq.mpr (by rw [nat_mul_eq]; exact hpSq)⟩
 
-/-- Split a verified `PPValidRange lo hi (pp1 ++ pp2)` at any cutpoint `mid` (`lo ≤ mid ≤ hi`)
-    given pure-`Nat` bounds checks `checkPPBounds lo mid pp1` and `checkPPBounds mid hi pp2`. -/
 theorem ppValidRange_split {lo mid hi : ℕ} {pp1 pp2 : List PPEntry}
     (hlm : lo ≤ mid) (hmh : mid ≤ hi)
     (hAll : PPValidRange lo hi (pp1 ++ pp2))
@@ -526,8 +508,6 @@ theorem ppValidRange_split {lo mid hi : ℕ} {pp1 pp2 : List PPEntry}
     rcases List.mem_append.mp he with hL | hR
     · exfalso; have := (hb1 e hL).2; omega
     · exact ⟨e, hR, rfl⟩
-
-/-! ### 2. Chunked Walk Invariant & `checkSieveChunk1e8_sound` -/
 
 private theorem popPPUpTo_spec {hi : ℕ} :
     ∀ (pp : List PPEntry) (lo hiAcc : ℕ),
@@ -607,9 +587,6 @@ private theorem psi_Ioc_split {B B' : ℕ} (hBB' : B ≤ B') :
   rw [← Finset.sum_sdiff (Finset.Ioc_subset_Ioc_right hBB'), add_comm]
   congr 1; refine Finset.sum_congr ?_ (fun _ _ => rfl); ext m; simp only [Finset.mem_sdiff, Finset.mem_Ioc]; omega
 
-/-- Chunk-local invariant at position `B ∈ [startB, endB]`:
-    tracks `(psiLo, psiHi, lgLo, lgHi)` at `effB = max INIT_LIM_1E8 B`, remaining higher
-    prime powers in `(effB, endB]`, and `PsiBoundOn (max CHECK_FROM_1E8 startB) (max CHECK_FROM_1E8 effB)`. -/
 def WalkInvChunk (startB endB B : ℕ) (st : WalkState) : Prop :=
   st.ok = true →
     let effB := max INIT_LIM_1E8 B
@@ -928,12 +905,6 @@ private theorem runSegments1e8_sound {oddPrimes : List ℕ} {startB endB : ℕ}
       (hStartLe.trans (Nat.mul_le_mul_right SEG_W_1E8 (by omega))) (by rw [hidx]; exact hLe) h1
     rwa [hidx] at h2
 
-/-- **Master Chunked Soundness Theorem (`checkSieveChunk1e8_sound`)**:
-    Given verified input state at `effStart = max INIT_LIM_1E8 (startSeg * SEG_W_1E8)`,
-    verified chunk primes `OddPrimesGood endB oddPrimes`, and verified chunk higher prime powers
-    `PPValidRange effStart endB ppIn`, a single `decide +kernel` call `checkSieveChunk1e8 ... = true`
-    certifies the output state at `endB = (startSeg + numSegs) * SEG_W_1E8` AND unconditionally proves
-    `Buthe.PsiBoundOn (max CHECK_FROM_1E8 (startSeg * SEG_W_1E8)) (max CHECK_FROM_1E8 endB)`! -/
 theorem checkSieveChunk1e8_sound
     {oddPrimes : List ℕ} {startSeg numSegs : ℕ}
     {psiLoIn psiHiIn lgLoIn lgHiIn psiLoOut psiHiOut lgLoOut lgHiOut : ℕ}

@@ -8,14 +8,6 @@ module
 public import PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.DivisorIndex
 public import PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.WeierstrassFactor
 
-/-!
-# Local nonvanishing for divisor-indexed Weierstrass factors
-
-This file provides local nonvanishing statements for the factors
-`weierstrassFactor m (z / a)` indexed by `divisorZeroIndex₀`, on punctured balls that isolate a
-single divisor-support point.
--/
-
 @[expose] public section
 
 open Set

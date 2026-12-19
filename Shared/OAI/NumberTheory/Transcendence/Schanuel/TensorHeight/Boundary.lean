@@ -2,16 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Menu
 
-/-!
-# Boundary coupons
-
-We allow all three resources to be menus.
-A penalty is obtained by a difference of pay functions,
-zero at a reference price but arbitrarily high away from it
-(on a normalized cross section outside a neighborhood).
-Contrast also `Tensor/Flat/Compact` on probes.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
@@ -96,8 +86,6 @@ private lemma ruler_pay (p : Price K S) : p.pay ruler = p.width id :=
 private lemma width_cont : Continuous (fun p : Price K S => p.width id) :=
   Price.continuous_eval _
 
-/-- Inner/outer alternative on a boundary price, in terms of
-three menu resources (demand, credit, yield). -/
 def BoundaryBound (U : Set (Price K S)) (γ R : ℝ) (D C Y : Menu K S) (q : Price K S) : Prop :=
   (∃ (t : ℝ) (ht : 0 < t), q.scale t ht.le ∈ U ∧
     t * q.pay D ≤ t * q.pay C + (γ - 1) ∧

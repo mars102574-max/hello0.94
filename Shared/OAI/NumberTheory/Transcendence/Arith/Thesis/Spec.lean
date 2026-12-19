@@ -3,12 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.Global
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.L
 
-/-! # Tate thesis — interface for Eisenstein series
-
-Assembly node `Thesis.Theory`. Also see independent `Thesis.LTheory` for
-Hecke continuation.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -17,14 +11,11 @@ open scoped Classical Topology
 
 namespace OAI.NumberTheory.Transcendence.Arith.Thesis
 
-
-
 open CFT
 
 universe u
 
 class Theory : Prop where
-  -- Local analysis
   dmul_inf {K : Type u} [Field K] [NumberField K] (w : InfinitePlace K) :
     (Place.inf w).dmul = (Place.inf w).densityDmul
 
@@ -59,7 +50,6 @@ class Theory : Prop where
   fourier_basic {K : Type u} [Field K] [NumberField K] :
     ∀ᶠ v : Place K in cofinite, v.fourier v.basic = v.basic
 
-  -- Local Mellin
   localZeta_integrable {K : Type u} [Field K] [NumberField K] (ψ : Hecke K)
       {v : Place K} {f : v.Completion → ℂ} (hf : v.Test f)
       {s : ℂ} (hs : 0 < s.re) :
@@ -74,7 +64,6 @@ class Theory : Prop where
     ψ.localZeta (Place.fin w)
       (CFT.Char.unitTest _ ((ψ.component (Place.fin w))⁻¹)) s = 1
 
-  -- Unfolding
   integrable_periodize {K : Type u} [Field K] [NumberField K] {f : Idele K → ℂ} (hf : Integrable f (Idele.dmul K)) :
     Integrable (Idele.periodize f) (Idele.classSlice K)
 
@@ -84,7 +73,6 @@ class Theory : Prop where
   periodize_bound {K : Type u} [Field K] [NumberField K] {f : Idele K → ℂ} (hf : Integrable f (Idele.dmul K)) :
     ∫ t, ‖Idele.periodize f t‖ ∂Idele.classSlice K ≤ ∫ t, ‖f t‖ ∂Idele.dmul K
 
-  -- Euler (basic = characteristic function of *units* here)
   tensorMul_integrals {K : Type u} [Field K] [NumberField K] (f : ∀ v : Place K, v.Completionˣ → ℂ)
       (hm : ∀ v, Measurable (f v)) (hi : ∀ v, Integrable (f v) v.dmul)
       (he : ∀ᶠ v in cofinite,
@@ -93,7 +81,6 @@ class Theory : Prop where
     (∫ t, tensorMul f t ∂Idele.dmul K) = (∏ᶠ v, ∫ x, f v x ∂v.dmul) ∧
     (∫ t, ‖tensorMul f t‖ ∂Idele.dmul K) = ∏ᶠ v, ∫ x, ‖f v x‖ ∂v.dmul
 
-  -- Poisson summation
   summable_height {K : Type u} [Field K] [NumberField K] :
     Summable (fun x : K => ((Adele.height (algebraMap K (Adele K) x))^3)⁻¹)
 
@@ -114,7 +101,6 @@ class Theory : Prop where
     Function.HasFiniteMulSupport (fun v => ψ.localTwist v s (t v)) ∧
     ψ.zetaTwist s t = ∏ᶠ v, ψ.localTwist v s (t v)
 
-  -- Centered theta zeta integral
   thetaZeta_integrable {K : Type u} [Field K] [NumberField K] (ψ : Hecke K)
       {f : Tests K} (hf : Test f) (h₀ : tensor f 0 = 0) (h₁ : tensor (hat f) 0 = 0) (s) :
     Integrable (fun t => theta f t * ψ.zetaTwist s t) (Idele.classSlice K)

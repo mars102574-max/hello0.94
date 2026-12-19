@@ -16,7 +16,6 @@ variable {p q d k l : ℕ}
 def Dyadic (k : ℕ) (z : ℂ) : Prop :=
   ∃ a : GaussianInt, 2 ^ k * z = gi a
 
-/-- Approximate agreement in the given mode and precision. -/
 def Close : Mode → ℕ → ℂ → ℂ → Prop
   | .strict, _, x, y => x = y
   | .mod, p, x, y => ∃ a, ‖x - y - 2 ^ p * gi a‖ ≤ (B p)⁻¹
@@ -99,8 +98,6 @@ lemma Close.mul_bit (h : Close m p x y) (hz : m = .mod → z = 0 ∨ z = 1) :
     · rwa [mul_one, mul_one]
 
 end Close
-
-/-! ### Rounding pure tensors -/
 
 lemma bounded_factors [Fintype S] [Nonempty S] [Finite X]
     {L : Layout S X} {F : X → ℂ} (hp : L.Pure F) (hb : ∀ x, ‖F x‖ ≤ B k) :
@@ -189,7 +186,6 @@ section Round
 variable [Fintype S] [Nonempty S]
   {r : Raw S} {L : Layout S X} {T : X → ℂ}
 
-/-- Bit budget multiplier to round a restriction kernel. -/
 def roundCost (S : Type) := 3 + 3 * Nat.card S
 
 lemma Realizes.round_factors [Fintype r.X] [Finite X]
@@ -251,14 +247,9 @@ lemma Realizes.round_kernel [Fintype r.X] [Finite X] (m : Mode)
 
 end Round
 
-/-! ### Simulations -/
-
-/-- One piece is available from a supply. -/
 def Avail (A : Set (Obj S)) (L : Layout S X) (k : ℕ) (T : X → ℂ) : Prop :=
   ∃ r : Raw S, r.obj ∈ A ∧ Realizes r L k T
 
-/-- Simulate `T` from resources `A`, in mode `m` at precision `p`, with entropy budget `h`
-and kernel bound parameter `k`. -/
 def Sim (m : Mode) (A : Set (Obj S)) (p h k : ℕ) (L : Layout S X) (T : X → ℂ) : Prop :=
   ∃ (I : Type) (_ : Fintype I) (G : I → X → ℂ), Nat.card I ≤ 2 ^ h ∧
     (∀ i, Avail A L k (G i)) ∧ ∀ x, Close m p (T x) (∑ i, G i x)
@@ -309,7 +300,6 @@ lemma iso (hs : Sim m A p h k r.lay r.val) (eq : r.obj = t.obj) :
   let ⟨_, hf, hv⟩ := Raw.obj_eq.mp eq.symm
   (hs.pull hf).congr (fun _ => (hv _).symm)
 
-/-- A site mapping chosen independently on each supplying object. -/
 lemma relocate (hs : Sim m A p h k L T) {L' : Layout S' X} {A' : Set (Obj S')}
     (hf : ∀ x ∈ A, ∃ f : S → S', L.map f = L' ∧ Obj.map f x ∈ A') :
     Sim m A' p h k L' T := by
@@ -368,7 +358,6 @@ lemma realize [Fintype S] [Nonempty S] [Finite Y] (hq : p + 1 ≤ q)
   exact ((hs.post hr.card hp hb hd).mono hq le_rfl le_rfl).of_close
     (fun y => (he y).mono hq)
 
-/-- Precision multiplier to request from an inner simulation. -/
 def inner (S : Type) := 2 + roundCost S * Nat.card S
 
 lemma compose [Fintype S] [Nonempty S] [Finite X]
@@ -404,11 +393,8 @@ lemma expand (hr : r.Bounded k) (ha : 1 ∈ A) : Sim m A p k k r.lay r.val := by
 
 end Sim
 
-/-! ### Comparisons of menus -/
-
 open scoped Pointwise
 
-/-- At one length (precision, entropy and kernel-bound bits are parameters). -/
 def Play (m : Mode) (p h k : ℕ) (A D : Set (Obj S)) : Prop :=
   ∀ r : Raw S, r.obj ∈ A → Sim m D p h k r.lay r.val
 
@@ -470,12 +456,9 @@ end Play
 
 open Filter
 
-/-- An asymptotic comparison at precision rate p (bits per length)
-and entropy budget 1/d (we will quantify over positive d). -/
 def Run (m : Mode) (p d : ℕ) (a b : ℕ → Set (Obj S)) : Prop :=
   ∃ k : ℕ, ∀ᶠ n in atTop, Play m (p * n) (n / d) (k * n) (a n) (b n)
 
-/-- Exponential bound. -/
 def ExpBound (a : ℕ → Set (Obj S)) : Prop :=
   ∃ k : ℕ, ∀ᶠ n in atTop, ∀ x ∈ a n, x.Bounded (k * n)
 

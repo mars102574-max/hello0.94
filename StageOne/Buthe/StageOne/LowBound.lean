@@ -40,8 +40,6 @@ private theorem leaf_bound {n : Nat} {d : Int} (h : within n d = true) :
     change 2500*v*v ≤ 2209*(n:Rat)
     grind only
 
-/-- Shrink the right endpoint of a cell. If 0 ≤ v ≤ y ≤ r, then
-    r(y-v)² ≤ y(r-v)², by factoring the difference as (r-y)(ry-v²). -/
 private theorem right_shrink {r y v : Rat} (yr : y ≤ r) (yp : 0 ≤ y) (vp : 0 ≤ v)
     (rp : 0 < r) (endpt : OneBound r (r-v)) : OneBound y (y-v) := by
   by_cases small : y-v ≤ 0
@@ -77,8 +75,6 @@ private theorem radius {m d t : Rat} (h : OneBound m d) (mt : m ≤ t*t) (tp : 0
            _ = _ := by rw [id]
     grind only
 
-/-- Büthe's low range for the exact real Chebyshev function. Real order,
-    distance and the nonnegative square root are expressed as closed rational cuts. -/
 theorem psi_bound_11_10000000 (x : EnclosedReal) (hx : AboveNat x 11) (hi : AtMostNat x 10000000) :
     absDiff (psi x) x ≤ mulPositive (47/50) (by decide +kernel) (sqrt x) := by
   let n := floor x

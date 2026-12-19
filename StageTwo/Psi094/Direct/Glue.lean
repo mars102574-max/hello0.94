@@ -1,7 +1,5 @@
 import Psi094.Direct.Check
 
-/-! Use one proof for arbitrary numbers and positions of ordinary and
-    touching intervals, including those only needed for Turing bounds. -/
 namespace Psi094.Direct.Glue
 open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge
 open Buthe.Opt.OSFFTSincNarrow Psi094.Direct

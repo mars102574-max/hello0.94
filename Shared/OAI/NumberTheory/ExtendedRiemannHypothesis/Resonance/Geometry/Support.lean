@@ -3,13 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Defs
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Tactic
 
-/-!
-# Support estimates for the pulse cells
-
-The common and input walls, the especially large support needed for
-controllers, and gap-wall bounds separating packets at small support.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Params
@@ -52,8 +45,6 @@ theorem S_horizontal :
     p.B ^ 6000 * |P 0| ≤ p.S.support P :=
   le_trans (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (le_max_right _ _))
     (pow_nonneg p.B_pos.le _)) (p.S_lower P)
-
-/-! ### Gap separation -/
 
 private theorem gap_scale : p.g * p.B ^ 210 = p.B ^ 10 := by
   rw [show 210 = 200 + 10 by rfl, pow_add, ← mul_assoc, g,
@@ -98,7 +89,6 @@ theorem Kin_slope (h : p.eta ≤ P 0) (hI : p.Kin.support P ≤ p.B ^ 4) :
   have := (mul_le_mul_of_nonneg_left hl p.W_pos.le).trans ((p.Kin_diagonal P).trans hI)
   exact (not_le_of_gt (show p.B ^ 4 < p.W * (P 0 / 2) by pulse_bound p [h])) this
 
-/-- At most one of the two gap packets can have small support. -/
 theorem gap_unique (h : p.eta ≤ P 0) :
     p.B ^ 4 < p.Kup.support P ∨ p.B ^ 4 < p.Kdown.support P := by
   by_contra! hh

@@ -8,7 +8,6 @@ open Psi094.Billion.Data
 set_option maxRecDepth 262144
 set_option maxHeartbeats 500000
 
-/-- The unconditional bound for all real inputs from just above 11 to one billion. -/
 theorem psiBoundOn_11_1000000000 : Buthe.PsiBoundOn 11 1000000000 :=
   psiBoundOn_mono (by norm_num) (by norm_num) psiBoundOn_11_1073741824
 

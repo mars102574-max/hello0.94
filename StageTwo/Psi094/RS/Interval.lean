@@ -1,8 +1,6 @@
 import Psi094.RS.Approx
 import Psi094.RS.Strong
 
-/-! First-order Hardy Z with both corrections evaluated by integers.
-Only the main sum is left as an analytic expression. -/
 namespace Psi094.RS.Horner
 open Real Zeta.RiemannSiegel
 noncomputable section
@@ -75,4 +73,3 @@ theorem hardy (ht : 16 ≤ t/(2*π)) (hf : ⌊Real.sqrt (t/(2*π))⌋₊ = ν)
 #print axioms hardy
 end
 end Psi094.RS.Horner
-

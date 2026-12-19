@@ -6,19 +6,10 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Pure
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Split
 import Mathlib.LinearAlgebra.Lagrange
 
-/-!
-# Extracting a basis leg via a tap
-
-Bose to ordinary label-copy extraction by finite interpolation, via a sector kernel.
-Used for `r:frobread`.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Bose
 
 open OAI.NumberTheory.Transcendence.Tensor Finset Graded
 
-/-- Vandermonde inversion, indexed over `ℕ` with explicit finite range for sector kernels.
-Compare `OAI.NumberTheory.Transcendence.Shared.Grid.Vandermonde` for the matrix formulation. -/
 private lemma vander (k : Type) [Field k] [Finite k] [DecidableEq k] :
     ∃ L : k → ℕ → k, (∀ j n, L j n ≠ 0 → n < Nat.card k) ∧
       ∀ j x, (∑ n ∈ range (Nat.card k), L j n * x ^ n) = if x = j then 1 else 0 := by
@@ -38,8 +29,6 @@ private lemma vander (k : Type) [Field k] [Finite k] [DecidableEq k] :
     exact Lagrange.eval_basis_self Function.injective_id.injOn (mem_univ j)
   · exact Lagrange.eval_basis_of_ne (v := id) (Ne.symm ‹_›) (mem_univ x)
 
-/-- Sector-kernel form of extraction. The source carries an extra degree leg
-with amplitudes `z^n`; the target instead has `z` as a basis label. -/
 private lemma extract_graded [Graded.Law] {k : Type} [Field k] [Finite k]
     {K : Type} [Field K] (P : Pricing k K)
     {L X I Y J : Type} [Finite L] [Finite X] [Finite I] [Finite Y] [Finite J]
@@ -70,14 +59,13 @@ private lemma extract_graded [Graded.Law] {k : Type} [Field k] [Finite k]
     intro d h
     obtain ⟨rfl, hlt⟩ := hn d e j (right_ne_zero_of_mul h)
     exact mem_image.mpr ⟨_, mem_range.mpr hlt, r.symm_apply_apply d⟩
-  -- The local transform.
   refine (Graded.Law.press P.price).kernel_copy a b P.map P.integral
     id a.label.center (fun _ _ _ h => h) v z ?_ (fun _ => U) ?_
     (fun l e j => (finite_toSet _).subset (hf l e j)) ?_ ?_
   · rw [hl]
     intro _ _ _ h
     exact ⟨⟨h.1.1, h.2⟩, h.1.2⟩
-  · -- The copy/kernel index and the extra tap degree both live at `v`.
+  ·
     let W := a.label.center.prod
       (a.degreeView.prod (b.degreeView.prod (View.atom v k)))
     have hp : W.Pure (fun x => if (r x.2.1).1 = x.2.2.1 then (1 : k) else 0) :=
@@ -122,8 +110,6 @@ private lemma coeff_addTap_C (T : Bose K L X) (a : Pair) (z : L → K)
 
 variable [Graded.Law] [Field k] [Finite k] [Finite L] [Finite X]
 
-/-- Extract a finite basis label at site `v` via a tap there. The error
-comes solely from using a negative intercept on this tap. -/
 public lemma press_copy_le_tap (T : Bose k L X) (P : Pricing k K)
     {t : ℝ} (ht : 0 < t) (w : BoseWeight K L X)
     (z : L → k) (v : Plane) {A : ℝ} (hA : 0 ≤ A) :

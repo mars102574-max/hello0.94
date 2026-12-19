@@ -14,12 +14,10 @@ open scoped Classical
 
 variable {K S : Type} [Field K]
 
-/-- Planar and minimal among such. -/
 structure Base (H : Price K Plane) : Prop where
   dist : H.d = dist
   minimal (p : Price K Plane) : p.d = Dist.dist → (∀ x, p x ≤ H x) → p = H
 
-/-- Positive homogeneity. -/
 def Homog (p : Price K Plane) : Prop :=
   ∀ (t : ℝ), 0 ≤ t → ∀ x, p.pull (t • ·) x = t * p x
 
@@ -110,8 +108,6 @@ lemma Homog.add (h : Homog p) (hd : p.d = dist)
 
 end
 
-/-! ### Conic profile -/
-
 private lemma base_edge (e : K →+* ℂ) (a b : S) :
     Obj.base e (Raw.edge K a b (Fin 2)).obj = (Raw.edge ℂ a b (Fin 2)).obj := by
   apply congrArg (fun t => (Raw.of (Layout.wire a b (Fin 2)) t).obj)
@@ -173,10 +169,6 @@ lemma Base.profile [Laws] {p : Price K Plane} (h : Base p) (e : K →+* ℂ) :
     change q.ρ (Obj.base e (Raw.of L T).obj) = _
     simp only [Price.ρ, Obj.base_eq_zero, ext]
 
-/-! ### Finite test for minimality -/
-
-/-- Placement already large enough to certify the needed lower bound,
-using a finite test list. -/
 def Certified (H : Price K Plane) (v : S → Plane) (T : Obj K S)
     (L : Finset (Obj K S)) (η : ℝ) : Prop :=
   ∀ q : Price K S,
@@ -191,7 +183,6 @@ private lemma compactness [Geometry K] {H : Price K Plane} (h : Base H)
         (∀ a ∈ A, ∀ b ∈ A, |p.d a b - dist a b| ≤ η) →
         (∀ x ∈ B, p x ≤ H x + η) → H tgt - 1/8 ≤ p tgt := by
   by_contra! bad
-  -- Take a sufficiently fine net of counterexamples.
   let J := Finset Plane × Finset (Obj K Plane) × ℕ
   let F : Ultrafilter J := Ultrafilter.of (atTop ×ˢ (atTop ×ˢ atTop))
   have f : (F : Filter J) ≤ atTop ×ˢ (atTop ×ˢ atTop) := Ultrafilter.of_le _
@@ -207,7 +198,6 @@ private lemma compactness [Geometry K] {H : Price K Plane} (h : Base H)
     have := (tendsto_one_div_add_atTop_nhds_zero_nat.comp tn).min
       (tendsto_const_nhds (x := (1:ℝ)/4))
     rwa [min_eq_left (by norm_num : (0:ℝ) ≤ 1/4)] at this
-  -- Compactness via distance projection being proper.
   have limd : Tendsto Price.d (F.map p : Filter (Price K Plane)) (𝓝 dist) := by
     refine tendsto_map'_iff.mpr (tendsto_pi_nhds.mpr fun a => tendsto_pi_nhds.mpr fun b =>
       tendsto_iff_dist_tendsto_zero.mpr (squeeze_zero' (Eventually.of_forall fun _ =>
@@ -257,8 +247,6 @@ lemma Base.certified [Geometry K] {H : Price K Plane} (h : Base H) [Finite S]
     rw [Price.pull_apply, Obj.map_map, Obj.map_congr eq, Obj.map_id] at test
     exact test
 
-/-! ### Reduction to certified placement -/
-
 variable {ι B : Type}
 
 abbrev Device.reindex (d : Device K ι B) (k : S → ι) : Device K S B :=
@@ -293,7 +281,6 @@ lemma Good.reindex {H : Price K Plane} {w : Outline H}
     rw [← Device.place_map]
     exact tile ..
 
-/-- Data after enlarging placement. -/
 structure Challenge (K ι : Type) [Field K] where
   H : Price K Plane
   base : Base H

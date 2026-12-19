@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.ProofPath
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Perturb
 
-/-!
-# Cost of adding taps
-
-Upper increment bound starting with an arbitrary read. By
-flattening out the read derivation we can pass to a pool of
-summands. We perturb their placement intercepts and use the
-path bound, then pass to the limit.
--/
-
 open OAI.NumberTheory.ExtendedRiemannHypothesis.Bose MeasureTheory Filter
 open scoped Topology
 
@@ -85,7 +76,6 @@ private lemma tendsto_excess (a : EReal) {f g : PL} (h : f 0 < g 0) (t : ℝ) :
     (by simp) (by simp)).tendsto.comp
     (tendsto_const_nhds.prodMk_nhds (EReal.tendsto_coe.mpr ht))
 
-/-- Cost of adding a batch of taps in an arbitrary system. -/
 public lemma taps [Finite L] [Finite X] [Finite J] [Nonempty J]
     (S : Setup R K) (T : Bose R L X)
     (w : BoseWeight K L X) (b : J → Pair) {z : Signal R L X} {g : PL}
@@ -94,12 +84,10 @@ public lemma taps [Finite L] [Finite X] [Finite J] [Nonempty J]
       (↑(∫ p, (env b p - g p)⁺ ∂bose S.t) : EReal) := by
   obtain ⟨Y, _, x, r, hx, hg⟩ := pool h
   let I := {s : Finset Y // s.Nonempty ∧ (∑ y ∈ s, x y) = z}
-  -- It suffices to get the bound using g - ε.
   apply ge_of_tendsto (tendsto_excess _ h0 S.t)
   have hd : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ε < g 0 - env b 0 :=
     mem_nhdsWithin_of_mem_nhds (gt_mem_nhds (sub_pos.mpr h0))
   filter_upwards [self_mem_nhdsWithin, hd] with ε (hε : 0 < ε) hsmall
-  -- Available even after making intercepts distinct.
   obtain ⟨r', hinj, hr⟩ := Pair.exists_b_injective_approx r hε
   refine S.path_bound T w b (g := g - PL.const ε) (show env b 0 < g 0 - ε by linarith)
     x r' hinj ?_ (fun s : I => s.val) (fun s => s.prop.1) (fun s => s.prop.2) ?_

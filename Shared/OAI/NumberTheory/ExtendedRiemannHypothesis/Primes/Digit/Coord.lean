@@ -15,7 +15,6 @@ private def coords :
     ((K →+* ℂ) → ℂ) ≃L[ℂ] (Module.Free.ChooseBasisIndex ℤ (𝓞 K) → ℂ) :=
   (canonicalEmbedding.latticeBasis K).equivFun.toContinuousLinearEquiv
 
-/-- A fixed cost for switching between integral coordinates and embeddings. -/
 public def widthCoordCost : ℝ :=
   max ‖(coords K).toContinuousLinearMap‖ ‖(coords K).symm.toContinuousLinearMap‖ + 1
 
@@ -62,12 +61,10 @@ public lemma widthLE_of_coordK {x : K}
 
 variable {x : 𝓞 K}
 
-/-- The cost from widths to integral coordinates. -/
 public lemma WidthLE.coord (hx : WidthLE x h) (i) :
     |((RingOfIntegers.basis K).repr x i : ℝ)| ≤ Real.exp (h + widthCoordCost K) := by
   simpa [integralBasis_repr_apply] using coordK (hx.map (algebraMap _ K)) i
 
-/-- The cost from integral coordinates to widths. -/
 public lemma WidthLE.of_coord
     (hx : ∀ i, |((RingOfIntegers.basis K).repr x i : ℝ)| ≤ Real.exp h) :
     WidthLE x (h + widthCoordCost K) := by

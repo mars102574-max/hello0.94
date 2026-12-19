@@ -1,14 +1,6 @@
 import OAI.LinearAlgebra.SpectralBooks.PatchPrice
 import OAI.LinearAlgebra.SpectralBooks.Increment
 
-/-! # Diagonal price inequalities on an embedded Euclidean patch
-
-These properties are the inputs to the geometric part of the flat
-diagonal law. Joint convexity and the metric bounds are only needed within
-the embedded patch. Monotonicity and intersecting submodularity are properties
-of the price on finite collections of sites.
--/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks

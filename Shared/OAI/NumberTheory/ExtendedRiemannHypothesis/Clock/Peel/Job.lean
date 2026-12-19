@@ -8,13 +8,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Peel.Propagate
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.Polytope
 import OAI.NumberTheory.Transcendence.Arith.Scl
 
-/-!
-# Verification of Peel for one clock job
-
-Given a realization over integer labels, the trace maps to a trace
-in the target ring of Peel, and we apply `PeelGeom.peel_trace`.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock
@@ -35,7 +28,6 @@ variable {K : Type} [Field K]
   {h : Plane → ℝ} {wall : C → Cell}
   {e : Expr C (Letter p.B)}
 
-/-- Peel on the realized end-cell sum. -/
 theorem Job.peel (j : Job p γ E)
     (disj : ∀ i j P, P ∈ inside i → P ∈ inside j → i = j)
     (geo : PeelGeom p j.Ux.support inside time ends h)

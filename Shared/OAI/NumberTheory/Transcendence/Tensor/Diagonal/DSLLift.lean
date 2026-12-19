@@ -2,28 +2,11 @@ module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLLogic
 
-/-! # Lifting predicates
-
-Two facts for our local checking budgets:
-
-* Image labels under efficiently encodable/decodable maps are efficiently
-  testable. Can extend integer outputs by zero outside.
-* Lift a test to pairwise projections with unique helper columns.
-  With enough helper columns, validity **and** helper data are forced
-  just from pairwise agreement with valid inputs. This is used to encode
-  advice so that potential challenges are indexable by short strings.
-
-As above, bit costs depend on arities, not the number of possible
-functions at a given arity.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 
 variable {σ α β : Type} {w k : ℕ}
-
-/-! ## Testing images -/
 
 namespace Codec
 
@@ -32,7 +15,6 @@ variable {c : Codec α} {d : Codec β} {f : α → β} {p q : ℕ}
 theorem Easy.from_input (c : Codec α) (g : σ → α) : c.Easy w (c.ofFn g) k g :=
   fun i => Bit.input ⟨i, rfl⟩
 
-/-- Decoding only needs to be correct on image points. -/
 lemma Easy.decoder (h : c.Easy w (d.ofFn f) q _root_.id) :
     ∃ g : β → c.idx → Bool, (word _).Easy w d.src q g ∧ ∀ x, g (f x) = c.val x := by
   rw [← d.pull_src] at h
@@ -43,8 +25,6 @@ lemma Easy.injective (h : c.Easy w (d.ofFn f) q _root_.id) : Function.Injective 
   obtain ⟨g, -, hg⟩ := h.decoder
   exact fun _ _ e => c.inj (by rw [← hg, ← hg, e])
 
-/-- The forward map need not land in a fast codec (the input promised a valid target
-point). The backward task asks to recover the source given the signals `d.ofFn f`. -/
 theorem Fast.test_image_exists (hc : c.Fast w k) (hf : d.Easy w c.src p f)
     (hb : c.Easy w (d.ofFn f) q id) {R : α → Prop} {r : ℕ} (hr : Test w c.src r R) :
     Test w d.src (c.len*q + (k+r + d.len*(p+2)+2)) (fun y => ∃ x, f x = y ∧ R x) := by
@@ -86,11 +66,8 @@ theorem Fast.digits_extend (hc : c.Fast w k) (hf : d.Easy w c.src p f)
     simp [show ∀ x, f x ≠ y from not_exists.mp hy]
     exact Nat.zero_testBit _
 
-/-! ### Wiring into a larger word -/
-
 variable {I : Type}
 
-/-- Zero-padded wiring. -/
 def patch (c : Codec α) (e : c.idx ↪ I) (x : α) : I → Bool :=
   Function.extend e (c.val x) (fun _ => false)
 
@@ -125,13 +102,6 @@ theorem Easy.of_patch {e : c.idx ↪ I}
 
 end Codec
 
-/-! ## Pairwise projections -/
-
-/--
-Take a table of columns, one row per accepted input, in some alphabet. Each column is a
-function of input. Pairwise agreement for the offered row `x`: in each pair of columns
-it agrees with some accepted row. We want to force it to actually be accepted.
--/
 def JointPairs {I A : Type} (R : σ → Prop) (table : σ → I → A) (x : I → A) : Prop :=
   ∀ i j, ∃ t, R t ∧ table t i = x i ∧ table t j = x j
 
@@ -140,15 +110,6 @@ lemma JointPairs.of_mem {I A : Type} {R : σ → Prop} {table : σ → I → A} 
   fun _ _ => ⟨t, h, rfl, rfl⟩
 
 namespace JointPairs
-
-/-! Argument: one helper column records the inputs of each gate. If each individual
-input has a column forcing correctness, pairwise agreement forces the entire tuple
-correct, and this column in turn forces correctness of this gate's output.
-
-Convenient invariant for induction: a pairwise-intersecting family of nonempty sets
-of inputs. (Think: inputs accepted and agreeing in one specified column, a set for
-each column.) The value of each forced signal is known on one such set.
--/
 
 variable {S D : Signals σ} {q : ℕ}
 
@@ -194,7 +155,6 @@ private theorem helpers (hq : max 4 w ≤ q) (h : Makes w S k D)
     simp only [h0, he]
     exact Fin.cons_self_tail y
 
-/-- Augment the input columns (bits, viewed as repeated words) with helper columns. -/
 def view (c : Codec σ) (x : σ) (y : Script k q) : c.idx ⊕ Fin k → Fin q → Bool :=
   Sum.elim (fun i _ => c.val x i) y
 
@@ -220,8 +180,6 @@ theorem lift {c : Codec σ} {R : σ → Prop} (h : Test w c.src k R)
     exact ⟨(decide_eq_decide.mp (hi t ht)).mp ht.1, he⟩
   · rintro ⟨hx, rfl⟩
     exact JointPairs.of_mem hx
-
-/-! ### Short-address challenges -/
 
 section
 
@@ -249,7 +207,6 @@ private theorem len_query (c : Codec σ) (k q : ℕ) : (queryCodec c k q).len = 
 
 variable {c : Codec σ} {n : ℕ}
 
-/-- The tests: one short-address request per pair of columns. -/
 @[no_expose] def request (hn : width c k q ≤ n) (x : σ) (y : Script k q)
     (i : Fin (count c k)) : Fin n → Bool :=
   (queryCodec c k q).patch ((queryCodec c k q).intoFin ((len_query ..).le.trans hn))

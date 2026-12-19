@@ -1,24 +1,12 @@
 import Opt.OSFFTV4Kernel
 import Opt.OSFFTChunked
 
-/-!
-# Exact Bit-for-Bit Soundness Bridge for the `v4` High-Speed OS-FFT Kernel
-
-Proves that every `v4` fast kernel function produces the **exact same mathematical result** as
-`OSChunked` (`sieveDirectSteps` & `checkOSWindowFromPB`), immediately lifting any `v4` verified
-chunked window into `OSChunkedBridge.checkOSWindowChunked_sound` & `checkOSWindowChunked_zeros`!
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.StageTwo.Opt.OSV4Bridge
 
 open Buthe.StageTwo.Opt.OSKernel
 open Buthe.StageTwo.Opt.OSChunked
 open Buthe.StageTwo.Opt.OSChunkedBridge
 open Buthe.StageTwo.Opt.OSV4
-
-/-! ### 1. Exact Equivalence of `log1pInv96Fast`, `fastSqrtNext`, `directFreqEntryV4`, and `sieveDirectStepsV4` -/
 
 private theorem log1pInv96Aux_step_odd (m rem k p acc : Nat) (h : Nat.beq (Nat.land k 1) 1 = true) :
     log1pInv96Aux m (rem + 1) k p acc =
@@ -198,8 +186,6 @@ theorem checkSieveChunkV4_sound {tcNum tShift R beta96 : Nat} {step2Neg : CN48}
     rw [← heq]
     exact sieveDirectStepsV4_sound count stIn prevSqrtHint st sOut hs
 
-/-! ### 2. Exact Equivalence of `checkBluesteinCore`, `decodeSlotV4`, and `checkOSWindowWithCore` -/
-
 theorem eq_of_bluesteinCoreBeq {a b : BluesteinCore} (h : bluesteinCoreBeq a b = true) : a = b := by
   cases a; cases b; unfold bluesteinCoreBeq at h
   simp only [Bool.and_eq_true] at h
@@ -354,8 +340,6 @@ private theorem extAndCheckTreeV4_eq (kM1 cIdx ν : Nat) (tp : WindowThetaPlan)
     unfold extAndCheckTreeV4 extAndCheckTree
     simp (config := { zeta := false, zetaDelta := false, zetaHave := false }) only [ihL, ihR, optBool_tree_eq]
 
-/-- Exact equivalence: a verified shared `BluesteinCore` + `checkOSWindowWithCore` implies
-    `checkOSWindowFromPB cert pb = true`, ready for `checkOSWindowChunked_zeros`! -/
 theorem checkOSWindowWithCore_sound {cert : OSWindowCert} {core : BluesteinCore} {pb : PackBundle}
     (hCore : buildBluesteinCore
       (Nat.shiftRight (Nat.mul (Nat.shiftLeft cert.duNum (Nat.sub 96 cert.duShift))
@@ -376,8 +360,6 @@ theorem checkOSWindowWithCore_sound {cert : OSWindowCert} {core : BluesteinCore}
     rw [hC]
   exact hEq.symm.trans hCheck
 
-/-- Standalone `v4` Phase-3 soundness: `checkOSWindowFromPBV4 cert pb = true` directly implies
-    `checkOSWindowFromPB cert pb = true` (zero `BluesteinCore` serialization needed!). -/
 theorem checkOSWindowFromPBV4_sound {cert : OSWindowCert} {pb : PackBundle}
     (h : checkOSWindowFromPBV4 cert pb = true) :
     checkOSWindowFromPB cert pb = true := by

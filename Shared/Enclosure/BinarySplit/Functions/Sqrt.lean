@@ -8,20 +8,11 @@ module
 public import Enclosure
 public import Mathlib.Analysis.Real.Sqrt
 
-/-!
-# Certified `IsNear` enclosure for `√(N/M)` by squaring (everything as `ℕ`)
-
-A dyadic enclosure `[a/Q, b/Q]` of `√(N/M)` is certified by squaring: `a²·M ≤ N·Q²` and
-`N·Q² ≤ b²·M` are pure-`ℕ` comparisons.
--/
 @[expose] public section
-
 
 namespace BSN
 open Enclosure
 
-/-- `IsNear` enclosure of `√(N/M)` from the squaring conditions `a²·M ≤ N·Q²` and `N·Q² ≤ b²·M`:
-centre `(a+b)/(2Q)`, radius `(b−a)/(2Q)`. -/
 theorem sqrt_enclosure (N M a b Q : ℕ)
     (hM : Nat.ble 1 M) (hQ : Nat.ble 1 Q) (hab : Nat.ble a b)
     (hlo : ((a.pow 2).mul M).ble (N.mul (Q.pow 2)))

@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Affine
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Measure.Hinge
 
-/-!
-# Integrability for masks
-
-The strict conditions at the origin ensure that the pressure
-increments estimated by profiles have integrable Bose kernels,
-despite the singularity of the measure.
--/
-
 public section
 
 open Filter MeasureTheory

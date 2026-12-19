@@ -6,13 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Dwork
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Charge
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Exp
 
-/-!
-# Integral phases
-
-These are terminal cases of the reductions: valuation gain exactly
-or more than compensating for the scaling.
--/
-
 public section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData
 
@@ -30,13 +23,11 @@ lemma Admissible.image {D : LocalData R K p} {t P H}
 
 variable [CharZero K] [hp : Fact p.Prime] (D : LocalData R K p) {x : Signal R L X}
 
-/-- No gain needed. -/
 lemma integral_phase_unscaled (hx : x.Vanishes) : D.Integral (D.phase 0 x) := by
   intro t P H ha l
   exact (ha.image l x).subst P.price.ultra (D.hasSubst_image hx l)
     (D.integral_exp_zero P.price.ultra ha.lt_one)
 
-/-- An ordinary p-divisibility pays up to p units. -/
 lemma integral_phase_divisible {n : ℕ} (hn : n ≤ p) (hx : x.Vanishes)
     (hd : (p : Signal R L X) ∣ x) : D.Integral (D.phase n x) := by
   intro t P H ha l
@@ -49,7 +40,6 @@ lemma integral_phase_divisible {n : ℕ} (hn : n ≤ p) (hx : x.Vanishes)
   rw [map_mul, map_natCast, ← nsmul_eq_mul, ← Nat.cast_smul_eq_nsmul K, smul_smul, mul_comm]
   exact (ha.image l y).smul (D.av_p_mul_s_pow ha.lt_one hn)
 
-/-- Dwork gain after signal substitution. -/
 lemma integral_phase_frob (hx : x.Vanishes) :
     D.Integral (D.phase 1 x * D.phase p (-(x ^ p))) := by
   intro t P H ha l

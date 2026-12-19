@@ -2,14 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Local.Defs
 
-/-! # Natural Chebotarev for cyclic tests on rational primes
-
-Use tests on a finite Galois image invariant under conjugacy and
-under replacing an element with another generator of its cyclic subgroup.
-For this version, prime ideal theorems suffice; no need here for L-functions
-of nontrivial characters.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Arith.Prime.PIT

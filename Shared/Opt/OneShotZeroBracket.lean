@@ -1,38 +1,6 @@
 import Opt.Stage3BandlimitedWeighted
 import Opt.OSFFTRefineQ80
 
-/-!
-# One-Shot Zero-Table Bracket Verifier (`Opt/OneShotZeroBracket.lean`)
-
-Eliminates multi-round in-kernel bisection by verifying known zeta zero table brackets
-`[γ̃_k - ε, γ̃_k + ε] = [a_k / den, b_k / den]` (emitted directly by `tools/gen_from_zero_table.py`
-from Odlyzko / Platt / LMFDB tables with ZERO offline root-finding) in **1 shot**:
-
-1. **`wideBoxOfRat` & `checkOneShotGeomAux`**: arbitrary-denominator (`den ≥ 1`) rational box
-   representation (`Buthe.ZeroBox`, NO `2⁻⁶⁴` cap!) and pure-`Nat` strict-separation + containment
-   checker.
-2. **`validWideZeroList_of_oneShot`**: generic lifting theorem turning ANY strictly separated
-   1-shot bracket list + ANY sign-change oracle (`FastRS`, `FewBand`, or `OSWindowCert` with
-   non-overlapping pairs) + Turing count upper bound into **`ValidWideZeroList lo hi`**, ready to
-   feed straight into **`Stage3BandlimitedWeighted.psiBoundOn_of_validWideZeroList_bandlimited_weighted_OAI_RH`**.
-3. **`checkOneShotTableRS` & `checkOneShotTableRS_validWideZeroList`**: single-`decide +kernel`
-   1-shot verifier using `FastRS.checkRSSignChangeDirect` at any denominator `den`.
-4. **`checkOneShotNestedInOS` & `checkOneShotNestedInOS_sound`**: pure-`Nat` 1-to-1 nesting
-   checker pairing 1-shot `den = 2^sh` brackets inside coarse OS-FFT intervals (`OSWindowCert`).
-5. **`validWideZeroList_append`**: glues adjacent `ValidWideZeroList` bands cleanly at exact
-   integer seams (e.g., `Prefix1184` on `(0, 1146]` + 1-shot zero-table window `(1146, 1165]`).
-6. **Two Concrete `decide +kernel` + `leanchecker`-Verified Demos on `(1146, 1165]`** (all 16 real
-   zeros emitted by `tools/gen_from_zero_table.py`, ZERO in-kernel bisection):
-   - **Demo A (`FastRS` 1-shot, `den = 32`)**: `oneShotBracketsRS32` verified in ONE `decide +kernel`
-     via `checkOneShotTableRS` → `ValidWideZeroList 0 1165`.
-   - **Demo B (`FewBand` 1-shot, `den = 2²⁰`, `width = 3·2⁻²⁰ ≈ 2.86 × 10⁻⁶`)**: `oneShotBracketsQ20`
-     verified in 1 shot via `FewBand1150`/`FewBand1160` + strict 1-to-1 nesting inside
-     `BenchOSFFT_1146.cert` → `ValidWideZeroList 0 1165` with total weighted midpoint error
-     `gvMidErrConstWeighted = 3.47 × 10⁻⁶`!
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.Opt.OneShotZeroBracket
 
 open Complex Real Buthe Buthe.StageTwo Buthe.StageTwo.ZetaWindow
@@ -43,16 +11,11 @@ open Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedWeighted
 
 set_option maxRecDepth 262144
 
-/-! ### 1. Arbitrary-Denominator 1-Shot Zero-Table Boxes & Geometry Checker -/
-
-/-- Convert a 1-shot integer bracket `(a, b)` at denominator `den` into a simple `Buthe.ZeroBox`. -/
 def wideBoxOfRat (den : Nat) (p : Nat × Nat) : Buthe.ZeroBox where
   lower := (p.1 : ℚ) / (den : ℚ)
   upper := (p.2 : ℚ) / (den : ℚ)
   multiplicity := 1
 
-/-- Pure-`Nat` strict-separation and window-containment checker for 1-shot brackets
-    `loBound < a₀ < b₀ < a₁ < b₁ < ... < b_{m-1} ≤ hiBound`. -/
 def checkOneShotGeomAux : Nat → Nat → List (Nat × Nat) → Bool
   | _, _, [] => true
   | prev, hiBound, (a, b) :: rest =>
@@ -77,8 +40,6 @@ private lemma checkOneShotGeomAux_sound :
     · exact ⟨hpa, hab, hbh⟩
     · have hq := hTailB p hmem
       exact ⟨by omega, hq.2.1, hq.2.2⟩
-
-/-! ### 2. Simplicity from `Nodup` & Generic 1-Shot → `ValidWideZeroList` Theorem -/
 
 private lemma analyticOrderAt_zeta_ne_top {z : ℂ} (hz1 : z ≠ 1) :
     analyticOrderAt riemannZeta z ≠ ⊤ := by
@@ -130,11 +91,6 @@ private lemma simple_of_nodup_occurrences {lo hi : ℝ} {z : ℂ}
   have hcast := Nat.cast_analyticOrderNatAt (analyticOrderAt_zeta_ne_top hz1)
   rw [← hcast, hone]; rfl
 
-/-- **Generic 1-Shot Zero-Table Lifting Theorem (`ValidWideZeroList`)**:
-    Given ANY strictly separated rational brackets `brackets` at denominator `den ≥ 1` inside `(lo, hi]`,
-    ANY critical-line zero-existence oracle `hHasZero`, and a Turing count upper bound
-    `ZetaWindow.count lo hi ≤ brackets.length`, produces a complete **`ValidWideZeroList lo hi`**
-    (NO `2⁻⁶⁴` box-width restriction, NO in-kernel bisection!). -/
 theorem validWideZeroList_of_oneShot {lo hi den : ℕ} {brackets : List (Nat × Nat)}
     (hden : 0 < den)
     (hGeom : checkOneShotGeomAux (lo * den) (hi * den) brackets = true)
@@ -189,9 +145,6 @@ theorem validWideZeroList_of_oneShot {lo hi den : ℕ} {brackets : List (Nat × 
     obtain ⟨p, hp, hin⟩ := (iso.covers z (ZetaWindow.mem_occurrences.mpr hz)).2
     exact ⟨wideBoxOfRat den p, List.mem_map.mpr ⟨p, hp, rfl⟩, (hBoxEq p z).mpr hin⟩
 
-/-! ### 3. Single-`decide` `FastRS` 1-Shot Verifier & `OSWindowCert` Nesting Checker -/
-
-/-- Single-`decide +kernel` 1-shot zero-table verifier using `FastRS.checkRSSignChangeDirect`. -/
 def checkOneShotTableRS (a : ThetaAnchor) (tree : FreqTree) (d den lo hi : Nat)
     (brackets : List (Nat × Nat)) : Bool :=
   Nat.ble 1 den &&
@@ -212,15 +165,12 @@ theorem checkOneShotTableRS_validWideZeroList {cR : ℝ} {a : ThetaAnchor} {tree
   exact validWideZeroList_of_oneShot hden hGeom
     (fun p hp => checkRSSignChangeDirect_sound ha htree (hAll p hp)) hCount
 
-/-- Pure-`Nat` checker verifying that a 1-shot bracket `(a, b)` at denominator `2^sh` (`cert.tShift ≤ sh`)
-    lies strictly inside the OS-FFT coarse interval `(gridPoint cert p.1, gridPoint cert p.2)`. -/
 @[inline] def oneShotInOSPair (cert : OSWindowCert) (sh : Nat) (p : Nat × Nat) (q : Nat × Nat) : Bool :=
   let dsh := Nat.sub sh cert.tShift
   let osLo := Nat.shiftLeft (Nat.add cert.t0Num (Nat.mul p.1 cert.hNum)) dsh
   let osHi := Nat.shiftLeft (Nat.add cert.t0Num (Nat.mul p.2 cert.hNum)) dsh
   Nat.blt osLo q.1 && Nat.blt q.1 q.2 && Nat.blt q.2 osHi
 
-/-- 1-to-1 strict nesting of 1-shot zero-table brackets at denominator `2^sh` inside OS-FFT pairs. -/
 def checkOneShotNestedInOS (cert : OSWindowCert) (sh : Nat) :
     List (Nat × Nat) → List (Nat × Nat) → Bool
   | [], [] => true
@@ -276,9 +226,6 @@ theorem checkOneShotNestedInOS_sound {cert : OSWindowCert} {sh : Nat} (hShift : 
     | zero => exact hHead
     | succ j => exact hTail j (by simp at hp; omega) (by simp at hq; omega)
 
-/-! ### 4. Gluing Adjacent `ValidWideZeroList` Bands Across Exact Integer Seams -/
-
-/-- Glue two adjacent `ValidWideZeroList` bands `(lo, mid]` and `(mid, hi]` at seam `mid`. -/
 theorem validWideZeroList_append {lo mid hi : ℕ} {boxes1 boxes2 : List Buthe.ZeroBox}
     (hlm : lo ≤ mid) (hmh : mid ≤ hi)
     (h1 : ValidWideZeroList lo mid boxes1) (h2 : ValidWideZeroList mid hi boxes2)
@@ -308,10 +255,6 @@ theorem validWideZeroList_append {lo mid hi : ℕ} {boxes1 boxes2 : List Buthe.Z
     · obtain ⟨b, hb, hc⟩ := h2.2.2.2 z ⟨hz.1, hz.2.1, hgt, hz.2.2.2⟩
       exact ⟨b, List.mem_append_right _ hb, hc⟩
 
-/-! ### 5. Concrete `decide +kernel`-Verified 1-Shot Demos on `(1146, 1165]` (ZERO Bisection!) -/
-
-/-- 16 real zeta zeros in `(1146, 1165]` emitted directly by `tools/gen_from_zero_table.py`
-    at `den = 32` (`width = 3/32 = 0.09375`) for 1-shot `FastRS` verification. -/
 def oneShotBracketsRS32 : List (Nat × Nat) := [
   (36689, 36692), (36719, 36722), (36754, 36757), (36798, 36801),
   (36849, 36852), (36893, 36896), (36923, 36926), (36949, 36952),
@@ -324,11 +267,9 @@ def runOneShotRS32 : Bool :=
   | some t => checkOneShotTableRS AdjacentQ80Union.anchor t 4 32 1146 1165 oneShotBracketsRS32
   | none => false
 
-/-- Single-`decide +kernel` 1-shot verification of ALL 16 real zeros in `(1146, 1165]` via `FastRS`! -/
 private theorem runOneShotRS32_ok : runOneShotRS32 = true := by
   decide +kernel
 
-/-- **Demo A (`FastRS` 1-Shot)**: `ValidWideZeroList 1146 1165` proved in 1 shot without bisection! -/
 theorem oneShotRS32_validWideZeroList_1146_1165 :
     ValidWideZeroList 1146 1165 (oneShotBracketsRS32.map (wideBoxOfRat 32)) := by
   have h := runOneShotRS32_ok
@@ -344,9 +285,6 @@ theorem oneShotRS32_validWideZeroList_1146_1165 :
     exact ZetaWindow.window_bound (by norm_num) (by norm_num)
       AdjacentQ80Union.prefix_lower_1146 AdjacentQ80Union.prefix_upper_1165
 
-/-- 16 real zeta zeros in `(1146, 1165]` emitted directly by `tools/gen_from_zero_table.py`
-    at `den = 2²⁰` (`width = 3·2⁻²⁰ ≈ 2.86 × 10⁻⁶`, `gvMidErrConstWeighted = 3.47 × 10⁻⁶`!)
-    for 1-shot `FewBand` verification + strict nesting inside `BenchOSFFT_1146.cert`. -/
 def oneShotBracketsQ20 : List (Nat × Nat) := [
   (1202272929, 1202272932), (1203242821, 1203242824), (1204410411, 1204410414), (1205844154, 1205844157),
   (1207501129, 1207501132), (1208948492, 1208948495), (1209941678, 1209941681), (1210788105, 1210788108),
@@ -386,9 +324,6 @@ private lemma hasZero_of_q20_bracket {p : Nat × Nat} (h : HasZero (toQ80Bracket
     apply Complex.ext <;> simp [hre]
   exact ⟨z.im, ⟨hlo, hhi⟩, by rwa [hz_eq]⟩
 
-/-- **Demo B (`FewBand` 1-Shot, `den = 2²⁰`, `width = 2.86 × 10⁻⁶`)**:
-    Proves `ValidWideZeroList 1146 1165` directly from 1-shot known-zero-table brackets
-    (ZERO in-kernel bisection!) AND certifies 1-to-1 strict nesting inside `BenchOSFFT_1146.cert`. -/
 theorem oneShotQ20_validWideZeroList_1146_1165 :
     ValidWideZeroList 1146 1165 (oneShotBracketsQ20.map (wideBoxOfRat (2 ^ 20))) ∧
     osPairs_1146_1165.length = oneShotBracketsQ20.length ∧
@@ -420,9 +355,6 @@ theorem oneShotQ20_validWideZeroList_1146_1165 :
     osPairs_1146_1165 oneShotBracketsQ20 oneShotQ20_nested_ok
   exact ⟨hVW, hlen, fun i hp hq => ⟨(hNest i hp hq).1, (hNest i hp hq).2.2⟩⟩
 
-/-- **End-to-End Glued `ValidWideZeroList 0 1165`**: combines `Prefix1184` on `(0, 1146]`
-    with the 1-shot `den = 2²⁰` known-zero-table brackets on `(1146, 1165]`, ready to plug
-    straight into `Stage3BandlimitedWeighted.psiBoundOn_of_validWideZeroList_bandlimited_weighted_OAI_RH`! -/
 theorem oneShotQ20_glued_validWideZeroList_0_1165 :
     ValidWideZeroList 0 1165
       (boxesThrough 1146 (First800Rows.boxes.map simpleBox) ++

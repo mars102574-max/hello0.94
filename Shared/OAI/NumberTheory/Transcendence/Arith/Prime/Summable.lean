@@ -4,8 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Place.Defs
 import OAI.NumberTheory.Transcendence.Arith.Place.Below
 import Mathlib.Analysis.PSeries
 
-/-! # Convergence over prime ideals -/
-
 public section
 open NumberField
 open scoped Classical

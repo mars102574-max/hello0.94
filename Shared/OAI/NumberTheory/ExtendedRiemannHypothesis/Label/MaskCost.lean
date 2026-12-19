@@ -3,17 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.ReadEquiv
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.CenteredPrice
 
-/-!
-# Price identities for finite additive reads
-
-Invariance under label changes, swapping the order of two reads,
-independence under tensor product with another context.
-
-Also a raw-price lemma: if the signal can be written as a sum of
-parts that are already available at their respective sites
-(and at the origin), the cost of reading is exactly the baseline.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis

@@ -1,6 +1,5 @@
 import Psi094.Weight.Sweep
 
-/-! Rational forms of the clamped ordinate and both components of the frozen weight. -/
 namespace Psi094.Final.Eval
 open Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedMain
 open Psi094.Weight

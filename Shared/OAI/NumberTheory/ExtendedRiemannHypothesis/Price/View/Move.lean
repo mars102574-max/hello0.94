@@ -4,17 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.API
 public import Mathlib.Topology.Order.WithTop
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Movement
 
-/-!
-# Movement with views
-
-* Cost to copy locally held data to another site.
-* Continuity of the general site map.
-* Scaling site positions under a cold price.
-
-More precise movement bounds for general site maps are available
-directly via `Price.cost_map` and `Price.move`.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -26,7 +15,6 @@ variable {S K X Y : Type} [Field K] [Finite X]
 
 namespace Price
 
-/-- Cost increase from moving one signal to another site. -/
 theorem cost_move_copy [DecidableEq S] [Finite Y] (p : Price W v)
     (V : View S X) (T : X → K) (f : X → Y) (s t : S) :
     p.cost (V ⊔ copy t f) T ≤
@@ -42,7 +30,6 @@ theorem cost_move_copy [DecidableEq S] [Finite Y] (p : Price W v)
     ← sub_le_iff_le_add']
   exact (abs_sub_le_iff.mp (p.move_leg ..)).2
 
-/-- In particular one can freely start from an existing copy. -/
 theorem cost_add_copy [DecidableEq S] [Finite Y] (p : Price W v)
     (V : View S X) (T : X → K) (f : X → Y) (s t : S) (hf : V.Has s f) :
     p.cost (V ⊔ copy t f) T ≤

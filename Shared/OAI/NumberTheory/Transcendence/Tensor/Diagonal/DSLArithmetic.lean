@@ -4,18 +4,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLLogic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
-/-!
-# Bit bookkeeping: arithmetic
-
-Derived rules for integer-valued and natural-valued signals. Intermediate
-`Low` form tracks a shared derivation of a whole low segment. This allows
-iterated sums without intermediate size assumptions: only the final result
-needs a bound.
-
-Uses `Int.testBit` (rooted in the natural binary API) throughout, with a
-ripple step on `Int.bit`; raw finite words and signed values are linked too.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -30,7 +18,6 @@ variable {S : Signals σ} {w k l m : ℕ}
 def lowBits (n : ℕ) (x : σ → ℤ) : Signals σ :=
   Set.range (fun i : Fin n => fun s => (x s).testBit i)
 
-/-- One derivation of all the low `n` bits of `x`. -/
 def Low (w : ℕ) (S : Signals σ) (k n : ℕ) (x : σ → ℤ) : Prop :=
   Makes w S k (lowBits n x)
 
@@ -185,8 +172,6 @@ theorem prod (t : Finset I) {z : I → σ → ℤ} (h : ∀ i ∈ t, Low w S k n
 
 end Low
 
-/-! ### Signed arithmetic -/
-
 namespace Digits
 
 variable {x y : σ → ℤ}
@@ -298,9 +283,6 @@ theorem Digits.eq {x y : σ → ℤ} (h : Digits w S k x) (g : Digits w S l y) (
     Test w S ((n+2)*(k+l+2)) (fun s => x s = y s) := by
   simpa using (h.signed n hx).eq (g.signed n hy)
 
-/-! ### Naturals -/
-
-/-- Specialization of `Digits` to naturals. -/
 def NDigits (w : ℕ) (S : Signals σ) (k : ℕ) (x : σ → ℕ) : Prop :=
   Digits w S k (fun s => x s)
 
@@ -438,8 +420,6 @@ theorem NDigits.sub {x y : σ → ℕ} (h : NDigits w S k x) (g : NDigits w S l 
   rw [two_mul]
   exact ((h.cast.sub g.cast n bd).toNat n bd).congr (by intro; omega)
 
-/-! ### Unsigned words -/
-
 namespace Codec
 
 @[simp] theorem len_fin (m : ℕ) : (fin m).len = Nat.clog 2 m := by
@@ -517,8 +497,6 @@ theorem Easy.fin_le {x y : σ → Fin m} (h : (fin m).Easy w S k x)
     (fun s => (x s).isLt.le.trans (Nat.le_pow_clog (by decide) m))
     (fun s => (y s).isLt.le.trans (Nat.le_pow_clog (by decide) m))
 
-/-! ### Signed words -/
-
 theorem range_signed (u : Fin (n+2) → Bool) :
     u ∈ Set.range (signed n).val ↔
       Nat.ofBits u ≤ 2^n ∨ Nat.ofBits (fun i => !(u i)) < 2^n := by
@@ -554,8 +532,6 @@ theorem fast_signed (n : ℕ) : (signed n).Fast w (7*n+37) where
     have hn := hv.lt (.const (k:=0) (2^n)) (n+2)
       (fun _ => (Nat.ofBits_lt_two_pow _).le) (fun _ => h)
     exact ((hy.or hn).congr (fun u => (range_signed u).symm)).mono (by omega)
-
-/-! ### Packing and ordering -/
 
 variable (c : Codec α)
 

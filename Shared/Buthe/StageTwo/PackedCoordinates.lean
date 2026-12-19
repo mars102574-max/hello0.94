@@ -1,9 +1,5 @@
 import Buthe.StageTwo.BracketChunks
 
-/-! A page of Q80 brackets stored as positive increments from the preceding
-upper endpoint. The low 16 bits of each digit store the width minus one.
-The remaining bits store the gap minus one. -/
-
 namespace Buthe.StageTwo.PackedCoordinates
 
 open WindowCertificate
@@ -15,7 +11,6 @@ structure Page where
 private def gap (digit : Nat) := digit / 65536 + 1
 private def width (digit : Nat) := digit % 65536 + 1
 
-/-- Distance advanced by a page, in units of the Q80 grid. -/
 def span (bits : Nat) : Nat → Nat → Nat
   | 0, _ => 0
   | n+1, word =>
@@ -75,7 +70,6 @@ theorem pages_size (bits start : Nat) (ps : List Page) :
   | cons p ps ih => simp only [pageRows, List.length_append, decode_length, ih,
       List.map_cons, List.sum_cons]
 
-/-- The only numeric work for a batch is to sum its packed increments. -/
 theorem pages_scan {bits start stop right : Nat} {ps : List Page}
     (ends : start + pagesSpan bits ps = stop) (inside : stop < right) :
     scanBrackets start right (pageRows bits start ps) = some stop := by

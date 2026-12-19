@@ -10,7 +10,6 @@ private theorem natAssoc (a b c : Nat) : a*b*c = a*(b*c) := by
 private theorem natDist (a b c : Nat) : (a+b)*c=a*c+b*c := by
   rw [Nat.mul_comm (a+b) c,Nat.mul_add,Nat.mul_comm c a,Nat.mul_comm c b]
 
-/-- Equality of both unreduced fraction fields gives setoid equality. -/
 private theorem same_fields {x y : PosRat} (p : x.num=y.num) (q : x.den=y.den) : x.Same y := by
   have eq : x.num*y.den=y.num*x.den := by rw [p,q]
   exact ⟨Nat.le_of_eq eq,Nat.le_of_eq eq.symm⟩
@@ -29,7 +28,6 @@ theorem add_assoc (a b c : PosRat) : ((a.add b).add c).Same (a.add (b.add c)) :=
     rw [natAssoc c.num b.den a.den, Nat.mul_comm b.den a.den]
   · exact natAssoc ..
 
-/-- Reorder the errors of two directed interval enclosures. -/
 theorem add_pair (a b c d : PosRat) : ((a.add b).add (c.add d)).Same ((a.add c).add (b.add d)) := by
   have inner := same_trans (same_symm (add_assoc b c d))
     (same_trans (add_congr (add_comm b c) (same_refl _)) (add_assoc c b d))
@@ -50,7 +48,6 @@ end Buthe.StageTwo.PosRat
 
 namespace Buthe.StageTwo.EnclosedReal
 
-/-- At any later precision a directed interval keeps the same width budget. -/
 private theorem staysTight (x : EnclosedReal) {n m : Nat} {e : PosRat} (le : n ≤ m)
     (h : (x.ball n).upper ≤ (x.ball n).lower.add e) :
     (x.ball m).upper ≤ (x.ball m).lower.add e := by

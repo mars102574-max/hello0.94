@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Price.Basic
 public import OAI.NumberTheory.Transcendence.Tensor.Robust.AmplifierSpec
 
-/-!
-# Building routes
-
-We price zero-one relations under conjunction, unique quantification
-and local pullback. We also provide product and reindexing rules
-for routes. Finally, we have a general way of proving the routing
-uniqueness conditions by working with differences.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -23,7 +14,6 @@ variable {L : Layout Plane X} {L' : Layout Plane X'}
 variable {P : X → Prop} {P' : X' → Prop} {r : X → X → Prop} {r' : X' → X' → Prop}
 variable {Q : Z → Prop} {Q' : Z' → Prop} {c c' : ℝ}
 
-/-- The indicator has price at most `c`. -/
 def Pays (L : Layout Plane X) (P : X → Prop) (c : ℝ) : Prop :=
   TP L (fun x => ind (P x)) c
 
@@ -88,7 +78,6 @@ theorem mono (h : CanRoute L P r M Q c) (hc : c ≤ c') :
   obtain ⟨ok, hk⟩ := h
   exact ⟨ok, { hk with tp := hk.tp.mono hc }⟩
 
-/-- Parallel composition. -/
 theorem pi {I : Type} [Fintype I] {X Z : I → Type}
     [∀ i, Finite (X i)] [∀ i, Finite (Z i)]
     {L : ∀ i, Layout Plane (X i)} {M : ∀ i, Layout Plane (Z i)}
@@ -114,8 +103,6 @@ theorem pi {I : Type} [Fintype I] {X Z : I → Type}
   · intro z x x' hx hx' hxx'
     exact funext fun i => (hk i).sep (z i) (hx i) (hx' i) (hxx' i)
 
-/-- Local reindexing. On the input side we can have an embedding as long
-as it's onto the ideal support. -/
 theorem pull [Finite X] [Finite Z]
     (h : CanRoute L P r M Q c)
     (f : X' → X) (g : Z' → Z)
@@ -137,7 +124,6 @@ theorem pull [Finite X] [Finite Z]
   · intro z x y hx hy hxy
     exact hf (hk.sep _ hx hy (hr x y hxy))
 
-/-- With equivalence on the input side. -/
 theorem reindex [Finite X] [Finite Z] (h : CanRoute L P r M Q c)
     (e : X' ≃ X) (g : Z' → Z)
     (hL : L'.Local L e) (hM : M'.Local M g)
@@ -148,13 +134,6 @@ theorem reindex [Finite X] [Finite Z] (h : CanRoute L P r M Q c)
 
 variable {A : Type} {N : Layout Plane A}
 
-/-- A routing protocol via an additive system of constraints.
-
-Think of `X` as observations of input legs, `Z` the output legs,
-`A` all auxiliary legs. On ideal inputs this system must realize
-the desired output relation. Further require the homogeneous
-problem (ideal input, zero output) to have trivial kernel.
--/
 theorem additive [Finite X] [Finite Z] [Finite A]
     [AddGroup X] [AddGroup Z] [AddGroup A]
     (S : (X × Z) × A → Prop)
@@ -194,7 +173,6 @@ namespace Amplifier
 
 variable {Y : X → ℂ} {w ε : ℝ} {R : ℕ} {W : Wires Plane}
 
-/-- Parallel repetition of a route. -/
 theorem pow_route [Finite X] (a : Amplifier L Y r w W ε R) (n : ℕ) :
     CanRoute (Layout.pi fun u => (L.pow n).map (a.place u))
       (fun x => ∀ u, tpow Y n (x u) ≠ 0)

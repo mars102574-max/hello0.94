@@ -3,12 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Copy.Mask
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.PriceLaws
 
-/-!
-# Cost of copying readable labels
-
-Apply the copying mask to tensor powers, then pass to the limit to remove the affine error.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -33,7 +27,6 @@ lemma extract [Nonempty J] (L : Layout S X) (s : S) (P : X → J → Prop)
   choose f hf using e
   exact ⟨_,(L.at_coord s).then_apply f, fun _ _ hp => hf _ _ _ hp rfl⟩
 
-/-- Remove affine errors. -/
 lemma homogenize (c : ℝ) {x y : ℝ}
     (h : ∀ ε : ℝ, 0 < ε → ∃ d : ℝ, ∀ n : ℕ, n*x ≤ n*(y+ε*c) + d) : x ≤ y := by
   by_contra! hx

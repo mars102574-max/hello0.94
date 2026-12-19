@@ -3,11 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Local.Pointed
 public import OAI.NumberTheory.Transcendence.Arith.CFT.Char
 
-/-!
-# Finite places and Galois characters
-Shared definitions with Gross. Frobenius existence and independence results elsewhere.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -20,15 +15,12 @@ open scoped Local
 
 variable {K : IntermediateField ℚ ℂ} [NumberField K] (χ : GalChar K) (v : FinPlace K)
 
-/-- Unramified at v. -/
 def IsUnramified : Prop :=
   inertiaGroup v ≤ χ.ker
 
-/-- Split (locally trivial) at v. -/
 def Split : Prop :=
   decompGroup v ≤ χ.ker
 
-/-- Value on arithmetic Frobenius if unramified, else zero. -/
 def atPrime : qbar :=
   if χ.IsUnramified v then χ (arithFrob v) else 0
 

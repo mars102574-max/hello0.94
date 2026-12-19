@@ -6,14 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Push
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Coeff
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Basic
 
-/-!
-# Elementary properties of good weights
-
-Integral weights satisfy the comparison by the sectorwise inequality and
-are therefore good. Good weights stay good on extension by rows and taps
-and on multiplication by integral factors.
--/
-
 public section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData
 
@@ -84,7 +76,6 @@ lemma mul (h : D.Good T w) (hi : D.Integral v) : D.Good T (w * v) := by
   rw [map_mul, mul_assoc]
   exact h he ((hi.rename e).mul hu)
 
-/-- Combine a finite family of insertions preserving goodness. -/
 lemma mul_prod {ι : Type*} {s : Finset ι} {z : ι → BoseWeight K L X} (h : D.Good T w)
     (hi : ∀ i ∈ s, ∀ v, D.Good T v → D.Good T (v * z i)) :
     D.Good T (w * ∏ i ∈ s, z i) := by

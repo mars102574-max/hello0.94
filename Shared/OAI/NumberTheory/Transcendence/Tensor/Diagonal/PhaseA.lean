@@ -11,15 +11,6 @@ import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLGrid
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLLogic
 import Mathlib.Tactic.NormNum
 
-/-!
-# First compression on the host
-
-Combine the constructions of this folder to compress the local host
-tensors, wire the kits at the specified inputs/cables/pins, and produce
-a soup with mesoscopic grouping sparsity.
-
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal

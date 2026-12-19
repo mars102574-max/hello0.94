@@ -1,31 +1,9 @@
 import Opt.OSFFTKernel
 
-/-!
-# Pure-`Init` Chunked Direct OS-FFT Kernel (Constant `≤ 2.5 GiB` RAM at `T = 3.15 × 10^{10}`)
-
-Solves the `m_whnf_core_cache` linear RAM growth of single-theorem `sieveBinPackAux`
-at `ν = 70,805` (`T = 3.15 × 10^{10}`, `K = 16,384`, `M = 32,768`):
-1. Replaces `FreqTree4` with `directFreqEntry` (`directSmallLog96` for `n ≤ 32`,
-   `prevLg + log1pInv96 (n - 1)` for `n ≥ 33`), eliminating all persistent tree state
-   between chunks and running `2×` faster per term in Lean's C++ kernel.
-2. Uses the exact write-only append-log property of `OrderPackState.chunksRev`:
-   each chunk theorem runs `sieveDirectSteps` on `~4,000` terms starting from
-   `st.stripChunks` (zero old chunks), emits ONLY its newly flushed `64`-slot chunks,
-   and resets Lean's `m_whnf_core_cache` completely at the theorem boundary!
-3. Combines all chunk outputs algebraically via `SieveState.prependChunks` and verifies
-   Phase 3 (`buildBluesteinCore` + `collectConvOrders` + `extAndCheckTree`) via
-   `checkOSWindowFromPB` with zero re-evaluation of the sieve!
-
-ZERO Mathlib imports, ZERO `sorry`, ZERO `native_decide`.
--/
-
 namespace Buthe.StageTwo.Opt.OSChunked
 
 open Buthe.StageTwo.Opt.OSKernel
 
-/-! ### 1. Pure-`Nat` Direct Frequency Entry (ZERO `FreqTree4`!) -/
-
-/-- Exact Q96 log for `1 ≤ n ≤ 32` using `log2_96..log31_96` (pure `Nat`, structural fuel). -/
 def directSmallLog96 : Nat → Nat → Nat
   | 0, _ => 0
   | fuel + 1, n =>
@@ -43,7 +21,6 @@ def directSmallLog96 : Nat → Nat → Nat
     else if Nat.beq (Nat.mod n 31) 0 then Nat.add log31_96 (directSmallLog96 fuel (Nat.div n 31))
     else 0
 
-/-- Direct pure-`Nat` frequency entry for `n ≥ 1` (zero `FreqTree4`, identical `64*(n-1)/2^96` error bound). -/
 @[inline] def directFreqEntry (tcNum tShift n prevLg : Nat) : FreqEntry :=
   if Nat.beq n 1 then ⟨0, CN48.one⟩
   else
@@ -51,8 +28,6 @@ def directSmallLog96 : Nat → Nat → Nat
     let invSq48 := Nat.div (Nat.shiftLeft 1 96) (Nat.sqrt (Nat.shiftLeft n 96))
     let ang96 := Nat.shiftRight (Nat.mul tcNum lg) tShift
     ⟨lg, scaleCN48 (cosSinNeg48 ang96) invSq48⟩
-
-/-! ### 2. Chunkable Sieve State & Write-Only `chunksRev` Append-Log Operations -/
 
 structure SieveState where
   n : Nat
@@ -93,12 +68,10 @@ def prependBundleChunks (old pb : PackBundle) : PackBundle :=
 @[inline] def SieveState.prependChunks (old : PackBundle) (st : SieveState) : SieveState :=
   { st with pb := prependBundleChunks old st.pb }
 
-/-- Initial state before term `n = 1` for certificate `cert` and `beta96 = halfAlpha96`. -/
 def initSieveState (K halfDu96 beta96 : Nat) : SieveState :=
   { n := 1, prevLg := 0, kRem := Nat.sub K 1, uk96 := halfDu96,
     nonempty := false, cur := BinAcc8.zero, pb := PackBundle.init beta96 }
 
-/-- Run `count` terms of direct sieve + centered binning + on-the-fly `preChirp` + 64-slot packing. -/
 def sieveDirectSteps (tcNum tShift R beta96 : Nat) (step2Neg : CN48)
     (du96 maxGap96 invHalfDu48 : Nat) : Nat → SieveState → Option SieveState
   | 0, st => some st
@@ -117,7 +90,6 @@ def sieveDirectSteps (tcNum tShift R beta96 : Nat) (step2Neg : CN48)
         { n := Nat.add st.n 1, prevLg := e.lg, kRem := kRem', uk96 := uk96',
           nonempty := true, cur := cur'', pb := pb' }
 
-/-- Commit final bin and pad remaining zero bins after term `ν`. -/
 def sieveDirectFinish (R beta96 : Nat) (step2Neg : CN48) (st : SieveState) : Option PackBundle :=
   let pb1? := if st.nonempty then st.pb.commitBin R beta96 step2Neg st.cur
               else some (st.pb.commitZero R beta96 step2Neg)
@@ -125,16 +97,12 @@ def sieveDirectFinish (R beta96 : Nat) (step2Neg : CN48) (st : SieveState) : Opt
   | none => none
   | some pb1 => some (padZeroBundles R beta96 step2Neg st.kRem pb1)
 
-/-- Monolithic mathematical definition of the full direct sieve (`n = 1..ν` + finalize).
-    Proved equal to the chunked execution via `sieveDirectSteps_add` + `sieveDirectSteps_prependChunks`! -/
 def sieveDirectFull (tcNum tShift R beta96 : Nat) (step2Neg : CN48)
     (du96 maxGap96 invHalfDu48 ν K halfDu96 : Nat) : Option PackBundle :=
   match sieveDirectSteps tcNum tShift R beta96 step2Neg du96 maxGap96 invHalfDu48 ν
           (initSieveState K halfDu96 beta96) with
   | none => none
   | some st => sieveDirectFinish R beta96 step2Neg st
-
-/-! ### 3. Fast Pure-`Nat` Boolean Equality Checkers (Zero `Decidable` Proof-Term Overhead) -/
 
 def listNatBeq : List Nat → List Nat → Bool
   | [], [] => true
@@ -196,11 +164,6 @@ def checkSieveFinish (R beta96 : Nat) (step2Neg : CN48) (stIn : SieveState) (pbO
   | none => false
   | some pb => packBundleBeq pb pbOut
 
-/-! ### 4. Phase-3 Verifier from Precomputed `PackBundle` (Zero Sieve Re-Evaluation!) -/
-
-/-- Exact Phase 1 + Phase 3 of `checkOSWindow`, taking a precomputed `PackBundle` `pb`!
-    Can also be called on any contiguous sub-slice of `sampleIdxs` (`sampleSub`, `initNegSub`)
-    if splitting `extAndCheckTree` is ever desired. -/
 def checkOSWindowFromPB (cert : OSWindowCert) (pb : PackBundle) : Bool :=
   if !(Nat.ble cert.tShift BITS80 && Nat.ble cert.duShift BITS80 &&
        Nat.ble 1 cert.R && Nat.ble cert.R 8 &&
@@ -254,9 +217,6 @@ def checkOSWindowFromPB (cert : OSWindowCert) (pb : PackBundle) : Bool :=
               | some _ => true
               | none => false
 
-/-! ### 5. Derived Sieve Parameters for a Certificate (Shared by Chunk Generator & Bridge) -/
-
-/-- Convenience helper extracting `(tcNum, beta96, step2Neg, du96, maxGap96, halfDu96, invHalfDu48)`. -/
 def certSieveParams (cert : OSWindowCert) : Nat × Nat × CN48 × Nat × Nat × Nat × Nat :=
   let tcNum := Nat.add cert.t0Num (Nat.mul cert.cIdx cert.hNum)
   let h96 := Nat.shiftLeft cert.hNum (Nat.sub 96 cert.tShift)

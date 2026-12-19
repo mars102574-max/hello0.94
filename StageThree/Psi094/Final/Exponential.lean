@@ -1,8 +1,6 @@
 import Psi094.Final.Ball
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
-/-! Rational bounds for logarithmic endpoints and the static exponential.
-Start with 1+z ≤ exp z ≤ 1/(1-z) and round outward after each square. -/
 namespace Psi094.Final.Eval
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

@@ -7,13 +7,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.DigitIndex
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Residue
 
-/-!
-# Initial labels and scales of a pulse
-
-Encoding of the labels as algebraic integers, initial view with variants
-for pricing, and choice of scales satisfying numerical bounds.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -22,24 +15,6 @@ open OAI.NumberTheory.Transcendence.Tensor (Plane)
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance
 
-/-!
-## Arithmetic of the initial labels
-
-We run a pulse on three independent labels (subsequently the label
-set will be extended many times). Two labels are vectors of independent
-digits, the third is a permutation of lanes. We encode the digit
-vectors by one vector of pairs (lead, full) of algebraic integers
-using fixed representatives.
-
-See "Input and assigned degree" in the pulse construction. In particular:
-
-* Low and high pulses are built the same way. In the high case we won't
-  use the second digit label or the second component.
-* We don't store all coefficients of the paper's polynomial, just the
-  leading signal and full value at `α`.
--/
-
-/-- Initial label set (`Y`, permutation, `A`). -/
 abbrev Labels (q n : ℕ) :=
   ((Fin n → ZMod q) × Equiv.Perm (Fin n)) × (Fin n → ZMod q)
 
@@ -48,15 +23,12 @@ namespace Initial
 variable {K : Type} [Field K] [NumberField K] (Q : DigitPrime K)
 variable {q n : ℕ}
 
-/-- The controller label. -/
 def ctrl (e : Labels q n) : Equiv.Perm (Fin n) :=
   e.1.2
 
-/-- Paired input (lead, full), encoding `Y` and `A`. -/
 def input : Sig n (Labels Q.q n) (𝓞 K × 𝓞 K) :=
   fun l e ↦ (Q.repOne (e.1.1 l), Q.repOne (e.2 l) + Q.α * Q.repOne (e.1.1 l))
 
-/-- Log-width bound for the input, constant in asymptotics. -/
 def height : ℝ :=
   2 * (Q.c + Q.C) + Real.log 2
 
@@ -92,40 +64,22 @@ end Initial
 
 namespace Initial
 
-/-!
-## The initial tensor before constructing a pulse
-
-Independent labels as in the mirror bound, times one more independent
-vector. When applying the birth cost estimates we'll keep track of the
-price in three variants:
-
-* the tensor itself;
-* with copies of the added vector (`extra`);
-* with the reveal from the mirror bound as well.
-
-We also define the toll for such extra copies, a difference of widths.
--/
-
 open Reflection.Mirror
 
 variable {q : ℕ} (p : Params q) (n : ℕ)
 
-/-- Initial state before extensions. -/
 abbrev start [Fact q.Prime] : Birth.State where
   E := Labels q n
   view := (baseView q n p.Ssites p.Kinsites).prod (View.copies p.Kinsites id)
 
 variable {n}
 
-/-- Variant with extra copies of `A`. -/
 def extra (D : Finset Plane) : View Plane (Labels q n) :=
   View.copies D Prod.snd
 
-/-- Toll per lane for extra copies of `A`. -/
 def toll (D : Finset Plane) : ℝ :=
   Real.log q * ((p.Kin ⊔ Cell.hull D).width - p.Kin.width)
 
-/-- Revealing the mirror vector at (-1,1). -/
 def reveal : View Plane (Labels q n) :=
   View.copy !₂[-1, 1] (permuted ∘ Prod.fst)
 
@@ -173,18 +127,8 @@ lemma start_extra_reveal (D : Finset Plane) :
 
 end Initial
 
-/-!
-## Choosing parameters of pulses
-
-We take the parameter `B` in `Params` equal to the promised precision `R`
-for each digit. We give the choice `Tuned` and discharge needed numerical
-conditions. In fact a fixed exponent/cost bound (independent even of
-the field/prime) will suffice in the low-digit and raw high seed conclusions.
--/
-
 open Primes
 
-/-- Bound constant in low digits and raw seeds. -/
 def exponent : ℕ := 200000
 
 lemma exponent_pos : 0 < exponent := by decide
@@ -192,7 +136,6 @@ lemma exponent_pos : 0 < exponent := by decide
 variable {K : Type} [Field K] [NumberField K] (Q : DigitPrime K)
 variable {sa : ScaleParams} {s : Scale Q.q sa}
 
-/-- Parameters tuned to a digit. -/
 structure Tuned (p : Params Q.q) (d : Digit s) : Prop where
   prime_large : 10 ^ 6 ≤ Q.q
   B : p.B = d.R
@@ -202,7 +145,6 @@ structure Tuned (p : Params Q.q) (d : Digit s) : Prop where
   prime_le : (Q.q : ℝ) ≤ Real.log p.B
   secant : 1000 * (Q.q : ℝ) ^ 2 ≤ p.B
 
-/-- Eventually every digit admits tuned parameters with `B` arbitrarily large. -/
 lemma exists_tuned (sa : ScaleParams) (hq : 10 ^ 6 ≤ Q.q) (x : ℝ) :
     ∀ᶠ s in Scale.large Q.q sa, ∀ d : Digit s, ∃ p : Params Q.q, Tuned Q p d ∧ x ≤ p.B := by
   filter_upwards [Digit.eventually_R_ge (1000 * (Q.q : ℝ) ^ 2),
@@ -294,8 +236,6 @@ lemma raw_bank_width (h : Tuned Q p d) (hl : ¬ d.low) :
       exact mul_le_mul_of_nonneg_right hm (by linarith)
     _ ≤ _ := by rw [← pow_mul]; exact pow_le_pow_right₀ (by linarith) (by decide)
 
-/-- Clearing the leading multiplier by dividing `β` by `k` copies of `α`:
-the excess width linear in `k` fits the low-digit allowance. -/
 lemma low_width (h : Tuned Q p d) (hl : d.low) {x : 𝓞 K}
     (hx : WidthLE x (p.k * Real.log p.B ^ 4)) :
     WidthLE (Q.quotPow d.j 1 p.k * x)
@@ -304,7 +244,6 @@ lemma low_width (h : Tuned Q p d) (hl : d.low) {x : 𝓞 K}
   rw [← h.k_low hl, Nat.cast_one, one_mul]
   rw [add_assoc]
   refine add_le_add (sub_le_self _ (mul_nonneg (Nat.cast_nonneg _) Q.c_pos.le)) ?_
-  -- (k+1)C + k ℓ⁴ ≤ k ℓ^exponent
   have hC := (Initial.height_ge Q).trans h.input
   have hC' : Q.C ≤ Real.log p.B := by linarith [Q.c_pos]
   have hl3 : 3 ≤ Real.log p.B :=

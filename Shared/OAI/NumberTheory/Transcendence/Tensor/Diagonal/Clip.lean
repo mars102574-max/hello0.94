@@ -7,24 +7,6 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/-!
-# Clipping a product of numerical expansions
-
-Each factor has an exact expansion in short integer terms times powers
-of two; exponents near or outside two cutoffs will be exceptional.
-We need the exceptional factors to be sparse.
-
-* Preliminary clipping below an input exponent, paid using a bound
-  on the **whole** input.
-* Truncate away products with too many low terms, paying a small error.
-  Here it's crucial that we bound high terms only in aggregate with
-  the ordinary terms (by subtraction).
-* Clip positive **combined** exponents for free modulo 2.
-* Thus even high terms are sparse in each surviving product.
-
-See `clip_prod` and `Clip.high_bound`.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
@@ -86,7 +68,6 @@ private theorem abs_sub_le_two {x y : ℝ} {a b : ℤ}
 private theorem abs_two_zpow_le (a : ℤ) : |(2:ℝ) ^ a| ≤ 2 ^ a :=
   (abs_of_nonneg (zpow_nonneg (by norm_num) _)).le
 
-/-- Omit terms by a condition on the set of low factors. -/
 private theorem abs_sum_product_tail [DecidableEq I] {J : I → Type} [∀ i, Fintype (J i)]
     (f : (i : I) → J i → ℝ) (low : (i : I) → J i → Prop) [∀ i, DecidablePred (low i)]
     (omitSet : Finset I → Prop) [DecidablePred omitSet]
@@ -124,8 +105,6 @@ private theorem abs_sum_product_tail [DecidableEq I] {J : I → Type} [∀ i, Fi
   · simpa using card_le_card (filter_subset omitSet univ)
   · omega
 
-/-- Keep an expansion term if the input exponent wasn't too deep, not too many
-factors are low, and the final exponent is nonpositive. -/
 def Clip (B L w N : ℕ) (d : ℤ) (e : I → ℤ) : Prop :=
   -(L : ℤ)*w*N ≤ d ∧ B * #{i | 2*e i ≤ -(L : ℤ)*w} ≤ N ∧ d + ∑ i, e i ≤ 0
 
@@ -140,7 +119,6 @@ theorem Clip.lower {B L w N : ℕ} {d : ℤ} {e : I → ℤ} (h : Clip B L w N d
   have c := mul_le_mul_of_nonneg_left (show (Fintype.card I : ℤ) ≤ N by exact_mod_cast hc)
     (show 0 ≤ (L : ℤ)*w by positivity)
   linarith [h.1]
-
 
 theorem Clip.high_bound {B L w N : ℕ} {d : ℤ} {e : I → ℤ} (h : Clip B L w N d e)
     (he : ∀ i, -(L : ℤ)*w ≤ e i) (hc : Fintype.card I ≤ N)
@@ -159,7 +137,6 @@ theorem Clip.high_bound {B L w N : ℕ} {d : ℤ} {e : I → ℤ} (h : Clip B L 
   apply le_of_mul_le_mul_left _ (show 0 < 2*(L : ℤ)*w by positivity)
   unfold bit at s
   linarith [h.1, h.2.2]
-
 
 theorem Near.omit_pos {d : ℤ} (hd : 0 < d) (v : ℤ) :
     Near 0 (2 ^ d * v) 0 := by
@@ -181,7 +158,6 @@ theorem Near.omit_pos_sum (s : Finset I) (e v : I → ℤ) :
   split
   · exact Near.refl _
   · exact Near.omit_pos (by omega) _
-
 
 private theorem factor_bounds (B C L w : ℕ)
     (hB : 0 < B) (hL : 8*B*(C+2) ≤ L)
@@ -224,7 +200,6 @@ private theorem factor_bounds (B C L w : ℕ)
         ((neg_nonpos.mpr (by positivity)).trans (by positivity)))
     · exact le_rfl
 
-/-- Combined numerical clipping lemma. -/
 theorem clip_prod [DecidableEq I] {J : I → Type} [∀ i, Fintype (J i)]
     (B C L w N : ℕ) (d : ℤ)
     (e v : (i : I) → J i → ℤ) (x : I → ℝ)

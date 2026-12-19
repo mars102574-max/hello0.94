@@ -8,33 +8,6 @@ public import Mathlib.RingTheory.DiscreteValuationRing.Basic
 
 import Mathlib.Topology.Algebra.Valued.LocallyCompact
 
-/-!
-# Local fields: standard instances
-
-Our valued fields are always normed fields (rank-one), avoiding ambiguity in the choice of
-valuation. `integers` is the valuation subring of elements of norm at most one; in any
-extension of normed fields the valuation rings are canonically algebras.
-
-Conventions:
-
-* **Open `OAI.NumberTheory.Transcendence.Arith.Local` to activate scoped instances**, e.g. automatic
-  `IsScalarTower ℚ_[p] _ _`, `NontriviallyNormedField` and `ProperSpace` on intermediate
-  fields (the latter for finite extensions), finite dimensionality over `ℚ_[p]` from
-  `ProperSpace`.
-* In `ℂ_[p]`, opening this namespace fixes Mathlib's diamond on `SMul ℚ`, taking
-  the instance from the canonical `Algebra ℚ`. This is **not** defeq to the SMul instance
-  from completion. Don't add a `UniformContinuousConstSMul ℚ (Qpbar p)` global instance
-  (would enable a conflicting completion module). Also note Mathlib selects `Algebra ℤ`
-  (resp. ℕ) on `ℂ_[p]` which agrees in SMul but not algebraMap by definitional equality
-  with `Ring.toIntAlgebra` (resp. the analogous instance).
-* Whenever a `ℤ_[p]`-algebra structure on a `ℚ_[p]`-algebra A is needed, prefer
-  accepting `[Algebra ℤ_[p] A] [IsScalarTower ℤ_[p] ℚ_[p] A]`. This avoids some
-  instance diamonds. These are automatic for `Qpbar p`, `ℂ_[p]` and intermediate
-  fields. For `Algebra ℤ_[p] (integers A)` these extra instances on A aren't needed.
-* For `Algebra` diamonds on intermediate fields, see also
-  `attribute [local implicit_reducible] RingHom.codRestrict Rat.castHom`.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -42,20 +15,15 @@ namespace OAI.NumberTheory.Transcendence.Arith.Local
 
 open IsLocalRing
 
-/-- Ring of integers, determined just by the norm (no choice of valuation). -/
 def integers (K : Type*) [NormedField K] [IsUltrametricDist K] : ValuationSubring K :=
   NormedField.valuation.valuationSubring
 
-/-- Residue field. -/
 abbrev res (K : Type*) [NormedField K] [IsUltrametricDist K] :=
   ResidueField (integers K)
 
 variable (p : ℕ) [Fact p.Prime]
 
-/-- Fixed algebraic closure of the p-adics. -/
 abbrev Qpbar := PadicAlgCl p
-
-/-! ### Field instances -/
 
 section IntermediateField
 variable {K L M : Type*} [Field K] [NormedField L]
@@ -67,8 +35,6 @@ scoped instance : NormedAlgebra F M where
 
 end IntermediateField
 
--- Use the same algebra instance as `IntermediateField.algebra'`, rather than going
--- through `SubalgebraClass`, to limit instance diamonds.
 scoped instance {k K L : Type*} [NormedField k] [Field K] [NormedField L] [Algebra K L]
     [SMul k K] [NormedAlgebra k L] [IsScalarTower k K L]
     (F : IntermediateField K L) : NormedAlgebra k F where
@@ -107,7 +73,6 @@ theorem norm_p_lt_one : ‖(p : K)‖ < 1 := by
   rw [← map_natCast (algebraMap ℚ_[p] K), norm_algebraMap']
   exact Padic.norm_p_lt_one
 
-/-- Isometric maps between p-adic fields automatically respect the base. -/
 scoped instance (priority := 100) [NormedAlgebra K L] : IsScalarTower ℚ_[p] K L :=
   IsScalarTower.of_algebraMap_eq <| by
     let := charZero p K
@@ -144,18 +109,11 @@ scoped instance : IsScalarTower ℤ_[p] ℚ_[p] ℂ_[p] :=
 
 end Padic
 
-/-! ### Intermediate fields
-
-To enable an inclusion of intermediate fields as a typeclass instance use
-`letI := inclusionAlgebra h`. In the p-adic setting the tower over `ℚ_[p]` is automatic.
--/
-
 section Inclusion
 
 variable {k L : Type*} [Field k] [NormedField L] [Algebra k L]
   {E F : IntermediateField k L}
 
-/-- Normed algebra structure from inclusion. -/
 abbrev inclusionAlgebra (h : E ≤ F) : NormedAlgebra E F :=
   letI := (IntermediateField.inclusion h).toRingHom.toAlgebra
   { norm_smul_le := fun x y => (norm_mul (x : L) (y : L)).le }
@@ -175,8 +133,6 @@ end Inclusion
 variable {K L M : Type*} [NormedField K] [IsUltrametricDist K] [NormedField L]
   [IsUltrametricDist L] [NormedField M] [IsUltrametricDist M]
 
-/-! ### The valuation ring and its topology -/
-
 @[simp] theorem mem_integers {x : K} : x ∈ integers K ↔ ‖x‖ ≤ 1 := Iff.rfl
 
 theorem norm_le_one (x : integers K) : ‖x‖ ≤ 1 := x.prop
@@ -195,7 +151,6 @@ theorem mem_span_iff_norm_le {x y : integers K} : x ∈ Ideal.span {y} ↔ ‖x�
 theorem isUnit_iff_norm {x : integers K} : IsUnit x ↔ ‖x‖ = 1 :=
   valuation_integers.isUnit_iff_valuation_eq_one.trans NNReal.coe_inj.symm
 
--- Prioritize over `Valued.integer.norm_coe_unit`, costly to try.
 @[scoped simp high]
 theorem norm_coe_unit (x : (integers K)ˣ) : ‖((x : integers K) : K)‖ = 1 :=
   isUnit_iff_norm.mp x.isUnit
@@ -253,8 +208,6 @@ instance : IsDiscreteValuationRing (integers F) := (proper_arithmetic F).1
 instance : Finite (res F) := (proper_arithmetic F).2
 
 end Proper
-
-/-! ### Algebras on valuation rings -/
 
 section Algebras
 variable [NormedAlgebra K L]
@@ -319,14 +272,10 @@ instance : IsScalarTower (integers K) (integers L) (integers M) :=
 
 end Algebras
 
-/-! ### The p-adic integers -/
-
 section Padic
 
 variable [NormedAlgebra ℚ_[p] K]
 
-/-- Identification of `ℤ_[p]` with `integers ℚ_[p]`.
-They are definitionally equal, though not at instances transparency. -/
 def equivZp : ℤ_[p] ≃+* integers ℚ_[p] :=
   RingEquiv.refl ℤ_[p]
 
@@ -375,7 +324,6 @@ instance [Algebra ℤ_[p] L] [IsScalarTower ℤ_[p] ℚ_[p] L] :
     (IsScalarTower.algebraMap_apply ℤ_[p] ℚ_[p] L x).trans
       (IsScalarTower.algebraMap_apply ℚ_[p] K L (x : ℚ_[p]))
 
-/-- Residue field of `ℚ_[p]`. -/
 def resQpEquiv : res ℚ_[p] ≃+* ZMod p :=
   (ResidueField.mapEquiv (equivZp p).symm).trans PadicInt.residueField
 
@@ -410,20 +358,15 @@ instance (F : IntermediateField ℚ_[p] K) : CharP (res F) p := charP_res p _
 
 end Padic
 
-/-- For comparison with Mathlib's valuation normalization. -/
 theorem cp_norm_eq_valuation (x : ℂ_[p]) : ‖x‖ = ((Valued.v x : NNReal) : ℝ) := by
   rw [PadicComplex.norm_eq_norm, Valuation.norm_def, PadicComplex.RankOne.hom_eq_embedding,
     Valuation.embedding_restrict]
 
-/-- Comparison with Mathlib's ring of integers (`𝓞_ℂ_[p]`). -/
 theorem integers_cp : integers ℂ_[p] = 𝓞_ℂ_[p] := by
   ext x
   rw [mem_integers, cp_norm_eq_valuation]
   rfl
 
-/-! ### Functoriality -/
-
-/-- Restriction of isometric embeddings to rings of integers. -/
 def mapInt (f : K →+* L) (hf : Isometry f) : integers K →+* integers L :=
   (f.comp (algebraMap (integers K) K)).codRestrict _ fun x =>
     (hf.norm_map_of_map_zero (map_zero f) (x : K)).le.trans (norm_coe_le_one x)
@@ -440,8 +383,6 @@ theorem mapInt_isometry (f : K →+* L) (hf : Isometry f) :
     Isometry (mapInt f hf) :=
   fun _ _ => hf _ _
 
-/-- Induced map on residue fields. Use this rather than `algebraMap` to minimize
-instance diamonds, especially if specializing to trivial extensions. -/
 def mapRes (f : K →+* L) (hf : Isometry f) : res K →+* res L :=
   ResidueField.map (mapInt f hf)
 
@@ -474,7 +415,6 @@ theorem mapRes_algebraMap :
 
 end
 
--- Avoid Completion SMul diamond; see header.
 scoped instance (priority := 2000) : SMul ℚ ℂ_[p] :=
   DivisionRing.toRatAlgebra.toSMul
 

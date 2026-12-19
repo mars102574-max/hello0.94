@@ -1,6 +1,5 @@
 import Direct300.Search
 
-/-! First unit at the same fixed settings as the production slices. -/
 namespace Direct300.FirstUnit
 set_option autoImplicit false
 set_option maxRecDepth 524288

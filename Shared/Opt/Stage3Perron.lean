@@ -9,32 +9,6 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Opt.FullRHAnalytic
 
-/-!
-# Stage 3 Hann (`cos²`) Smoothed Perron Inversion Formula
-
-Constructs the compactly supported $C^2$ Hann (`cos²`) smoothing kernel $K_\delta$, its cumulative
-distribution function $W_\delta$, its entire bilateral Laplace transform $\widehat{K}_\delta(s)$,
-and proves:
-
-1. **Exact `Λ(n) ≥ 0` Sandwich (`psi_le_psiSmooth`, `psiSmooth_le_psi`)**:
-   $$\psi_\delta(\log x - \delta) \;\le\; \psi(x) \;\le\; \psi_\delta(\log x + \delta)$$
-   for all $x \ge 1$ and $\delta > 0$, using ONLY `ArithmeticFunction.vonMangoldt_nonneg`.
-2. **Closed Form, Entireness & $O(|y|^{-3})$ Decay of $\widehat{K}_\delta(s)$**:
-   $$\widehat{K}_\delta(s) = \frac{\pi^2\,(e^{\delta s} - e^{-\delta s})}{2\delta s\,(\pi^2 + \delta^2 s^2)}$$
-   with `Differentiable ℂ (hannHat δ)` and `hannHat δ 0 = 1`.
-3. **Exact Vertical-Line Perron Inversion (`perron_hannCDF`)**:
-   $$\frac{1}{2\pi}\int_{-\infty}^{\infty} e^{(c + i y)u}\,\frac{\widehat{K}_\delta(c + i y)}{c + i y}\,dy
-     \;=\; W_\delta(u)$$
-   for ALL $u \in \mathbb{R}$, $c > 0$, $\delta > 0$ via Mathlib's `Continuous.fourierInv_fourier_eq`
-   and parametric differentiation under the integral sign.
-4. **Smoothed Prime-Power Vertical Integral (`psiSmooth_eq_vertical_integral`)**:
-   $$\psi_\delta(t) \;=\; \frac{1}{2\pi}\int_{-\infty}^{\infty}
-     \left(-\frac{\zeta'}{\zeta}(2 + iy)\right) e^{(2 + iy)t}\,\frac{\widehat{K}_\delta(2 + iy)}{2 + iy}\,dy$$
-   for all $t \in \mathbb{R}$ and $\delta > 0$.
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.Opt.Stage3Perron
 
 open Complex Real MeasureTheory Filter Set Topology ArithmeticFunction
@@ -42,21 +16,14 @@ open scoped Real FourierTransform
 
 noncomputable section
 
-/-! ### 1. Hann (`cos²`) Kernel $K_\delta$ and Smooth Step $W_\delta$ -/
-
-/-- Clamp `u` to `[-δ, δ]`, making piecewise `C¹`/`C²` definitions globally continuous in 1 line. -/
 def clamp (δ u : ℝ) : ℝ := max (-δ) (min δ u)
 
-/-- Compactly supported Hann (`cos²`) probability density on `[-δ, δ]`. -/
 def hannKernel (δ u : ℝ) : ℝ :=
   (1 + Real.cos (Real.pi * clamp δ u / δ)) / (2 * δ)
 
-/-- Antiderivative (`C²` smooth step) of `hannKernel δ`, transitioning from `0` on `(-∞, -δ]`
-    to `1` on `[δ, ∞)`. -/
 def hannCDF (δ u : ℝ) : ℝ :=
   1 / 2 + clamp δ u / (2 * δ) + Real.sin (Real.pi * clamp δ u / δ) / (2 * Real.pi)
 
-/-- Smoothed Chebyshev `ψ` sum `∑' n, Λ(n) W_δ(t - log n)` (finitely supported!). -/
 def psiSmooth (δ t : ℝ) : ℝ :=
   ∑' n : ℕ, Λ n * hannCDF δ (t - Real.log n)
 
@@ -249,7 +216,6 @@ lemma summable_psiSmooth_term {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
       rwa [Real.log_exp] at h1
     rw [hannCDF_eq_zero_of_le_neg hδ (by linarith), mul_zero]
 
-/-- Exact `Λ(n) ≥ 0` Hann sandwich: `ψ_δ(log x - δ) ≤ ψ(x) ≤ ψ_δ(log x + δ)`. -/
 theorem psiSmooth_sandwich {δ x : ℝ} (hδ : 0 < δ) (hx : 1 ≤ x) :
     psiSmooth δ (Real.log x - δ) ≤ Chebyshev.psi x ∧
     Chebyshev.psi x ≤ psiSmooth δ (Real.log x + δ) := by
@@ -280,9 +246,6 @@ theorem psiSmooth_sandwich {δ x : ℝ} (hδ : 0 < δ) (hx : 1 ≤ x) :
   rw [hLoEq, hHiEq] at hSand
   exact hSand
 
-/-! ### 2. Entire Bilateral Laplace Transform $\widehat{K}_\delta(s)$ -/
-
-/-- Bilateral Laplace transform of the Hann (`cos²`) kernel `K_δ`. -/
 def hannHat (δ : ℝ) (s : ℂ) : ℂ :=
   ∫ v in (-δ)..δ, ((1 + Real.cos (Real.pi * v / δ)) / (2 * δ) : ℂ) * Complex.exp (s * v)
 
@@ -325,7 +288,6 @@ theorem hannHat_zero {δ : ℝ} (hδ : 0 < δ) : hannHat δ 0 = 1 := by
     ext v; push_cast; rfl
   rw [h, intervalIntegral.integral_ofReal, integral_hannKernel hδ, Complex.ofReal_one]
 
-/-- Exact closed form for `hannHat δ s` away from removable singularities `s = 0, ±iπ/δ`. -/
 theorem hannHat_closed {δ : ℝ} (hδ : 0 < δ) {s : ℂ} (hs0 : s ≠ 0)
     (hden : (Real.pi : ℂ) ^ 2 + ((δ : ℂ) * s) ^ 2 ≠ 0) :
     hannHat δ s =
@@ -401,7 +363,6 @@ theorem hannHat_closed {δ : ℝ} (hδ : 0 < δ) {s : ℂ} (hs0 : s ≠ 0)
   have hinv := mul_inv_cancel₀ hden2
   linear_combination -(Complex.exp ((δ : ℂ) * s) - Complex.exp (-((δ : ℂ) * s))) * hinv
 
-/-- `hannHat δ` is an entire holomorphic function on `ℂ`. -/
 theorem differentiable_hannHat {δ : ℝ} (hδ : 0 < δ) : Differentiable ℂ (hannHat δ) := by
   intro s₀
   let F : ℂ → ℝ → ℂ := fun s v =>
@@ -457,7 +418,6 @@ theorem differentiable_hannHat {δ : ℝ} (hδ : 0 < δ) : Differentiable ℂ (h
       exact (h1.cexp).const_mul _
   exact hderiv.differentiableAt
 
-/-- Uniform exponential bound `‖hannHat δ s‖ ≤ exp (δ |Re s|)`. -/
 theorem norm_hannHat_le {δ : ℝ} (hδ : 0 < δ) (s : ℂ) :
     ‖hannHat δ s‖ ≤ Real.exp (δ * |s.re|) := by
   unfold hannHat
@@ -492,7 +452,6 @@ theorem norm_hannHat_le {δ : ℝ} (hδ : 0 < δ) (s : ℂ) :
         intervalIntegral.integral_mul_const _ _
     _ = Real.exp (δ * |s.re|) := by rw [integral_hannKernel hδ, one_mul]
 
-/-- Explicit $O(|y|^{-3})$ decay bound for `hannHat δ s` whenever `π² + δ² (Re s)² < δ² (Im s)²`. -/
 theorem norm_hannHat_decay {δ : ℝ} (hδ : 0 < δ) {s : ℂ}
     (him : Real.pi ^ 2 + δ ^ 2 * s.re ^ 2 < δ ^ 2 * s.im ^ 2) :
     ‖hannHat δ s‖ ≤
@@ -548,7 +507,6 @@ theorem norm_hannHat_decay {δ : ℝ} (hδ : 0 < δ) {s : ℂ}
     (mul_le_mul_of_nonneg_left hnum (by positivity))
     (by positivity) hden_lo
 
-/-- `‖hannHat δ (c + y * I)‖` is integrable over `y : ℝ` for any `c : ℝ` and `δ > 0`. -/
 theorem integrable_norm_hannHat_vertical {δ : ℝ} (hδ : 0 < δ) (c : ℝ) :
     Integrable (fun y : ℝ => ‖hannHat δ ((c : ℂ) + (y : ℂ) * I)‖) := by
   set Y0 : ℝ := max 1 (Real.sqrt (2 * ((Real.pi / δ) ^ 2 + c ^ 2))) with hY0_def
@@ -621,7 +579,6 @@ theorem integrable_norm_hannHat_vertical {δ : ℝ} (hδ : 0 < δ) (c : ℝ) :
         _ = (2 * Real.pi ^ 2 * Real.exp (δ * |c|) / δ ^ 3 * 2) * (1 + y ^ 2)⁻¹ := by ring
         _ ≤ C0 * (1 + y ^ 2)⁻¹ := mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
 
-/-- `‖hannHat δ (c + y * I) / (c + y * I)‖` is integrable over `y : ℝ` for `c > 0`, `δ > 0`. -/
 theorem integrable_norm_hannHat_div {δ c : ℝ} (hδ : 0 < δ) (hc : 0 < c) :
     Integrable (fun y : ℝ => ‖hannHat δ ((c : ℂ) + (y : ℂ) * I) / ((c : ℂ) + (y : ℂ) * I)‖) := by
   refine ((integrable_norm_hannHat_vertical hδ c).const_mul c⁻¹).mono' ?_ ?_
@@ -638,9 +595,6 @@ theorem integrable_norm_hannHat_div {δ c : ℝ} (hδ : 0 < δ) (hc : 0 < c) :
       simpa [abs_of_pos hc] using hre
     exact mul_le_mul_of_nonneg_right (inv_anti₀ hc hle) (norm_nonneg _)
 
-/-! ### 3. Exact Vertical-Line Perron Inversion via Mathlib Fourier Inversion -/
-
-/-- Vertical-line inverse Laplace transform of `hannHat δ` recovers `hannKernel δ u`. -/
 theorem perron_hannKernel {δ c : ℝ} (hδ : 0 < δ) (u : ℝ) :
     (∫ y : ℝ, Complex.exp (((c : ℂ) + (y : ℂ) * I) * (u : ℂ)) *
         hannHat δ ((c : ℂ) + (y : ℂ) * I)) / (2 * (Real.pi : ℂ)) =
@@ -660,7 +614,6 @@ theorem perron_hannKernel {δ c : ℝ} (hδ : 0 < δ) (u : ℝ) :
     · simp [g, hannKernel_eq_zero_of_le_neg hδ h1.le]
     · simp [g, hannKernel_eq_zero_of_ge hδ h2.le]
   have hg_int : Integrable g := hg_cont.integrable_of_hasCompactSupport hg_supp
-  -- Identify `𝓕 g ξ = hannHat δ (c + (2πξ) I)`
   have hFg : ∀ ξ : ℝ, (𝓕 g) ξ = hannHat δ ((c : ℂ) + ((2 * Real.pi * ξ : ℝ) : ℂ) * I) := by
     intro ξ
     rw [Real.fourier_eq', hannHat_eq_integral hδ]
@@ -684,7 +637,6 @@ theorem perron_hannKernel {δ c : ℝ} (hδ : 0 < δ) (u : ℝ) :
   have hinv := congrFun (hg_cont.fourierInv_fourier_eq hg_int hFg_int) u
   rw [Real.fourierInv_eq'] at hinv
   simp_rw [hFg, smul_eq_mul, RCLike.inner_apply, conj_trivial] at hinv
-  -- Change variable `y = 2π ξ` in `∫ ξ, exp(2π i ξ u) * hannHat δ (c + 2π ξ I) = g u`
   have hsub := Measure.integral_comp_mul_left
     (g := fun y : ℝ => Complex.exp (I * (y : ℂ) * (u : ℂ)) * hannHat δ ((c : ℂ) + (y : ℂ) * I))
     (a := 2 * Real.pi)
@@ -715,9 +667,6 @@ theorem perron_hannKernel {δ c : ℝ} (hδ : 0 < δ) (u : ℝ) :
   rw [← mul_assoc, ← Complex.exp_add]
   congr 2; ring
 
-/-- **Exact Hann (`cos²`) Perron Inversion Formula**:
-    for all `δ > 0`, `c > 0`, and `u : ℝ`,
-    `(1 / 2π) ∫_{-∞}^{∞} exp ((c + iy) u) · hannHat δ (c + iy) / (c + iy) dy = hannCDF δ u`. -/
 theorem perron_hannCDF {δ c : ℝ} (hδ : 0 < δ) (hc : 0 < c) (u : ℝ) :
     (∫ y : ℝ, Complex.exp (((c : ℂ) + (y : ℂ) * I) * (u : ℂ)) *
         hannHat δ ((c : ℂ) + (y : ℂ) * I) / ((c : ℂ) + (y : ℂ) * I)) / (2 * (Real.pi : ℂ)) =
@@ -727,7 +676,6 @@ theorem perron_hannCDF {δ c : ℝ} (hδ : 0 < δ) (hc : 0 < c) (u : ℝ) :
       hannHat δ ((c : ℂ) + (y : ℂ) * I) / ((c : ℂ) + (y : ℂ) * I)) / (2 * (Real.pi : ℂ))
   have hne : ∀ y : ℝ, (c : ℂ) + (y : ℂ) * I ≠ 0 := fun y h => by
     have := congrArg Complex.re h; simp at this; linarith
-  -- Step 1: `Φ'(t) = hannKernel δ t` for all `t : ℝ`
   have hΦ_deriv : ∀ t : ℝ, HasDerivAt Φ (hannKernel δ t : ℂ) t := by
     intro t
     let F : ℝ → ℝ → ℂ := fun x y =>
@@ -783,7 +731,6 @@ theorem perron_hannCDF {δ c : ℝ} (hδ : 0 < δ) (hc : 0 < c) (u : ℝ) :
         field_simp [hne y]
     have hdiv := hIntDeriv.div_const (2 * (Real.pi : ℂ))
     rwa [perron_hannKernel hδ t] at hdiv
-  -- Step 2: `Φ(t) - hannCDF δ t` has derivative `0` everywhere, hence is constant
   let D : ℝ → ℂ := fun t => Φ t - (hannCDF δ t : ℂ)
   have hD_deriv : ∀ t : ℝ, HasDerivAt D 0 t := fun t => by
     have h := (hΦ_deriv t).sub ((hasDerivAt_hannCDF hδ t).ofReal_comp)
@@ -792,7 +739,6 @@ theorem perron_hannCDF {δ c : ℝ} (hδ : 0 < δ) (hc : 0 < c) (u : ℝ) :
   have hD_const : ∀ t : ℝ, D t = D u := fun t =>
     is_const_of_deriv_eq_zero (fun x => (hD_deriv x).differentiableAt)
       (fun x => (hD_deriv x).deriv) t u
-  -- Step 3: `D(t) → 0` as `t → -∞`
   have hΦ_zero : Tendsto Φ atBot (𝓝 0) := by
     set M : ℝ := (∫ y : ℝ, ‖hannHat δ ((c : ℂ) + (y : ℂ) * I) / ((c : ℂ) + (y : ℂ) * I)‖) /
       (2 * Real.pi)
@@ -834,11 +780,6 @@ theorem perron_hannCDF {δ c : ℝ} (hδ : 0 < δ) (hc : 0 < c) (u : ℝ) :
     exact tendsto_nhds_unique hconst hD_zero
   exact sub_eq_zero.mp hD_eq
 
-/-! ### 4. Smoothed Prime-Power Sum as a Vertical Integral of `-ζ'/ζ` -/
-
-/-- **Stage 3 Vertical-Line Identity**:
-    for all `δ > 0` and `t : ℝ`,
-    `ψ_δ(t) = (1 / 2π) ∫_{-∞}^{∞} (-ζ'/ζ(2 + iy)) · exp ((2 + iy) t) · hannHat δ (2 + iy) / (2 + iy) dy`. -/
 theorem psiSmooth_eq_vertical_integral {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
     (psiSmooth δ t : ℂ) =
       (∫ y : ℝ, (-logDeriv riemannZeta (2 + (y : ℂ) * I)) *
@@ -847,7 +788,6 @@ theorem psiSmooth_eq_vertical_integral {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
   have hne : ∀ y : ℝ, (2 : ℂ) + (y : ℂ) * I ≠ 0 := fun y h => by
     have := congrArg Complex.re h; simp at this
   have hre2 : ∀ y : ℝ, 1 < ((2 : ℂ) + (y : ℂ) * I).re := fun y => by simp
-  -- L-series of `Λ` on `Re(s) = 2`
   have hLsum : ∀ y : ℝ, HasSum (fun n : ℕ => LSeries.term (fun k : ℕ => (Λ k : ℂ)) (2 + (y : ℂ) * I) n)
       (-logDeriv riemannZeta (2 + (y : ℂ) * I)) := by
     intro y
@@ -891,7 +831,6 @@ theorem psiSmooth_eq_vertical_integral {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
       rw [hre]
     rw [hEq]
     exact (integrable_norm_hannHat_div hδ (by norm_num : (0 : ℝ) < 2)).const_mul _
-  -- Dominated convergence for `∑' n` and `∫ y`
   have hSwap : HasSum
       (fun n : ℕ => ∫ y : ℝ, LSeries.term (fun k : ℕ => (Λ k : ℂ)) (2 + (y : ℂ) * I) n * K y)
       (∫ y : ℝ, (-logDeriv riemannZeta (2 + (y : ℂ) * I)) * K y) := by
@@ -914,7 +853,6 @@ theorem psiSmooth_eq_vertical_integral {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
     · simp_rw [tsum_mul_right]
       exact hK_int.const_mul _
     · exact Eventually.of_forall fun y => (hLsum y).mul_right (K y)
-  -- Evaluate each term `n` via `perron_hannCDF`
   have hTermEval : ∀ n : ℕ,
       (∫ y : ℝ, LSeries.term (fun k : ℕ => (Λ k : ℂ)) (2 + (y : ℂ) * I) n * K y) / (2 * (Real.pi : ℂ)) =
         ((Λ n * hannCDF δ (t - Real.log n) : ℝ) : ℂ) := by

@@ -4,14 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Basic
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Raw
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Profile
 
-/-!
-# Spectra at a fixed gap
-
-We use all signals for the ring of a stage. The properties needing a tap at the
-origin (notably the ideal property) are only asserted on that subring; it will
-contain the finitely many signals used at the stage.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Transfer
@@ -22,8 +14,6 @@ open OAI.NumberTheory.Transcendence.Tensor (Plane)
 variable {R k L X : Type} [CommRing R] [Field k] {π : R →+* k}
   {T : Bose R L X} {m : ℕ} {x y : Signal R L X} {i j : ℕ} {P : Momentum}
 
-/-- Pointwise success on a compact set gives success by a single certificate.
-For the edge case of an empty set, assume an initial certificate exists. -/
 lemma compact_tag {p : ℕ} {D : Set Momentum} (hD : IsCompact D) {g : Momentum → ℝ}
     (hg : ContinuousOn g D) (init : ∃ f, T.Tag p i x f)
     (h : ∀ P ∈ D, ∃ f, T.Tag p i x f ∧ (g P : EReal) < f.eval P) :
@@ -62,7 +52,6 @@ lemma eq_zero_of_bounded_coord {G : ℝ} (hg : 0 < G)
   rw [Momentum.zero_coord]
   exact le_antisymm (hnu u) (by simpa [Momentum.coord_neg] using hnu (-u))
 
-/-- Parameters for taking spectra at gap `G`. -/
 structure Gap (π : R →+* k) (_m : ℕ) (_T : Bose R L X) where
   p : ℕ
   kernel : ∀ r : R, π r = 0 → (p : R) ∣ r
@@ -73,7 +62,6 @@ namespace Gap
 
 variable (g : Gap π m T)
 
-/-- Points at which no profile at the specified tag clears the gap. -/
 def spec (i : ℕ) (x : Signal R L X) : Set Momentum :=
   {P | ∀ f, T.Tag g.p (min i m) x f → f.eval P ≤ g.G}
 
@@ -136,14 +124,11 @@ lemma const_of_empty (hx : g.spec i x = ∅) :
   refine ⟨c, EReal.coe_lt_coe_iff.mp hc, hf.mono fun q => ?_⟩
   simpa using hcp.le.trans (hmin (mem_univ (Momentum.of q)))
 
-/-- Ideal property. -/
 lemma empty_mul (hx : g.spec i x = ∅) (hy : T.Taps y 0) :
     g.spec i (x * y) = ∅ := by
   obtain ⟨c, hc, h⟩ := g.const_of_empty hx
   exact g.empty_of_const c hc (h.mul hy)
 
-/-- For a failure of a product, each factor has a first nonempty tag at or before that
-of the failure. -/
 lemma first_tag (hy : T.Taps y 0) (hp : P ∈ g.spec i (x * y)) :
     ∃ a < i, g.spec a x = ∅ ∧ (g.spec (a + 1) x).Nonempty := by
   have hex : ∃ j ≤ i, (g.spec j x).Nonempty :=
@@ -156,8 +141,6 @@ lemma first_tag (hy : T.Taps y 0) (hp : P ∈ g.spec i (x * y)) :
     exact ⟨a, hji, not_nonempty_iff_eq_empty.mp
       (fun h => hmin a (Nat.lt_succ_self _) ⟨le_of_lt hji, h⟩), hj⟩
 
-/-- The two first empty→nonempty transitions entail a stronger bound when the
-two-sided product rule applies. -/
 lemma count {a b : ℕ} (xt : T.Taps x 0) (yt : T.Taps y 0)
     (x0 : ∀ l, MvPolynomial.constantCoeff (x l) = 0)
     (tap : ∃ u : Pair, T.Taps x u ∧ g.G < u.b)

@@ -8,7 +8,6 @@ public section
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Layout
 
-/-- Present a finite, nonempty layout splitting off the leg at `i`. -/
 lemma exists_split {S X : Type} [Finite X] [Nonempty X] (L : Layout S X) (i : S) :
     ∃ (A Y : Type) (_ : Finite A) (_ : Finite Y) (_ : Nonempty A)
       (R : Layout S Y) (e : X ≃ A × Y), Nat.card (L.Leg i) = Nat.card A ∧ i ∉ R.supp ∧
@@ -38,7 +37,6 @@ lemma sum_log_card_leg {S X : Type} [Finite X] (L : Layout S X) :
     intro i _
     exact Nat.cast_ne_zero.mpr Nat.card_pos.ne'
 
-/-- Collapse all legs. -/
 lemma map_const {S I X : Type} (L : Layout S X) (a : I) :
     L.map (fun _ => a) = atom a X := by
   ext b x y
@@ -142,14 +140,12 @@ lemma move_on (L : Layout I X) (T : X → K) (f g : I → S) (s : Finset I)
     · exact (ih k h').trans_eq (Finset.sum_congr rfl fun j hj =>
         by rw [← ko _ (ne_of_mem_of_not_mem hj hi)])
 
-/-- Movement cost over all legs. -/
 lemma move (L : Layout I X) (T : X → K) (f g : I → S) :
     |p.real (L.map f) T - p.real (L.map g) T| ≤
       ∑ i ∈ L.finite_supp.toFinset, W {f i,g i} * Real.log (Nat.card (L.Leg i)) :=
   p.move_on L T f g _ fun _ hi hn =>
     (hn (L.finite_supp.mem_toFinset.mpr hi)).elim
 
-/-- Uniform movement cost. -/
 lemma move_le (L : Layout I X) (T : X → K) (f g : I → S)
     {d : ℝ} (hd : ∀ i ∈ L.supp, W {f i,g i} ≤ d) :
     |p.real (L.map f) T - p.real (L.map g) T| ≤ d * Real.log (Nat.card X) := by
@@ -159,7 +155,6 @@ lemma move_le (L : Layout I X) (T : X → K) (f g : I → S)
 
 end general
 
-/-- Continuity as placement varies. -/
 lemma continuous_real_map (p : PlanePrice v) (L : Layout I X) (T : X → K) :
     Continuous fun f => p.real (L.map f) T := by
   classical

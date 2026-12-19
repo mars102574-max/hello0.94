@@ -1,8 +1,5 @@
 import Psi094.Continuous.Grid
 
-/-! M contiguous tests use M+31 distinct sample sites. A common centre
-and radius suffice whenever no smaller split is needed. Adjacent blocks
-may freely choose different enclosures. -/
 namespace Psi094.Continuous
 open Buthe Buthe.Opt.Stage3ExplicitFormula Psi094.Weight
 noncomputable section

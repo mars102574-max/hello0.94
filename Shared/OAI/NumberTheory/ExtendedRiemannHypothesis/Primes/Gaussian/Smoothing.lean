@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Gaussian.Contour
 
-/-!
-# Smoothing and truncation
-
-Integrate the pure Gaussian estimate over an interval, using a
-single finite prime cutoff throughout.
--/
-
 @[expose] public section
 
 noncomputable section

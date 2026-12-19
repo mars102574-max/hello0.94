@@ -2,26 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
 
-/-!
-# Regular scales
-
-Data and asymptotic parameter in the finite comparison, following Definition a:regular
-with some harmless adjustments:
-
-* Use integer powers rather than repeatedly handling floors and real powers. Our `J`
-  is large (`≥100000`), fixed. `b` is the *integer* quantity corresponding to `m^ξ` (not
-  the variable for log-period in Theorem a:oneinterval). We take `m=b^J`, `X=m^2 b^100`.
-  Thus we are tuning the exponents to `δ=25/(J+50)` and `ξ=1/J` rather than `ξ=δ/1000`.
-  There is still plenty of slack: e.g. `m^(2+60ξ) / X = b^(-40)`.
-* Drop some unused regularity conditions on the bands (such as lower bounds on lengths
-  of gaps). Allow the intervals making up bands to touch. Fix the buffer and interval
-  count exponents to 100.
-* Use a filter for the asymptotics rather than passing everywhere to sequences.
-
-This file also defines `BandExcess` for arbitrary prime weights; for the weights from
-an inverse Frobenius, see `Scale.Excess`.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -29,10 +9,8 @@ open Filter Real Set
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes
 
-/-- Prime scale. -/
 def Xval (b m : ℕ) : ℝ := (m : ℝ)^2 * (b : ℝ)^100
 
-/-- The fundamental band `L` and its trimmed core. -/
 structure RegularL (b m q : ℕ) (L core : Band) : Prop where
   subset : L.carrier ⊆ Icc (1 / (b : ℝ)) (b : ℝ)
   card_le : L.card ≤ m^100
@@ -41,25 +19,21 @@ structure RegularL (b m q : ℕ) (L core : Band) : Prop where
   buffer : ∀ x ∈ core.carrier, ∀ y : ℝ, |y - x| ≤ 1 / (m : ℝ)^100 → y ∈ interior L.carrier
   core_length : log q - 1 / (m : ℝ)^3 ≤ core.logLength
 
-/-- The band of dilations `H`. The constant `c` is a fixed positive real. -/
 structure RegularH (b m : ℕ) (c : ℝ) (H : Band) : Prop where
   subset : H.carrier ⊆ Icc (1 / (b : ℝ)) (b : ℝ)
   le_card : c * log m ≤ H.card
   card_le : (H.card : ℝ) ≤ c⁻¹ * log m
   length : ∀ i ∈ H.intervals, c ≤ log i.2 - log i.1
 
-/-- Prime excess persists throughout `H` for the given weight. -/
 def BandExcess (b m q : ℕ) (H core : Band) (d : ℕ) (w : Nat.Primes → ℝ) : Prop :=
   ∀ s ∈ H.carrier, log q / d + (b : ℝ) / m ≤ core.weight (s / Xval b m) w
 
-/-- Parameters held fixed in asymptotics, apart from field data and `q`. -/
 structure ScaleParams where
   J : ℕ
   J_large : 100000 ≤ J
   c : ℝ
   c_pos : 0 < c
 
-/-- Regular data at one scale, without field data. -/
 structure Scale (q : ℕ) (P : ScaleParams) where
   b : ℕ
   m : ℕ
@@ -75,15 +49,11 @@ structure Scale (q : ℕ) (P : ScaleParams) where
 
 namespace Scale
 
-/-- Asymptotic filter: `b` hence `m` and `X` tending to infinity.
-Nontriviality need not be assumed; the prime excess lemma produces frequent excess at its
-chosen parameters. -/
 def large (q : ℕ) (P : ScaleParams) : Filter (Scale q P) :=
   comap b atTop
 
 variable {q : ℕ} {P : ScaleParams} (s : Scale q P)
 
-/-- Prime scale. -/
 def X : ℝ := Xval s.b s.m
 
 lemma X_eq : s.X = (s.m : ℝ)^2 * (s.b : ℝ)^100 := rfl

@@ -1,8 +1,6 @@
 import Psi094.Weight.Sweep
 import Psi094.Weight.Static
 
-/-! Pair the two directions before applying any absolute values.
-The common real taper enters the joint bound with a minus sign. -/
 namespace Psi094.Weight
 open Complex Buthe Buthe.Opt.Stage3Bandlimited Buthe.Opt.Stage3BandlimitedFormula
 open Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedMain

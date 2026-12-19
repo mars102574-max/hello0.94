@@ -1,8 +1,5 @@
 import Psi094.Orbit.Turn
 
-/-! Fixed-point semantics. Samples and errors are measured on distinct
-scales. In particular the input phase is biased by 2^60, while a stored
-sample is biased by 2^48. -/
 namespace Psi094.Orbit
 open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge
 noncomputable section

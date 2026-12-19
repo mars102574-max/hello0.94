@@ -15,11 +15,6 @@ open scoped Classical BigOperators
 
 variable {K S : Type} [Field K]
 
-/--
-Coarse data for amplification. Boundary sites mapped to the plane,
-and a neighborhood for prices on them; β the reference scaffold
-expense and C a budget for scaffold size.
--/
 structure Outline (H : Price K Plane) where
   B : Type
   [fintype : Fintype B]
@@ -34,10 +29,6 @@ structure Outline (H : Price K Plane) where
 
 attribute [instance] Outline.fintype Outline.nonempty
 
-/--
-The fine device. For a boundary B. Some hidden sites, tiles placed on
-hidden sites and a scaffold tensor.
--/
 structure Device (K S B : Type) [Field K] where
   N : ℕ
   J : ℕ
@@ -59,15 +50,6 @@ def Device.place {B : Type} (d : Device K S B) (i : d.Tile) :
     Obj K S →*₀ Obj K (B ⊕ d.X) :=
   Obj.map (Sum.inr ∘ d.tile i)
 
-/--
-Behavior contracts:
-* Sparse scaffold.
-* Lower price over T (plus scaffold) on all extensions;
-* Matching (up to small costs) upper price over a finite menu L on
-  some extension; even with extra boundary sites and reindexing B.
-  The error allowances are local, per-tile, and their average is at most 1.
-* Rough upper price away from U.
--/
 structure Good {H : Price K Plane} (w : Outline H) (s : S → Plane) (T : Obj K S)
     (L : Finset (Obj K S)) (d : Device K S w.B) : Prop where
   sparse : (Function.support d.scaffold.val).ncard ≤ 2 ^ (w.C * d.J)
@@ -86,11 +68,6 @@ structure Good {H : Price K Plane} (w : Outline H) (s : S → Plane) (T : Obj K 
       q d.scaffold.obj ≤ (w.C:ℝ)*d.J*p.width f ∧
         ∀ i W, q (d.place i W) = 0
 
-/--
-Square-style amplification ability for a price on the plane.
-For any testing placement, object and menu, obtain a boundary
-then arbitrarily fine good devices.
--/
 def Square (H : Price K Plane) : Prop :=
   ∀ {S : Type} [Finite S] [Nonempty S] (s : S → Plane)
     (T : Obj K S) (L : Finset (Obj K S)),

@@ -11,24 +11,11 @@ public import Native.Arctan
 public import Native.Fix
 public import Zeta.Certificate.HardyZDefs
 
-/-!
-# Native Riemann–Siegel endpoint values
-
-At a rational endpoint `t = tn/td`, enclosures of the linear-free Riemann–Siegel approximant
-`hardyZApproximantRS₀ t` and its error bound `hardyZErrorBoundRS₀ t`. Each piece is built along the
-expression tree of the `BSN` lemma that names it (`floor_sqrt_eq_dec`, `t_div_two_pi_mk`,
-`riemannSiegelThetaApproximant_two_zero_mk`, `correction_mk`, `hardyZApproximantRS₀_eq`,
-`hardyZErrorBoundRS₀_mk`).
-
-All arithmetic runs on one grid `1/dyadic W`, with every transcendental leaf to `1/W`.
--/
 @[expose] public section
 
 namespace Native
 
 open Enclosure BSN
-
-/-! ### The cutoff `ν = ⌊√(t/2π)⌋` -/
 
 theorem cutoff_eq {tn td ν : ℕ} (h : cutoff tn td = some ν) :
     ⌊Real.sqrt (sfrac false tn td / (2 * Real.pi))⌋₊ = ν := by
@@ -41,8 +28,6 @@ theorem cutoff_eq {tn td ν : ℕ} (h : cutoff tn td = some ν) :
     exact floor_sqrt_eq_dec tn td _ rfl htd hlo hhi
   · cases h
 
-/-! ### `T = t/2π` -/
-
 theorem twoPi_encloses {e : Encl} (h : twoPi = some e) :
     e.Encloses (sfrac false (nat_lit 2) (nat_lit 1) * Real.pi) :=
   Encl.mul_encloses (Encl.const_encloses false 2 1) piEncl_encloses h
@@ -54,8 +39,6 @@ theorem tDivTwoPi_encloses {tn td Q : ℕ} {e : Encl} (h : tDivTwoPi tn td Q = s
   rw [t_div_two_pi_mk _ tn td rfl]
   exact Encl.mulR_encloses (Encl.const_encloses false tn td)
     (Encl.inv_encloses (twoPi_encloses hP) hP') he
-
-/-! ### The phase `θ̃ = riemannSiegelThetaApproximant 2 0 t` -/
 
 theorem thetaWith_encloses {tn td W Q : ℕ} {c : ThetaConsts} {logPi : Option Encl} {e : Encl}
     (hlogPi : ∀ e, logPi = some e → e.Encloses (Real.log Real.pi))
@@ -92,8 +75,6 @@ theorem theta_encloses {tn td W : ℕ} {logPi : Option Encl} {e : Encl}
     e.Encloses (riemannSiegelThetaApproximant 2 0 (sfrac false tn td)) :=
   thetaWith_encloses hlogPi h
 
-/-! ### The main sum `∑_{n ≤ ν} cos(θ − t log n)/√n` -/
-
 theorem invSqrtNat_encloses {n Q : ℕ} {e : Encl} (h : invSqrtNat n Q = some e) :
     e.Encloses (Real.sqrt n)⁻¹ := by
   obtain ⟨sq, hsq, he⟩ := Option.bind_eq_some_iff.mp h
@@ -101,7 +82,6 @@ theorem invSqrtNat_encloses {n Q : ℕ} {e : Encl} (h : invSqrtNat n Q = some e)
   rw [sfrac_false_div, Nat.cast_one, div_one] at esq
   exact Encl.inv_encloses esq he
 
-/-- Every entry of a table encloses what it should, on its grid. -/
 structure TermTable.Valid (tab : TermTable) : Prop where
   Q : 0 < tab.Q
   H : ∀ H, tab.H = some H → H.Encloses tab.Q (Real.pi / 2)
@@ -187,9 +167,6 @@ theorem isqAt_encloses {tab : TermTable} {n : ℕ} {L : Fx} (htab : tab.Valid)
   · obtain ⟨e, he, hL⟩ := Option.bind_eq_some_iff.mp h
     exact Fx.ofEncl_encloses htab.Q (invSqrtNat_encloses he) hL
 
-/-! ### The phase table -/
-
-/-- A phase table is valid for `t` when entry `i` encloses `(cos(t log i), sin(t log i))`. -/
 def AngValid (Q : ℕ) (t : ℝ) (arr : Array (Option (Fx × Fx))) : Prop :=
   ∀ i (hi : i < arr.size) cs, arr[i] = some cs →
     cs.1.Encloses Q (Real.cos (t * Real.log i)) ∧ cs.2.Encloses Q (Real.sin (t * Real.log i))
@@ -256,8 +233,6 @@ theorem anglesAux_valid {tab : TermTable} {H T : Fx} {W : ℕ} {t : ℝ} (htab :
       subst hi'
       exact angleEntry_spec htab hH hT hv hcs
 
-/-! ### The sum -/
-
 theorem sumTerms_encloses {tab : TermTable} {A : Array (Option (Fx × Fx))} {t : ℝ}
     (htab : tab.Valid) (hA : AngValid tab.Q t A) :
     ∀ ν S, sumTerms tab A ν = some S →
@@ -279,7 +254,6 @@ theorem sumTerms_encloses {tab : TermTable} {A : Array (Option (Fx × Fx))} {t :
     exact ⟨Fx.add_encloses e1 (Fx.mul_encloses htab.Q eC ei),
       Fx.add_encloses e2 (Fx.mul_encloses htab.Q eS ei)⟩
 
-/-- The main sum split along `cos(θ − φ) = cos θ cos φ + sin θ sin φ`. -/
 theorem sum_cos_sub_eq (θ t : ℝ) (ν : ℕ) :
     ∑ n ∈ Finset.Icc 1 ν, Real.cos (θ - t * Real.log n) / Real.sqrt n =
       Real.cos θ * ∑ n ∈ Finset.Icc 1 ν, Real.cos (t * Real.log n) * (Real.sqrt n)⁻¹ +
@@ -317,14 +291,6 @@ theorem mainSum_encloses {θE : Encl} {tab : TermTable} {tn td W ν : ℕ} {θ :
   obtain ⟨θF, hθF, S, hS, rfl⟩ := h
   exact Fx.toEncl_encloses (mainSumF_encloses htab (Fx.ofEncl_encloses htab.Q hθ hθF) hS)
 
-/-! ### The correction `Ψ(p)` and its derivatives
-
-Each along its `BSN` lemma (`correction_mk`, `deriv_correction_mk`,
-`iteratedDeriv_two_correction_mk`, `iteratedDeriv_three_correction_mk`, `correctionLinear_mk`):
-the reciprocal of `C = cos 2πp` times a combination of trig leaves and the lower derivatives.
-Their common side condition `cos 2πp ≠ 0` comes from `BSN.cos_two_pi_p_ne_zero_mk`. -/
-
-/-- What `CorrLeaves` encloses at `p`. -/
 structure CorrLeaves.Encloses (L : CorrLeaves) (p : ℝ) : Prop where
   tp : L.tp.Encloses (sfrac false (nat_lit 2) (nat_lit 1) * Real.pi)
   C : L.C.Encloses (Real.cos (sfrac false (nat_lit 2) (nat_lit 1) * Real.pi * p))
@@ -363,7 +329,6 @@ theorem corrA_encloses {L : CorrLeaves} {P : Encl} {Q : ℕ} {p : ℝ} {e : Encl
   exact Encl.mulR_encloses hL.tp (Encl.subR_encloses (Encl.mulR_encloses
     (Encl.const_encloses false 2 1) hP hp₂) (Encl.const_encloses false 1 1) hd) he
 
-/-- What `CorrAux` encloses at `p`. -/
 structure CorrAux.Encloses (X : CorrAux) (p : ℝ) : Prop where
   A : X.A.Encloses (sfrac false (nat_lit 2) (nat_lit 1) * Real.pi
       * (sfrac false (nat_lit 2) (nat_lit 1) * p - sfrac false (nat_lit 1) (nat_lit 1)))
@@ -461,16 +426,12 @@ theorem corrLinear_encloses {L : CorrLeaves} {P ψ e : Encl} {Q : ℕ} {p : ℝ}
   have eψ₂ := deriv2_encloses hL eX hψ eψ₁ hC hψ₂
   exact correctionLinear_encloses eX (deriv3_encloses hL eX hψ eψ₁ eψ₂ hC hψ₃) he
 
-/-! ### The approximants `hardyZApproximantRS₀ t` and `hardyZApproximantRS t` -/
-
-/-- `(−1)^ν` as a signed fraction. -/
 theorem neg_one_pow_eq_sfrac (ν : ℕ) :
     (-1 : ℝ) ^ ν = sfrac (ν % 2 == 1) (nat_lit 1) (nat_lit 1) := by
   rcases Nat.mod_two_eq_zero_or_one ν with h | h
   · rw [h]; exact neg_one_pow_even_mk ν (by simp [h])
   · rw [h]; exact neg_one_pow_odd_mk ν (by simp [h])
 
-/-- What `ApproxParts` encloses at `t` with cutoff `ν`. -/
 structure ApproxParts.Encloses (A : ApproxParts) (t : ℝ) (ν : ℕ) : Prop where
   S₂ : A.S₂.Encloses (Zeta.RiemannSiegel.mainSumOfPhase (riemannSiegelThetaApproximant 2 0 t) t ν)
   sqT : A.sqT.Encloses (Real.sqrt (t / (2 * Real.pi)))
@@ -536,8 +497,6 @@ theorem approx₁_encloses {tab : TermTable} {tn td W : ℕ} {e : Encl} (htab : 
   obtain ⟨⟨ν, A⟩, hA, he⟩ := Option.bind_eq_some_iff.mp h
   obtain ⟨hpos, hν, eA⟩ := approxPartsAt_spec htab hA
   exact approx₁Of_encloses hpos hν eA he
-
-/-! ### The linear-free approximant in fixed point -/
 
 theorem thetaF_encloses {tn td W Q : ℕ} {c : ThetaConsts} {H lp θ : Fx} (hQ : 0 < Q)
     (hH : H.Encloses Q (Real.pi / 2)) (hlp : lp.Encloses Q (Real.log Real.pi))
@@ -636,8 +595,6 @@ theorem approx₀F_encloses {tab : TermTable} {tn td W : ℕ} {e : Encl} (htab :
       (htab.itp ITP hITP) (htab.logPiF lp hlp) hpos (cutoff_eq hν) hA)
   · rw [ite_eq_right hpos] at h
     cases h
-
-/-! ### The error bound `hardyZErrorBoundRS₀ t` -/
 
 theorem errBoundWith_encloses {tn td Q : ℕ} {e : Encl} (h : errBoundWith tn td Q = some e) :
     e.Encloses (hardyZErrorBoundRS₀ (sfrac false tn td)) := by

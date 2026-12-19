@@ -2,20 +2,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Place.Value
 import OAI.NumberTheory.Transcendence.Arith.Place.Padic
 
-/-!
-# S-integers and S-units (inverting rational primes)
-
-Given a set S of rational primes:
-
-* `SIntegers K S` is the subalgebra of elements integral at all finite places not over S.
-  It is also obtained by adjoining the inverses of primes in S to the ring of integers.
-* `SUnits K S` is the subgroup of Kˣ of units in the S-integers.
-  `PUnits K p` is the singleton-prime case. These form Mackey data:
-  we give maps and norms.
-* For any finite prime, some positive power is principal; a generator
-  has absolute value 1 at other finite places and <1 there.
--/
-
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Arith
 open NumberField
@@ -49,7 +35,6 @@ lemma mem_SIntegers_empty {x : K} :
 lemma mem_SIntegers_of_integral {x : K} (h : IsIntegral ℤ x) : x ∈ SIntegers K S :=
   SIntegers_mono (Set.empty_subset _) (mem_SIntegers_empty.mpr h)
 
-/-- The possible denominators. -/
 @[expose] def SDenoms (S : Set Nat.Primes) : Submonoid ℕ :=
   Submonoid.closure (Subtype.val '' S)
 
@@ -270,7 +255,6 @@ lemma PUnits.norm_rat {x : Kˣ} (hx : x ∈ PUnits K p) :
 
 end P
 
-/-- Generator of a (positive) prime power ideal. -/
 @[expose] def IsUniformizerPower (v : FinPlace K) (a : 𝓞 K) (n : ℕ) : Prop :=
   0 < n ∧ Ideal.span {a} = v.asIdeal ^ n
 

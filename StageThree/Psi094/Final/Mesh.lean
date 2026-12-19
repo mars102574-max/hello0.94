@@ -1,7 +1,5 @@
 import Psi094.Continuous.Block
 
-/-! The analytic interpolation allowance is evaluated at the actual mesh
-spacing and cutoff. The count cap is the proved bound through 37.5 billion. -/
 namespace Psi094.Final
 open Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedCert
 open Psi094.Continuous Psi094.Weight Psi094.Tail

@@ -4,8 +4,6 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Meromorphic.NormalForm
 public import Mathlib.NumberTheory.NumberField.DedekindZeta
 
-/-! # Meromorphic continuation of the Dedekind zeta function -/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -14,16 +12,13 @@ open Filter Topology NumberField
 
 noncomputable section
 
-/-- An entire continuation of the pole-removed Dedekind zeta function. -/
 structure IsContinuation (K : Type) [Field K] [NumberField K] (g : ℂ → ℂ) : Prop where
   entire : Differentiable ℂ g
   one_ne_zero : g 1 ≠ 0
   eqOn : ∀ s : ℂ, 1 < s.re → g s = (s - 1) * NumberField.dedekindZeta K s
 
-/-- The meromorphic function obtained by restoring the pole at one. -/
 def meromorphicZeta (g : ℂ → ℂ) (s : ℂ) : ℂ := g s / (s - 1)
 
-/-- Zeros as values (away from the pole). -/
 theorem meromorphicZeta_zero_iff {g : ℂ → ℂ} {s : ℂ} (hs : s ≠ 1) :
     meromorphicZeta g s = 0 ↔ g s = 0 := by
   simp [meromorphicZeta, sub_ne_zero.mpr hs]
@@ -37,7 +32,6 @@ variable {K : Type} [Field K] [NumberField K] {f g : ℂ → ℂ} {s : ℂ}
 variable (hg : IsContinuation K g)
 include hg
 
-/-- The right half-plane condition determines an entire function. -/
 theorem eq_of_agrees (hf : Differentiable ℂ f)
     (hf' : ∀ s : ℂ, 1 < s.re → f s = (s - 1) * dedekindZeta K s) : g = f := by
   apply AnalyticOnNhd.eq_of_eventuallyEq (𝕜 := ℂ) (fun z _ ↦ hg.entire.analyticAt z)
@@ -65,7 +59,6 @@ theorem meromorphicNFAt (s : ℂ) : MeromorphicNFAt (meromorphicZeta g) s := by
 theorem meromorphicOn : MeromorphicOn (meromorphicZeta g) Set.univ :=
   fun s _ ↦ (hg.meromorphicNFAt s).meromorphicAt
 
-/-- Simple pole. -/
 theorem order_one : meromorphicOrderAt (meromorphicZeta g) 1 = ↑(-1 : ℤ) := by
   rw [meromorphicOrderAt_eq_int_iff (hg.meromorphicOn 1 (Set.mem_univ _))]
   refine ⟨g, hg.entire.analyticAt 1, hg.one_ne_zero, Eventually.of_forall fun z ↦ ?_⟩
@@ -75,7 +68,6 @@ theorem order_ne_top (s : ℂ) : meromorphicOrderAt (meromorphicZeta g) s ≠ �
   hg.meromorphicOn.meromorphicOrderAt_ne_top_of_isPreconnected isPreconnected_univ
     (Set.mem_univ 1) (Set.mem_univ s) (by simp [hg.order_one])
 
-/-- Zeros via meromorphic order (independent of value convention at poles). -/
 theorem order_pos_iff : 0 < meromorphicOrderAt (meromorphicZeta g) s ↔ g s = 0 := by
   rcases eq_or_ne s 1 with rfl | hs
   · rw [hg.order_one, iff_false_intro hg.one_ne_zero]
@@ -86,8 +78,6 @@ theorem order_pos_iff : 0 < meromorphicOrderAt (meromorphicZeta g) s ↔ g s = 0
 
 end IsContinuation
 
-/-- An entire continuation of the pole-removed zeta function determines its meromorphic
-continuation and its zero and pole orders. -/
 theorem dedekindZeta_meromorphicContinuation :
   ∀ (K : Type) [Field K] [NumberField K] (g : ℂ → ℂ), IsContinuation K g →
     (∀ h, IsContinuation K h → g = h) ∧

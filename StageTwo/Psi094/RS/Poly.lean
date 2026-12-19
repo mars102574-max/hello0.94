@@ -4,9 +4,6 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
-/-! Small rational polynomials. The checker uses only coefficient lists,
-constructive arithmetic and a sum of absolute values. No numerical
-evaluator is trusted. Coefficients start at the constant term. -/
 namespace Psi094.RS
 abbrev Poly := List ℚ
 namespace Poly

@@ -5,13 +5,6 @@ public import OAI.NumberTheory.Transcendence.Schanuel.Cube.Basic
 import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Plane
 import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Amplification
 
-/-!
-# Existence of a profile with a height obstruction
-
-For each number field in ℂ containing i, we construct a tight conic
-profile satisfying the height condition used in the Schanuel proof.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight

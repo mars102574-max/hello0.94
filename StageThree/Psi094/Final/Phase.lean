@@ -1,7 +1,5 @@
 import Native.RiemannSiegel
 
-/-! Signed rational arguments on a Q192 grid. Both enclosures must have
-radius at most 2^-128. Failure of the reduction never supplies a sign. -/
 namespace Psi094.Final.Eval
 open Native Enclosure BSN
 set_option autoImplicit false

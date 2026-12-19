@@ -6,11 +6,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Artin.Blocks
 public import OAI.NumberTheory.Transcendence.Arith.Relative
 import Mathlib.RingTheory.Flat.Basic
 
-/-!
-# Galois induction and parity
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -32,7 +27,6 @@ theorem continuous_inclusion_GK (h : K ≤ L) : Continuous (inclusion_GK h) :=
 theorem range_inclusion_GK (h : K ≤ L) : (inclusion_GK h).range = GKrel K L := by
   ext g; exact ⟨fun ⟨t,e⟩ => e ▸ t.prop, fun hg => ⟨⟨g,hg⟩,rfl⟩⟩
 
-/-- As a subgroup. -/
 abbrev toGKrel (h : K ≤ L) : GK L →* GKrel K L :=
   (inclusion_GK h).codRestrict _ (fun g => g.prop)
 
@@ -71,7 +65,6 @@ theorem dim_overQ :
   congr 1
   rw [GKrel, ← Subgroup.relIndex, GK_bot, Subgroup.relIndex_top_right, index_GK]
 
-
 abbrev homFromInd : (A.ind h).Hom B ≃ₗ[k] A.Hom (B.res h) :=
   A.homFromCoind B _ (isOpenMap_inclusion_GK h) (continuous_inclusion_GK h) (injective_inclusion_GK h)
 
@@ -97,7 +90,6 @@ theorem det_post_ind (T : B.Hom B) :
 theorem character_ind_eq :
     (A.ind h).character = induce _ (isOpenMap_inclusion_GK h) A.character :=
   character_coind_eq _ _ _ (injective_inclusion_GK h)
-
 
 variable {A A'} in
 theorem character_ind_congr (e : A.character = A'.character) :
@@ -132,7 +124,6 @@ theorem character_dual_ind :
 theorem character_tensor_ind :
     ((A.tensor (B.res h)).ind h).character = ((A.ind h).tensor B).character :=
   character_tensor_coind _ _ _ _ (continuous_inclusion_GK h)
-
 
 theorem character_toGKrel_ind (W : Artin k (GKrel K L)) :
     ((W.comp _ (continuous_toGKrel h)).ind h).character =
@@ -171,7 +162,6 @@ theorem IsOdd.of_mult_pos (h : A.IsOdd) {i : Irr k (GK K)}
     (hm : 0 < A.mult i) : i.rep.IsOdd :=
   stable_isOdd.of_mult_pos h hm
 
-
 variable (A) in
 @[simp] theorem isOdd_baseChange (k' : Type) [Field k'] [Algebra k k'] :
     (A.baseChange k').IsOdd ↔ A.IsOdd := by
@@ -205,7 +195,6 @@ variable (A)
 @[simp] theorem Irr.isOdd_ofRep (h : A.Irred) : (ofRep A h).rep.IsOdd ↔ A.IsOdd :=
   isOdd_congr (ofRep A h).character_rep
 
-
 theorem not_isOdd_triv : ¬(triv k (GK K)).IsOdd := by
   intro h
   have e := LinearMap.congr_fun (h 1) (1 : k)
@@ -221,7 +210,6 @@ theorem IsOdd.pair_triv (h : A.IsOdd) : (triv k _).pair A = 0 := by
 
 end Odd
 
-/-- If a character extends the full number of ways, induction is their sum. -/
 theorem character_ind_sum
     [NumberField K] [NumberField L] (h : K ≤ L)
     {ι : Type} [Fintype ι] (χ : ι → CFT.GalChar K) (θ : CFT.GalChar L)

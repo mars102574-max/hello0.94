@@ -1,9 +1,6 @@
 import Psi094.RS.Scalar
 import Opt.OSFFTSincBridge
 
-/-! Feed a centered main polynomial and the rotating phase to the
-first-order checker. The projection onto the real part is an exact
-integer dot product at Q96, with no condition on the sample norm. -/
 namespace Psi094.RS.Dot
 open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge
 open Buthe.Opt.OSFFTSincNarrow Buthe.Opt.OSFFTSincBridge

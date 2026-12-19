@@ -4,17 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Schedul
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Seed
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Propagate
 
-/-!
-# Scheduling the three stages
-
-We use surplus `8 * log m` in both the first and the third stages. In the second
-stage we only have `ε * log m` for a fixed (possibly tiny) `ε>0` (from a pool of `≥ c * log m`
-centers), but that still lets us add `⌈A * log m⌉` new centers for `A` arbitrarily
-large and fixed. In the last stage we use `m³` centers.
-
-See `Seed` for the first stage and `Propagate` for each subsequent step.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High
@@ -120,27 +109,19 @@ private lemma eventually_last :
     field_simp
     linarith only [hr]
 
-/-- For every sufficiently large scale: the prime excess and two density
-lower bounds suffice to schedule the high sensor batches. For any cost
-satisfying the step hypothesis, obtain coverage at cost increment at most 3. -/
 public theorem eventually_schedules (C : ℝ) {d : ℕ} (hd : 0 < d) :
     ∀ᶠ s in Scale.large q P, Schedules s d C := by
   filter_upwards [eventually_first C, eventually_middle C hd, eventually_last]
     with s h1 h2 h3
   intro wa wb ha hb hex cost hstep ell hell hlog
-  -- Stage 1, with surplus 8 log m.
   obtain ⟨cap, hist1, pool1, hcap, hp1, hn1, hc1⟩ :=
     seed s hstep hex h1.1 h1.2.1 h1.2.2
-  -- Stage 2, with possibly smaller logarithmic surplus. Choose enough centers
-  -- to bootstrap again to a surplus of 8 log m in Stage 3.
   obtain ⟨gain, n, hg, he1, cheap, he2⟩ := h2
   have hr := (radius P).inner_pos
   have expand2 := hp1.propagate s hcap hd ha hb hstep Stage.first_canBack hg
     (he1.trans (by gcongr))
   obtain ⟨hist2, pool2, hp2, hn2, hc2⟩ := expand2.pool (radius P) cap n
   have hc2' := hc2.trans (add_le_add hc1 cheap)
-  -- Stage 3. Centers can drift arbitrarily far to the left;
-  -- they target the points of a grid modulo log ell.
   have expand3 := hp2.propagate s hcap hd ha hb hstep Stage.second_canBack h1.1
     (by rwa [hn2])
   have mesh : log ell / ↑(s.m ^ 3) ≤ (radius P).inner := by

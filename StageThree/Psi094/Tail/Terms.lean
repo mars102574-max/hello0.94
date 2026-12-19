@@ -1,9 +1,6 @@
 import Psi094.Tail.Sharp
 import Psi094.Tail.Count
 
-/-! Estimate a whole block of undisclosed ordinates at the upper edge of
-    the Graham–Vaaler kernel. The constant accounts for the small residual
-    even when the imaginary part is exactly H. -/
 namespace Psi094.Tail
 open Complex Buthe.Opt.Stage3BandlimitedFormula Buthe.Opt.Stage3BandlimitedMain
 open Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3ContourBounds

@@ -6,19 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Marginal.Bound
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.CenteredPrice
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.ReadEquiv
 
-/-!
-# Comparing a third read with the fresh context
-
-Application of the marginal lemma. For a fresh z,
-consider its three reads. Instead of the paper's choice of coordinates
-(z and all-but-one shares in each list), we use redundant variables:
-a tuple indexed by *all* the fresh labelings, giving coefficients for a
-linear combination of those labelings. The resulting parametrization is
-linear (for the shares) and surjective (unit vectors). Nothing is lost,
-since pulling back a centered view along a surjective relabeling does not
-change its price.
--/
-
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
@@ -29,16 +16,12 @@ namespace Marginal
 variable {E ι κ ν : Type} [Finite ι] [Finite κ] [Finite ν] {q e : ℕ}
 local notation "G" => ZMod (q ^ e)
 
-/-! ## Fresh labelings -/
-
 variable (ι κ ν) in
-/-- Labelings for three reads. -/
 private abbrev Triple (x : E → G) :=
   Shares ν (fun z : Shares κ (fun w : Shares ι x => x w.base) => x z.base.base)
 
 local notation "A" => Triple ι κ ν ((fun z => z) : G → G)
 
-/-- Project to a fresh labeling. -/
 private def fresh (x : E → G) : Triple ι κ ν x → A :=
   let f := Shares.mapBase (ι := ι) x (x := id)
   let g := Shares.mapBase (ι := κ) f (x := Shares.base)
@@ -52,7 +35,6 @@ private theorem share_combo {α : Type} [Fintype α] (w : α → G)
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [← Finset.sum_mul, ← finsum_eq_sum_of_fintype, Shares.sum_part]
 
-/-- Parametrize by linear combinations of labelings. -/
 private def combo [Fintype A] (w : A → G) : A :=
   { base :=
       { base :=
@@ -70,9 +52,6 @@ private theorem combo_surjective [Fintype A] : Function.Surjective (combo : _ �
   refine ⟨fun b => if b = a then 1 else 0, ?_⟩
   ext <;> simp [combo]
 
-/-! ## Copying the linear shares -/
-
-/-- The information adjoined by a read. -/
 private def copies (s : ι → Finset Plane) (f : E → ι → G) : View Plane E :=
   View.copy 0 f ⊔ View.join fun i => View.copies (s i) (fun z => f z i)
 
@@ -110,15 +89,10 @@ private theorem LinearView.sup {S B α : Type} [AddCommGroup B] [Fintype α]
   · ext
     simp [observe, Sum.forall]
 
-/-! ## Third read -/
-
 variable {K : Type} [Field K]
 variable [Fact q.Prime] [CharP K q]
 variable [Finite E] [Nonempty E] [Nonempty ι] [Nonempty κ] [Nonempty ν]
 
-/-- Normalized cost of a third read in a centered view: it is at most
-the normalized cost of that third read in the fresh setting (also with
-the same two reads already performed). -/
 public theorem _root_.OAI.NumberTheory.ExtendedRiemannHypothesis.Price.maskCost_marginal (p : PlanePrice (trivAV K))
     (V : View Plane E) (x : E → G)
     (s : ι → Finset Plane) (t : κ → Finset Plane) (r : ν → Finset Plane) :
@@ -126,14 +100,11 @@ public theorem _root_.OAI.NumberTheory.ExtendedRiemannHypothesis.Price.maskCost_
       p.maskCost (((⊥ : View Plane G).read (fun z => z) s).read (fun z => z.base) t)
         (fun z => z.base.base) r := by
   let := Fintype.ofFinite A
-  -- Extend each old context (two reads performed) with variables for
-  -- the third shares, at the center only.
   let V₀ : View Plane (Triple ι κ ν x) :=
     ((V.read x s).read (fun z => x z.base) t).comap Shares.base
   let U : View Plane A :=
     (((⊥ : View Plane G).read (fun z => z) s).read (fun z => z.base) t).comap Shares.base
   let U' : View Plane A := copies r Shares.part
-  -- Both the old and new copies are linear on the parameter space.
   have hu : LinearView (U.comap combo) := by
     simp only [U, View.read, View.comap_sup, View.comap_bot]
     rw [bot_sup_eq]
@@ -141,20 +112,15 @@ public theorem _root_.OAI.NumberTheory.ExtendedRiemannHypothesis.Price.maskCost_
       (LinearView.copies_combo t (fun z : A => z.base.part))
   have hu' : LinearView (U'.comap combo) :=
     LinearView.copies_combo r (fun z : A => z.part)
-  -- Choose parameters representing the shares of the actual reads.
-  -- Hence the old copies are indeed available.
   choose vars hv using fun z : Triple ι κ ν x => combo_surjective (fresh x z)
   have hv' : combo ∘ vars = fresh x := funext hv
   have hav : (U.comap combo).comap vars ≤ V₀.center := by
     rw [View.comap_comap, hv']
     intro i a b h
     exact ⟨⟨trivial, h.1.1.2⟩, h.1.2⟩
-  -- Marginal bound; on its fresh side, ranging over all parameters
-  -- costs the same as ranging over A.
   have h := (bound p q e).center V₀ vars _ _ hu hu' hav
   rw [View.comap_comap, hv', ← View.comap_sup U U',
     p.center_comap _ _ combo_surjective, p.center_comap _ _ combo_surjective] at h
-  -- Before revealing the third shares, forget the extra variables.
   dsimp only [V₀, U] at h
   rw [p.center_comap _ _ Shares.base_surjective,
     p.center_comap _ _ Shares.base_surjective] at h

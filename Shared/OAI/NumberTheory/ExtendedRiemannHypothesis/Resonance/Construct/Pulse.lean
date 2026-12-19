@@ -8,30 +8,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.BinGeometry
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Tactic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Width
 
-/-!
-# Building the filtered multiplication circuit
-
-This proves the construction step of the pulse theorem
-(`Construction`), using the integer split theorem.
-See "The circuit" and t:born. We follow the algorithm and reason
-compositionally about birth cost using `Birth.Can`. In particular,
-the results of earlier steps are available at all later stages of
-the construction.
-
-Order:
-
-* Set up budgets for log widths and birth errors.
-* Derive vector fan and gap split rules (`Toolkit`).
-* Construct a branch with small-width factor packets, then the
-  two-branch multiplication step (`fork`).
-* Iterate, bounding log widths linearly in degree times `log⁴ B`.
-
-We need just two copies of the computation: lead and full (rather
-than operating coefficientwise on polynomials). They are run as
-a single circuit over the product ring. In particular, the two
-have common geometry.
--/
-
 noncomputable section
 
 open NumberField
@@ -39,35 +15,16 @@ open NumberField
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance
 namespace Build
 
-/-!
-### Budgets for the circuit construction
-
-We use **integer** budgets for log widths: one unit is
-`(log B)⁴ / 10`, enough to cover a split (fan or gap), a sum
-over all bins, or a subtraction. This gives simple width
-bookkeeping as we follow the pulse algorithm; ten units per
-stage suffice.
-
-Similarly `fee` is our unit for birth error, namely the allowance
-for one gap split on a paired signal (`2n` scalars). A fee also
-suffices for all fan splits of a branch. Thus a stage incurs
-at most three fees.
--/
-
 section
 
 variable {q : ℕ} (p : Params q)
 
-/-- Unit increment of log width. -/
 def step : ℝ := Real.log p.B ^ 4 / 10
 
-/-- Birth error allowed for one vector fan split. -/
 def fanFee (n : ℕ) : ℝ := n * (1 / p.W + 1 / p.W)
 
-/-- Birth error allowed for one vector gap split (or for a whole branch). -/
 def fee (n : ℕ) : ℝ := n * (1 / p.B ^ 160 + 1 / p.B ^ 160)
 
-/-- Large-`B` assumption for width estimates. -/
 def Room : Prop := 10 ^ 8 ≤ Real.log p.B
 
 theorem step_nonneg : 0 ≤ step p := by
@@ -115,7 +72,6 @@ theorem fee_branch (n : ℕ) :
 theorem fee_total (n : ℕ) : p.k * (3 * fee p n) ≤ n / p.B ^ 120 := by
   pulse_bound p unfold [fee]
 
-/-- Log width allowance of `d` units. -/
 def allowance (d : ℕ) : ℝ := d * step p
 
 theorem allowance_nonneg (d : ℕ) : 0 ≤ allowance p d :=
@@ -129,7 +85,6 @@ theorem allowance_succ (d : ℕ) : allowance p (d + 1) = allowance p d + step p 
 
 variable {n : ℕ} {E R : Type} [Ring R]
 
-/-- Width budget for a paired signal. -/
 def Width (x : Sig n E (R × R)) (d : ℕ) : Prop :=
   Narrow x (allowance p d)
 
@@ -187,13 +142,10 @@ open Birth
 variable {q : ℕ} {p : Params q} {K : Type} [Field K]
 variable {n : ℕ} {E : Type} {S T : State}
 
-/-! ### Split rules on vectors -/
-
 abbrev Duo (K : Type) [Field K] := 𝓞 K × 𝓞 K
 
 abbrev Vec (K : Type) [Field K] (n : ℕ) := Fin n → Duo K
 
-/-- Unpack a packet. -/
 def packet {I : Type} (y : E → I → Vec K n) (i : I) : Sig n E (Duo K) :=
   fun l e => y e i l
 
@@ -208,7 +160,6 @@ structure Packets (W : Walls p) (S : State) (U : Cell) (x : Sig n S.E (Duo K))
   held (i) : Held S.view (U ⊔ W.poly i) (packet y i)
   width (i) : Width p (packet y i) d
 
-/-- The two split rules with a common geometry. -/
 structure Toolkit (K : Type) [Field K] (W : Walls p) : Prop where
   room : Room p
   fan {S : State} {U n x d} : Held S.view U x → Width p x d → d ≤ 10 * p.k →
@@ -231,7 +182,6 @@ theorem toolkit [NumberField K] (hr : Room p)
     have inc : allowance p d + 10000 * Real.log p.W ^ 2 ≤ allowance p (d + 1) := by
       rw [allowance_succ]
       exact add_le_add_right hr.fan _
-    -- Fan split both components lane by lane.
     have pair (i) :=
       (split S U (lead x i) hl hu (fun e => (wx i e).1) (hx.lead i)).prod
         (split S U (full x i) hl hu (fun e => (wx i e).2) (hx.full i))
@@ -254,7 +204,6 @@ theorem toolkit [NumberField K] (hr : Room p)
     have inc : allowance p d + 1000 * Real.log p.B ≤ allowance p (d + 1) := by
       rw [allowance_succ]
       exact add_le_add_right hr.gap _
-    -- Likewise for a gap split.
     have pair (i) :=
       (hg.gap S p.Kcom (lead x i) hl hu (fun e => (wx i e).1) (hx.lead i)).prod
         (hg.gap S p.Kcom (full x i) hl hu (fun e => (wx i e).2) (hx.full i))
@@ -269,24 +218,16 @@ theorem toolkit [NumberField K] (hr : Room p)
     · exact fun i e => ⟨((hz i).1.2.2.2.1 e).mono inc, ((hz i).2.2.2.2.1 e).mono inc⟩
     · exact fun i e => ⟨((hz i).1.2.2.2.2 e).mono inc, ((hz i).2.2.2.2.2 e).mono inc⟩
 
-/-! ### One branch -/
-
 variable {W : Walls p} {d : ℕ}
 
-/-- Width bound used for the final fork, but we meet it even at earlier stages. -/
 def target (p : Params q) : ℝ := p.k * Real.log p.B ^ 4
 
-/-- A sum over bins adds one unit of log width. -/
 theorem Room.sum (h : Room p) {s : Finset p.Bin} {x : p.Bin → Sig n E (Duo K)}
     (hx : ∀ i, Width p (x i) d) :
     Width p (∑ i ∈ s, x i) (d + 1) :=
   .sum (fun i _ => hx i)
     ((Nat.cast_le.mpr (Finset.card_le_univ _)).trans h.bins)
 
-/-- One fee suffices to reach the filtered output of a branch.
-At stage `d+1`, inputs have widths at most `2` and `10d`, in step units.
-The factor packets have widths `3` and `10d+1`, the packets of
-their product `10d+5`, and the branch output `10d+8`. -/
 theorem Toolkit.branch (tk : Toolkit K W) (hd : d < p.k)
     {X Y : Sig n S.E (Duo K)} {U : Cell} (hU : p.Kcom ≤ U)
     (hX : Held S.view U X) (hY : Held S.view p.Kup Y)
@@ -296,18 +237,15 @@ theorem Toolkit.branch (tk : Toolkit K W) (hd : d < p.k)
       ∃ b : Branch p n T.E (Duo K),
         b.Valid T.view W U (pull f X) (pull f Y) ∧
         b.out (d + 1) = Function.swap z ∧ BranchNarrow b (target p) := by
-  -- Split the factors.
   refine ((tk.fan hX wX (by omega)).prod (tk.fan hY wY (by omega))).thenDo ?_
   intro T f xy hxy
   obtain ⟨hx, hy⟩ := hxy T (.id T)
-  -- Split each product.
   have prod (ij : p.Bin × p.Bin) := tk.fan
     (((hx.held ij.1).mono (hU.trans le_sup_left)).mul
       ((hy.held ij.2).mono (p.Kcom_le_Kup.trans le_sup_left)))
     (((hx.width ij.1).mul (hy.width ij.2)).mono
       (show _ ≤ 10 * d + 4 by omega))
     (by omega)
-  -- Assemble the branch; return the retained sum.
   refine ((Can.pi prod).mono ?_).map
     (fun _ w => ∑ i, ∑ j, ∑ l ∈ retained (d + 1) i j, w (i, j) l) ?_
   · simpa using fee_branch p n
@@ -329,20 +267,6 @@ theorem Toolkit.branch (tk : Toolkit K W) (hd : d < p.k)
   · exact fun i => ((hx'.width i).mono (by omega)).finish
   · exact fun j => ((hy'.width j).mono (by omega)).finish
 
-/-! ### Two-branch step and iteration
-
-The loop invariant alternates between two types of prefixes:
-`CanRun s d` after a gap split at stage `d`, and
-`CanEnd s d` after following that by a fork (stage `d+1`).
-
-After a gap split we keep as live variables the initial lower packet `a`
-and the latest upper packet `v`. After a fork, `a` and its output.
-All other packets needed for the certificate can be quantified
-existentially. Thus we do not have to relate internal variables of the
-computation between different states.
--/
-
-/-- Setup seen in an extension. -/
 def later (s : Setup p S.view n (Duo K)) (f : Hom S T) : Setup p T.view n (Duo K) :=
   ⟨s.walls, s.ctrl ∘ f, pull f s.Y, s.hctrl.pull f.map, fun i => (s.hY i).pull f.map⟩
 
@@ -380,7 +304,6 @@ theorem fork (tk : Toolkit K s.walls) (w : Width p s.Y 1) (hd : d < p.k)
   have wy : Width p t.Y 1 := fun i e => w i (f e)
   have hc : T.center.HoldsOn p.Kup t.ctrl⁻¹ :=
     fun z hz => t.hctrl_inv z (p.Kup_le_S hz)
-  -- Run both branches, and compute the difference.
   have first := tk.branch hd p.Kcom_le_Kin t.hY
     (hr.held.scramble hc) (wy.mono (by decide)) (wv.scramble _)
   have second := tk.branch hd p.Kcom_le_Kdown hr.initial.held_down hr.held wa wv
@@ -419,8 +342,6 @@ end Build
 
 open Build Birth
 
-/-- For large pulse scale (depending on the number field only),
-we build a pulse on top of any state with the required input data. -/
 public theorem construct (split : Fan.SplittingThm) : Construction := by
   intro K _ _
   obtain ⟨C, splitK⟩ := split K
@@ -436,7 +357,6 @@ public theorem construct (split : Fan.SplittingThm) : Construction := by
   have hk := p.k_ge
   have hd : d < p.k := by omega
   have de : d + 1 = p.k := by omega
-  -- Through degree k−1; then a final multiplication.
   have run : CanRun s d := Toolkit.run tk w (by omega) hd.le
   have ending : CanEnd s d := Toolkit.fork tk w hd run
   obtain ⟨T, f, hf, ar, har⟩ := ending

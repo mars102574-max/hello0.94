@@ -3,17 +3,8 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Place.Defs
 import Mathlib.RingTheory.Valuation.Integral
 
-/-! # Place absolute values
-
-* Relate normalized absolute values to Mathlib valuations; formula for the
-  value on the residue characteristic.
-* Characterize finite-place absolute values by ultrametricity and normalization.
-* Pullback, uniqueness, integral elements, finite support.
--/
-
 @[expose] public section
 noncomputable section
-
 
 open NumberField
 open scoped Classical
@@ -30,7 +21,6 @@ namespace FinPlace
 
 variable (v : FinPlace K)
 
-/-- Inverse norm of a uniformizer, i.e. the smallest value > 1. -/
 def step : ℝ := (v.resPrime.val : ℝ) ^ (v.e : ℝ)⁻¹
 
 lemma one_lt_step : 1 < v.step :=
@@ -47,7 +37,6 @@ lemma step_pow_deg : v.step ^ v.deg = v.asIdeal.absNorm := by
 
 lemma one_lt_step_nn : (1 : ℝ≥0) < ⟨v.step, v.step_pos.le⟩ := v.one_lt_step
 
-/-- Translate a valuation into a normalized absolute value. -/
 def valToReal : ℤᵐ⁰ → ℝ :=
   fun z => (WithZeroMulInt.toNNReal v.one_lt_step_nn.ne_zero z : ℝ≥0)
 

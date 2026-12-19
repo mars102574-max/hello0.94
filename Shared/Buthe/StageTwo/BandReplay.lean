@@ -27,7 +27,6 @@ private theorem times_sound {Q : ℕ} (q : 0 < Q) {a b : Rect} {z w : ℂ}
   exact ⟨Fx.sub_encloses (Fx.mulExact_encloses q ha.1 hb.1) (Fx.mulExact_encloses q ha.2 hb.2),
     Fx.add_encloses (Fx.mulExact_encloses q ha.1 hb.2) (Fx.mulExact_encloses q ha.2 hb.1)⟩
 
-/-- Evaluate the Taylor coefficients with a recurrent scalar weight x^k/k!. -/
 def evaluate (Q : ℕ) (offset : Fx) (k : ℕ) (weight : Fx) : List Rect → Rect
   | [] => (Fx.zero, Fx.zero)
   | c :: cs => plus (timesReal Q c weight)
@@ -39,8 +38,6 @@ private def weightList (Q : ℕ) (offset : Fx) : ℕ → ℕ → Fx → List Fx
       weight :: weightList Q offset n (k+1)
         (Fx.divNat (k+1) (Fx.mulExact Q weight offset))
 
-/-- Taylor weights depend on an endpoint and its band centre, not on the
-    frequency block. Compute them once and reuse them for every block. -/
 def sharedWeights (Q : ℕ) (offset : Fx) (K : ℕ) : List Fx :=
   weightList Q offset K 0 (Fx.ofInt Q 1)
 
@@ -113,7 +110,6 @@ def replay (W first stop K : ℕ) (off : Fx) (cs : List Rect) : Option Rect := d
   let Q := dyadic W
   let rot ← rotation W first off
   let val := times Q rot (evaluate Q off 0 (Fx.ofInt Q 1) cs)
-  -- radius 1 K ≤ 2/K! for K ≥ 1 and |offset|·log(stop/first) ≤ 1.
   let R := (2 * (stop-first) * Q + K.factorial - 1) / K.factorial
   return (val.1.addRad R, val.2.addRad R)
 
@@ -153,10 +149,8 @@ theorem replay_sound {W first stop K : ℕ} {center delta : ℝ} {cs : List Rect
   · apply Fx.encloses_of_poly val.2 _ budget
     exact (Complex.abs_im_le_norm _).trans err
 
-/-- An anchor depends only on the frequency and working precision. -/
 def logAnchor (W first : ℕ) : Option Fx := (logNat first W).bind (Fx.ofEncl (dyadic W))
 
-/-- Replay one block using the band's checked logarithm and this endpoint's weights. -/
 def replayPrepared (W first stop K : ℕ) (off anchor : Fx) (weights : List Fx)
     (cs : List Rect) : Option Rect := do
   let Q := dyadic W

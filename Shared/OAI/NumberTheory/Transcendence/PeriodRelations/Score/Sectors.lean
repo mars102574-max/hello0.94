@@ -2,22 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.PeriodRelations.Score.Basic
 
-/-!
-# Sector formula and price comparison
-
-Universal sector decomposition, compatible with all additive scores.
-A word has a local type at each site, hence an overall marginal type
-`sect` in an index set `Sector` (polynomial size for fixed tensor format).
-Each sector gives a pure mask, usable not only at the original
-layout but with the sites arbitrarily repositioned.
-
-For additive scores, `rate` is precisely given by MH §B7's sector formula
-(version with basis multiplicities), in the sense of
-`rate_le_iff_sector`. The lower bound is immediate from the definition;
-the upper bound is done via decomposition. This formula allows us,
-for instance, to transfer convexity properties from plain prices.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -27,7 +11,6 @@ open scoped Classical
 
 variable {S X Y : Type}
 
-/-- Alphabet on which we count occurrences: site and local leg index. -/
 structure Keys (L : Layout S X) where
   site : L.supp
   idx : L.Leg site.1
@@ -38,12 +21,10 @@ noncomputable instance [Finite X] (L : Layout S X) : Fintype (Keys L) := by
     (fun k : Σ a : L.supp, L.Leg a.1 => (⟨k.1,k.2⟩ : Keys L)) (fun k => ⟨⟨k.1,k.2⟩, rfl⟩)
   exact Fintype.ofFinite _
 
-/-- Sector index (including possibly empty sectors). -/
 abbrev Sector (L : Layout S X) (n : ℕ) := Keys L → Fin (n+1)
 
 variable {n : ℕ}
 
-/-- Fine sector decomposition by local types. -/
 def sect (L : Layout S X) (x : Fin n → X) : Sector L n :=
   fun k => wordType (fun i => L.coord k.1.1 (x i)) k.2
 
@@ -84,7 +65,6 @@ theorem mask_pure (K : Type) [CommMonoidWithZero K] (q : Sector L n) :
     (L.pow n).Pure (mask K q) :=
   Layout.pure_eq sect_local ((L.pow n).local_const _ q)
 
-/-- Representative of a sector (if nonempty). -/
 def sample [Nonempty X] (q : Sector L n) : Fin n → X := Function.invFun (sect L) q
 
 lemma total_mask [Nonempty X] {s} (hs : IsScore L s)
@@ -101,7 +81,6 @@ theorem sum_mask (U : (Fin n → X) → K) :
   ext x
   simp [mask]
 
-/-- Sector of a power. -/
 def piece (q : Sector L n) (T : X → K) := tpow T n * mask K q
 
 theorem sum_piece (L : Layout S X) (T : X → K) (n : ℕ) :
@@ -120,8 +99,6 @@ lemma piece_ne {q : Sector L n} {T : X → K} {x} (hx : piece q T x ≠ 0) (i : 
 
 end
 
-/-! ### Sector formula -/
-
 variable [Nonempty X]
 variable {v : Profile} {T : X → ℂ} {s : X → ℝ} {b : ℝ}
 
@@ -134,8 +111,6 @@ lemma piece_le_map (v : Profile) (hs : IsScore L s) (f : S → Plane)
   · simpa only [Layout.pow, Layout.map_pi] using (mask_pure ℂ q).map f
   · exact fun _ hx => (total_mask hs hx).ge
 
-/-- Asymptotic sector decomposition estimate, also useful with custom
-decompositions. -/
 lemma rate_le_of_tickets {A : Layout Plane X} (hb : 0 ≤ b) (I : Type) [Finite I]
     (h : ∀ n : ℕ, 0 < n → ∃ (J : Type) (_ : Fintype J) (w : J → (Fin n → X) → ℂ),
       bits J ≤ bits (I → Fin (n+1)) ∧ (∑ i, w i) = tpow T n ∧
@@ -163,8 +138,6 @@ lemma rate_le_of_sector {A : Layout Plane X} (hs : IsScore L s)
     ⟨Sector L n, inferInstance, fun q => piece q T, le_rfl, sum_piece ..,
      fun q => ⟨_, fun _ hx => (total_piece hs hx).le, h n hn q⟩⟩
 
-/-- Exact sector formula (fine sectors, abstract layout positioned
-by `f`). -/
 theorem rate_le_iff_sector_map (hs : IsScore L s) (hb : 0 ≤ b) (f : S → Plane) :
     rate v (L.map f) T s ≤ b ↔
     ∀ n, 0 < n → ∀ q : Sector L n,
@@ -204,12 +177,6 @@ theorem fee_le_iff_sector (hs : IsScore A s) (hT : T ≠ 0) :
       Real.log (v.ρ (A.pow n) (piece q T)) + total s n (sample q) ≤ n * b := by
   simpa using fee_le_iff_sector_map (v := v) (b := b) hs hT id
 
-/-! ### Convex geometry -/
-
-/-- Conic convexity of a profile (unscored). All layouts are abstract,
-positioned by maps into the plane. Includes positive homogeneity:
-decomposing `a • p` semi-trivially gives one direction, then writing
-`p` in terms of `a • p` gives the reverse. -/
 def Conic (v : Profile) : Prop :=
   ∀ {S X : Type} [Finite X] [Nonempty X] (L : Layout S X) (T : X → ℂ)
   (p q : S → Plane) {a b : ℝ}, 0 ≤ a → 0 ≤ b →
@@ -227,7 +194,6 @@ lemma logρ_eq (v : Profile) (A : Layout Plane X) (T) :
     Real.log (v.ρ A T) = v.log A T * Real.log 2 :=
   (div_mul_cancel₀ _ (Real.log_pos (by norm_num)).ne').symm
 
-/-- Joint convexity in positions and scores. -/
 theorem Conic.fee_joint (hv : Conic v) (hs : IsScore L s) {t} (ht : IsScore L t)
     (T : X → ℂ) (p q : S → Plane) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     fee v (L.map fun i => a • p i + b • q i) T (fun x => a * s x + b * t x) ≤

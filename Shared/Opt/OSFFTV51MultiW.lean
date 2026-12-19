@@ -1,29 +1,11 @@
 import Opt.OSFFTV5MultiW
 
-/-!
-# Pure-`Init` v5.1 Multi-Window OS-FFT Upgrades (`fastSqrtNextV5`, `Z64`/`p4` Compact Chunks, `B = 32`)
-
-Extends `Opt/OSFFTV5MultiW.lean` without invalidating existing `B = 8`/`B = 16` `.olean` caches:
-1. **`fastSqrtNextV5`**: 5-step Newton `isqrt` with exact square-bracket check `s² ≤ x < (s+1)²`.
-   Exits at step 2 for `n ≥ 3,400` and eliminates 100% of `Nat.sqrt` fallbacks for ALL `n ≥ 2`
-   (cutting `C1` `leanchecker` time by `~6×`!).
-2. **Compact `Z64` / `Z16` / `pack4Chunks16` Chunk Constructors**:
-   Eliminates Lean 4's `O(D²)` parser bottleneck on `4,224`-hex-char literals in bin-heavy early
-   chunks (`C0..C2`, `1,622s → ~80s` Build!).
-3. **`B = 32` (`64`-Lane, `8,192`-Bit) Multi-Window Sieve (`SieveStateV5_32`)**:
-   Adds 1 binary-doubling step (`5` total) to amortize the front-end across `32` consecutive windows!
-
-ZERO Mathlib imports, ZERO `sorry`, ZERO `native_decide`.
--/
-
 namespace Buthe.StageTwo.Opt.OSV51
 
 open Buthe.StageTwo.Opt.OSKernel
 open Buthe.StageTwo.Opt.OSChunked
 open Buthe.StageTwo.Opt.OSV4
 open Buthe.StageTwo.Opt.OSV5
-
-/-! ### 1. Compact `64`-Slot Chunk Builders (`Z64`, `Z16`, `pack4Chunks16`) -/
 
 def ZERO_CHUNK16 : Nat :=
   Nat.mul (Nat.div (Nat.sub (Nat.shiftLeft 1 (Nat.mul 16 KRON_SLOT)) 1) KRON_MASK264) ZERO_A_SLOT
@@ -34,8 +16,6 @@ def ZERO_CHUNK64 : Nat :=
 @[inline] def pack4Chunks16 (q0 q1 q2 q3 : Nat) : Nat :=
   Nat.add q0 (Nat.shiftLeft (Nat.add q1 (Nat.shiftLeft (Nat.add q2 (Nat.shiftLeft q3 4224)) 4224)) 4224)
 
-/-- Reconstruct a `64`-slot chunk from `ZERO_CHUNK64` + sparse `(slotIdx, slotVal)` updates
-    (each `slotVal < 2^125` is ≤ 32 hex chars, eliminating `O(D²)` parsing & C-codegen on `C0..C2`!). -/
 def sp64Aux (acc : Nat) : List (Nat × Nat) → Nat
   | [] => acc
   | (j, a) :: rest =>
@@ -44,21 +24,17 @@ def sp64Aux (acc : Nat) : List (Nat × Nat) → Nat
 
 def sp64 (pairs : List (Nat × Nat)) : Nat := sp64Aux ZERO_CHUNK64 pairs
 
-/-- Reconstruct a partial chunk starting from `0` + sparse `(slotIdx, slotVal)` updates. -/
 def sp0Aux (acc : Nat) : List (Nat × Nat) → Nat
   | [] => acc
   | (j, a) :: rest => sp0Aux (Nat.add acc (Nat.shiftLeft a (Nat.mul j KRON_SLOT))) rest
 
 def sp0 (pairs : List (Nat × Nat)) : Nat := sp0Aux 0 pairs
 
-/-- Reconstruct a dense chunk from `64`-bit (`≤ 16` hex char) limb pairs via `lean_box` (ZERO `lean_cstr_to_nat`!). -/
 def packSlotsAux (acc sh : Nat) : List Nat → Nat
   | [] => acc
   | a :: rest => packSlotsAux (Nat.add acc (Nat.shiftLeft a sh)) (Nat.add sh KRON_SLOT) rest
 
 def mkChunk64 (slots : List Nat) : Nat := packSlotsAux 0 0 slots
-
-/-! ### 2. Zero-Fallback 5-Step Newton `fastSqrtNextV5` & Drop-In `16W` Sieve -/
 
 @[inline] def newtonAdj (x s : Nat) : Nat :=
   if Nat.blt x (Nat.mul s s) then Nat.sub s 1
@@ -94,7 +70,6 @@ def fastSqrtNextV5 (x prevS : Nat) : Option Nat :=
             if isSqrtBracket x a5 then some a5
             else some (Nat.sqrt x)
 
-/-- Drop-in `B = 16` frequency entry using `fastSqrtNextV5` (bit-for-bit identical to `directFreqEntryV5_16`!). -/
 @[inline] def directFreqEntryV51_16 (tc0Num wStepNum tShift n prevLg prevSqrt : Nat) :
     Option (Nat × Nat × Nat) :=
   if Nat.beq n 1 then some (0, ROT1_VEC16, Nat.shiftLeft 1 48)
@@ -151,8 +126,6 @@ def checkSieveChunkV51_16 (tc0Num wStepNum tShift beta96 : Nat) (step2Neg : CN48
   match sieveStepsV51_16 tc0Num wStepNum tShift beta96 step2Neg du96 maxGap96 invHalfDu48 count stIn prevSqrtHint with
   | none => false
   | some (st, _) => sieveStateV5_16Beq st stOut
-
-/-! ### 3. `B = 32` (`64`-Lane, `8,192`-Bit) Multi-Window Streaming Sieve -/
 
 def ONES64 : Nat := onesLanes 64
 def BIAS64 : Nat := Nat.mul ONES64 VB

@@ -6,11 +6,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Thesis.L
 public import OAI.NumberTheory.Transcendence.Arith.CFT.HeckeFinite
 import Mathlib.Analysis.Calculus.ParametricIntegral
 
-/-! # Zeta factors at finite places
-
-Also general twists, analytic behavior under absolute convergence throughout ℂ.
--/
-
 @[expose] public section
 noncomputable section
 

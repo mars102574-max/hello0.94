@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLLogic
 import Mathlib.Data.Fin.Tuple.Basic
 
-/-!
-# Bit bookkeeping: exposing bounded local equations
-
-To turn the witness bits into a graph, expose a derivation as a finite
-family of (possibly wide) local constraints with unique solution at
-each given input.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -25,7 +17,6 @@ variable {J : Type}
 
 namespace WirePlan
 
-/-- A constant, an input, or an auxiliary bit. -/
 abbrev Ref (I : Type) (k : ℕ) := Bool ⊕ I ⊕ Fin k
 
 def read (u : I → Bool) (t : Fin k → Bool) : Ref I k → Bool :=
@@ -35,8 +26,6 @@ end WirePlan
 
 open WirePlan (Ref read)
 
-/-- Explicit shape of bit constraints, with trace (values of all the
-auxiliary bits). -/
 structure WirePlan (I J : Type) (w k : ℕ) where
   arg : Fin k → Fin (max 4 w) → Ref I k
   op : Fin k → (Fin (max 4 w) → Bool) → Bool
@@ -158,7 +147,6 @@ theorem Makes.realize {y : (I → Bool) → J → Bool}
 
 namespace Codec.Fast
 
-/-- Install local equations for a function; includes wellformedness check. -/
 theorem realize {c : Codec α} (h : c.Fast w k)
     (y : α → J → Bool) (hy : Makes w c.src l (Set.range (fun j a => y a j)))
     (hm : k+l ≤ m) :
@@ -189,25 +177,8 @@ theorem realize_easy {c : Codec α} (h : c.Fast w k)
 
 end Codec.Fast
 
-/-! ### Grid constraints
-
-For the Slab construction we turn the finite system of constraints into
-a horizontal/vertical word system, still with unique trace. Each row carries
-one bit (like the horizontal lines of a crossover grid), and each column,
-a word. Consistency tests can happen at every intersection.
-
-Compare `OAI/LinearAlgebra/SpectralBooks/GridPin`, e.g. GridPinTables,
-for crossings carrying bits and implementing bipartite constraints/relations
-for independent sets. We use the same layout with wider alphabets, and split
-off this description layer from geometry.
--/
-
 variable {b n : ℕ}
 
-/-- Horizontal line bits parametrize the witnesses injectively. Vertical
-lines carry words so that the intersection conditions suffice to enforce
-everything. The weight can be read on any vertical line and the jth label
-bit on the jth vertical line. -/
 structure RealizationLoom {α : Type} {b : ℕ} (lab : α → Fin b → Bool)
     (wt : α → ℤ) (n m : ℕ) where
   le : b ≤ m+1

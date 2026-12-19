@@ -8,15 +8,6 @@ import Mathlib.RingTheory.Trace.Basic
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
 import Mathlib.Algebra.Polynomial.Taylor
 
-/-!
-# Cyclotomic powers in an unramified norm
-
-At prime power level, we get the expected minimal polynomial
-(over an extension still having p as uniformizer), trace
-vanishing, and sharp bounds in the power basis. No completeness
-required.
--/
-
 public section
 
 namespace IsPrimitiveRoot
@@ -101,7 +92,6 @@ private lemma apart (x y : K) (hx : x ≠ 0)
   · exact ne_of_gt (mul_lt_mul_of_le_of_lt_of_nonneg_of_pos h
       (pow_lt_pow_right_of_lt_one₀ h₀ h₁ hij) (pow_nonneg h₀.le _) (norm_pos_iff.mpr hx))
 
-/-- A uniformizer root gives orthogonal powers. -/
 lemma norm_term_le_norm_aeval (f : K[X]) (hf : f.natDegree < d) (i : ℕ) :
     ‖f.coeff i‖ * ‖π‖^i ≤ ‖aeval π f‖ := by
   rcases eq_or_ne (f.coeff i) 0 with hi | hi

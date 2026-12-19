@@ -1,8 +1,6 @@
 import Psi094.Interp.Slope
 import Opt.OSFFTSincNarrow
 
-/-! Transfer bounds for a weighted sum of frequencies. Both cancellation
-    and the individual errors of approximate samples are retained. -/
 namespace Psi094.Interp
 open Complex Finset Buthe.StageTwo.Opt.OSBridge
 open Buthe.Opt.OSFFTSincNarrow

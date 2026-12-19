@@ -7,20 +7,6 @@ namespace Buthe.StageTwo.Opt
 
 open Complex Finset Native Enclosure Zeta.RiemannSiegel ZetaWindow WindowTuring
 
-/-! # Route B: Reflected 128-bit Riemann–Siegel (`O(√T)`) + Single-`rfl` Turing Counter
-
-1. Evaluates `Zeta.RiemannSiegel.mainSumOfPhase` in 128-bit fixed-point either:
-   - directly from a `FreqTree` (tiny `ν`, e.g. `ν = 13` at `t ≈ 1185`), or
-   - from `MidBlock`s (`O(1)` blocks for large `ν` up to `t = 3.061 × 10^10`!).
-2. Evaluates the linear-free Riemann–Siegel correction `(-1)^ν T^{-1/4} Ψ(p)` and the exact
-   unconditional error bound `hardyZErrorBoundRS₀ t` in `F128`, bridging to `abs_hardyZRemainderRS₀_le`.
-3. Provides single-`rfl` reflected Turing upper/lower prefix counting (`checkTuringUpper` /
-   `checkTuringLower`), replacing 900-line tactic scripts like `Prefix1184Count.lean` with a single
-   `rfl` check that scales cleanly to `t ≤ 4 × 10^10`.
--/
-
-/-! ### 1. Global π / 2π / 1/π / 1/(2π) 128-bit Constants -/
-
 def piF : F128 := halfPiF.smul 2
 def twoPiF : F128 := halfPiF.smul 4
 
@@ -53,8 +39,6 @@ theorem invPiF_encloses : invPiF.Encloses Real.pi⁻¹ :=
 
 theorem invTwoPiF_encloses : invTwoPiF.Encloses (2 * Real.pi)⁻¹ :=
   F128.invPos_encloses twoPiF_encloses (by with_unfolding_all rfl)
-
-/-! ### 2. Lightweight Band Anchor for Order-2 Stirling Phase `θ₂(t)` -/
 
 structure ThetaAnchor where
   u0 : F128
@@ -117,7 +101,6 @@ theorem thetaApprox128_encloses {a : ThetaAnchor} (ha : a.Valid) {t : F128} {tR 
   have hinvUE : invU.Encloses ((1 / 16 + tR ^ 2 / 4)⁻¹) := F128.inv_encloses hu hinvU
   exact theta_formula_encloses htPos ht hlogU hatanE hinvUE
 
-/-- True `riemannSiegelTheta t` enclosed in `F128` via `|θ(t) - θ₂(t)| ≤ 12 / t^4`. -/
 def thetaExact128 (a : ThetaAnchor) (t : F128) : Option F128 := do
   let θ ← thetaApprox128 a t
   let t2 := t.mul t
@@ -145,8 +128,6 @@ theorem thetaExact128_encloses {a : ThetaAnchor} (ha : a.Valid) {t : F128} {tR :
     simpa [abs_of_nonneg hnn] using F128.abs_le_absBound herrE
   exact F128.encloses_of_abs_le hθE (abs_riemannSiegelTheta_sub_approximant_two_le htPos) herrLe
 
-/-! ### 3. Bridge between `mainSumOfPhase` and `BSN.headSumC` -/
-
 theorem mainSumOfPhase_eq_two_re_headSumC (θ t : ℝ) (ν : Nat) :
     mainSumOfPhase θ t ν =
       2 * (Complex.exp (Complex.I * (θ : ℂ)) *
@@ -164,8 +145,6 @@ theorem mainSumOfPhase_eq_two_re_headSumC (θ t : ℝ) (ν : Nat) :
     ← Complex.ofReal_natCast n]
   congr 1
   exact (Complex.re_exp_mul_I_mul_cpow_neg hn0 t θ).symm
-
-/-! ### 4. Direct `F128` Main-Sum Evaluator from a `FreqTree` (for Small `ν`) -/
 
 def evalMainSumDirectAux (tree : FreqTree) (d : Nat) (θ t : F128) : Nat → F128 → Option F128
   | 0, acc => some acc
@@ -219,8 +198,6 @@ theorem evalMainSumDirect_encloses {cR θR tR : ℝ} {d ν : Nat} {tree : FreqTr
   have h2 := F128.smul_encloses 2 h1
   simpa [mainSumOfPhase] using h2
 
-/-! ### 5. 128-bit Riemann–Siegel Correction `Ψ(p)` and Error Bound `hardyZErrorBoundRS₀` -/
-
 def correction128 (p : F128) : Option F128 := do
   let twoPiP := twoPiF.mul p
   let csDen ← cosSin128 twoPiP
@@ -270,7 +247,6 @@ theorem correction128_encloses {p : F128} {pR : ℝ} (hp0 : 0 ≤ pR) (hp1 : pR 
     norm_num at he3 ⊢
     linarith
 
-/-- Compute `ν = ⌊√(t / 2π)⌋`, `p = √(t / 2π) - ν`, `T^{-1/4}`, and `hardyZErrorBoundRS₀ t` in `F128`. -/
 structure RSGeom where
   ν : Nat
   p : F128
@@ -280,7 +256,6 @@ structure RSGeom where
 
 def computeRSGeom (t : F128) : Option RSGeom := do
   let T := t.mul invTwoPiF
-  -- Require `16 ≤ T` strictly via `16 * Q ≤ T.c - T.r`
   if !(decide (((16 : Int) <<< BITS) ≤ T.c - (T.r : Int))) then none
   else do
     let s := F128.sqrt T
@@ -433,8 +408,6 @@ theorem computeRSGeom_spec {t : F128} {tR : ℝ} (ht : t.Encloses tR) {g : RSGeo
         rw [abs_of_nonneg herrPos] at herrLe
         exact ⟨hT16, hfloor, hpE, hinvQE, herrLe⟩
 
-/-- Certify the strict sign of `Zeta.hardyZ t` given an `F128` enclosure of `mainSumOfPhase θ₂ t ν`!
-    Works with BOTH direct `FreqTree` evaluation (small `ν`) AND `MidBlock` evaluation (large `ν`)! -/
 def rsSignFromMain (g : RSGeom) (mainSumF : F128) : Option Bool := do
   let corr ← correction128 g.p
   let term := g.tNegQuarter.mul corr
@@ -514,7 +487,6 @@ theorem rsSignFromMain_sound {tR : ℝ} {g : RSGeom} {mainSumF : F128} {neg : Bo
       linarith [(abs_lt.mp hdistLt).1]
   · cases hfin
 
-/-- Complete direct-tree RS sign evaluator at `t = num / den`. -/
 def rsSignDirect (a : ThetaAnchor) (tree : FreqTree) (d : Nat) (t : F128) : Option Bool := do
   let g ← computeRSGeom t
   let θ ← thetaApprox128 a t
@@ -537,7 +509,6 @@ theorem rsSignDirect_sound {cR tR : ℝ} {a : ThetaAnchor} {tree : FreqTree} {d 
   have hmainE := evalMainSumDirect_encloses htree (hlim g hg) hθE ht hmain
   exact rsSignFromMain_sound h16 hfloor hpE hT14 hErr hmainE hsign
 
-/-- Check a sign change between rational points `lo / den` and `hi / den` using direct RS! -/
 def checkRSSignChangeDirectOpt (a : ThetaAnchor) (tree : FreqTree) (d den lo hi : Nat) :
     Option Bool :=
   if Nat.ble 1 den && Nat.blt lo hi then do
@@ -626,10 +597,6 @@ theorem checkRSSignChangeDirect_sound {cR : ℝ} {a : ThetaAnchor} {tree : FreqT
     · cases hbranch
   · cases hopt
 
-/-! ### 6. MidBlock-Accelerated Riemann–Siegel Band Evaluator (Scales to `t = 3.061 × 10^10`!) -/
-
-/-- A few-block RS band with fixed cutoff `ν`: covers an interval around `cn / 2^80` in `O(1)`
-    `MidBlock`s (`O(√T)` build cost, `O(1)` per zero evaluation!). -/
 structure RSBand where
   cn : Nat
   maxDeltaQ80 : Nat
@@ -775,19 +742,11 @@ theorem checkPageRSBand_sound {band : RSBand} (hb : band.Valid) {boxes : List Br
   intro b hmem
   exact checkBoxRSBand_sound hb ((List.all_eq_true.mp hok) b hmem)
 
-/-! ### 7. Reflected Single-`rfl` Turing Prefix Counter (`FastTuring`)
-
-Replaces 900-line tactic-generated `Prefix*Count.lean` files with ONE `rfl` check! -/
-
-/-- One Turing integration cell: integrates on `[xCur, xNext]` using the current gain count,
-    then verifies `newGains` (disjoint wide RS brackets inside `[xCur, xNext]`) to advance the
-    gain count for subsequent cells! -/
 structure TuringStep where
   xNext : Nat
   newGains : List (Nat × Nat)
   deriving Repr
 
-/-- Verify a sorted chain of RS sign-change brackets inside `[loBound, hiBound]`. -/
 def checkGainsChain (a : ThetaAnchor) (tree : FreqTree) (d den : Nat) :
     Nat → Nat → List (Nat × Nat) → Bool
   | prev, hiBound, [] => Nat.ble prev hiBound
@@ -817,8 +776,6 @@ theorem checkGainsChain_sound {cR : ℝ} {a : ThetaAnchor} {tree : FreqTree}
     simp only [List.length_cons, Nat.cast_add, Nat.cast_one]
     linarith
 
-/-- Lower-bound area accumulator for `upper_prefix`: proves `10 < area (aN/den) (bN/den)` under
-    the hypothesis `(K : ℝ) + 1 ≤ N(aN/den)`. -/
 def checkUpperSteps (a : ThetaAnchor) (tree : FreqTree) (d den K : Nat) :
     Nat → Nat → F128 → List TuringStep → Option (Nat × F128)
   | xCur, _, acc, [] => some (xCur, acc)
@@ -826,14 +783,11 @@ def checkUpperSteps (a : ThetaAnchor) (tree : FreqTree) (d den K : Nat) :
     if Nat.blt xCur st.xNext then do
       let θHi ← thetaExact128 a (F128.ofRat false st.xNext den)
       let uF := θHi.mul invPiF
-      -- `uUpper = uF.c + uF.r`, so `θ(xNext/den) ≤ (uUpper / Q) * π`
       let uUpper : Int := uF.c + (uF.r : Int)
       let vMinus1 : Int := ((K + gCur : Nat) : Int)
       let diffF : F128 := ⟨(vMinus1 <<< BITS) - uUpper, 0⟩
       let widthF : F128 := F128.ofRat false (st.xNext - xCur) den
       let cellF := widthF.mul diffF
-      -- We only need a lower bound: `cellF.c - cellF.r ≤ width * (v - 1 - uUpper/Q)`!
-      -- Even simpler: keep `acc` enclosing a value `≤ actual area`, using `cellF` directly!
       if checkGainsChain a tree d den xCur st.xNext st.newGains then
         checkUpperSteps a tree d den K st.xNext (gCur + st.newGains.length) (acc.add cellF) rest
       else none
@@ -928,7 +882,6 @@ private theorem checkUpperSteps_sound {cR : ℝ} {a : ThetaAnchor} {tree : FreqT
       · cases hrest
     · cases h
 
-/-- Single-`rfl` reflected Turing upper bound: proves `riemannZeta.N (aN / den) ≤ K`! -/
 def checkTuringUpper (a : ThetaAnchor) (tree : FreqTree) (d den aN K : Nat)
     (steps : List TuringStep) : Bool :=
   if Nat.ble 1 den && Nat.blt (528 * den) aN then
@@ -989,8 +942,6 @@ theorem checkTuringUpper_sound {cR : ℝ} {a : ThetaAnchor} {tree : FreqTree}
       linarith
   · cases hok
 
-/-- Upper-bound area accumulator for `lower_prefix`: proves `area (aN/den) (bN/den) < -10` under
-    the hypothesis `N(bN/den) ≤ K - 1`, certifying `(K : ℝ) ≤ N(bN/den)`! -/
 def checkLowerSteps (a : ThetaAnchor) (tree : FreqTree) (d den K : Nat) :
     Nat → List TuringStep → Option (Nat × Nat × F128)
   | xCur, [] => some (xCur, 0, F128.zero)
@@ -1098,7 +1049,6 @@ private theorem checkLowerSteps_sound {cR : ℝ} {a : ThetaAnchor} {tree : FreqT
       · cases hbranch
     · cases h
 
-/-- Single-`rfl` reflected Turing lower bound: proves `(K : ℝ) ≤ riemannZeta.N (bN / den)`! -/
 def checkTuringLower (a : ThetaAnchor) (tree : FreqTree) (d den aN bN K : Nat)
     (steps : List TuringStep) : Bool :=
   if Nat.ble 1 den && Nat.blt (528 * den) aN then

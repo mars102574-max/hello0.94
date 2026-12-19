@@ -1,16 +1,6 @@
 module
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLLogic
 
-/-!
-# DSL bookkeeping with coarse grades
-
-Take a sequence of fuel budgets, growing by (at least) a fixed power per
-grade. We can infer the cost grade of a DSL expression as we build it up,
-and typically only have to insert explicit budget proofs at the leaves,
-or when changing grades. Thread width bounds along (for codec lengths, and
-bit widths of quantities).
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
@@ -23,7 +13,6 @@ structure Budget where
   big (n : ℕ) : 4096 ≤ fuel n
   pow (n : ℕ) : fuel n ^ 32 ≤ fuel (n+1)
 
-/-- Current inputs. -/
 structure Source (σ : Type) where
   b : Budget
   inputs : Signals σ

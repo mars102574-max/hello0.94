@@ -8,22 +8,6 @@ public import Mathlib.Data.Nat.Choose.Basic
 
 import Mathlib.Data.Nat.Choose.Bounds
 
-/-!
-# Hasse derivatives of multivariate polynomials
-
-General-purpose API for Taylor expansion in several variables over an
-arbitrary commutative semiring. Includes the multi-index binomial coefficients
-`Finsupp.choose`.
-
-* `MvPolynomial.hasseSeries`: universal expansion `p ↦ p(X + Y)`.
-* `MvPolynomial.hasse k`: the `Y^k` coefficient, as a linear map. Explicit
-  formulas `hasse_monomial`, `coeff_hasse`, `hasse_mul`, `hasse_hasse`.
-* `MvPolynomial.eval₂Hom_add_vars`: Taylor expansion at arbitrary values in
-  a commutative semiring.
-* `MvPolynomial.translate`: translation of variables by a constant vector;
-  coefficients via Hasse derivatives.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -31,7 +15,6 @@ variable {σ : Type*}
 
 namespace Finsupp
 
-/-- Induct on multi-indices one coordinate increment at a time. -/
 @[elab_as_elim] theorem induction_add_single_one {motive : (σ →₀ ℕ) → Prop}
     (n : σ →₀ ℕ) (zero : motive 0)
     (add_single : ∀ n i, motive n → motive (n + single i 1)) : motive n := by
@@ -45,8 +28,6 @@ namespace Finsupp
       rw [single_add, ← add_assoc]
       exact add_single _ _ hm
 
-/-- The product of the coordinatewise binomial coefficients.
-In particular, zero unless `k ≤ n`. -/
 def choose (n k : σ →₀ ℕ) : ℕ := k.prod fun i => (n i).choose
 
 variable (n k : σ →₀ ℕ)
@@ -128,8 +109,6 @@ namespace MvPolynomial
 variable {R S : Type*} [CommSemiring R] [CommSemiring S]
 variable (k n : σ →₀ ℕ) (p q : MvPolynomial σ R)
 
-/-- `hasseSeries p` is `p(X + Y)` as a polynomial in `Y` with coefficients
-polynomials in `X`. -/
 def hasseSeries : MvPolynomial σ R →ₐ[R] MvPolynomial σ (MvPolynomial σ R) :=
   aeval fun i => C (X i) + X i
 
@@ -139,7 +118,6 @@ def hasseSeries : MvPolynomial σ R →ₐ[R] MvPolynomial σ (MvPolynomial σ R
 @[simp] theorem hasseSeries_X (i : σ) :
     hasseSeries (X i : MvPolynomial σ R) = C (X i) + X i := aeval_X ..
 
-/-- The multivariate Hasse derivative indexed by `k`. -/
 def hasse (k : σ →₀ ℕ) : MvPolynomial σ R →ₗ[R] MvPolynomial σ R :=
   ((lcoeff (MvPolynomial σ R) k).restrictScalars R).comp hasseSeries.toLinearMap
 
@@ -301,7 +279,6 @@ theorem eval₂Hom_hasseSeries (f : R →+* S) (a b : σ → S) :
       eval₂Hom f (a + b) := by ext : 2 <;> simp
   exact RingHom.congr_fun this p
 
-/-- Multivariate Taylor formula. -/
 theorem eval₂Hom_add_vars (f : R →+* S) (a b : σ → S) :
     eval₂Hom f (a + b) p =
       ∑ k ∈ (hasseSeries p).support, eval₂Hom f a (hasse k p) * k.prod fun i n => b i ^ n := by
@@ -333,7 +310,6 @@ end Taylor
 
 section Translate
 
-/-- Translate the variables by a constant vector. -/
 def translate (a : σ → R) : MvPolynomial σ R →ₐ[R] MvPolynomial σ R :=
   bind₁ fun i => C (a i) + X i
 

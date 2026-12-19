@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.Profile
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Cell
 
-/-!
-# The profile of a mask
-
-A finite family of cells represents the minimum of their supports. A family
-of finite site sets can also be used: each gives a cell by taking convex hull
-with the origin.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -20,7 +12,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 
 namespace Cell
 
-/-- Profile of copies held on a cell. -/
 def profile (K : Cell) : Profile :=
   ⟨K.support, K.homog_support, K.support_nonneg⟩
 
@@ -49,12 +40,10 @@ end Cell
 
 namespace Profile
 
-/-- Integrated depth of a profile (with respect to half arc length). -/
 def mass (f : Profile) : ℝ := ∫ p, f p ∂angular
 
 @[simp] theorem mass_zero : mass 0 = 0 := by simp [mass]
 
-/-- Profile of a value held at a finite set of sites, and also at zero. -/
 def span (s : Finset Plane) : Profile := (Cell.hull s).profile
 
 @[simp] theorem span_empty : span ∅ = 0 := by simp [span]
@@ -69,7 +58,6 @@ theorem span_mono : Monotone span :=
 
 variable {ι : Type} [Finite ι] [Nonempty ι] (s : ι → Finset Plane)
 
-/-- Profile of the mask `s`. -/
 def mask : Profile :=
   letI := Fintype.ofFinite ι
   Finset.univ.inf' Finset.univ_nonempty (fun i => span (s i))

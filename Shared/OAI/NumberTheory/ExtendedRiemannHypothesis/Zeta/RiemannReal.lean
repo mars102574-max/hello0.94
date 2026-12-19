@@ -3,17 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Rational
 import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 
-/-!
-# Real nonvanishing for the Riemann zeta function
-
-We use fractional parts in place of the alternating series. By partial summation
-and analytic continuation,
-`(s-1)ζ(s) = s * (1 + (1-s) * ∫_{1}^{∞} t^{-s-1} {t} dt)` for `Re(s)>0`,
-using the removable value on the left at `s=1`.
-Compare also the real-variable calculation at 1 in
-`Mathlib.NumberTheory.Harmonic.ZetaAsymp`.
--/
-
 noncomputable section
 
 open Complex Filter Set Asymptotics Topology MeasureTheory
@@ -29,7 +18,6 @@ private def remainder (s : ℂ) := ∫ t in Ioi 1, integrand s t
 
 private theorem regularity (hs : 0 < s.re) :
     IntegrableOn (integrand s) (Ioi 1) ∧ DifferentiableAt ℂ remainder s := by
-  -- Mellin transform of the fractional part, cut off to t > 1.
   let f := (Ioi (1 : ℝ)).indicator (fun t ↦ (t : ℂ) - ⌊t⌋₊)
   have bound (t : ℝ) : ‖f t‖ ≤ 1 := by
     by_cases ht : t ∈ Ioi (1 : ℝ)
@@ -100,7 +88,6 @@ private theorem formula (hs : 0 < s.re) :
     (convex_halfSpace_re_gt 0).isPreconnected (z₀ := 2) (by norm_num)
     (eventually_one_lt_re.mono fun _ ↦ formula_right) hs
 
-/-- Nonvanishing on the real interval (0,1). -/
 public theorem riemannZeta_real_ne_zero {x : ℝ} (hx : 0 < x) (hx' : x < 1) :
     riemannZeta x ≠ 0 := by
   let I := ∫ t in Ioi (1 : ℝ), t ^ (-x - 1) * (t - ⌊t⌋₊)

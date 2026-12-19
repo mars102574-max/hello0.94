@@ -5,23 +5,6 @@ import Mathlib.Combinatorics.Additive.Dissociation
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Linarith
 
-/-!
-# Signed generation on a cut
-
-We use a dissociation argument to produce a small set of
-representative inputs generating slices with signed coefficients.
-This avoids basis arguments or explicit transition formulas for
-interval contractions.
-
-Specifically, consider a cut where the integer target is a sum of
-separable pieces of bounded bit length. Slice relations can be tested
-componentwise by testing *one* coordinate per piece, giving a
-bounded-size summary vector. We take a maximal dissociated subset of
-these vectors, working modulo a power of two chosen large enough;
-its size is bounded in terms of the number of pieces and the bit
-bound.
--/
-
 @[expose] public section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch
 
@@ -116,17 +99,9 @@ theorem spanned_of_decomp {τ : Bdy w s → ℤ} {b d : ℕ}
   · push Not at hz
     simp [hz]
 
-/-! ## Interval trees of cheap cuts
-
-This is the elementary polygon triangulation idea (see also the
-November release's `PlanarPatchTriangulation`); no explicit
-triangulation is needed.
--/
-
 def Noncrossing (chord : ℕ → ℕ → Prop) : Prop :=
   ∀ a i b j, a < i → i < b → b < j → chord a b → chord i j → False
 
-/-- The chord (a,b) can coexist with all selected chords. -/
 def Allowed (chord : ℕ → ℕ → Prop) (a b : ℕ) : Prop :=
   ∀ i j, chord i j → (¬ (a < i ∧ i < b ∧ b < j)) ∧ (¬ (i < a ∧ a < j ∧ j < b))
 
@@ -156,7 +131,6 @@ theorem Allowed.split (h : Allowed chord a b) (hplan : Noncrossing chord) (hab :
   subst i
   exact Nat.not_le_of_gt hc.2.1 (Nat.le_findGreatest (by omega) (show P j from .inr hij))
 
-/-- Boundary list over [a,b). -/
 def interval (s a b : ℕ) : List (Fin s) := ((List.ofFn id).take b).drop a
 
 theorem mem_interval (i : Fin s) : i ∈ interval s a b ↔ a ≤ i.val ∧ i.val < b := by

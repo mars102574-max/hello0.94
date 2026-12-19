@@ -1,7 +1,5 @@
 import Psi094.Pop.Kernel
 
-/-! Recover the sieving primes and all higher prime powers needed after the
-    existing 384 segments. This part and each chunk use only Init. -/
 namespace Psi094.Range32
 
 open Buthe.Opt.Stage3MidRangeKernel Buthe.Opt.MidRange1e8.SieveKernel
@@ -12,14 +10,12 @@ set_option maxHeartbeats 0
 abbrev start : Nat := 1073741824
 abbrev stop : Nat := 4294967296
 
-/-- Odd composites below 65536. Divisors 3, 5, …, 255 suffice. -/
 def smallMask : Nat := buildAllOddMaskAux 32768 127 3 0
 
 def smallOps : List Nat :=
   (List.range 65536).filter (fun p =>
     Nat.ble 3 p && Nat.beq (p % 2) 1 && !(smallMask.testBit (p / 2)))
 
-/-- A one-step enclosure from the power of two just below p. -/
 def logAt (p : Nat) : LogPair :=
   let l2 := nextLog40 2 0 0
   let k := p.log2
@@ -33,8 +29,6 @@ def powersOf (p : Nat) : List PPEntry :=
   ((exps p).filter (fun k => Nat.blt start (p^k) && Nat.ble (p^k) stop)).map
     (fun k => ⟨p^k, (logAt p).lo, (logAt p).hi⟩)
 
-/-- A structural merge for kernel evaluation. On exhausted fuel it preserves
-    the entries. Strict ordering of the final book is checked separately. -/
 def mergePP : Nat → List PPEntry → List PPEntry → List PPEntry
   | 0, xs, ys => xs ++ ys
   | _ + 1, [], ys => ys
@@ -61,7 +55,6 @@ def strictlyAfter : Nat → List PPEntry → Bool
 
 def checkBook (ps : List Nat) (pp : List PPEntry) : Bool :=
   natListBeq smallOps ps && ppListBeq (allPowers ps) pp && strictlyAfter start pp
-
 
 abbrev bits : Nat := 1048576
 abbrev width : Nat := 2097152
@@ -104,7 +97,6 @@ def wideLeaf (initLim checkFrom leafExp B compBits : Nat) (st : WalkState) : Wal
       | ⟨lgLo', lgHi'⟩ =>
         match popPPUpTo B' pp (Nat.add psiLo (Nat.mul c lgLo)) (Nat.add psiHi (Nat.mul c lgHi')) with
         | ⟨pp', psiLo', psiHi'⟩ =>
-          -- Strictly force all 4 Nat accumulators at every leaf (always true since Lo ≤ Hi)
           let strictOk := Nat.ble psiLo' psiHi' && Nat.ble lgLo' lgHi'
           if !strictOk then ⟨psiLo', psiHi', lgLo', lgHi', pp', false⟩
           else if Nat.blt B checkFrom then ⟨psiLo', psiHi', lgLo', lgHi', pp', true⟩
@@ -117,7 +109,6 @@ def wideLeaf (initLim checkFrom leafExp B compBits : Nat) (st : WalkState) : Wal
                                 (Nat.mul 2209 (Nat.shiftLeft B' 80))
             ⟨psiLo', psiHi', lgLo', lgHi', pp', okUp && okDn⟩
 
-/-- Recursively split a `2^(leafExp + d)`-odd-bit composite mask into `2^d` leaves of `2^leafExp` odd bits. -/
 def wideTree (initLim checkFrom leafExp : Nat) : Nat → Nat → Nat → WalkState → WalkState
   | 0, B, compBits, st => wideLeaf initLim checkFrom leafExp B compBits st
   | d + 1, B, compBits, st =>
@@ -130,7 +121,6 @@ def wideTree (initLim checkFrom leafExp : Nat) : Nat → Nat → Nat → WalkSta
       wideTree initLim checkFrom leafExp d (Nat.add B halfW) (Nat.shiftRight compBits halfBits)
         (wideTree initLim checkFrom leafExp d B (Nat.land compBits maskLo)
           ⟨psiLo, psiHi, lgLo, lgHi, pp, true⟩)
-
 
 def runWide (bank : List (Nat×Nat)) (i : Nat) (st : WalkState) : WalkState :=
   let a := Nat.mul i width

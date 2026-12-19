@@ -2,12 +2,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Width
 import OAI.LinearAlgebra.SpectralBooks.TriangleWidth
 import OAI.LinearAlgebra.SpectralBooks.MinkowskiSupport
 
-/-!
-# Mean width on arbitrary finite sets
-
-Extend the spectral mean width to the empty set by zero.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
 
 open MeasureTheory ProbabilityTheory OAI.LinearAlgebra.SpectralBooks

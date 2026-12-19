@@ -2,17 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Width
 
-/-!
-# Generator and representative estimates for the digit prime
-
-If `i*t ≤ j`, `P.quotPow j i t` is the integral quotient
-`β_j / β_i ^ t`. This covers, for example, quotients by powers of `α`.
-We give its log-width bound with error term `(t+1)*P.C`.
-For the case `t = 1`, see `P.quot j i`.
-
-We also include `P.div j x` (exact division by `β_j` for divisible inputs).
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime
@@ -69,10 +58,7 @@ lemma β_pow_dvd_β {i j t : ℕ} (h : i * t ≤ j) : P.β i ^ t ∣ P.β j := b
 lemma α_pow_dvd_β {j t : ℕ} (h : t ≤ j) : P.α ^ t ∣ P.β j :=
   P.β_pow_dvd_β (by simpa using h)
 
-/-! ### Exact division by generator powers -/
-
 open Classical in
-/-- Division by `β_i ^ t`, exact for divisible inputs (zero otherwise). -/
 def divPow (i t : ℕ) (x : 𝓞 K) : 𝓞 K :=
   if h : P.β i ^ t ∣ x then Classical.choose h else 0
 
@@ -81,8 +67,6 @@ lemma mul_divPow {i t} {x} (h : P.β i ^ t ∣ x) :
   rw [divPow, dite_eq_left h]
   exact (Classical.choose_spec h).symm
 
-/-- A width bound after division by a generator power.
-If division wasn't exact, the result holds trivially since the function returned zero. -/
 lemma width_divPow (i t) {x} {h} (hx : WidthLE x h) :
     WidthLE (P.divPow i t x) (h - t * (i * P.c - P.C)) := by
   by_cases hd : P.β i ^ t ∣ x
@@ -95,7 +79,6 @@ lemma width_divPow (i t) {x} {h} (hx : WidthLE x h) :
   · rw [divPow, dite_eq_right hd]
     exact WidthLE.zero
 
-/-- Division by `β_j`, exact for divisible inputs (zero otherwise). -/
 def div (j : ℕ) (x : 𝓞 K) : 𝓞 K :=
   P.divPow j 1 x
 
@@ -110,7 +93,6 @@ lemma width_div (j) {x} {h} (hx : WidthLE x h) :
     WidthLE (P.div j x) (h - j * P.c + P.C) := by
   exact (P.width_divPow j 1 hx).mono (by push_cast; exact le_of_eq (by ring))
 
-/-- Integral quotient `β_j / β_i ^ t` (for `i*t ≤ j`). -/
 def quotPow (j i t : ℕ) : 𝓞 K :=
   P.divPow i t (P.β j)
 
@@ -125,7 +107,6 @@ lemma width_quotPow (j i t) :
     WidthLE (P.quotPow j i t) (j * P.c - t * (i * P.c) + (t + 1) * P.C) :=
   (P.width_divPow i t (P.width_β j)).mono (le_of_eq (by ring))
 
-/-- Integral quotient `β_j / β_i` (for `i ≤ j`). -/
 def quot (j i : ℕ) : 𝓞 K :=
   P.div i (P.β j)
 

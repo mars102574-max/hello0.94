@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Gauge.Basic
 public import Mathlib.LinearAlgebra.TensorProduct.Basis
 
-/-!
-# Quotient, dual and tensor gauges
--/
-
 @[expose] public section
 noncomputable section
 
@@ -21,8 +17,6 @@ variable {V W : Type*} [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K 
 variable {v : P}
 
 open Function (Surjective)
-
-/-! ## Quotient -/
 
 section
 
@@ -116,8 +110,6 @@ theorem Good.quotient {g : P → V → ℝ} (hg : Good g) (hp : Surjective p) :
 
 end
 
-/-! ## Dual -/
-
 namespace IsGauge
 
 variable {g : V → ℝ} (hg : IsGauge v g)
@@ -170,8 +162,6 @@ theorem Good.dual [FiniteDimensional K V] {g : P → V → ℝ} (hg : Good g) :
     rw [mul_comm]
     exact mul_le_mul_of_nonneg_right (h v) ((hg.isGauge v).dual_nonneg _)
 
-/-! ## Tensor seminorm -/
-
 section
 
 variable {g : V → ℝ} {h : W → ℝ}
@@ -220,7 +210,6 @@ theorem le_tensor {r : V ⊗[K] W → ℝ} (hr : IsSeminorm v r)
   rw [tensor_eq]
   exact le_ciSup (tensor_bdd _) ⟨r,hr,hb⟩
 
-/-- Universal property. -/
 theorem le_mul_tensor {r : V ⊗[K] W → ℝ} (hr : IsSeminorm v r)
     {C : ℝ} (hC : 0 ≤ C) (hb : ∀ x y, r (x ⊗ₜ y) ≤ C * (g x * h y)) (z) :
     r z ≤ C * tensor v g h z := by
@@ -257,7 +246,6 @@ end IsSeminorm
 
 variable {ι κ : Type*}
 
-/-- A bound on tensor coordinates under separate bounds on the two coordinate forms. -/
 theorem tensor_repr_le (b : Basis ι K V) (c : Basis κ K W)
     {i : ι} {j : κ} {C D : ℝ} (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hb : ∀ x, abv v (b.repr x i) ≤ C * g x)
@@ -303,13 +291,9 @@ theorem Good.tensor [Laws P] [FiniteDimensional K V] [FiniteDimensional K W]
     exact tensor_repr_le b c (exp_pos _).le (exp_pos _).le
       (fun x => hd v x i) (fun y => he v y j) z
 
-/-! ## Contractions -/
-
-/-- Apply a linear form on the left. -/
 def evalLeft (f : V →ₗ[K] K) : V ⊗[K] W →ₗ[K] W :=
   (TensorProduct.lid K W).toLinearMap.comp (f.rTensor W)
 
-/-- Apply a linear form on the right. -/
 def evalRight (f : W →ₗ[K] K) : V ⊗[K] W →ₗ[K] V :=
   (TensorProduct.rid K V).toLinearMap.comp (f.lTensor V)
 
@@ -360,8 +344,6 @@ theorem IsSeminorm.evalRight_le (hg : IsSeminorm v g) (f : W →ₗ[K] K)
   refine hg.map_le_mul_tensor _ hC (fun x y => ?_) z
   rw [evalRight_tmul, hg.smul, mul_comm (g x), ← mul_assoc]
   exact mul_le_mul_of_nonneg_right (hf y) (hg.nonneg _)
-
-/-! ## Descent to a tensor of quotients -/
 
 theorem map_le_tensor_quotient
     (hg : IsSeminorm v g) (hh : IsSeminorm v h)

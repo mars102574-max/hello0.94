@@ -3,21 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Artin.BrauerParity
 public import OAI.NumberTheory.Transcendence.Arith.Artin.GaloisAPI
 
-/-!
-# Brauer induction for Galois representations
-
-A two-of-three property propagates
-
-* from induced characters to all representations,
-* from induced totally odd characters to totally odd representations,
-* similarly to totally odd irreps nontrivial on N, using only totally
-  odd characters nontrivial on the preimage of N,
-
-where N contains the commutator subgroup. In the odd cases put
-a totally real hypothesis on both sides.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -35,7 +20,6 @@ private def preSpan {Q : Type} (P : Artin qbar (GK F) → Prop) (q : GK F → Q)
     ⟨⟨fun a g => a (q g), rfl⟩, fun _ _ => rfl⟩)
 
 include h
-
 
 theorem brauer
     (ht : ∀ (L : IntermediateField ℚ ℂ) [NumberField L] (e : F ≤ L) (χ : CFT.GalChar L),
@@ -64,7 +48,6 @@ theorem brauer
     (continuous_inclusion_GK e) (isOpenMap_inclusion_GK e)
     ((range_inclusion_GK e).trans hL)
   exact mem_charSpan ((h.congr hc).mp (ht L e χ))
-
 
 variable [IsTotallyReal F]
 
@@ -109,7 +92,6 @@ theorem relative (ho : A.IsOdd) (ha : A.Irred)
   obtain ⟨t,rfl⟩ := show g ∈ (inclusion_GK e).range by rw [hr, Subgroup.mem_comap, hx]; exact x.prop
   have ho' : χ.IsOdd := fun s => (hχ (archConjK L s) ⟨c,hH hz⟩ (hc s)).trans hψ
   exact mem_charSpan ((h.congr eχ).mp (ht L e χ ho' ⟨t,hg,(hχ t x hx).symm ▸ hne⟩))
-
 
 theorem odd_of_irred (ho : A.IsOdd)
     (hi : ∀ B : Artin qbar (GK F), B.IsOdd → B.Irred → P B) :

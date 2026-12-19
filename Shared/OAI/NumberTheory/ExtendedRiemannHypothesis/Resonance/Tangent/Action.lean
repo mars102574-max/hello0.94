@@ -2,15 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Tangent.Split
 
-/-!
-# Controller operations
-
-The permutation action respects congruences. Modulo the graded ideal,
-it also commutes with taking representatives: here we match near the
-tangent using a buffer to absorb the controller's small horizontal
-perturbation.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -22,7 +13,6 @@ open Probes (Depth)
 variable {q : ℕ} {p : Params q} {l : Tangent p p.psi} {E : Type} {D : Depth q E}
   {n : ℕ}
 
-/-- Action of the genuine controller permutation on formal vectors. -/
 def act (D : Depth q E) (π : E → Equiv.Perm (Fin n)) : Vec D n ≃+* Vec D n :=
   scrambleOver D.ι.toRingHom π
 
@@ -33,11 +23,9 @@ theorem act_lift (π : E → Equiv.Perm (Fin n)) (x : Sig n E (ZMod q)) :
     act D π (lift D x) = lift D (scramble π x) :=
   (map_scramble ..).symm
 
-/-- One column of the permuting matrix. -/
 def col (D : Depth q E) (π : E → Equiv.Perm (Fin n)) (j : Fin n) : Vec D n :=
   fun a => D.ι (permEntry (ZMod q) π a j)
 
-/-- Depth bound on controller entries. -/
 def PermWall (p : Params q) (D : Depth q E) (π : E → Equiv.Perm (Fin n)) : Prop :=
   ∀ j, Deep p (col D π j) (ctrl p)
 

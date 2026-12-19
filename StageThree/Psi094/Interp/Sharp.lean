@@ -1,7 +1,5 @@
 import Psi094.Interp.Slope
 
-/-! Integrate the pointwise derivative envelope instead of its maximum.
-This gives the extra factor 1/(n+1) for every nonnegative frequency. -/
 namespace Psi094.Interp
 open Complex Finset Buthe.StageTwo.Opt.OSBridge
 noncomputable section

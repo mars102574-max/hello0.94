@@ -3,19 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Marginal.WittPacking
 import OAI.NumberTheory.Transcendence.Shared.Grid.Mv
 
-/-!
-# Interpolation on Witt grids
-
-For integer forms `L_i`, we simultaneously interpolate products of selectors
-`∏ᵢ sel (a_i * L_i(y) - b_i)` (with arbitrary Witt-vector parameters).
-For n>0 the selector is a cardinal polynomial: one at zero, vanishing
-elsewhere on the q^n-grid. Multiplied by `q^c` the grid side is then large
-enough to interpolate these products, since Witt operations in coordinates
-are fixed polynomials.
-
-We invoke `OAI.NumberTheory.Transcendence.Grid.eval_mvL_interp` for multivariate interpolation.
--/
-
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Marginal.WittPacking
 
@@ -25,7 +12,6 @@ local notation "G" => ZMod (q ^ e)
 
 variable {R S F : Type} [CommRing R] [CommRing S] [Field F]
 
-/-- Indicator of zero on the `q^n` grid (for n > 0). -/
 public def sel (n : ℕ) (x : W R) : R :=
   ∏ i, (1 - x.coeff i ^ (q ^ n - 1))
 
@@ -81,8 +67,6 @@ private theorem degree_sel (f : I → W (P R)) :
   exact (totalDegree_pow ..).trans (Nat.mul_le_mul_right _ (Nat.sub_le ..))
 
 variable (q e F) in
-/-- Choose a degree bound uniform in the parameters by first working
-over a coefficient ring of *all* functions on the parameter space. -/
 private theorem degree_bound (L : I → A → ℤ) :
     ∃ d : ℕ, ∀ n (a b : I → W F),
       ∃ p : P F, p.totalDegree ≤ q ^ n * d ∧
@@ -121,7 +105,6 @@ private theorem degree_bound (L : I → A → ℤ) :
 
 end Degree
 
-/-- Encode an n-tuple of labels, componentwise. -/
 @[expose]
 public def Grid.vec (g : Grid q e n F) (y : Fin n → A → G) (j : A) : W F :=
   g.enc (fun i => y i j)
@@ -166,8 +149,6 @@ private theorem interpolation_kernel (g : Grid q e n F) (z : A → W F) :
   exact mul_comm ..
 
 variable (q e F) in
-/-- For products of selectors on the n-grid, interpolate from the (n+c)-grid,
-with fixed c. The weights are independent of the parameters a,b. -/
 public theorem interpolation [Fintype I] (L : I → A → ℤ) :
     ∃ c : ℕ, ∀ n (g : Grid q e (n + c) F) (z : A → W F),
       ∃ k : (Fin (n + c) → A → G) → F, ∀ (a b : I → W F),

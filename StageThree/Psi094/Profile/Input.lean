@@ -2,8 +2,6 @@ import Psi094.Profile.Sweep
 import Psi094.Orbit.Wave
 import Psi094.Bezier.TrueSum
 
-/-! The arithmetic uses Psi094.Profile.Data.numerators in a fixed order. The exact equality
-below is needed before any conclusion about the real zeros is drawn. -/
 namespace Psi094.Profile
 open Complex Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedMain
 open Psi094.Weight Psi094.Orbit Psi094.Midpoint Psi094.Tail

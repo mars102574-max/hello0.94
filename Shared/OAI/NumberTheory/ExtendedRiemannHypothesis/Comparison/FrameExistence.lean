@@ -6,16 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Momentum
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Geometry.Rigid
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Width
 
-/-!
-# Sharing geometry with small mass outside the aperture
-
-As in (a:chosenprofile), two anchors cut out the aperture and their
-reflections about the axis site, together with that site itself, give
-the three shares. We get the small mass by dominated convergence,
-choosing anchors sufficiently far out (there is no size requirement
-on the sites).
--/
-
 noncomputable section
 
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
@@ -62,8 +52,6 @@ private lemma profile_pos :
 
 variable {L x}
 
-/-- If both anchor pairings are below twice the horizontal coordinate,
-we're in the wider sector. -/
 private lemma in_plus (hL : 20 ≤ L) (hx : 0 < x 0)
     (ha : ⟪a L, x⟫ < 2 * x 0) (hb : ⟪b L, x⟫ < 2 * x 0) :
     x ∈ aperturePlus := by
@@ -74,7 +62,6 @@ private lemma in_plus (hL : 20 ≤ L) (hx : 0 < x 0)
   refine ⟨hx, (mul_le_mul_iff_right₀ h).mp ?_, (mul_le_mul_iff_right₀ h).mp ?_⟩ <;>
     linarith
 
-/-- In the narrower sector, the anchors don't pay and the profile reaches full value. -/
 private lemma in_aperture (hL : 20 ≤ L) (h : x ∈ aperture) :
     (frame L).cell.support x ≤ 0 ∧ (frame L).F x = x 0 := by
   have hL' : 0 ≤ L := by linarith
@@ -128,14 +115,10 @@ private lemma tendsto_mass :
   · exact Continuous.integrable_angular (by fun_prop)
   · exact .of_forall (fun x => tendsto_const_nhds.congr' (EventuallyEq.symm (eventual_profile x)))
 
-/-- If neither anchor pays at a target momentum, the momentum must
-be finite. Indeed the anchors have opposite vertical components. -/
 private lemma no_escape {P : Momentum} (hL : 20 ≤ L) (hs : P.s = 1)
     (ha : P.coord (a L) ≤ ((3 / 4 : ℝ) : EReal))
     (hb : P.coord (b L) ≤ ((3 / 4 : ℝ) : EReal)) :
     P ∈ Set.range Momentum.of := by
-  -- Rigid approximants satisfy the same inequalities. Thus they stay
-  -- in a compact ball, whose image in momentum space is closed.
   suffices P ∈ Momentum.of '' Metric.closedBall 0 5 from Set.image_subset_range _ _ this
   apply ((isCompact_closedBall ..).image Momentum.continuous_of).isClosed.mem_of_tendsto
     P.tendsto_rigid_of
@@ -192,7 +175,6 @@ private lemma frame_good (hL : 20 ≤ L) : (frame L).Good where
     rw [Momentum.of_coord, EReal.coe_lt_coe_iff]
     fin_cases i <;> simp [tip, inner_sub_left, real_inner_smul_left] <;> linarith
 
-/-- Sharing geometry with profile mass close to that on the aperture. -/
 public theorem exists_good {ε : ℝ} (hε : 0 < ε) :
     ∃ r : ReadFrame, r.Good ∧ r.F.mass ≤ apertureMass + ε := by
   obtain ⟨L, hL, h⟩ := ((eventually_ge_atTop 20).and

@@ -9,7 +9,6 @@ set_option exponentiation.threshold 2048
 set_option maxRecDepth 262144
 set_option maxHeartbeats 0
 
-/-- Soundness of `extractCombineOrders40`: combines `R` orders into the truncated Taylor sum of `headSumC`! -/
 theorem extractCombineOrders_spec40 {shBits kBaBc2 wRe wIm zMag48 : Nat} {zNeg : Bool} {zR : ℝ}
     (hzSign : zR = if zNeg then -|zR| else |zR|)
     (hzLe : |zR| ≤ 1 / 2)
@@ -234,7 +233,6 @@ theorem extractCombineOrders_spec40 {shBits kBaBc2 wRe wIm zMag48 : Nat} {zNeg :
                 (|zR| ^ r / (Nat.factorial r : ℝ)) * ordErrs r) := add_le_add hdErr hAB
           _ = (|zR| ^ r / (Nat.factorial r : ℝ)) * ordErrs r +
                 (4 * (r : ℝ) * (1.01 * maxL1R + 2 / Q48R) + 1.42) / Q48R := by ring
-      -- Exactness & geometric bound of `n48Add accRe dRe`, `n48Add accIm dIm`!
       have haccR2048 : |n48Val accRe| ≤ 2048 := by linarith only [haccR, show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ r by positivity]
       have haccI2048 : |n48Val accIm| ≤ 2048 := by linarith only [haccI, show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ r by positivity]
       have haddReEq : n48Val (n48Add accRe dRe) = n48Val accRe + n48Val dRe := by
@@ -253,7 +251,6 @@ theorem extractCombineOrders_spec40 {shBits kBaBc2 wRe wIm zMag48 : Nat} {zNeg :
       have haccINext : |n48Val (n48Add accIm dIm)| ≤ 2048 * (1 - (1 / 2 : ℝ) ^ (r + 1)) := by
         rw [haddImEq, pow_succ]
         linarith only [haccI, hdIGeo, abs_add_le (n48Val accIm) (n48Val dIm)]
-      -- Step error of `sMagNext` and `sNegNext`:
       have hr1Pos : (0 : ℝ) < ((r + 1 : Nat) : ℝ) := by positivity
       have hr1Ge1 : (1 : ℝ) ≤ ((r + 1 : Nat) : ℝ) := by exact_mod_cast Nat.succ_pos r
       have hsMagNextLe : (sMagNext : ℝ) / Q48R ≤ 1.01 := by
@@ -336,7 +333,6 @@ theorem extractCombineOrders_spec40 {shBits kBaBc2 wRe wIm zMag48 : Nat} {zNeg :
         have h4 : 2 / Q48R + 1.01 / Q48R + 2 * (r : ℝ) / Q48R ≤ 4 * ((r + 1 : Nat) : ℝ) / Q48R := by
           rw [← add_div, ← add_div]; refine div_le_div_of_nonneg_right ?_ Q48R_pos.le; push_cast; linarith
         linarith
-      -- Apply induction hypothesis on `chs`!
       simp only [List.length_cons] at hord0 hdec
       have hih := ih (Nat.add r 1) sNegNext sMagNext (n48Add accRe dRe) (n48Add accIm dIm) ss targets ordErrs maxL1R
         (by rw [nat_add_eq]; omega) (by omega) hL0 hL1000
@@ -345,7 +341,6 @@ theorem extractCombineOrders_spec40 {shBits kBaBc2 wRe wIm zMag48 : Nat} {zNeg :
         (fun i hi hi2 => by
           have := hdec (i + 1) (by omega) (by omega)
           simpa [nat_add_eq, show r + 1 + i = r + (i + 1) by omega] using this)
-      -- Combine step 0 and tail `hih`!
       have haccEq : cn48Val ⟨n48Add accRe dRe, n48Add accIm dIm⟩ = cn48Val ⟨accRe, accIm⟩ + cn48Val ⟨dRe, dIm⟩ := by
         apply Complex.ext <;> simp [haddReEq, haddImEq]
       rw [haccEq] at hih
@@ -366,7 +361,6 @@ theorem extractCombineOrders_spec40 {shBits kBaBc2 wRe wIm zMag48 : Nat} {zNeg :
               (cn48Val ⟨dRe, dIm⟩ - ((-Complex.I * (zR : ℂ)) ^ r / (Nat.factorial r : ℂ)) * targets r)‖ := by
               congr 1; ring
         _ ≤ _ := (norm_add_le _ _).trans (add_le_add hih hterm0)
-
 
 #print axioms extractCombineOrders_spec40
 

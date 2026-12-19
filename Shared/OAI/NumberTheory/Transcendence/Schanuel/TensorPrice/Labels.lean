@@ -26,7 +26,6 @@ variable [Finite I] [Finite J] [Finite X] [Finite Y]
 namespace Raw
 variable (K)
 
-/-- Forgetting sites; as in Price.Width. -/
 lemma label_drop {f : I → S} {g : J → S} (hs : Set.range g ⊆ Set.range f) [Nonempty X] :
     (label K f X).obj.Res (label K g X).obj := by
   rcases isEmpty_or_nonempty J with h|h
@@ -109,7 +108,6 @@ lemma d_width (g : I → S) (i j : I) : p.d (g i) (g j) ≤ p.width g := by
 lemma d_symm (a b) : p.d a b = p.d b a := by
   rw [d,d,Raw.edge_symm]
 
-/-- Width is price per bit (adapt Profile.sh_eq). -/
 lemma label [Nonempty X] (g : I → S) :
     p (Raw.label K g X).obj = p.width g * bits X := by
   by_contra hx
@@ -144,9 +142,6 @@ lemma edge [Nonempty X] (a b : S) :
 
 end Price
 
-/-! ### Shared selection -/
-
-/-- Supply a sum by a common source and a shared label. -/
 lemma Raw.select [Finite I] [Finite X] [Fintype J] [Nonempty J]
     (g : I → S) (r : Raw K S) (hr : r.lay.supp ⊆ Set.range g)
     (L : Layout S X) (hL : L.supp ⊆ Set.range g)
@@ -188,8 +183,6 @@ lemma Price.cost [Finite I] (p : Price K S) (r : Raw K S) (g : I → S)
   rw [← p.label]
   exact p.res (r.format g hr)
 
-/-! ### The power unit and comparison -/
-
 def coin (K S : Type) [Field K] [Finite S] : Obj K S :=
   (Raw.label K id (Fin 2)).obj
 
@@ -226,12 +219,6 @@ lemma AsymptoticOrder.of_prices (U V : Set (Obj K S)) (hu : U.Finite) (hu' : Liv
     (fun p => p.pay_le_pay.mpr (h p))
 
 end Compare
-
-/-! ### Motion
-
-Given separating functions that work concurrently as local
-observables in the old and new layouts, ship all of them.
--/
 
 lemma relay [Finite X] [Fintype I] [Finite Y] (t : X → K)
     (L M : Layout S X)
@@ -364,12 +351,9 @@ lemma ultralimit {A : Type*} (D : S → S → ℝ) (f : A → Price K S) (l : Ul
 
 end Price
 
-/-! ### Sharp shared-label summation -/
-
 section Sum
 variable [Finite I] [Finite X] [Fintype J] [Nonempty J]
 
-/-- A sum is transactionally attainable, paying a shared label. -/
 lemma tx_sum (L : Layout S X) (t : J → X → K)
     (g : I → S) (h : L.supp ⊆ Set.range g)
     (V : Set (Obj K S)) (hl : Live V)
@@ -460,7 +444,6 @@ end Price
 
 end Sum
 
-/-- Compatibility with earlier flat profiles, in the complex plane case. -/
 lemma profile (p : Price ℂ Plane) :
     ∃ v : Flat.Profile, ∀ {X} [Finite X] [Nonempty X] (L : Layout Plane X) t,
       v.ρ L t = p.ρ (Raw.of L t).obj := by
@@ -487,7 +470,6 @@ lemma profile (p : Price ℂ Plane) :
   }
   exact ⟨v,fun _ _ => eq ..⟩
 
-/-! ### Wire laws in the complex case -/
 open WireGeometry
 
 def Price.logPrice [Finite S] (p : Price ℂ S) : LogPrice S where
@@ -514,7 +496,6 @@ lemma Price.complex_laws [PriceGeometry] (p : Price ℂ S) : WireLaws p.d := by
     rw [show Distance.pull p.d f = (p.pull f).d from funext
       (fun _ => funext (fun _ => (p.d_pull ..).symm))]
     exact PriceGeometry.laws (p.pull f).logPrice
-  -- As WireGeometry.Local.laws
   exact {
     self := fun x => (h ![x]).self 0
     comm := p.d_symm

@@ -8,21 +8,11 @@ module
 public import Enclosure
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
-/-!
-# Range-reduction lemmas for `log` by powers of two
-
-`log(a/b) = log((a/b)/2ᵏ) + k·log 2` (`log_reduce_eq`), assembled into an `IsNear` enclosure by
-`log_rat_reduce_isNear`, with helpers `log_nat_of_cert`, `log_two_eq`, `logfrac_isNear`.
--/
 @[expose] public section
-
 
 namespace BSN
 open Enclosure
 
-/-! ### `log` range reduction by powers of two -/
-
-/-- Recast the `log` enclosure's argument `↑S/↑Dd` as `Real.log ↑n` when `S = n` and `Dd = 1`. -/
 theorem log_nat_of_cert (S Dd n : ℕ) (neg : Bool) (cn cd rn rd : ℕ)
     (hs : Nat.beq S n) (hd : Nat.beq Dd 1)
     (h : Real.IsNear (Real.log ((S : ℝ) / (Dd : ℝ))) neg cn cd rn rd) :
@@ -32,7 +22,6 @@ theorem log_nat_of_cert (S Dd n : ℕ) (neg : Bool) (cn cd rn rd : ℕ)
   rw [hs', hd'] at h
   rwa [Nat.cast_one, div_one] at h
 
-/-- Log range reduction: `log(N/M) = log(N/(M·2ᵏ)) + k·log 2`. -/
 theorem log_reduce_eq (N M k : ℕ) (hN : 0 < N) (hM : 0 < M) :
     Real.log ((N : ℝ) / M) = Real.log ((N : ℝ) / (M * 2 ^ k)) + (k : ℝ) * Real.log 2 := by
   have hNR : (0:ℝ) < N := by exact_mod_cast hN
@@ -42,9 +31,6 @@ theorem log_reduce_eq (N M k : ℕ) (hN : 0 < N) (hM : 0 < M) :
     rw [e, Real.log_div (by positivity) (by positivity), Real.log_pow]
   rw [key]; ring
 
-/-- Range reduction for `log(a/b)`: from a reduced certificate
-`|log((2a)/(b·2^{k+1})) − pr/Qr| ≤ 1/D` and `|log 2 − p2/Q2| ≤ 1/E`, conclude `IsNear (log(a/b))`
-with centre `pr/Qr + k·(p2/Q2)` and radius `1/D + k/E`. -/
 theorem log_rat_reduce_isNear (a b k S Dd pr Qr p2 Q2 D E : ℕ) (ha : Nat.ble 1 a)
     (hb : Nat.ble 1 b)
     (hS : S.beq (Nat.mul 2 a)) (hDd : Dd.beq (Nat.mul b (Nat.pow 2 (Nat.succ k))))
@@ -83,16 +69,12 @@ theorem log_rat_reduce_isNear (a b k S Dd pr Qr p2 Q2 D E : ℕ) (ha : Nat.ble 1
           + ↑k * |Real.log 2 - (p2 : ℝ) / Q2| := by rw [abs_mul, Nat.abs_cast]
     _ ≤ 1 / ↑D + ↑k * (1 / ↑E) := by gcongr
 
-/-- Recast the `u=1, v=3` log enclosure (`log(4/2)`, literal numerator and denominator) as a
-`log 2` enclosure. -/
 theorem log_two_eq (p2 Q2 E : ℕ)
     (h : Real.IsNear (Real.log (((4 : ℕ) : ℝ) / ((2 : ℕ) : ℝ))) false p2 Q2 1 E) :
     Real.IsNear (Real.log 2) false p2 Q2 1 E := by
   have e : (((4 : ℕ) : ℝ) / ((2 : ℕ) : ℝ)) = 2 := by norm_num
   rwa [e] at h
 
-/-- Rewrite a `log(S/Dd)` certificate as `log(a/b)` when `S·g = 2a` and `Dd·g = 2b` for a positive
-weight `g` (so `S/Dd = a/b`). -/
 theorem logfrac_isNear (S Dd g a b p Q D : ℕ) (hg : Nat.ble 1 g)
     (hs : Nat.beq (S.mul g) (Nat.mul 2 a))
     (hd : Nat.beq (Dd.mul g) (Nat.mul 2 b))
@@ -109,6 +91,5 @@ theorem logfrac_isNear (S Dd g a b p Q D : ℕ) (hg : Nat.ble 1 g)
       _ = 2 * (a : ℝ) / (2 * (b : ℝ)) := by rw [h1, h2]
       _ = (a : ℝ) / b := mul_div_mul_left _ _ two_ne_zero
   rwa [e] at h
-
 
 end BSN

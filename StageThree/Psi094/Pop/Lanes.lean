@@ -1,8 +1,6 @@
 import Psi094.Pop.Kernel
 import Opt.MidRange1e8.SieveSoundBase
 
-/-! Exact integer equality between the word operations and a sum of
-    consecutive k-bit digits. There are no discarded carries. -/
 namespace Psi094.Pop
 open Buthe.StageTwo.Opt.OSBridge
 open Buthe.Opt.MidRange1e8.SieveSoundBase
@@ -64,7 +62,6 @@ theorem pair_succ (k d w : ℕ) :
   rw [← Nat.shiftRight_add w k, ← Nat.shiftRight_add w (2*k*2^d), Nat.add_comm k (2*k*2^d)]
   ring
 
-/-- Sum of 2^d consecutive k-bit digits, with zero padding as necessary. -/
 def digits : ℕ → ℕ → ℕ → ℕ
   | 0, k, w => w % 2^k
   | d+1, k, w => digits d k w + digits d k (w >>> (k*2^d))

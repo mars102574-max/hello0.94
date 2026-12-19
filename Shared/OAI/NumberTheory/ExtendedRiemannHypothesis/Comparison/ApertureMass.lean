@@ -5,13 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Width
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Axis
 
-/-!
-# Bounds on the aperture mass
-
-Rather than computing the numerical value, we use positivity of angular
-measure on the interior, which contains a point on the unit circle.
--/
-
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 open MeasureTheory
 
@@ -44,7 +37,6 @@ public lemma apertureMass_pos : 0 < apertureMass := by
   · filter_upwards [ae_restrict_mem measurableSet_aperture] with P hP
     exact hP.1.le
 
-/-- A convenient lower bound from restricting to the aperture. -/
 public lemma mul_apertureMass_le (c : ℝ) {f : Plane → ℝ} (hf : Integrable f angular)
     (hn : ∀ P, 0 ≤ f P) (h : ∀ P ∈ aperture, c * P 0 ≤ f P) :
     c * apertureMass ≤ ∫ P, f P ∂angular := by

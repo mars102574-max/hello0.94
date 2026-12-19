@@ -1,8 +1,6 @@
 import Psi094.Bezier.Envelope
 import Psi094.Orbit.Wave
 
-/-! In the low sweep the leading coefficient is the pole. The seventh
-moment suffices, because its amplitude cancels a power of frequency. -/
 namespace Psi094.Bezier
 open Finset Complex Buthe.StageTwo.Opt.OSBridge
 open Psi094.Weight Psi094.Interp Psi094.Continuous Psi094.Orbit

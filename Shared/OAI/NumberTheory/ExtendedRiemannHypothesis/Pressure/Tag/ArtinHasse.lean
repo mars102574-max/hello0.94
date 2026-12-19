@@ -6,20 +6,12 @@ import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.RingTheory.Localization.Defs
 
-/-!
-# Artin–Hasse integrality
-
-We prove the integrality using the Dwork criterion rather than the Euler product.
--/
-
 noncomputable section
 open PowerSeries
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.ArtinHasse
 
 variable {p : ℕ} [hp : Fact p.Prime]
-
-/-! ## The Dwork criterion -/
 
 section Criterion
 
@@ -42,9 +34,6 @@ private lemma expand_zmod (f : PowerSeries (ZMod p)) :
   rw [Subsingleton.elim (frobenius (ZMod p) p) (RingHom.id _), map_id] at h
   exact h
 
-/-- Evaluate the error of a partial solution to the functional equation.
-At the next coefficient, the expansion part still matches and the mismatch
-comes from taking the p-th power. -/
 private lemma coeff_error {K : Type*} [CommRing K] {f g t : PowerSeries K}
     (h0 : constantCoeff f = 1)
     (heq : expand p hp.out.ne_zero f * g = f ^ p)
@@ -65,10 +54,6 @@ private lemma coeff_error {K : Type*} [CommRing K] {f g t : PowerSeries K}
     coeff_mul_leading _ _ _ hl]
   simp [h0, ht]
 
-/-- Dwork criterion: suppose `f` has constant term 1 over `K`, `A` has
-residue field `𝔽_p` modulo `p`, and
-`f(T)^p / f(T^p)` comes from `1 + p A[[T]]`.
-Then every coefficient of `f` comes from `A`. -/
 private theorem dwork {K A : Type*} [Field K] [CharZero K] [CommRing A]
     (φ : A →+* K) (r : A →+* ZMod p)
     (hr : ∀ a, r a = 0 → (p : A) ∣ a)
@@ -82,11 +67,9 @@ private theorem dwork {K A : Type*} [Field K] [CharZero K] [CommRing A]
   | h n ih =>
     rcases n.eq_zero_or_pos with rfl | hn
     · exact ⟨1, by simp [h0]⟩
-    -- Lift the preceding coefficients.
     let t : PowerSeries A := mk fun i => if hi : i < n then (ih i hi).choose else 0
     have ht (i) (hi : i < n) : coeff i (f - map φ t) = 0 := by
       simp only [map_sub, coeff_map, t, coeff_mk, dite_eq_left hi, (ih i hi).choose_spec, sub_self]
-    -- The error over A vanishes mod p by Frobenius.
     let E := expand p hp.out.ne_zero t * g - t ^ p
     have hE : map r E = 0 := by
       rw [show E = _ - _ from rfl, map_sub, map_mul, hg, map_pow, map_expand, expand_zmod,
@@ -102,13 +85,10 @@ private theorem dwork {K A : Type*} [Field K] [CharZero K] [CommRing A]
 
 end Criterion
 
-/-! ## Functional equation of the Artin–Hasse exponential -/
-
 variable {K : Type*} [Field K]
 
 variable (K) in
 open scoped Classical in
-/-- Logarithm of the Artin–Hasse exponential. -/
 @[expose] public def logSeries (q : ℕ) : PowerSeries K :=
   mk fun n => if ∃ j : ℕ, n = q ^ j then (n : K)⁻¹ else 0
 
@@ -127,7 +107,6 @@ public lemma hasSubst_logSeries (q : ℕ) : HasSubst (logSeries K q) :=
 variable [CharZero K]
 
 variable (K) in
-/-- Artin–Hasse exponential. -/
 @[expose] public def series (q : ℕ) : PowerSeries K :=
   subst (logSeries K q) (exp K)
 
@@ -177,8 +156,6 @@ private lemma constantCoeff_series (q : ℕ) : constantCoeff (series K q) = 1 :=
   · intro i hi
     rw [map_pow, ← constantCoeff_eq, constantCoeff_logSeries, zero_pow hi, smul_zero]
 
-/-! ## Integrality -/
-
 private lemma coeff_rescale_aux {A : Type*} [CommRing A] (φ : A →+* K) (r : A →+* ZMod p)
     (hu : ∀ n : ℕ, ¬p ∣ n → IsUnit (n : A))
     (n : ℕ) :
@@ -212,11 +189,9 @@ private lemma coeff_lift {A : Type*} [CommRing A] (φ : A →+* K) (r : A →+* 
   · ext i; rw [coeff_map, coeff_mk, h₂]
   · rw [hg, series_eq]
 
-/-- Integrality of the Artin–Hasse exponential for an absolute value above `p`. -/
 public theorem integral {v : AbsoluteValue K ℝ} (hv : IsNonarchimedean v)
     (hv' : v p < 1) (n : ℕ) :
     v (coeff n (series K p)) ≤ 1 := by
-  -- Use the lifting result with the localization of ℤ.
   let M : Submonoid ℤ :=
     { carrier := {z | v z = 1 ∧ IsUnit (z : ZMod p)}
       one_mem' := by simp

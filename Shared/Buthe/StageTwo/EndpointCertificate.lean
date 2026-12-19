@@ -6,8 +6,6 @@ namespace Buthe.StageTwo.ZetaWindow
 
 open Complex Set Zeta.Certificates
 
-/-- A Hardy-Z certificate with endpoints inside the frozen Q80 bracket supplies
-    a witness with the project's strict endpoint convention. -/
 theorem hasZero_of_interior {b : Bracket} {a c : ℝ}
     (left : (q80 b.lo : ℝ) ≤ a) (right : c ≤ (q80 b.hi : ℝ))
     (witness : ∃ t ∈ Ioo a c, riemannZeta (1 / 2 + I * t) = 0) : HasZero b := by
@@ -26,7 +24,6 @@ theorem hasZero_of_rs {b : Bracket} (interval : ZIntervalRS)
   hasZero_of_interior left right (riemannZeta.exists_zero_of_zIntervalRS_certified interval cert)
 
 open Lean Meta Elab Tactic in
-/-- Enclose the two Euler–Maclaurin approximants at an explicit working scale. -/
 elab "em_sign_prec " precision:num : tactic => do
   let ty ← (← getMainGoal).getType
   let_expr LT.lt _ _ lhs _ := ty | throwError "expected a strict sign-change inequality"
@@ -35,7 +32,6 @@ elab "em_sign_prec " precision:num : tactic => do
   liftMetaFinishingTactic (·.assign proof)
 
 open Lean Meta Elab Tactic in
-/-- Verify that the analytic error is smaller than the endpoint's sign margin. -/
 elab "em_error_prec " precision:num : tactic => do
   let ty ← (← getMainGoal).getType
   let_expr GT.gt _ _ lhs _ := ty | throwError "expected a strict error inequality"
@@ -43,8 +39,6 @@ elab "em_error_prec " precision:num : tactic => do
   let proof ← BSN.hardyErrOkFullSite (← BSN.resolveHardyZSite x "em_error_prec") (some precision.getNat)
   liftMetaFinishingTactic (·.assign proof)
 
-/-- Both endpoints are literal numerators on the frozen Q80 lattice. The
-    working scale and Euler–Maclaurin parameters affect success, never the goal. -/
 macro "q80_em " lo:num hi:num " terms " m:num " cutoff " n:num " scale " d:num : tactic =>
   `(tactic|
     exact hasZero_of_em (b := ⟨$lo, $hi⟩)

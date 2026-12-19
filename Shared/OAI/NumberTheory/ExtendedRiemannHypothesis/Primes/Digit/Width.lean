@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Defs
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
 
-/-!
-# Width API
-
-The second argument of `WidthLE` is the *log* width. As in the manuscript's
-“Widths and representatives”, bounds concern all the embeddings. We allow
-negative log width in this predicate alone; when using a nonnegative budget,
-impose nonnegativity separately.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -123,7 +114,6 @@ open NumberField
 
 variable {K : Type*} [Field K] [NumberField K] {x : 𝓞 K} {h : ℝ}
 
-/-- A map from the ring of integers into `ℂ` extends to the number field. -/
 lemma exists_embedding_of_ringOfIntegers (σ : 𝓞 K →+* ℂ) :
     ∃ σ' : K →+* ℂ, ∀ x : 𝓞 K, σ' x = σ x := by
   have inj : Function.Injective σ := by

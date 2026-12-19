@@ -8,7 +8,6 @@ set_option maxRecDepth 262144
 
 open Psi094.Billion.Data
 
-/-- Exact kernel check on (192937984, 195035136]. -/
 theorem ok :
     checkSieveChunk1e8 (trim 195035136 ps) 736 8
       212137138304295673627 212137541262713371065 20976349788138 20976353444668 p0044

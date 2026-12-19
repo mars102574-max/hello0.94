@@ -4,15 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Split
 public import Mathlib.RingTheory.PowerSeries.Exp
 import Mathlib.Algebra.MvPolynomial.Coeff
 
-/-!
-# The coefficient identity for exchanging rows with taps
-
-This is the formal-series identity underlying the exchange in the
-chapter "Frobenius and the pressure of a product". Here the would-be
-marker has been specialized to a scalar and can be absorbed into the
-formal exponential parameter in all exponential terms. See `exchange_coeff`.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -59,7 +50,6 @@ end
 section
 variable [Finite σ] [CommRing K]
 
-/-- Substituting `x·U` and extracting in the extra variable `U`. -/
 lemma coeff_subst_mul_fresh (f : PowerSeries K) (x : MvPowerSeries σ K) (n : ℕ) :
     coeff (Finsupp.single () n) (sumEquivRight
       (PowerSeries.subst (rename Sum.inl x * X (Sum.inr ())) f)) =
@@ -107,13 +97,6 @@ private lemma exchange_scalar (q : K) (r : I →₀ ℕ) (d : ℕ) (hr : r.degre
   rw [← hrfl, ← ht]
   ring
 
-/-- Single-copy coefficient identity behind the exchange. On the left,
-`I` row variables and a power-`d` tap of the remaining share. On the right,
-a fresh single row variable, an exponential phase, and powers of the row.
-`g` stands for any surrounding weight/tap monomial independent of the
-fresh variables. Note each outside multiplier uses just one leg (on
-the right, a product over individual legs), and neither uses `s`,
-the pre-existing row degrees. -/
 theorem exchange_coeff [Finite σ]
     (x g : MvPowerSeries σ K) (q : K) (r : I →₀ ℕ) (d : ℕ) (s : σ →₀ ℕ) :
     (q ^ d / d.factorial) *

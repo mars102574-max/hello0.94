@@ -1,8 +1,5 @@
 import Opt.OSFFTV4Kernel
 
-/-! Direct chirps and 324-bit Kronecker slots, executable in pure Init.
-    The frequency sieve and Q48 arithmetic are shared with Opt.OSFFTV4Kernel.
-    This file specializes the packing part of Opt.OSFFTKernel. -/
 namespace Psi094.Q40
 open Buthe.StageTwo.Opt.OSKernel
 open Buthe.StageTwo.Opt.OSChunked (directFreqEntry)
@@ -28,7 +25,6 @@ abbrev B48_Q80 : Nat := B48 <<< 32
   else if Nat.blt KRON40_HI_C q then KRON40_BC2
   else Nat.sub q KRON40_LO_C
 
-/-- Decode one `324`-bit Q40 Kronecker convolution slot (`Q80`) back into biased `CN48`. -/
 @[inline] def decodeSlotQ40 (kBaBc2 sumARe sumAIm wRe wIm raw324 : Nat) : CN48 :=
   let s0 := Nat.land raw324 KRON40_MASK108
   let s1 := Nat.land (Nat.shiftRight raw324 KRON40_SUB) KRON40_MASK108
@@ -72,7 +68,6 @@ structure OrderPackState40 where
 
 def OrderPackState40.empty : OrderPackState40 := ⟨0, [], 0, 0, 0⟩
 
-/-- Pre-shifted zero bin slot `B_A + (B_A <<< 108)` for instant empty-bin packing! -/
 abbrev ZERO_A_SLOT40 : Nat := Nat.add KRON40_BA (Nat.shiftLeft KRON40_BA KRON40_SUB)
 
 @[inline] def OrderPackState40.pushBin (st : OrderPackState40) (sh : Nat) (flush : Bool)
@@ -103,7 +98,6 @@ abbrev ZERO_A_SLOT40 : Nat := Nat.add KRON40_BA (Nat.shiftLeft KRON40_BA KRON40_
   if flush then ⟨0, ch :: st.chunksRev, sR, sI, st.l1A⟩
   else ⟨ch, st.chunksRev, sR, sI, st.l1A⟩
 
-/-- Packed state across ALL `R` orders + on-the-fly `preChirp` state! -/
 structure PackBundle40 where
   kIdx : Nat
   slotInChunk : Nat
@@ -134,7 +128,6 @@ def PackBundle40.init (beta96 : Nat) : PackBundle40 :=
   if Nat.beq slotNext 64 then (kNext, 0, 0, zRef, wRef)
   else (kNext, slotNext, Nat.add pb.shInChunk KRON40_SLOT, zRef, wRef)
 
-/-- Commit a non-empty bin `b` across all `R` orders (multiplying by `pb.chirpZ` on the fly!). -/
 def PackBundle40.commitBin (pb : PackBundle40) (R beta96 : Nat) (step2Neg : CN48)
     (b : BinAcc8) : Option PackBundle40 :=
   let flush := Nat.beq pb.slotInChunk 63
@@ -170,7 +163,6 @@ def PackBundle40.commitBin (pb : PackBundle40) (R beta96 : Nat) (step2Neg : CN48
         | _, _ => none
   | _, _, _, _, _, _ => none
 
-/-- Commit an empty bin (`0 * preChirp = 0` -> ZERO complex multiplies!). -/
 def PackBundle40.commitZero (pb : PackBundle40) (R beta96 : Nat) (step2Neg : CN48) : PackBundle40 :=
   let flush := Nat.beq pb.slotInChunk 63
   let sh := pb.shInChunk
@@ -199,7 +191,6 @@ def padZeroBundles40 (R beta96 : Nat) (step2Neg : CN48) : Nat → PackBundle40 �
   | 0, pb => pb
   | rem + 1, pb => padZeroBundles40 R beta96 step2Neg rem (pb.commitZero R beta96 step2Neg)
 
-/-- Advance bins until `|lg - uk| ≤ maxGap`, committing finished bins directly to `PackBundle40`! -/
 def advanceBinPack40 (du96 maxGap96 R beta96 : Nat) (step2Neg : CN48) (lg96 : Nat) :
     Nat → Nat → Bool → BinAcc8 → PackBundle40 → Option (Nat × Nat × Bool × BinAcc8 × PackBundle40)
   | 0, uk96, nonempty, cur, pb =>
@@ -219,16 +210,14 @@ def advanceBinPack40 (du96 maxGap96 R beta96 : Nat) (step2Neg : CN48) (lg96 : Na
     else
       let pb' := pb.commitZero R beta96 step2Neg
       advanceBinPack40 du96 maxGap96 R beta96 step2Neg lg96 kRem (Nat.add uk96 du96) false BinAcc8.zero pb'
-/-- Finalize one `OrderPackState40` into `(pkA, sumARe, sumAIm, l1A)` via `packBottomUpAux` on `≤ 256` chunks! -/
 def OrderPackState40.finish (st : OrderPackState40) (hasPartial : Bool) :
     Nat × Nat × Nat × Nat :=
   let chunks := if hasPartial then (st.curChunk :: st.chunksRev).reverse else st.chunksRev.reverse
   let pk := packBottomUpAux 16 (Nat.mul 64 KRON40_SLOT) chunks
   (pk, st.sumARe, st.sumAIm, st.l1A)
 
-/-- One order's completed 1-mul Kronecker convolution product + unbias constants! -/
 structure ConvOrderProd40 where
-  bigProd : Nat   -- `Nat.mul pkA core.pConv`
+  bigProd : Nat
   sumARe : Nat
   sumAIm : Nat
   l1A : Nat
@@ -238,11 +227,8 @@ def finalizeOrder40 (K pConv : Nat) (hasPartial : Bool) (st : OrderPackState40) 
   match st.finish hasPartial with
   | (pkA, sR, sI, l1) =>
     let big := Nat.mul pkA pConv
-    -- Unconditional `Q40` (`2^{-40}`) + direct chirp error bound in `Q48`:
     let err48 := Nat.add (Nat.add (Nat.mul 4 (Nat.shiftRight l1 32)) (Nat.mul (Nat.mul 2 K) (Nat.shiftLeft 1 8))) 1024
     ⟨big, sR, sI, l1, err48⟩
-/-- Fused extract + decode + Taylor-combine across all `R` orders DIRECTLY from leaf chunks
-    (ZERO intermediate `List CN48`, ZERO `zipWithSums`, ZERO `chunks'` threading!)! -/
 def extractCombineOrders40 (shBits kBaBc2 wRe wIm : Nat) (zNeg : Bool) (zMag48 : Nat) :
     Nat → Bool → Nat → Nat → Nat → List Nat → List (Nat × Nat) → CN48
   | _, _, _, accRe, accIm, [], _ => ⟨accRe, accIm⟩
@@ -327,12 +313,10 @@ def prependBundleChunks (old pb : PackBundle40) : PackBundle40 :=
 @[inline] def SieveState.prependChunks (old : PackBundle40) (st : SieveState) : SieveState :=
   { st with pb := prependBundleChunks old st.pb }
 
-/-- Initial state before term `n = 1` for certificate `cert` and `beta96 = halfAlpha96`. -/
 def initSieveState (K halfDu96 beta96 : Nat) : SieveState :=
   { n := 1, prevLg := 0, kRem := Nat.sub K 1, uk96 := halfDu96,
     nonempty := false, cur := BinAcc8.zero, pb := PackBundle40.init beta96 }
 
-/-- Run `count` terms of direct sieve + centered binning + on-the-fly `preChirp` + 64-slot packing. -/
 def sieveDirectSteps (tcNum tShift R beta96 : Nat) (step2Neg : CN48)
     (du96 maxGap96 invHalfDu48 : Nat) : Nat → SieveState → Option SieveState
   | 0, st => some st
@@ -351,7 +335,6 @@ def sieveDirectSteps (tcNum tShift R beta96 : Nat) (step2Neg : CN48)
         { n := Nat.add st.n 1, prevLg := e.lg, kRem := kRem', uk96 := uk96',
           nonempty := true, cur := cur'', pb := pb' }
 
-/-- Commit final bin and pad remaining zero bins after term `ν`. -/
 def sieveDirectFinish (R beta96 : Nat) (step2Neg : CN48) (st : SieveState) : Option PackBundle40 :=
   let pb1? := if st.nonempty then st.pb.commitBin R beta96 step2Neg st.cur
               else some (st.pb.commitZero R beta96 step2Neg)
@@ -359,16 +342,12 @@ def sieveDirectFinish (R beta96 : Nat) (step2Neg : CN48) (st : SieveState) : Opt
   | none => none
   | some pb1 => some (padZeroBundles40 R beta96 step2Neg st.kRem pb1)
 
-/-- Monolithic mathematical definition of the full direct sieve (`n = 1..ν` + finalize).
-    Proved equal to the chunked execution via `sieveDirectSteps_add` + `sieveDirectSteps_prependChunks`! -/
 def sieveDirectFull (tcNum tShift R beta96 : Nat) (step2Neg : CN48)
     (du96 maxGap96 invHalfDu48 ν K halfDu96 : Nat) : Option PackBundle40 :=
   match sieveDirectSteps tcNum tShift R beta96 step2Neg du96 maxGap96 invHalfDu48 ν
           (initSieveState K halfDu96 beta96) with
   | none => none
   | some st => sieveDirectFinish R beta96 step2Neg st
-
-/-! ### 3. Fast Pure-`Nat` Boolean Equality Checkers (Zero `Decidable` Proof-Term Overhead) -/
 
 def listNatBeq : List Nat → List Nat → Bool
   | [], [] => true
@@ -429,7 +408,6 @@ def checkSieveFinish (R beta96 : Nat) (step2Neg : CN48) (stIn : SieveState) (pbO
   match sieveDirectFinish R beta96 step2Neg stIn with
   | none => false
   | some pb => packBundleBeq pb pbOut
-/-- Fast chunked sieve stepping `count` terms while threading `prevSqrt` (`2×–3×` faster, `-1.1 GiB` RAM). -/
 def sieveDirectStepsV4 (tcNum tShift R beta96 : Nat) (step2Neg : CN48)
     (du96 maxGap96 invHalfDu48 : Nat) : Nat → SieveState → Nat → Option (SieveState × Nat)
   | 0, st, prevS => some (st, prevS)
@@ -451,7 +429,6 @@ def sieveDirectStepsV4 (tcNum tShift R beta96 : Nat) (step2Neg : CN48)
             nonempty := true, cur := cur2, pb := pb1 }
         sieveDirectStepsV4 tcNum tShift R beta96 step2Neg du96 maxGap96 invHalfDu48 count st1 sNew
 
-/-- Pure-`Init` `v4` sieve chunk checker (seed `prevSqrt` is an untrusted hint verified by `fastSqrtNext`). -/
 def checkSieveChunkV4 (tcNum tShift R beta96 : Nat) (step2Neg : CN48)
     (du96 maxGap96 invHalfDu48 count prevSqrtHint : Nat) (stIn stOut : SieveState) : Bool :=
   match sieveDirectStepsV4 tcNum tShift R beta96 step2Neg du96 maxGap96 invHalfDu48 count stIn prevSqrtHint with

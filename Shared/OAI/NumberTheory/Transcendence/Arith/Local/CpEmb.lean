@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Local.Action
 public import OAI.NumberTheory.Transcendence.Arith.Place.Padic
 
-/-!
-# Embeddings into the p-adic complex field
--/
-
 @[expose] public section
 noncomputable section
 

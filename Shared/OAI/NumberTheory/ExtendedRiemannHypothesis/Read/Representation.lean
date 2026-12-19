@@ -5,18 +5,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Decompose
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Generate
 
-/-!
-# Representing profiles by masks
-
-Every profile (nonnegative homogeneous PL function) has a finite mask
-representation as in the definition of a finite read. Rather than the
-cone-wise Lipschitz argument we use the convex decomposition theory in
-`Pressure.PL`, as our definition of PL directly generates by lattice
-operations from affine functions.
-
-We also give calculus with the profile mass and mask constructions.
--/
-
 public section
 noncomputable section
 
@@ -127,7 +115,6 @@ theorem mask_image_smul {a : ℝ} (ha : 0 ≤ a) :
 
 end masks
 
-/-- Every profile can be implemented by a finite, nonempty mask family. -/
 theorem exists_mask (f : Profile) :
     ∃ (ι : Type) (_ : Finite ι) (_ : Nonempty ι) (s : ι → Finset Plane), mask s = f := by
   obtain ⟨t, ht, eq⟩ := f.homog.exists_cell_inf' f.nonneg
@@ -140,8 +127,6 @@ theorem exists_mask (f : Profile) :
   rw [eq]
   simp
 
-/-- Common-addition convexification used in the lower baseline bound:
-by adding a support, the profile becomes a support too. -/
 theorem exists_add_span (f : Profile) :
     ∃ s t : Finset Plane, f + span s = span t := by
   obtain ⟨K, hf⟩ := f.homog.exists_cvx_add_cell

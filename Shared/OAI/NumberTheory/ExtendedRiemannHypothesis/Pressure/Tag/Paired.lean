@@ -6,21 +6,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Law
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.ShiftBasic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.API
 
-/-!
-# Pressure invariances on paired rows
-
-On the paired system (`u,v` at `A,B`, tap of `u` at `J`), pressure
-is invariant under:
-
-* translating `u,v` in the weight by signals tapped at the requisite
-  pairs;
-* scaling `u,v` in the weight accompanied by the corresponding
-  intercept adjustments.
-
-Together these will allow translating by **scaled** signals,
-accounting for the scales by taps at improved intercepts.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.PairedTranslation
@@ -46,7 +31,6 @@ public lemma embeds (T : Bose R L X) (A J B : Pair) :
     T.Embeds (T.paired A J B) Sum.inl :=
   (T.embeds_addRows _).trans (Bose.embeds_addTaps ..)
 
-/-- The shifted system can restore the tap of u at J. -/
 private lemma restore (hJ : T.Taps (z false) J) :
     (T.paired A J B).Embeds ((T.paired A J B).shift z) id := by
   refine Bose.embeds_id le_rfl rfl ?_
@@ -73,7 +57,6 @@ private lemma shift_le (ht : 0 < t)
   · exact hA
   · exact hB
 
-/-- Pressures equal after translating the paired rows in the weight. -/
 public lemma press_shift (ht : 0 < t)
     (hA : T.Taps (z false) A) (hJ : T.Taps (z false) J) (hB : T.Taps (z true) B)
     (h0 : ∀ i l, MvPolynomial.constantCoeff (z i l) = 0) :
@@ -90,7 +73,6 @@ end Translate
 
 section Scale
 
-/-- Scaling factors for the paired rows. -/
 @[expose]
 public def factors (a b : K) : X ⊕ Bool → K :=
   Sum.elim (fun _ => 1) (fun i => cond i b a)
@@ -112,8 +94,6 @@ public lemma rescale_rename (a b : K) (w : BoseWeight K L X) :
     BoseWeight.rescale (factors a b) (BoseWeight.rename Sum.inl w) = BoseWeight.rename Sum.inl w :=
   funext fun _ => rescale_factors_rename ..
 
-/-- Scaling the paired rows in the weight preserves pressure
-if we adjust their intercepts. -/
 public lemma press_rescale [Graded.Law] [Finite L] (ht : t ≠ 0)
     {a b : K} (ha : a ≠ 0) (hb : b ≠ 0) :
     (T.paired (P.adjust t a A) (P.adjust t a J) (P.adjust t b B)).press P t

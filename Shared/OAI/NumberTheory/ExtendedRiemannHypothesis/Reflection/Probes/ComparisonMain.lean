@@ -14,16 +14,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.FrobRead.MaskPrice
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Probes.ComparisonSector
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Probes.ComparisonTaper
 
-/-!
-# Finite comparisons for probes
-
-Prove both comparison rules for a tariff realizing the supremum
-of implementation rates. This is the vector version needed here of
-`t:prules`, parts (3) and (4).
--/
-
-/-! ## Comparing to finite read prices -/
-
 open OAI.NumberTheory.Transcendence.Tensor
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -32,7 +22,6 @@ namespace Bose
 
 variable {R E κ ι : Type} [CommRing R]
 
-/-- Span of a finite set carrying the value, plus implicit center. -/
 private lemma read_span {X} (T : Bose R E X) {s : Finset Plane} {z : E → R}
     (h : ∀ v ∈ s, T.label.center.Has v z) :
     T.Read (Signal.C z) (Profile.span s).toPL := by
@@ -54,8 +43,6 @@ private lemma read_span {X} (T : Bose R E X) {s : Finset Plane} {z : E → R}
       simpa only [f, Pair.pl_apply, Pair.mk_apply, add_zero, zero_add]
         using hv _ (Finset.mem_insert_of_mem hv')
 
-/-- After a finite read we have, in particular, a Bose read of
-each genuine component on that profile. -/
 private lemma read_lane [Finite ι] [Nonempty ι] (V : View Plane E)
     (z : E → κ → R) (s : ι → Finset Plane) (k : κ) :
     (Bose.empty R (V.read z s)).Read
@@ -79,9 +66,6 @@ variable [FiniteRead] [Mask.Law]
     {K E κ : Type} [Field K] [Finite E] [Nonempty E] [Finite κ]
     {T : View Plane E}
 
-/-- Joint price bound, arguing as in the sector inequality:
-over the read label extension, the price increases by at least
-the baseline. -/
 private lemma add_baseline_le_maskPrice
     {G α ι : Type} [AddCommGroup G] [Finite G] [Finite α] [Finite ι] [Nonempty ι]
     (J : ColdPrice K) {t : ℝ} (ht : 0 < t)
@@ -96,7 +80,6 @@ private lemma add_baseline_le_maskPrice
   rwa [J.pricing.press_maskBose ht _ hM, J.pricing.press_maskBose ht _ hM,
     ← EReal.coe_add, EReal.coe_le_coe_iff, add_right_comm, add_le_add_iff_right] at h
 
-/-- A dominating finite read pays for the probe cost (vector version). -/
 public theorem cost_le_readCost
     {q : ℕ} [Fact q.Prime] {D : Tariff q T} {J : ColdPrice (ZMod q)}
     (h : D.Realizes J)
@@ -111,7 +94,6 @@ public theorem cost_le_readCost
   have hM := himpl.neg hg
   rw [Price.maskCost, sub_right_comm, sub_le_sub_iff_right, le_sub_iff_add_le]
   refine (add_baseline_le_maskPrice J ht hM x z s).trans ?_
-  -- After the read all masks are free.
   rw [← EReal.coe_le_coe_iff, J.pricing.coe_maskPrice ht _ hM]
   refine (Bose.normPress_le_base_of_read _ _ ht _ _ _ ?_).trans_eq
     ((Bose.Law.at_scale J.pricing ht).press_empty _)
@@ -125,8 +107,6 @@ public theorem cost_le_readCost
 end Probes.Tariff
 end OAI.NumberTheory.ExtendedRiemannHypothesis
 
-/-! ## Probe band filling a deficit; completion to exact copies -/
-
 open MeasureTheory Filter
 open scoped RealInnerProductSpace Topology
 
@@ -137,7 +117,6 @@ variable [Mask.Law] {q : ℕ} [Fact q.Prime] {E κ : Type}
     {J : ColdPrice (ZMod q)} {D : Tariff q T}
     {v : Plane} {f : PL} {δ A : ℝ}
 
-/-- Covering with margin. The single probe band itself pays for copying. -/
 private theorem le_of_cover (h : D.Realizes J)
     (hf : IsProbe f) (hδ : 0 < δ) (hA : 0 < A)
     (hc : FrobCover q (fun P => f P - δ) v A)
@@ -158,7 +137,6 @@ private theorem le_of_cover (h : D.Realizes J)
   rw [sub_le_iff_le_add', ← add_zero (J.center T + _)]
   refine ge_of_tendsto (htend.const_add _) ?_
   filter_upwards [eventually_gt_atTop 0] with t ht
-  -- Extract all the actual copy legs from the mask reads.
   let g (V) := J.pricing.maskPrice t V M z
   have he : View.copy v x = View.join (fun i => View.copy v (z i)) :=
     View.ext fun _ _ _ => ⟨fun h i e => congrFun (h e) i,
@@ -175,7 +153,6 @@ private theorem le_of_cover (h : D.Realizes J)
       refine add_le_add_left (sub_le_iff_le_add'.mp ?_) _
       exact (h _ hg).1 (rate_mem J T ht himpl)
 
-/-- Completion from a shell, for vector signals with common target and depth. -/
 public theorem completion (h : D.Realizes J)
     {X} (hX : Good X)
     (x : E → κ → ZMod q) (v : Plane)
@@ -195,10 +172,6 @@ public theorem completion (h : D.Realizes J)
     ((D.mono (hX.union (Good.singleBand x hf)) Set.subset_union_right).trans
       (D.inc_band hX hf x hg hg0 hd))
 
-/-! ## Both comparisons -/
-
-/-- A tariff realizing the supremum of implementation rates gives
-the required probe rules. -/
 public theorem extend [FiniteRead] (D : Tariff q T) (h : D.Realizes J) :
     Nonempty (Rules J T) :=
   ⟨{ toTariff := D

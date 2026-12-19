@@ -3,24 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Geometry.Grid
 import OAI.NumberTheory.Transcendence.Arith.Scl
 
-/-!
-# Speed geometry: forward and backward invariants
-
-In a transition from `P` to `R = Q + P`, letter momentum `Q` is in the bit sector or
-extremely small. In particular, up to the one-step slack `δ`, it can only
-* increase the horizontal coordinate,
-* decrease `ell`, and
-* increase `lag t` for `0 ≤ t ≤ 2`.
-
-This monotonicity lets us bound trajectories both **forward** (from the anchor)
-and **backward** (from the endpoint). Intersecting the two invariants pins `ell`
-between `0.8` and `2`, and horizontal coordinate divided by `ell` between `L` and
-`H`. Now the bins track this time near-exactly, so we can compare time displacement
-with horizontal letter momentum locally.
-
-Here we prove the estimates on the plane, for later transfer.
--/
-
 @[expose] public noncomputable section
 
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
@@ -29,32 +11,26 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Geometry
 
 variable {p : Params}
 
-/-- A little above the lowest time `L`. -/
 def L' (p : Params) : ℝ := 1 - ρ p / 2
 
 namespace Frame
 
 variable (c : Frame p)
 
-/-- Forward invariant at degree `n`. -/
 def Forward (n : ℕ) (P : Plane) : Prop :=
   -(ρ p / 100) - n * δ p ≤ c.lag (L' p) P
 
-/-- Backward invariant at degree `n`. -/
 def Target (n : ℕ) (P : Plane) : Prop :=
   0.8 + n * δ p ≤ c.ell P ∧
   P 0 ≤ 1.2 - n * δ p ∧
   c.lag (H p) P ≤ -(n * δ p)
 
-/-- The anchor's momentum is here (inside its sector or small). -/
 def Anchor (P : Plane) : Prop :=
   c.Iy.interior P ∨ p.M ^ 10 * ‖P‖ ≤ 1
 
-/-- Each letter's momentum is here (inside the bit sector or small). -/
 def Letter (P : Plane) : Prop :=
   c.Ix.interior P ∨ p.Z * ‖P‖ ≤ 1
 
-/-- Consequences of a bound outside a sector from a holding wall. -/
 lemma tiny {P : Plane} {ε : ℝ} (h : p.M ^ 4 * ‖P‖ ≤ ε) :
     |P 0| ≤ ε ∧ |c.ell P| ≤ ε ∧ ∀ t : ℝ, |t| ≤ 2 → |c.lag t P| ≤ ε := by
   have hM : 1 ≤ p.M := by linarith only [M_large p]
@@ -79,7 +55,7 @@ lemma anchor_forward {P : Plane} (hy : c.Anchor P) : c.Forward 0 P := by
     constructor <;> linarith only [rates p]
   simp only [Forward, Nat.cast_zero, zero_mul, sub_zero]
   rcases hy with hy | hy
-  · -- Here ell ≤ (1 + ρ²) s. Use (L') (1 + ρ²) ≤ 1.
+  ·
     have hl' : L' p * (1 + ρ p ^ 2) ≤ 1 := by
       unfold L'
       have := mul_le_mul_of_nonneg_left (rates p).2.1 hr.le
@@ -112,8 +88,6 @@ lemma endpoint_target {P : Plane} (hs : P 0 ∈ Set.Icc 0.9 1.1) (hw : c.Iw.inte
   unfold lag
   linarith only [hm, h, hr, herr]
 
-/-- In a transition, a letter can only increase `s` and `lag`, and decrease
-`ell`, up to our one-step slack. -/
 lemma letter_geometry {Q : Plane} (hq : c.Letter Q) :
     -δ p ≤ Q 0 ∧ c.ell Q ≤ δ p ∧
     ∀ t ∈ Set.Icc (0 : ℝ) 2,
@@ -158,8 +132,6 @@ lemma step {P Q : Plane} (hq : c.Letter Q) {n : ℕ} :
     exact ⟨by linarith only [he, hte], by linarith only [hs, hts],
       by linarith only [htl, (hlag _ hh).1]⟩
 
-/-- The two invariants together ensure `ell` remains in a bounded interval
-away from zero, and the angular time `s / ell` remains in the time window. -/
 lemma pin {P : Plane} {n : ℕ} (hn : n ≤ 2 * p.k)
     (hf : c.Forward n P) (ht : c.Target n P) :
     (0.8 ≤ c.ell P ∧ c.ell P ≤ 2) ∧
@@ -202,11 +174,6 @@ lemma tracked {P : Plane} {n : ℕ} {i : g.Bin} (hn : n ≤ 2 * p.k)
   refine ⟨he, e.1, e.2.trans ?_⟩
   linarith only [mul_le_mul_of_nonneg_left he.2 (show 0 ≤ δ p by linarith only [rates p]), rates p]
 
-/-- Displacement of a tracking transition. Comparing lag against the source
-timestamp, the lag of the letter equals
-`new lag + (displacement) * ell(target point) - old lag`.
-Both tracking lags are close to zero; this gives speed comparison against
-the horizontal momentum of the letter. -/
 lemma speed {P Q : Plane} {n : ℕ} {i j : g.Bin} (hn : n < 2 * p.k)
     (hq : c.Letter Q) (hf : c.Forward n P) (ht : c.Target (n + 1) (Q + P))
     (hj : P ∈ g.fan.cover j) (hi : Q + P ∈ g.fan.cover i) :

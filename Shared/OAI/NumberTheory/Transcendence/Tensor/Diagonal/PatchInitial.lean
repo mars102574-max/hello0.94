@@ -2,14 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchPolygon
 
-/-!
-# Initial polygon
-
-A patch gives a polygon, with strands imposing edge matches and
-leg signals. Vertex sites may overlap terminal sites; this only helps
-locality. We use s ≤ 4K and a polygon of 4K sites.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch

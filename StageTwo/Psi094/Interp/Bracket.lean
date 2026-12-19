@@ -1,8 +1,6 @@
 import Psi094.Interp.Point
 import Psi094.Stage2.WideGlue
 
-/-! Closed-window interface. The same Turing and geometry checks used for
-the coarser brackets now consume the 16-point interpolation endpoints. -/
 namespace Psi094.Interp
 open Buthe Buthe.StageTwo Buthe.StageTwo.FastStage2 Buthe.StageTwo.Opt
 open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge

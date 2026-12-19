@@ -7,15 +7,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Rate
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Axes
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.API
 
-/-!
-# Diagonal transformations
-
-To pay for a diagonal transformation on the degree legs that needn't be
-integral, we take a tensor product with a pure factor on a second set of
-degree legs and select the diagonal. On those legs we have a layout at each
-fixed total, so the pure factor can be priced by its most expensive entry.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded
@@ -24,7 +15,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 
 variable {K : Type} [Field K] {v : AbsoluteValue K ℝ} (p : PlanePrice v)
 
-/-- Multiply by a second tensor, using local recovery of matching labels. -/
 theorem cost_diag {X Y : Type} [Finite X] [Finite Y] {V : View Plane X} {W : View Plane Y}
     (f : X → Y) (hf : W.comap f ≤ V) (hW : W.Separates)
     (T : X → K) (U : Y → K) :
@@ -43,7 +33,6 @@ theorem cost_diag {X Y : Type} [Finite X] [Finite Y] {V : View Plane X} {W : Vie
   rw [← p.cost_tmul, he]
   exact le_trans (p.cost_push _ _ le_sup_left) (p.cost_mul p.toFlexPrice.integral_bot _ hp)
 
-/-- Upper bound on the cost of a pure tensor via entrywise bounds. -/
 private theorem cost_pure {X : Type} [Finite X] {L : Layout Plane X} {T : X → K}
     (hp : L.view.Pure T)
     (r : ℝ) (hv : ∀ x, T x ≠ 0 → Real.log (v (T x)) ≤ r) :

@@ -3,8 +3,6 @@ import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Topology.ContinuousMap.Ordered
 import Mathlib.Algebra.Order.Module.PositiveLinearMap
 
-/-! # Decomposition of a real continuous functional into positive functionals -/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -45,8 +43,6 @@ private theorem norm_le_parts (f : C(X, ℝ)) : ‖f‖ ≤ ‖f ⊔ 0‖ + ‖(
   · linarith [le_max_left (-f x) 0, norm_nonneg (f ⊔ 0)]
   · linarith [le_max_left (f x) 0, norm_nonneg ((-f) ⊔ 0)]
 
-/-- Every real continuous functional on continuous functions on a compact space
-is the difference of two positive linear maps. -/
 theorem exists_positiveLinearMap_sub (L : C(X, ℝ) →L[ℝ] ℝ) :
     ∃ P N : C(X, ℝ) →ₚ[ℝ] ℝ, ∀ f, L f = P f - N f := by
   let D : Submodule ℝ (C(X, ℝ) × C(X, ℝ)) :=

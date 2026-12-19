@@ -4,10 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.CFT.HeckeExt
 public import OAI.NumberTheory.Transcendence.Arith.Place.BaseField
 import OAI.NumberTheory.Transcendence.Arith.Adele.Ideal
 
-/-!
-# Finite order and archimedean components
--/
-
 @[expose] public section
 noncomputable section
 

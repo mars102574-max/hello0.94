@@ -12,21 +12,10 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Zeta
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Continuation
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.RiemannReal
 
-/-!
-# Prime excess from a strip zero off the line
-
-This module gives the prime excess reduction of Chapter 2.
-We bypass the normal closure transfer of zeros: the cyclic analysis of
-Frobenius Dirichlet series still applies on the normal closure, and we
-transport a pole from the violating field to these Dirichlet series via
-`frobZeta` and `zeta_hasResidues`.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes
 
 open Filter NumberField
 
-/-- Reflection lets us assume our zero is on the right. -/
 private lemma violating_field (h : ¬ CriticalLine) :
     ∃ (k : Type) (_ : Field k) (_ : NumberField k) (g : ℂ → ℂ) (ρ : ℂ),
       IsContinuation k g ∧ 1 / 2 < ρ.re ∧ ρ.re < 1 ∧ g ρ = 0 := by
@@ -57,8 +46,6 @@ private lemma exists_top_field (k : Type) [Field k] [NumberField k] :
 
 variable {K : Type} [Field K] [NumberField K]
 
-/-- Restrict to scales with `b` a power of `q`, apply the rounding theorem
-and assemble a regular scale at each sufficiently large such point. -/
 private lemma frequently_of_smoothed
     (q : ℕ) (hq : 1 < q) (P : ScaleParams) (g : Gal(K/ℚ))
     {r : ℂ → ℂ} (hr : PrimeAnalytic (primeWeight g) r (Module.finrank ℚ K))
@@ -78,7 +65,6 @@ private lemma frequently_of_smoothed
 variable [IsGalois ℚ K] {k : Type} [Field k] [NumberField k]
 
 open scoped Classical in
-/-- Residue formula for any embedded field; at the pole `meromorphicZeta` returns zero. -/
 private lemma residue_sum_zero_iff [Fintype Gal(K/ℚ)]
     {r : Gal(K/ℚ) → ℂ → ℂ}
     (hr : ∀ g, PrimeAnalytic (primeWeight g) (r g) (Module.finrank ℚ K))
@@ -99,19 +85,16 @@ private lemma excess_of_zero
   classical
   let := Fintype.ofFinite Gal(K/ℚ)
   choose r hr using ha
-  -- Some Frobenius Dirichlet series has a pole.
   have hpole : ∃ g, r g ρ ≠ 0 := by
     by_contra! h
     exact (residue_sum_zero_iff hr i hf hl).mp (by simp [h]) (by simp [meromorphicZeta, hz])
   obtain ⟨g, hpole⟩ := hpole
-  -- For the sign choice at real poles.
   have hsum (x : ℝ) (hx : 1 / 2 < x) (hx' : x < 1) : ∑ g, r g x = 0 := by
     obtain ⟨G, hG, -⟩ := existsContinuation ℚ
     have h : meromorphicZeta G x ≠ 0 := by
       rw [hG.meromorphicZeta_eq_riemannZeta (by exact_mod_cast hx'.ne)]
       exact riemannZeta_real_ne_zero (by linarith) hx'
     simpa using (residue_sum_zero_iff hr (algebraMap ℚ K) hG (z := ↑x) hx).mpr h
-  -- Select a weight using the explicit formula and round to bands.
   have hs := selects (d := Module.finrank ℚ K) (Gaussian.explicit hr)
     (fun g => by rw [(hr g).boundary 1 rfl, ite_eq_left rfl])
     (fun g _ => (hr g).conj) hsum ⟨g, ρ, hl, hu, hpole⟩
@@ -119,7 +102,6 @@ private lemma excess_of_zero
   obtain ⟨g', c, hc, h⟩ := h q hq
   exact ⟨g'⁻¹, ⟨J, hJ, c, hc⟩, frequently_of_smoothed q hq _ _ (hr g') h⟩
 
-/-- Prime excess lemma. -/
 public theorem primeTarget : PrimeTarget := by
   intro h
   obtain ⟨k, _, _, f, ρ, hf, hl, hu, hz⟩ := violating_field h

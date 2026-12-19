@@ -5,16 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Geometry.Grid
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Peel.Geometry
 import OAI.NumberTheory.Transcendence.Arith.Scl
 
-/-!
-# Peel profile and fast-step inequality
-
-The profile `h = 10 max(ell, 0)` guarantees end reads and is held on the letter
-body. In Peel, if the source and destination times are separated, we need a bound
-on `h` at the destination by a multiple of the length of the momentum move.
-This follows directly from linear separation in clock coordinates — even for
-the tail bins which are timestamped at the endpoints of our time interval.
--/
-
 @[expose] public noncomputable section
 
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
@@ -23,8 +13,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Geometry
 
 variable {p : Params} {c : Frame p} (g : Grid c)
 
-/-- If the bin time changes appreciably, then the length of the momentum move
-controls positive `ell` at the destination. -/
 lemma Grid.control_fast {src dst : g.Bin} {P Q : Plane}
     (hs : P ∈ g.fan.cover src) (hd : P + Q ∈ g.fan.cover dst)
     (h : p.a ≤ g.time dst - g.time src) (he : 0 < c.ell (P + Q)) :
@@ -57,7 +45,6 @@ lemma Grid.control_fast {src dst : g.Bin} {P Q : Plane}
       _ ≤ _ := mul_le_mul_of_nonneg_right
         (pow_le_pow_right₀ (by linarith only [M_large p]) (by decide)) (norm_nonneg _)
 
-/-- Peel propagation profile. -/
 def Frame.h (c : Frame p) (P : Plane) : ℝ := max (10 * c.ell P) 0
 
 variable {u : Plane → ℝ}
@@ -71,9 +58,6 @@ private lemma Frame.h_wall (c : Frame p) (P : Plane) :
       _ ≤ _ := by scl -generic unfold [Params.Z] only [p.lower, norm_nonneg P]
   · scl -generic unfold [Params.Z] only [p.lower, norm_nonneg P]
 
-/-- If `u` is the support function of the letter body, we can pay for
-everything controlled by the length of a move using the free knowledge body
-whose support is the max on the right. -/
 private lemma Frame.pay (c : Frame p)
     (wx : ∀ P, ¬ c.Ix.interior P → p.Z * ‖P‖ ≤ u P)
     (Q : Plane) :

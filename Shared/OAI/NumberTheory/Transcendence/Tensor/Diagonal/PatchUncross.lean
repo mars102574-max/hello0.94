@@ -4,25 +4,12 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchPolygon
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
-/-!
-# Uncrossing polygons
-
-Given a polygon that fails fat-noncrossing, we extract the two
-fat strands. They are on the diagonals of a square of sites.
-Then, for each term of a crossing replacement, we can install
-the new strands along sides of the square and update the states
-and weight kernel. This gives a new polygon of strictly lower
-energy. Load does not increase at any site, though weight and
-state bounds might deteriorate.
--/
-
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch
 open Crossing
 
-/-- Four sites in increasing order. -/
 structure Quad (N : ℕ) where
   a : ℕ
   b : ℕ
@@ -71,7 +58,6 @@ private lemma potential_cast (e : Edge N) :
   rw [potential, Nat.cast_mul, Nat.cast_sub ((Nat.sub_le ..).trans e.lt.le),
     Nat.cast_sub e.le]
 
-/-- Strict uncrossing inequalities. -/
 lemma horiz_potential : q.horiz potential < q.cross potential := by
   rw [← Int.ofNat_lt]
   simp only [horiz, cross, Nat.cast_add, potential_cast, e12, e34, e13, e24]
@@ -144,7 +130,6 @@ variable (spt : P.Spot k)
 
 include spt in
 theorem floor : k ≤ P.energy := by
-  -- spt is a parameter
   rw [energy, spt.cost]
   exact (Nat.le_mul_of_pos_right _ ((Nat.zero_le _).trans_lt spt.q.horiz_potential)).trans (Nat.le_add_left ..)
 
@@ -166,8 +151,6 @@ theorem eval_test (x : Bdy w s) :
 def resolved (t : Term k) (z : P.All.el) : ℤ :=
   t.contract (spt.a z) (spt.b z) (spt.c z) (spt.d z)
 
-/-! Auxiliary endpoint states, in square order. -/
-
 variable (t : Term k)
 
 abbrev Color := Label t.u × Label t.v
@@ -178,7 +161,6 @@ def aux : Space :=
     ((Space.atom (Color t) spt.q.b).prod
       ((Space.atom (Color t) spt.q.c).prod (Space.atom (Color t) spt.q.d)))
 
-/-- Constraints on new strands. -/
 def linked (r : Tuple t) : Prop :=
   r.1.1 = r.2.1.1 ∧ r.2.2.1.1 = r.2.2.2.1 ∧
   r.2.1.2 = r.2.2.1.2 ∧ r.1.2 = r.2.2.2.2
@@ -221,8 +203,6 @@ theorem weight_bound {B : ℕ} (ht : t.Small B) (z : P.All.el) (r : Tuple t) :
   rw [show 4*(B*k) = (B*k)+(B*k)+(B*k)+(B*k) by omega, pow_add,pow_add,pow_add]
   exact mul_le_mul (mul_le_mul (mul_le_mul (h₁ ..) (h₂ ..) (abs_nonneg _) (by positivity))
     (h₃ ..) (abs_nonneg _) (by positivity)) (h₄ ..) (abs_nonneg _) (by positivity)
-
-/-! ## The new polygon -/
 
 abbrev AuxΩ := P.Ω.prod (spt.aux t)
 abbrev New := Joint w s (spt.AuxΩ t)
@@ -270,7 +250,6 @@ theorem new_web :
     rfl
   · simp only [c₄,c₃,c₂,c₁,Web.cost_pull,Quad.horiz,Quad.vert,mul_add,add_assoc]
 
-/-- Polygon after installing one term of the crossing resolution. -/
 theorem child {C B : ℕ} (hk : k ≤ w) (hP : P.Small C) (ht : t.Small B) :
     ∃ Q : Polygon N w s,
       Q.Small (C + 4*B + 4) ∧ Q.energy + k ≤ P.energy ∧

@@ -7,18 +7,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Dual.Separation
 public import OAI.NumberTheory.Transcendence.Schanuel.Cube.Geodesic
 import OAI.NumberTheory.Transcendence.Tensor.Price.Width
 
-/-!
-# TensorPrice: non-tree and assembly.
-
-Why do wire metrics of these prices realize plane distances? Otherwise
-they'd all be trees. Then separation would give an asymptotically cheap
-purchase of a crossing by planar pairings; we contradict the six papers'
-robust Euclidean price and mesh separator.
-
-Square setup analogous to Tensor/Tropical/Crossing (there for different
-prices, building *towards* robust Euclidean price).
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorPrice
@@ -33,7 +21,6 @@ namespace Square
 
 abbrev S := Fin 4
 
-/-- Rectangle 3×4 so diagonals are 5. -/
 def put : S → Plane :=
   ![!₂[0,0], !₂[3,0], !₂[3,4], !₂[0,4]]
 
@@ -82,8 +69,6 @@ lemma cheap_res {b : ℝ} {r s : Raw ℚ S} (h : Cheap b r) (g : r.obj.Res s.obj
     Cheap b s :=
   h.res (Obj.res_obj.mp ((g.map put).base (Rat.castHom ℂ)))
 
-/-- Objects cheap after square placement, also integral and tiny.
-Here `f=1` to charge for format size before masking, `f=0` afterwards. -/
 def Safe (f a b : ℝ) (x : Obj ℚ S) :=
   ∀ r : Raw ℚ S, r.obj = x →
     (∀ i, ShortEntry (a - f * bits r.X) (r.val i)) ∧ Cheap b r

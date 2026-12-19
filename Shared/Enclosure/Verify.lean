@@ -8,21 +8,10 @@ module
 public import Enclosure.Core
 public import Mathlib.Analysis.Normed.Field.Basic
 
-/-!
-# Real interval enclosures: the bound verifier and comparisons
-
-The generic bound verifier `isNear_verify_le`, sign extraction (`pos_val`/`neg_val`), and the
-certificate comparisons (`norm_gt_of_isNear`, `gt_of_isNear`).
--/
 @[expose] public section
-
 
 namespace Enclosure
 
-/-! ### The generic bound verifier -/
-
-/-- Generic bound verifier: `|X − q| ≤ eps` when an enclosure of `X` lies inside
-`[q − eps, q + eps]` (`hlo`/`hhi`). -/
 theorem isNear_verify_le (X q eps : ℝ) (cneg qneg : Bool) (cn cd rn rd qn qd en ed : ℕ)
     (hcert : Real.IsNear X cneg cn cd rn rd)
     (hq : q = sfrac qneg qn qd) (heps : eps = sfrac false en ed)
@@ -69,10 +58,6 @@ theorem isNear_verify_le (X q eps : ℝ) (cneg qneg : Bool) (cn cd rn rd qn qd e
   rw [heps, abs_le]
   exact ⟨by linarith [hcert.1, hloR], by linarith [hcert.2, hhiR]⟩
 
-/-- Fast verifier when the goal's `q` equals the enclosure centre as a rational (same sign,
-`qn·cd = cn·qd`): only that and `rn·ed ≤ en·rd` are checked, avoiding `isNear_verify_le`'s
-four-denominator products. The centre is compared by cross-multiplication because `q` may be a
-gcd-reduced literal. -/
 theorem isNear_verify_le_center (X q eps : ℝ) (neg : Bool) (cn cd rn rd qn qd en ed : ℕ)
     (hcert : Real.IsNear X neg cn cd rn rd)
     (hq : q = sfrac neg qn qd) (heps : eps = sfrac false en ed)
@@ -94,9 +79,6 @@ theorem isNear_verify_le_center (X q eps : ℝ) (neg : Bool) (cn cd rn rd qn qd 
   rw [show sfrac false en ed = (en : ℝ) / ed from by simp [sfrac], div_le_div_iff₀ hrdR hedR]
   exact_mod_cast hle
 
-/-! ### Sign and margin extraction (the certificate comparisons) -/
-
-/-- A negatively-signed enclosure whose radius stays below its centre magnitude pins `x < 0`. -/
 theorem Real.IsNear.neg_val {x : ℝ} {cn cd rn rd : ℕ}
     (h : Real.IsNear x true cn cd rn rd)
     (hcd : Nat.ble 1 cd) (hrd : Nat.ble 1 rd)
@@ -112,7 +94,6 @@ theorem Real.IsNear.neg_val {x : ℝ} {cn cd rn rd : ℕ}
     linarith
   linarith
 
-/-- A positively-signed enclosure whose radius stays below its centre pins the sign: `0 < x`. -/
 theorem Real.IsNear.pos_val {x : ℝ} {cn cd rn rd : ℕ}
     (h : Real.IsNear x false cn cd rn rd)
     (hcd : Nat.ble 1 cd) (hrd : Nat.ble 1 rd)
@@ -128,7 +109,6 @@ theorem Real.IsNear.pos_val {x : ℝ} {cn cd rn rd : ℕ}
     linarith
   linarith
 
-/-- `‖x‖ > e`: the magnitude lower bound of `x`'s enclosure exceeds the upper bound of `e`'s. -/
 theorem norm_gt_of_isNear {x e : ℝ} {nx ne' : Bool} {cnx cdx rnx rdx cne cde rne rde : ℕ}
     (hx : Real.IsNear x nx cnx cdx rnx rdx) (he : Real.IsNear e ne' cne cde rne rde)
     (hcdx : Nat.ble 1 cdx) (hrdx : Nat.ble 1 rdx) (hcde : Nat.ble 1 cde) (hrde : Nat.ble 1 rde)
@@ -143,7 +123,6 @@ theorem norm_gt_of_isNear {x e : ℝ} {nx ne' : Bool} {cnx cdx rnx rdx cne cde r
   have hrdxR : (0:ℝ) < rdx := pos_real_of_ble hrdx
   have hcdeR : (0:ℝ) < cde := pos_real_of_ble hcde
   have hrdeR : (0:ℝ) < rde := pos_real_of_ble hrde
-  -- |x| ≥ cnx/cdx − rnx/rdx
   have habs : (cnx : ℝ) / cdx - (rnx : ℝ) / rdx ≤ |x| := by
     have h1 : |sfrac nx cnx cdx| - |x - sfrac nx cnx cdx| ≤ |x| := by
       have := abs_sub_abs_le_abs_sub (sfrac nx cnx cdx) x
@@ -152,9 +131,7 @@ theorem norm_gt_of_isNear {x e : ℝ} {nx ne' : Bool} {cnx cdx rnx rdx cne cde r
     rw [abs_sfrac] at h1
     have h2 : |x - sfrac nx cnx cdx| ≤ (rnx : ℝ) / rdx := hx
     linarith
-  -- e ≤ sfrac ne' cne cde + rne/rde
   have hup := he.upper
-  -- cross-multiplied comparison
   have hcR : ((numPos ne' cne * (rde * (cdx * rdx)) + rne * (cde * (cdx * rdx))
         + rnx * (cde * (rde * cdx)) : ℕ) : ℝ)
       < ((cnx * (cde * (rde * rdx)) + numNeg ne' cne * (rde * (cdx * rdx)) : ℕ) : ℝ) := by
@@ -168,7 +145,6 @@ theorem norm_gt_of_isNear {x e : ℝ} {nx ne' : Bool} {cnx cdx rnx rdx cne cde r
   rw [Real.norm_eq_abs, gt_iff_lt]
   linarith
 
-/-- `x > e`: the lower bound of `x`'s enclosure exceeds the upper bound of `e`'s. -/
 theorem gt_of_isNear {x e : ℝ} {nx ne' : Bool} {cnx cdx rnx rdx cne cde rne rde : ℕ}
     (hx : Real.IsNear x nx cnx cdx rnx rdx) (he : Real.IsNear e ne' cne cde rne rde)
     (hcdx : Nat.ble 1 cdx) (hrdx : Nat.ble 1 rdx) (hcde : Nat.ble 1 cde) (hrde : Nat.ble 1 rde)

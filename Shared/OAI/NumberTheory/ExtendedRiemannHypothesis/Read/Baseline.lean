@@ -5,30 +5,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.Representation
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.MaskConvexity
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.Cell
 
-/-!
-# Fresh cost equals profile value
-
-This is the baseline formula (`t:baseline`), in terms of the complementary
-quantity `F(s)` = fresh cost of a mask `s`. The value `v` is profile mass times
-log alphabet size.
-
-We use both inequalities in a single length induction. Take a list `x :: t`
-and write `X` and `T` for the profiles of its head and tail. Translating by
-the concatenation identity, the target is
-`C(x,t) = v(X ∨ T) − v(X)`
-for the normalized cost `C` of reading on the diagonal at `x` via mask `t`.
-
-* To bound `C` above, adjoin `x` to every share location of `t`.
-* For the other direction, if `T` itself is the support of some cell, one can
-  compare to just reading the single share on that cell! This avoids
-  the chain of replacements in the manuscript.
-* To reduce to that convex case we retain the manuscript's common-addition
-  argument. This is where subadditivity in site placement matters.
-
-The upper bound on `C` corresponds to the lower bound on `F`, upper bound
-on baseline.
--/
-
 public section
 noncomputable section
 
@@ -39,8 +15,6 @@ open Profile Read
 open scoped Pointwise
 
 variable {K E ι κ : Type} [Field K] [Finite ι] [Finite κ]
-
-/-! ## Grouping monotonicity -/
 
 lemma View.Shared.group {G : Type} [AddCommGroup G]
     {V : View Plane E} {x : E → G} {s : ι → Finset Plane} {t : κ → Finset Plane}
@@ -71,7 +45,6 @@ section
 variable {G : Type} [AddCommGroup G] [Finite G] [Finite E] [Nonempty E]
 variable (V : View Plane E) (x : E → G)
 
-/-- Grouping shares and decreasing cells cannot increase normalized cost. -/
 lemma maskCost_group {s : ι → Finset Plane} {t : κ → Finset Plane}
     (h : ∀ j, ∃ i, span (s i) ≤ span (t j)) :
     p.maskCost V x s ≤ p.maskCost V x t := by
@@ -98,8 +71,6 @@ private lemma freshCost_eq_of_min (s : ι → Finset Plane) (i : ι)
   exact le_antisymm (p.maskCost_group _ _ fun _ => ⟨i, le_rfl⟩)
     (p.maskCost_group _ _ fun j => ⟨(), h j⟩)
 
-/-! ## Minkowski addition -/
-
 private def shift (z x : Finset Plane) : Finset Plane := insert 0 x + insert 0 z
 
 private lemma span_shift (z x : Finset Plane) :
@@ -117,7 +88,6 @@ private lemma baseline_shift_le (s : ι → Finset Plane) (z : Finset Plane) :
     p.baseline G (shift z ∘ s) ≤
       p.baseline G s + p.baseline G (fun _ : ι => z) := by
   let pairs (i : ι) := insert 0 (s i) ×ˢ insert 0 z
-  -- Place shares at pairs, then move by addition (or first/second projection).
   let V : View (Plane × Plane) (Shares ι (fun _ : Unit => (0 : G))) :=
     View.join (fun i => View.copies (pairs i) (fun a => a.part i))
   have move (f : Plane × Plane → Plane) (t : ι → Finset Plane)
@@ -143,8 +113,6 @@ private lemma freshCost_shift_ge (s : ι → Finset Plane) (z : Finset Plane) :
   rw [← ez, freshCost_eq, freshCost_eq, freshCost_eq, totals, sub_add_sub_comm]
   exact sub_le_sub_left (p.baseline_shift_le G s z) _
 
-/-! ## Inductive step -/
-
 private def cons (x : Finset Plane) (t : ι → Finset Plane) :
     Unit ⊕ ι → Finset Plane := Sum.elim (fun _ => x) t
 
@@ -159,13 +127,11 @@ include ih
 private lemma le_freshCost_cons (x : Finset Plane) (t : ι → Finset Plane) :
     value G (mask (cons x t)) ≤ p.freshCost G (cons x t) := by
   let u (i : ι) := t i ∪ x
-  -- The concatenation with the enlarged tail simplifies to its first cell.
   have he : p.freshCost G (cons x u) = value G (span x) := by
     refine p.freshCost_eq_of_min G (cons x u) (.inl ()) ?_
     rintro (_ | i)
     · exact le_rfl
     exact span_mono Finset.subset_union_right
-  -- This inequality is just C(x,t) ≤ C(x,u).
   have h : value G (mask t) - p.freshCost G (cons x t) ≤
       value G (span x ⊔ mask t) - value G (span x) := by
     rw [sup_comm, ← mask_union_span, ← ih t, ← ih u, ← he,
@@ -177,7 +143,6 @@ private lemma le_freshCost_cons (x : Finset Plane) (t : ι → Finset Plane) :
 private lemma freshCost_cons_le_convex (x : Finset Plane) (t : ι → Finset Plane)
     (y : Finset Plane) (hy : mask t = span y) :
     p.freshCost G (cons x t) ≤ value G (mask (cons x t)) := by
-  -- When the tail profile is convex, C(x,y) ≤ C(x,t).
   have h : value G (span x ⊔ mask t) - value G (span x) ≤
       value G (mask t) - p.freshCost G (cons x t) := by
     rw [← ih, cons, ← maskCost_copies, hy, ← span_union,
@@ -191,7 +156,6 @@ private lemma freshCost_cons (x : Finset Plane) (t : ι → Finset Plane) :
     p.freshCost G (cons x t) = value G (mask (cons x t)) := by
   refine le_antisymm ?_ (p.le_freshCost_cons G ih x t)
   obtain ⟨z, y, eq⟩ := (mask t).exists_add_span
-  -- Shift all cells to reach that convex case.
   apply (add_le_add_iff_right (value G (span z))).mp
   refine (p.freshCost_shift_ge G (cons x t) z).trans ?_
   have ec : shift z ∘ cons x t = cons (shift z x) (shift z ∘ t) := by
@@ -216,7 +180,6 @@ theorem freshCost_eq_value (s : ι → Finset Plane) :
     exact p.freshCost_eq_of_min G _ i (fun _ => le_rfl)
   · intro α _ _ ih _ t
     classical
-    -- Separate off one mask cell.
     let i := Classical.arbitrary α
     have : Nonempty {j // j ≠ i} :=
       (exists_ne i).elim fun j hj => ⟨⟨j, hj⟩⟩

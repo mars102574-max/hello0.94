@@ -2,11 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Artin.CoindCharacter
 
-/-!
-# Induction from open subgroups
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -21,13 +16,11 @@ variable {k G : Type} [Field k] [Group G] [TopologicalSpace G]
 variable [IsTopologicalGroup G] [CompactSpace G] {H : Subgroup G}
   (ho : IsOpen (H : Set G)) (W : Artin k H)
 
-/-- Induction from an open subgroup. -/
 abbrev fromOpen {H : Subgroup G} (W : Artin k H)
     (ho : IsOpen (H : Set G)) : Artin k G :=
   W.coind H.subtype ho.isOpenMap_subtype_val
 
 variable (k) in
-/-- Permutation module of an open subgroup. -/
 abbrev perm {H : Subgroup G} (ho : IsOpen (H : Set G)) : Artin k G :=
   (triv k H).fromOpen ho
 
@@ -45,13 +38,10 @@ theorem pair_fromOpen_right :
     A.pair (W.fromOpen ho) = (A.restrict H).pair W :=
   W.pair_coind_right A H.subtype _ continuous_subtype_val
 
-
 variable (k) in
-/-- Distinguished coset vector. -/
 def permPoint (ho : IsOpen (H : Set G)) : (perm k ho).V :=
   (triv k H).generator H.subtype ho.isOpenMap_subtype_val H.subtype_injective (1 : k)
 
-/-- Equivariant maps from a permutation representation give subgroup invariants. -/
 def homPerm : (perm k ho).Hom A ≃ₗ[k] (A.restrict H).ρ.invariants :=
   ((triv k H).homFromCoind A H.subtype ho.isOpenMap_subtype_val
       continuous_subtype_val H.subtype_injective).trans
@@ -75,7 +65,6 @@ theorem pair_perm_of_le_ker (h : H ≤ A.ρ.ker) :
     (perm k ho).pair A = A.dim := by
   rw [pair_perm, invariants_restrict_of_le_ker A h, finrank_top]
   rfl
-
 
 open scoped Classical in
 theorem character_fromOpen_of_reps {ι : Type} [Fintype ι] (r : ι → G)
@@ -102,7 +91,6 @@ theorem fixes_coset_iff (t : G ⧸ H) (g : G) :
   rw [eq_comm, e, mul_assoc]
   exact QuotientGroup.eq
 
-
 open scoped Classical in
 theorem character_fromOpen [Fintype (G ⧸ H)] (g : G) :
     (W.fromOpen ho).character g =
@@ -119,7 +107,6 @@ theorem character_perm (g : G) :
   rw [perm, character_fromOpen, Nat.card_eq_fintype_card, Fintype.card_subtype]
   simp [← fixes_coset_iff]
 
-
 theorem le_ker_fromOpen (N : Subgroup G) [N.Normal] (hn : N ≤ H)
     (hw : N.subgroupOf H ≤ W.ρ.ker) :
     N ≤ (W.fromOpen ho).ρ.ker :=
@@ -129,7 +116,6 @@ theorem le_ker_perm (N : Subgroup G) [N.Normal] (hn : N ≤ H) :
     N ≤ (perm k ho).ρ.ker :=
   le_ker_fromOpen ho _ N hn (fun _ _ => rfl)
 
-/-- Constituents of the permutation representation of an open normal subgroup. -/
 theorem mem_constituents_perm [CharZero k] [H.Normal] (i : Irr k G) :
     i ∈ (perm k ho).constituents ↔ H ≤ i.rep.ρ.ker := by
   rw [mem_constituents]
@@ -140,7 +126,6 @@ theorem mem_constituents_perm [CharZero k] [H.Normal] (i : Irr k G) :
   · intro h
     rw [mult,pair_comm,pair_perm_of_le_ker _ _ h]
     exact i.irred.dim_pos
-
 
 end Artin
 

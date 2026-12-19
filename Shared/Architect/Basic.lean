@@ -12,49 +12,28 @@ namespace Architect
 initialize registerTraceClass `blueprint
 initialize registerTraceClass `blueprint.debug
 
-/-- The statement or proof of a node. -/
 structure NodePart where
-  /-- The natural language description of this part. -/
   text : String
-  /-- The specified set of nodes that this node depends on, in addition to inferred ones. -/
   uses : Array Name
-  /-- The set of nodes to exclude from `uses`. -/
   excludes : Array Name
-  /-- Additional LaTeX labels of nodes that this node depends on. -/
   usesLabels : Array String
-  /-- The set of labels to exclude from `usesLabels`. -/
   excludesLabels : Array String
-  /-- The LaTeX environment to use for this part. -/
   latexEnv : String
 deriving Inhabited, Repr, FromJson, ToJson, ToExpr
 
-/-- A theorem or definition in the blueprint graph. -/
 structure Node where
-  /-- The Lean name of the tagged constant. -/
   name : Name
-  /-- The LaTeX label of the node. Multiple nodes can have the same label. -/
   latexLabel : String
-  /-- The statement of this node. -/
   statement : NodePart
-  /-- The proof of this node. -/
   proof : Option NodePart
-  /-- The surrounding environment is not ready to be formalized, typically because it requires more blueprint work. -/
   notReady : Bool
-  /-- A GitHub issue number where the surrounding definition or statement is discussed. -/
   discussion : Option Nat
-  /-- The short title of the node in LaTeX. -/
   title : Option String
 deriving Inhabited, Repr, FromJson, ToJson, ToExpr
 
 structure NodeWithPos extends Node where
-  /--
-  Whether the node name is in the environment.
-  This should always be true for nodes e.g. added by `@[blueprint]`.
-  -/
   hasLean : Bool
-  /-- The location (module & range) the node is defined in. -/
   location : Option DeclarationLocation
-  /-- The file the node is defined in. -/
   file : Option System.FilePath
 deriving Inhabited, Repr
 
@@ -71,7 +50,6 @@ def Node.toNodeWithPos (node : Node) : CoreM NodeWithPos := do
   let file ← (← getSrcSearchPath).findWithExt "lean" module
   return { node with hasLean := true, location, file }
 
-/-- Environment extension that stores the nodes of the blueprint. -/
 initialize blueprintExt : NameMapExtension Node ←
   registerNameMapExtension Node
 
@@ -107,16 +85,11 @@ register_option blueprint.ignoreUnknownConstants : Bool := {
   descr := "Whether to ignore unknown constants in the `uses` and `proofUses` options of the `blueprint` attribute."
 }
 
-/--
-Resolves an identifier using `realizeGlobalConstNoOverloadWithInfo`.
-Ignores unknown constants if `blueprint.ignoreUnknownConstants` is true (default: false).
--/
 def tryResolveConst (id : Ident) : CoreM Name := do
   try
     realizeGlobalConstNoOverloadWithInfo id
   catch ex =>
     if blueprint.ignoreUnknownConstants.get (← getOptions) then
-      -- logNamedWarningAt id lean.unknownIdentifier ex.toMessageData
       return id.getId
     else
       throwNamedErrorAt id lean.unknownIdentifier
@@ -124,7 +97,6 @@ def tryResolveConst (id : Ident) : CoreM Name := do
 
 end ResolveConst
 
-/-- TODO: remove after lean4#12469 -/
 scoped instance {α} [Inhabited α] : Inhabited (Thunk α) := ⟨.mk default⟩
 
 end Architect

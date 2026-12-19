@@ -1,20 +1,6 @@
 import Buthe.Spec
 import Opt.OSFFTBridgeBase
 
-/-!
-# Stage 3 Base Range: Unconditional `Buthe.PsiBoundOn 11 N` via Reflected Prime-Power Sieve
-
-Proves `Buthe.PsiBoundOn 11 N` (i.e. `∀ x : ℝ, 11 < x → x ≤ N → |Chebyshev.psi x - x| ≤ 47/50 * √x`)
-for ALL real `x ∈ (11, N]` using:
-1. Exact real-to-integer monotonicity reduction (`psiBoundOn_of_nat_bounds`), using only
-   `Chebyshev.psi_eq_psi_coe_floor` and the elementary algebraic identity
-   `(b - 47/50 √b) - (a - 47/50 √a) = (√b - √a)(√b + √a - 47/50) ≥ 0` for `1 ≤ a ≤ b`;
-2. A pure-`Nat` Q96 prime-power sieve reusing `OSFFTBridgeBase.log1pInv96_spec` and
-   `OSFFTBridgeTrig.verifiedQ96Consts` (`log2_96..log31_96`), verified by `decide +kernel`.
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.Opt.Stage3PsiBase
 
 open Buthe ArithmeticFunction
@@ -22,8 +8,6 @@ open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge
 
 set_option maxRecDepth 262144
 set_option maxHeartbeats 400000
-
-/-! ### 1. Exact Real-to-Integer Reduction for `Buthe.PsiBoundOn` -/
 
 private theorem sub_094_sqrt_mono {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
     a - (47 / 50 : ℝ) * Real.sqrt a ≤ b - (47 / 50 : ℝ) * Real.sqrt b := by
@@ -38,8 +22,6 @@ private theorem sub_094_sqrt_mono {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
     nlinarith only [ha2, hb2]
   nlinarith only [hdiff, hsa, hsb]
 
-/-- Checking `ψ(n) ≤ n + 47/50 √n` for `lo ≤ n ≤ hi` and `(n+1) - 47/50 √(n+1) ≤ ψ(n)` for
-    `lo ≤ n < hi` unconditionally implies `Buthe.PsiBoundOn lo hi` for ALL real `x ∈ (lo, hi]`. -/
 theorem psiBoundOn_of_nat_bounds {lo hi : ℕ} (hlo : 1 ≤ lo) (hord : lo < hi)
     (hUp : ∀ n : ℕ, lo ≤ n → n ≤ hi →
       Chebyshev.psi (n : ℝ) ≤ (n : ℝ) + (47 / 50 : ℝ) * Real.sqrt n)
@@ -79,9 +61,6 @@ theorem psiBoundOn_of_nat_bounds {lo hi : ℕ} (hlo : 1 ≤ lo) (hord : lo < hi)
       have h2 := sub_094_sqrt_mono hx1 hxn1.le
       linarith
 
-/-! ### 2. Pure-`Nat` Prime-Power Classifier & Q96 Logarithm Stepper -/
-
-/-- Exact Q96 log for small integers `1 ≤ n ≤ 32` using `log2_96..log31_96`. -/
 def smallLog96 : Nat → Nat → Nat
   | 0, _ => 0
   | fuel + 1, n =>
@@ -205,7 +184,6 @@ private theorem smallLog96_spec : ∀ (fuel n : Nat), 1 ≤ n → n ≤ 32 → n
                             · exact h29 (Nat.beq_eq.mpr h)
                             · exact h31 (Nat.beq_eq.mpr h)
 
-/-- Step `lg96` from `n - 1` to `n` (`n ≥ 2`). -/
 @[inline] def nextLog96 (n prevLg : Nat) : Nat :=
   if Nat.ble n 32 then smallLog96 6 n
   else Nat.add prevLg (log1pInv96 (Nat.sub n 1))
@@ -242,7 +220,6 @@ private theorem nextLog96_spec {n prevLg : Nat} (hn : 2 ≤ n)
       exact_mod_cast this
     exact (abs_add_le _ _).trans (by linarith only [hprev, hstep, hsum])
 
-/-- Pure structural-recursion smallest prime factor (`ZERO WellFounded.fix`, instant in `decide +kernel`!). -/
 def minOddDivAux (n : Nat) : Nat → Nat → Nat
   | 0, _ => n
   | fuel + 1, d =>
@@ -344,7 +321,6 @@ private theorem fastMinFac_eq_minFac {n : Nat} (hn : 2 ≤ n) : fastMinFac n = n
     have hkEq : k = 2 := by omega
     subst hkEq; exact hev (Nat.mod_eq_zero_of_dvd hkn)
 
-/-- Test whether `m` is a power of `d` (`d ≥ 2`), with explicit fuel (`20` suffices up to `2^20`). -/
 def isPowOf (d : Nat) : Nat → Nat → Bool
   | 0, m => Nat.beq m 1
   | fuel + 1, m =>
@@ -425,8 +401,6 @@ private theorem isPrimePow_iff_isPowOf_minFac {n : Nat} (hn : 2 ≤ n) (hlt : n 
       | succ _ => exact Nat.succ_pos _
     exact ⟨n.minFac, k, hp.prime, hkPos, hk.symm⟩
 
-/-! ### 3. Pure-`Nat` Cache Lookup & Main Reflected Sieve Checker -/
-
 def lookupLog : Nat → List (Nat × Nat) → Option Nat
   | _, [] => none
   | d, (p, lg) :: rest => if Nat.beq d p then some lg else lookupLog d rest
@@ -450,7 +424,6 @@ private theorem lookupLog_sound {d lg : Nat} {cache : List (Nat × Nat)}
     · simp only [heq, Bool.false_eq_true, ite_false] at h
       exact ih (fun p l hm => hV p l (.tail _ hm)) h
 
-/-- Check `n - 47/50 √n ≤ prevPsi` (for `n ≥ lo + 1`) and `psi ≤ n + 47/50 √n` (for `n ≥ lo`) in pure `Nat`. -/
 @[inline] def checkNatStep (lo n prevPsi prevErr psi err : Nat) : Bool :=
   if Nat.blt n lo then true
   else
@@ -488,12 +461,9 @@ def checkPsiLoop (lo hi : Nat) :
       if !checkNatStep lo n psi err psi err then false
       else checkPsiLoop lo hi rem (Nat.add n 1) lg psi err cache
 
-/-- Top-level single-`decide +kernel` checker for `Buthe.PsiBoundOn lo hi` (`1 ≤ lo < hi < 2^20`). -/
 def checkPsiRange (lo hi : Nat) : Bool :=
   if !(Nat.ble 1 lo && Nat.blt lo hi && Nat.blt hi (Nat.shiftLeft 1 20)) then false
   else checkPsiLoop lo hi (Nat.sub hi 1) 2 0 0 0 []
-
-/-! ### 4. Complete Unconditional Soundness Proof (`checkPsiRange_sound`) -/
 
 private theorem psi_succ_nat (n : Nat) :
     Chebyshev.psi ((n + 1 : Nat) : ℝ) = Chebyshev.psi (n : ℝ) + Λ (n + 1) := by
@@ -670,8 +640,6 @@ private theorem checkPsiLoop_sound {lo hi : Nat} (hhiLt : hi < 2 ^ 20) :
         simp only [hStep, Bool.not_true, Bool.false_eq_true, ite_false] at hok
         exact hfinish psi err cache hCurPsi hCache hStep hok
 
-/-- Main soundness theorem: a single `decide +kernel` check `checkPsiRange lo hi = true`
-    unconditionally proves `Buthe.PsiBoundOn lo hi` for ALL real `x ∈ (lo, hi]`. -/
 theorem checkPsiRange_sound {lo hi : Nat} (hok : checkPsiRange lo hi = true) :
     Buthe.PsiBoundOn lo hi := by
   unfold checkPsiRange at hok
@@ -699,8 +667,6 @@ theorem checkPsiRange_sound {lo hi : Nat} (hok : checkPsiRange lo hi = true) :
     · intro n hn1 hn2
       have h := hLoop.2 (n + 1) (by omega) (by omega) (by omega)
       simpa only [Nat.add_sub_cancel] using h
-
-/-! ### 5. First Concrete Unconditional `Buthe.PsiBoundOn` Theorems (Zero `sorry`!) -/
 
 theorem psiBoundOn_11_10000 : Buthe.PsiBoundOn 11 10000 :=
   checkPsiRange_sound (by decide +kernel)

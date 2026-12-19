@@ -5,29 +5,6 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.FieldSimp
 
-/-!
-## Common eigenvector lemma
-
-An elementary multiplicative extraction technique in the spirit of
-Perron–Frobenius. Applies to a cone with compact normalized slice,
-closed under a family of shifts, orbit coordinates uniformly bounded
-by multiples of the normalizing coordinate.
-
-The trick used here: impose the closed tests “shift by x is ≥ scalar
-b throughout, or is ≤ throughout”. To add such a test, pass to
-Cesàro sums of iterates (shifted and divided by b), and normalize.
-Commutation preserves older tests. If normalizers before division
-tend to infinity, compactness gives the ≥ side; otherwise we get ≤.
-
-Requesting ≥ for a single target shift at all growth rates seen
-infinitely often from a given input, then adding the tests for all
-shifts, gives a common eigenvector realizing (at least) those rates.
-
-We state this in a form suited to tensor applications where
-commutations and unit laws are only literal at the level of the
-evaluations.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -61,7 +38,6 @@ lemma compact : IsCompact E.slice := by
   intro p hp x _
   exact ⟨E.nonneg hp.1 x, by simpa [hp.2] using h x p hp.1⟩
 
-/-- A closed half-test. -/
 def half (x : X) (a b : ℝ) : Set (X → ℝ) :=
   {p | ∀ z, a * p z ≤ b * p (E.act x z)}
 
@@ -207,7 +183,6 @@ lemma split_to_mul {q} (hq : q ∈ E.slice)
       rw [E.unit hq.1, hq.2, neg_one_mul, mul_one, neg_le_neg_iff] at this
       exact (hb.2.not_ge this).elim
 
-/-- Multiplicative extraction, preserving orbit growth. -/
 theorem find {p} (hp : p ∈ E.slice) (x : X) :
     ∃ q ∈ E.slice, (∀ y z, q (E.act y z) = q y * q z) ∧
       ∀ b, q x < b → ∀ᶠ n in atTop, p ((E.act x)^[n] E.e) < b ^ n := by

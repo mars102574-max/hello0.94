@@ -6,18 +6,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Defs
 import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Comparison
 import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Realize
 
-/-! # Kirszbraun extension with auxiliary constraints
-
-Here is a simple proof from CAT(0) comparison. For one more point, first
-allow its majorizing Euclidean position to vary. Feasible positions form a
-closed set. For an active constraint we can move the position *towards*
-that site by moving the added metric point along a geodesic; this follows
-from CAT(0) comparison. At a position closest to a given target, therefore,
-the squared distances to all active sites have nonnegative directional
-derivative towards target. Thus if we are not at target we can move
-a little towards target (with no change to the metric), contradiction.
--/
-
 namespace OAI.NumberTheory.Transcendence.Tensor.WireGeometry
 
 open Set Filter Topology AffineMap
@@ -54,7 +42,6 @@ theorem min_flip (x y z : E)
 
 section Insert
 
--- just a predicate on positions and metrics
 def feasible (i : A → I) (d : Distance I) (p : I → E)
     (x : E) (e : Distance (Option I)) : Prop :=
   C.holds (some ∘ i) e ∧ e.pull some = d ∧
@@ -92,7 +79,6 @@ theorem feasible.compact [FiniteDimensional ℝ E] (z : E) (R : ℝ) :
       exact hub _
     · exact (Distance.of_pull_eq hed _ _).le
 
-/-- We can move towards any active site. -/
 theorem feasible.move (hd : ∀ a b, d a b ≤ dist (p a) (p b))
     {x : E} {e : Distance (Option I)} (h : feasible C i d p x e)
     {a : I} (ha : e none (some a) = dist x (p a))

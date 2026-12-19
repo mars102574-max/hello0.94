@@ -4,12 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Space
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Dilation
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Hull
 
-/-!
-# Spatial results
-
-Passage between `Rates` and TensorPrice prices with optional modularity.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -47,7 +41,6 @@ lemma Rates.back (p : Rates K S) :
   obtain ⟨E,_,σ,_,_,q,h⟩ := p.big
   exact ⟨E,_,σ,q,Subtype.ext (funext fun x => (h x).symm)⟩
 
-/-- Select an extension allowing modularity where needed. -/
 lemma service [ModularLaws] (K : Type) [Field K] (m : Prop) :
     ∃ (E : Type) (_ : Field E) (σ : K →+* E),
       (∀ {S : Type} (p : Rates K S), (m → IsModRates p) →
@@ -92,7 +85,6 @@ attribute [local instance] Crossing.geometry
 lemma cn (p : Price K S) (a b c z : S) {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1)
     (hac : p.d a c ≤ t*p.d a b) (hbc : p.d b c ≤ (1-t)*p.d a b) :
     p.d z c ^ 2 ≤ (1-t)*p.d z a^2 + t*p.d z b^2 - t*(1-t)*p.d a b^2 := by
-  -- As in Cube.Geodesic.space_of_segments
   let f : Fin 4 → S := ![a,b,c,z]
   have g : (Cube.Geodesic.family K).good (fun i j => p.d (f i) (f j)) :=
     ⟨p.pull f,Cube.Geodesic.dist_pull p f⟩

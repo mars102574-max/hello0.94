@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Basic
 
-/-!
-# The sector calculus
-## API
-
-The heavier results are packaged in `Graded.Law` to separate proof dependencies.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -19,12 +12,10 @@ open scoped Classical
 
 variable {K : Type}
 
-/-- Split degrees into two independent factors. -/
 def split {X I Y J : Type} : Deg (X ⊕ Y) (I ⊕ J) ≃+ Deg X I × Deg Y J :=
   (AddEquiv.prodCongr Finsupp.sumFinsuppAddEquivProdFinsupp
     Finsupp.sumFinsuppAddEquivProdFinsupp).trans (.prodProdProdComm ..)
 
-/-- Tensor product of graded arrays. -/
 def prod {L X I L' Y J : Type} [Mul K] (a : Graded K L X I) (b : Graded K L' Y J) :
     Graded K (L × L') (X ⊕ Y) (I ⊕ J) where
   label := a.label.prod b.label
@@ -35,19 +26,15 @@ def prod {L X I L' Y J : Type} [Mul K] (a : Graded K L X I) (b : Graded K L' Y J
 
 variable [Field K] {v : AbsoluteValue K ℝ}
 
-/-- API for a fixed price. -/
 structure Laws (p : PlanePrice v) : Prop where
-  /-- Additivity under tensor products, including the extended-value cases. -/
   prod {L X I L' Y J} [Finite L] [Finite X] [Finite I] [Finite L'] [Finite Y] [Finite J]
     (a : Graded K L X I) (b : Graded K L' Y J) :
     (a.prod b).pressure p = a.pressure p + b.pressure p
 
-  /-- No degree legs: pressure is ordinary price. -/
   finite {L X I} [Finite L] [Finite X] [Finite I] [Subsingleton (Deg X I)]
       (a : Graded K L X I) (h : a.coeff ≠ 0) :
     a.pressure p = ((p.cost a.label.center (fun l => a.coeff l 0)).unbotD 0 : ℝ)
 
-  /-- Change label type and degree presentation. -/
   reindex {L X I L' Y J} [Finite L] [Finite X] [Finite I] [Finite L'] [Finite Y] [Finite J]
       (a : Graded K L X I) (b : Graded K L' Y J)
       (f : L ≃ L') (g : Deg X I ≃+ Deg Y J)
@@ -57,20 +44,16 @@ structure Laws (p : PlanePrice v) : Prop where
       (hscore : ∀ d, a.score d = b.score (g d)) :
     a.pressure p = b.pressure p
 
-  /-- Weaken holdings. -/
   label {L X I} [Finite L] [Finite X] [Finite I]
       (a : Graded K L X I) (B : View Plane L) (h : B.center ≤ a.label.center) :
     ({ a with label := B }).pressure p ≤ a.pressure p
 
-  /-- Discard all but the low-weight face. -/
   face {L X I} [Finite L] [Finite X] [Finite I]
       (a : Graded K L X I)
       (w : Deg X I →+ ℝ) (hw : ∀ l d, a.coeff l d ≠ 0 → 0 ≤ w d) :
     ({ a with coeff := fun l d => if w d = 0 then a.coeff l d else 0 }).pressure p
       ≤ a.pressure p
 
-  /-- Diagonal maps on the degree legs of the source, and reindex target degrees.
-  The valuation cost is compared on individual entries of the diagonal. -/
   diagonal {L X I Y J} [Finite L] [Finite X] [Finite I] [Finite Y] [Finite J]
       (a : Graded K L X I) (b : Graded K L Y J)
       (r : Deg Y J ≃+ Deg X I)
@@ -84,10 +67,6 @@ structure Laws (p : PlanePrice v) : Prop where
         b.score e + Real.log (v (u (r e))) ≤ a.score (r e) + η) :
     b.pressure p ≤ a.pressure p + η
 
-  /-- Coefficient kernel comparison. `U` gives a product of local matrices over
-  an auxiliary ring of integral coefficients. The label is preserved.
-  Only finitely many source degrees contribute for each label and target degree.
-  Scores are compared for non-vanishing contributions only. -/
   kernel {L X I Y J} [Finite L] [Finite X] [Finite I] [Finite Y] [Finite J]
       (a : Graded K L X I) (b : Graded K L Y J)
       {R : Type} [CommSemiring R] (φ : R →+* K) (hv : ∀ x, v (φ x) ≤ 1)
@@ -101,9 +80,6 @@ structure Laws (p : PlanePrice v) : Prop where
       (hscore : ∀ l d e, a.coeff l d * φ (U l d e) ≠ 0 → b.score e ≤ a.score d + η) :
     b.pressure p ≤ a.pressure p + η
 
-  /-- More general kernel comparison: change labels along a local map (`f`) and
-  produce an additional copy. Contributing degrees need only be finite for each
-  source label, target degree and copy index. -/
   kernel_copy {L X I L' Y J} [Finite L] [Finite X] [Finite I] [Finite L'] [Finite Y] [Finite J]
       (a : Graded K L X I) (b : Graded K L' Y J)
       {R : Type} [CommSemiring R] (φ : R →+* K) (hv : ∀ x, v (φ x) ≤ 1)
@@ -121,7 +97,6 @@ structure Laws (p : PlanePrice v) : Prop where
       (hscore : ∀ l d e j, a.coeff l d * φ (U l d e j) ≠ 0 → b.score e ≤ a.score d + η) :
     b.pressure p ≤ a.pressure p + η
 
-  /-- Joint convexity in placements of degree legs and in scores. -/
   convex {L X I} [Finite L] [Finite X] [Finite I]
       (a b c : Graded K L X I)
       (hc₁ : c.coeff = a.coeff)
@@ -134,13 +109,11 @@ structure Laws (p : PlanePrice v) : Prop where
       (hscore : ∀ d, c.score d ≤ s * a.score d + t * b.score d) :
     c.pressure p ≤ s * a.pressure p + t * b.pressure p
 
-  /-- Translation invariance, all degree legs (use with trivial label set). -/
   translate {L X I} [Finite L] [Finite X] [Finite I] [Subsingleton L]
       (a : Graded K L X I) (c : Plane) :
     ({ a with row := fun x => a.row x + c, tap := fun i => a.tap i + c }).pressure p =
       a.pressure p
 
-  /-- Exact one-row one-tap wire pressure. -/
   wire {L X I} [Finite L] [Finite X] [Finite I] [Subsingleton L] [Nonempty L]
       [Subsingleton X] [Subsingleton I]
       (a : Graded K L X I) (x : X) (i : I)
@@ -150,7 +123,6 @@ structure Laws (p : PlanePrice v) : Prop where
     a.pressure p =
       (‖a.tap i - a.row x‖ * Real.log (1 / (1 - Real.exp (b / ‖a.tap i - a.row x‖))) : ℝ)
 
-/-- Sector calculus. -/
 class Law : Prop where
   press {K : Type} [Field K] {v : AbsoluteValue K ℝ} (p : PlanePrice v) : Laws p
 

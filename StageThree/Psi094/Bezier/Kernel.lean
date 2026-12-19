@@ -1,8 +1,5 @@
 import Psi094.Orbit.Kernel
 
-/-! Eight equally spaced sample sites, central cell. The integers in
-each row give one Bernstein control value. Their common denominator
-is 529200. Each entry is split into its nonnegative and negative parts. -/
 namespace Psi094.Bezier
 open Buthe.StageTwo.Opt.OSKernel
 set_option autoImplicit false

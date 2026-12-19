@@ -5,34 +5,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLLift
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.HostCodec
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Bound
 
-/-!
-# Packets and plans
-
-We define a universal signed count for the diagonalizing host.
-
-* A packet will, in a simulation, stand for a row of the simulated soup,
-  or blank, or an exterior contribution (the use of an input bit in the soup).
-  Accordingly it can carry a label, a weight, three special amounts and an
-  array of contributions to the charges.
-* A plan is one site's block of ordinary packets, with one additional exterior
-  packet. In the count we sum over assignments of plans to sites. We ask
-  that the distributed array of ordinary packets be sorted (thus summing
-  effectively over multisets) and that the special and charge totals satisfy
-  the constraints at their addresses.
-* Additionally we require that each packet be **permitted**, according
-  to the input bits (which will describe the soup). By the pair lifting
-  identity this looks like:
-   - The packet consists of the data listed above (the payload), and a script.
-   - There is a list of requests depending on this packet and (if exterior)
-     the actual site's input data. The requests ask that specific input bits
-     be true. The packet is permitted if all its requests are honored.
-   - For a given soup we will choose input bits such that the permitted
-     packets are in bijection with the options in the simulation.
-* Here we also show that all these checks on plans except the sorting amount
-  to **one cargo check** on blocks of letters computed cheaply by the sites.
-  To incorporate requests, use additive scores on input bits.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Host
@@ -43,14 +15,12 @@ open Codec
 
 variable (s : Scale)
 
-/-- Weight in -1, 0, 1. -/
 abbrev Weight := Signed 0
 
 theorem wt_abs (u : Weight) : |u.val| ≤ 1 := by
   have := u.property
   rw [abs_le]; omega
 
-/-- Fixed arity of charge contributions per packet. -/
 abbrev arity := s.B (10^600)
 abbrev Notes := Fin (arity s) → Box s × Amt s
 abbrev notesCodec : Codec (Notes s) :=
@@ -72,16 +42,13 @@ abbrev payloadCodec : Codec (Payload s) :=
   ((labelCodec s).prod ((signed 0).prod
     ((pi fun _ => amtCodec s).prod (notesCodec s)))).equiv (payloadEquiv s)
 
-/-- Data to be tested by permissions. -/
 abbrev Data := Option s.Header × Payload s
 
 abbrev dataCodec : Codec (Data s) :=
   s.headerCodec.option.prod (payloadCodec s)
 
-/-- Test cost (also length of script). -/
 abbrev testBudget := s.B (10^700)
 
-/-- Width for the permission test. -/
 abbrev arityGate := s.B 30000
 
 abbrev Script := JointPairs.Script (testBudget s) (arityGate s)
@@ -128,12 +95,10 @@ theorem width_le : JointPairs.width (dataCodec s) (testBudget s) (arityGate s) �
     diag_bound s [requests_le s]
   diag_bound s [h]
 
-/-- Log ordinary packets per site. -/
 def qh := (peak-gap/10) * s.T
 
 theorem pow_qh : 2 ^ qh s = s.B (peak-gap/10) := (s.B_eq _).symm
 
-/-- One exterior (+ many ordinary) slots per site. -/
 abbrev Seat := Option (Pos (qh s))
 
 theorem seat_card : Fintype.card (Seat s) = s.B (peak-gap/10) + 1 := by
@@ -169,7 +134,6 @@ def tag (h : s.Header) : Seat s → Option s.Header
   | none => some h
   | some _ => none
 
-/-- The ordinary packets. -/
 def ordinary (u : Plan s) : Block (qh s) (Packet s) :=
   fun j => u (some j)
 
@@ -190,7 +154,6 @@ structure Admissible (x : s.Input) (i : s.Pin) (v : Plans s) : Prop where
   box (b) : ∑ p, ∑ a, notesAmt (v p a).body.notes b ≤ b.1.toNat
   special (j) : ∑ p, ∑ a, ((v p a).body.special j).val ≤ 0
 
-/-- Our universal signed count. -/
 def score (x : s.Input) (i : s.Pin) : ℤ :=
   ∑ᶠ v : {v // Admissible x i v}, weights v.val
 
@@ -203,8 +166,6 @@ theorem weight_abs (u : Plan s) : |weight u| ≤ 1 := by
     rw [Finset.prod_insert hi, abs_mul]
     exact (mul_le_of_le_one_left (abs_nonneg _) (wt_abs _)).trans ih
 
-/-! ## Casting admissibility (except sorting) as cargo -/
-
 def zeroAmt : Amt s := ⟨0, Nat.zero_le _⟩
 def oneAmt : Amt s := ⟨1, Nat.one_le_two_pow⟩
 def credit : Amt s := ⟨-((2 ^ span s : ℕ) : ℤ), by rw [Int.natAbs_neg, Int.natAbs_natCast]⟩
@@ -212,13 +173,11 @@ def credit : Amt s := ⟨-((2 ^ span s : ℕ) : ℤ), by rw [Int.natAbs_neg, Int
 abbrev Posts (s : Scale) :=
   Fin (arity s) ⊕ Fin 3 ⊕ Fin (requests s)
 
-/-- Notes, specials, requests. -/
 def post (t : Option s.Header) (u : Packet s) : Posts s → Letter s
   | .inl j => ⟨.inl (u.body.notes j).1, (u.body.notes j).2⟩
   | .inr (.inl j) => ⟨.inr (.inl j), u.body.special j⟩
   | .inr (.inr j) => ⟨.inr (.inr (request t u j)), oneAmt⟩
 
-/-- If our input bit is true, credit it enough to pay for any requests. -/
 def give (h : s.Header) : Letter s :=
   ⟨.inr (.inr h.1), if h.2.1 then credit else zeroAmt⟩
 
@@ -235,7 +194,6 @@ def allot (s : Scale) : AllPosts s ↪ Pos (ch s) :=
     simp only [Pos, Fintype.card_fin, pow_ch]
     diag_bound s [requests_le s]))
 
-/-- The letters at one site. -/
 def letters (h : s.Header) (u : Plan s) : Cargo.CargoBlock s :=
   Function.extend (allot s) (raw h u) (fun _ => ⟨.inr (.inl 0), zeroAmt⟩)
 
@@ -343,8 +301,6 @@ theorem admissible_iff :
     · rw [← balance_special x i]; exact hf _
 
 end
-
-/-! ## Complexity -/
 
 variable {σ : Type} {w k : ℕ} {S : Signals σ}
 

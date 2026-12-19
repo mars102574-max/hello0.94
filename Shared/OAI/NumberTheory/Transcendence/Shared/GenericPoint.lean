@@ -2,83 +2,6 @@ module
 public import Mathlib.Order.Filter.Basic
 public meta import Lean.Elab.Tactic.Basic
 
-/-!
-# Working at a generic point
-
-Shared tactic to organize asymptotic arguments in the project. Think
-of it as `filter_upwards` with deferred choice of the filter sets,
-or a little bit like working in a nonstandard extension (but **everything here
-is just a finite intersection of filter sets**).
-
-Use `generic_point i => ...` to prove a goal `∀ᶠ i in L, P i`. It introduces
-`i`; continue proving `P i`. Later in the block, to use an eventual fact
-`h : ∀ᶠ i in L, Q i` from the outer context:
-
-* `have hi := event_here i h` gives `hi : Q i`.
-* Alternatively use tactic `it_suffices_eventually i` on goal `Q i`; continue
-  proving `∀ᶠ i in L, Q i` in the **outer** context.
-
-Example (also import Mathlib.Order.Filter.AtTopBot.Basic):
-
-```
-open Filter
-
-example : ∀ᶠ i : ℕ in atTop, ∀ᶠ j : ℕ in atTop, 1 ≤ j := by
-  generic_point i =>
-    generic_point j =>
-      have hi := event_here i (eventually_ge_atTop 1)
-      apply hi.trans
-      it_suffices_eventually j
-      exact eventually_ge_atTop i
-```
-
-## Usage details
-
-* `generic_point i` focuses. Finish inside its block. Can nest.
-* `event_here i (...)`: term in parentheses **elaborated back in the
-  outer context**, where you started `generic_point i`. So beware
-  shadowed names. Syntax like `event_here i h` for an identifier.
-  Doesn't propagate expected type to the argument in general; make
-  sure the event term can be elaborated.
-* Use with a goal syntactically `∀ᶠ` and no unsolved metavariables;
-  similarly for eventual facts. (Use `show` / `change` as necessary.)
-* Calls must be in the active `generic_point` scope, with a local context
-  extending the one it introduced. E.g., **avoid cases/revert/subst/clearing
-  on the pre-block variables** (can break dependency/access). Prefer
-  destructuring them before starting. Usually fine to do cases on variables
-  introduced later. Don't rely on elaborate combinations with tactics
-  that transform the local context.
-* **Bind the result before passing to other tactics.** E.g.:
-  `have hi := event_here i h; simp only [hi]`, **not** `simp only [event_here i h]`.
-  As with anything assigning existing metavariables, don't use inside
-  arguments to tactics which may postpone, use temporary metavariable state,
-  discard assignments, etc. E.g. the second form with `simp` can cause kernel
-  errors (`simp` elaborates lemmas in temporary state and can discard
-  assignments needed to typecheck them). Likewise don't use
-  `it_suffices_eventually` (or automation using this API) inside such arguments.
-* Slot count: by default 64 calls for the given generic point; can set
-  with e.g. `generic_point 128 i => ...`.
-* If other trouble interacting with tactics, try moving calls earlier.
-  Ultimately you can always use `filter_upwards` explicitly.
-
-## Implementation
-
-Improvement on proving many local estimates as lemmas just to thread
-them through `filter_upwards` at the beginning. This tactic works by
-preallocating a pool of holes (metavariables for events, i.e., sets
-bundled with proofs of filter membership) and doing a `filter_upwards` with
-their intersection. Inside the block, we have a local proof (marked
-implementation detail) of membership of `i` in that event. To
-`event_here` one of our events we assign a free slot and project.
-The metavariable mechanism checks scope, plus of course kernel
-checking of final proofs.
-
-Storage: balanced binary tree of slots; left child of root is a reserved
-slot used for querying the outer scope. Internal tactics inspect this tree to
-find the scope and to locate free slots. See `getGenericPoints`,
-`Generic.inOuterCtx`, `Generic.takeEvent`.
--/
-
 namespace OAI.NumberTheory.Transcendence.Shared.GenericPoint
 
 public section
@@ -91,7 +14,6 @@ namespace Internal
 
 @[expose] section
 
-/-- Data in a single slot, or the combined data of a tree of slots. -/
 structure Event {α : Type u} (l : Filter α) where
   predicate : α → Prop
   proof : l.Eventually predicate
@@ -106,17 +28,13 @@ abbrev Event.empty : Event l where
   predicate _ := True
   proof := Eventually.of_forall (fun _ => True.intro)
 
-/-- This one-field wrapper is the marker in the tactic's local context. -/
 structure At (events : Event l) (i : α) : Prop where
   holds : events.predicate i
 
-/-- The entry point rule. -/
 theorem enter {p : α → Prop} (events : Event l)
     (proof : ∀ i, At events i → p i) : l.Eventually p :=
   events.proof.mono fun i hi => proof i ⟨hi⟩
 
-/-- Like `id`. Keeps the event input syntactically in the returned proof term
-(e.g. for metavariable collection). -/
 theorem here {p : α → Prop} (_ : l.Eventually p) (i : α) (h : p i) : p i :=
   h
 
@@ -129,22 +47,14 @@ meta section
 open Lean Meta Elab Tactic
 open Internal
 
-/-- The state for one generic point.
-
-Usable only within the body of a `generic_point` tactic, in an extension
-of the context introduced by that tactic. -/
 structure Generic where
   α : Expr
   filter : Expr
   i : Expr
   marker : Expr
   universeLevel : Level
-  /-- A metavariable whose declaration captures the outer local context. -/
   outer : MVarId
 
-/-- The markers in the local context, normally one for each enclosing
-`generic_point` scope, innermost last. Markers that don't have the
-expected shape (e.g. after changes to the outer context) are skipped. -/
 def getGenericPoints : MetaM (Array Generic) := do
   let mut gs := #[]
   for decl in ← getLCtx do
@@ -199,8 +109,6 @@ private def allocate (u : Level) (α l : Expr) (n : Nat) :
           assign s.mvarId! empty
   return (anchor.mvarId!, root, finalize)
 
-/-- Refine an eventually goal to the goal for a generic point.
-Call the returned action after use to fill unused slots. -/
 def startGeneric (goal : MVarId) (name : Name) (n : Nat := 64) :
     MetaM (Generic × MVarId × MetaM Unit) :=
   goal.withContext do
@@ -216,7 +124,6 @@ def startGeneric (goal : MVarId) (name : Name) (n : Nat := 64) :
 
 namespace Generic
 
--- Find an unused leaf, and the path extracting its fact.
 private partial def unused? (events proof : Expr) :
     MetaM (Option (MVarId × Expr)) := do
   if events.isAppOfArity ``Event.merge 4 then
@@ -230,7 +137,6 @@ private partial def unused? (events proof : Expr) :
     return none
 
 private def slot (g : Generic) : MetaM (MVarId × Expr) := do
-  -- Look at the actual local declaration rather than a normalized type.
   let decl ← g.marker.fvarId!.getDecl
   let tp := decl.type.consumeMData
   unless tp.isAppOfArity ``Internal.At 4 do throwError "Missing generic_point marker"
@@ -245,23 +151,17 @@ private def slot (g : Generic) : MetaM (MVarId × Expr) := do
     throwError "generic_point context mismatch"
   return result
 
-/-- Local context just outside the generic scope. -/
 def outerLCtx (g : Generic) : MetaM LocalContext := do
   return (← g.outer.getDecl).lctx
 
-/-- Run an action in the context just outside this generic scope. The action
-must only use expressions valid in that context. -/
 def inOuterCtx {m : Type → Type} [Monad m] [MonadControlT MetaM m]
     {α : Type}
     (g : Generic) (x : m α) : m α :=
   g.outer.withContext x
 
-/-- Type of an eventually-claim given its predicate (in the outer context). -/
 def mkEventually (g : Generic) (p : Expr) : Expr :=
   mkApp3 (mkConst ``Filter.Eventually [g.universeLevel]) g.α p g.filter
 
-/-- From a proof of `∀ᶠ i, P i` in the outer context, deduce `P i` at the
-generic point in the current context. -/
 def takeEvent (g : Generic) (h : Expr) : MetaM Expr := do
   let (_, α, l, p) ← asEventually (← inferType h)
   unless (← isDefEqD g.α α) && (← isDefEqD g.filter l) do
@@ -277,8 +177,6 @@ def takeEvent (g : Generic) (h : Expr) : MetaM Expr := do
 private def freshPredicate (g : Generic) : MetaM Expr :=
   mkFreshExprMVar (mkForall `i .default g.α (mkSort .zero))
 
-/-- Try writing the given proposition as `p i` for a predicate `p` in the
-outer context. Intended for propositions with no unsolved metavariables. -/
 def liftProp (g : Generic) (q : Expr) : MetaM Expr := do
   unless ← isProp q do throwError "Expected a proposition"
   let p ← g.inOuterCtx (g.freshPredicate)
@@ -296,8 +194,6 @@ private def resolveGeneric (id : Syntax) : TermElabM Generic := do
 
 open Lean.Parser.Tactic
 
-/-- Like `filter_upwards`, but permits deferring the choice of
-eventual facts to use. See module doc. -/
 syntax (name := genericPoint) "generic_point " (num ppSpace)? ident " => " tacticSeq : tactic
 
 @[tactic genericPoint, incremental]
@@ -312,9 +208,6 @@ def evalGenericPoint : Tactic := fun stx =>
     Term.withNarrowedArgTacticReuse 4 evalTactic stx
     finalize
 
-/-- Inside `generic_point i`, get proof at `i` from an eventually
-proof (term elaborated back in the *outer* context of `generic_point i`).
-Bind with `have` before passing to other tactics; see module doc for restrictions. -/
 elab:max "event_here " id:ident ppSpace h:term:max : term => do
   let g ← resolveGeneric id
   let hx ← g.inOuterCtx do
@@ -322,9 +215,6 @@ elab:max "event_here " id:ident ppSpace h:term:max : term => do
     Term.elabTermEnsuringType h (some <| g.mkEventually p)
   g.takeEvent hx
 
-/-- Inside `generic_point i`, reduce a goal to the corresponding eventual
-statement (in the *outer* context). Intended for goals with no unsolved metavariables.
-See module doc for usage restrictions. -/
 elab "it_suffices_eventually " id:ident : tactic => withMainContext do
   let goal ← getMainGoal
   let g ← resolveGeneric id

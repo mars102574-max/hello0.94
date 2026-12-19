@@ -3,19 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Character
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Sum
 
-/-!
-# Additive invariants on Artin representations
-
-This API is designed also for domains like odd representations.
-`Stable` describes a class cut out by allowed constituents.
-`IsAdditiveOn` (resp. `IsMultiplicativeOn`) describes an invariant
-of such representations in a commutative monoid, taking direct sums
-to sums (resp. products). We also give versions on all representations.
-This file includes finite sum formulas; the next includes decomposition
-and span principles.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -29,7 +16,6 @@ variable {k G : Type} [Field k] [Group G] [TopologicalSpace G]
 
 variable [IsTopologicalGroup G]
 
-/-- Closed under finite sums and subrepresentations. -/
 structure Stable (P : Artin k G → Prop) : Prop where
   base : P (null k G)
   prod {A B : Artin k G} : P A → P B → P (A.prod B)
@@ -66,14 +52,12 @@ structure IsMultiplicative (f : Artin k G → M) : Prop where
   congr {A B : Artin k G} : A.character = B.character → f A = f B
   prod (A B : Artin k G) : f (A.prod B) = f A * f B
 
-
 variable {P : Artin k G → Prop} {f : Artin k G → M}
 
 @[to_additive (dont_translate := k G)]
 theorem IsMultiplicative.on (h : IsMultiplicative f) (hP : Stable P) :
     IsMultiplicativeOn P f :=
   ⟨hP, h.base, fun _ => h.congr, fun _ _ => h.prod ..⟩
-
 
 variable {A B C}
 
@@ -112,7 +96,6 @@ theorem and {Q : Artin k G → Prop} (h' : Stable Q) :
 
 variable [CompactSpace G] [CharZero k] {ι : Type}
 
-
 theorem of_mult_le (hb : P B) (hm : A.mult ≤ B.mult) : P A :=
   let ⟨_,hf⟩ := (A.mult_le_iff B).mp hm
   h.sub hb _ hf
@@ -146,7 +129,6 @@ theorem copies (ha : P A) (n : ℕ) : P (A.copies n) :=
 
 end Stable
 
-
 @[to_additive (dont_translate := k G)]
 theorem IsMultiplicativeOn.of_dim_zero (h : IsMultiplicativeOn P f)
     (e : A.dim = 0) : f A = 1 := by
@@ -175,7 +157,6 @@ theorem of_sum (s : Finset ι) (R : ι → Artin k G) (ha : P A)
     have hp := h.stable.prod_iff.mp ((h.stable.congr e).mp ha)
     rw [h.congr ha e, h.prod hp.1 hp.2, ih hp.2 (character_sumOver s R), Finset.prod_insert hi]
 
-
 @[to_additive (dont_translate := k G)]
 theorem directSum [Fintype ι] (R : ι → Artin k G) (hR : ∀ i, P (R i)) :
     f (Artin.directSum R) = ∏ i, f (R i) :=
@@ -201,7 +182,6 @@ theorem of_sum_nsmul (s : Finset ι) (R : ι → Artin k G) (n : ι → ℕ) (ha
     h.of_nsmul _ _ ((h.stable.sum_iff s T e').mp ha i hi) (character_copies ..)
 
 end IsMultiplicativeOn
-
 
 namespace IsMultiplicative
 
@@ -242,7 +222,6 @@ theorem of_sum_nsmul (s : Finset ι) (R : ι → Artin k G) (n : ι → ℕ)
   h.all.of_sum_nsmul s R n trivial e
 
 end IsMultiplicative
-
 
 variable (A B C)
 

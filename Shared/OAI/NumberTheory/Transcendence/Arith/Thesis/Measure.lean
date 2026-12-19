@@ -6,9 +6,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Thesis.Psi
 public import OAI.NumberTheory.Transcendence.Arith.Adele.Ideal
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.LocalHaar
 
-/-! # Adelic measures and fundamental domains
--/
-
 @[expose] public section
 noncomputable section
 
@@ -110,7 +107,6 @@ lemma periodize_unfold {f : Idele K → ℂ} (hf : Integrable f (dmul K)) :
   have h := Thesis.unfold_periodize (domain K) (principalEquiv K) hf
   exact ⟨h.1, h.2.1, h.2.2.1⟩
 
-/-- Principal invariance. -/
 def Periodic {E : Type*} (F : Idele K → E) : Prop :=
   ∀ (t : Idele K) (x : Kˣ), F (t * diag x) = F t
 

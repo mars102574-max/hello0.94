@@ -4,17 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Scl.Pack
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.Complex.ExponentialBounds
 
-/-!
-# Inference rules for `scl`
-
-First the log-linear rules, then some for asymptotics. Finally define
-the shared metavocabulary for the solver (`Pf`, `Rule`, `Edges`, `LP`).
-
-We use a single logarithm `L` globally within a problem. It transforms
-products into sums; we choose its scale (base 2 or natural) according to
-the input. Like Mathlib's logarithm, it is even and zero at zero.
--/
-
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Arith.Scl.Rules
 
@@ -114,7 +103,6 @@ private theorem L_small (hx : 0 ≤ x) : 4 * L b x < x + 8 := by
   push_cast at hlog
   nlinarith [den_ge b, Real.log_two_lt_d9]
 
--- The shape of the following lemmas is used by a light-weight rule parser.
 public section
 
 theorem log_rules (b : Bool) (x : ℝ) :
@@ -224,11 +212,6 @@ theorem min_rules (x y : ℝ) :
   ⟨min_le_left .., min_le_right .., min_eq_left, min_eq_right⟩
 
 theorem norm_rule (x : ℝ) : ‖x‖ = |x| := Real.norm_eq_abs _
-
-/-! ## Rational scaling
-A compact path for literals and multiplications/divisions by them.
-We do not aim to normalize arbitrary numerical expressions.
--/
 
 def Scale (z x : ℝ) (s : Bool) (n d : Nat) : Prop := z = sgn s ((n : ℝ) / d * x)
 
@@ -417,7 +400,6 @@ theorem log_two_false :
   constructor <;> linarith [Real.log_two_gt_d9, Real.log_two_lt_d9]
 
 theorem real_log_false (x : ℝ) : Real.log x = L false x := by simp [L_eq, den]
--- In binary mode define the constant via `Real.log 2`, including the log₂ relation 1·c=c.
 theorem real_log_true (x : ℝ) : Real.log x = Real.log 2 * L true x := by
   rw [L_eq]
   exact (mul_div_cancel₀ _ (den_pos true).ne').symm
@@ -465,7 +447,6 @@ theorem npowLit (b : Bool) (x : ℝ) (n : ℕ) (hn : Nat.ble 1 n = true) :
   ⟨fun p => pow_nonneg p n, fun p => pow_pos p n, npowLog b x n,
     fun p q => by rw [le_antisymm q p, zero_pow (show 0 < n from Nat.le_of_ble_eq_true hn).ne']⟩
 
-/-- The two here may be a defeq cast form. -/
 theorem npowTwo (x : ℝ) (n : ℕ) (e : x = 2) :
     0 < x ^ n ∧ L true (x ^ n) = n := by
   rw [e, npowLog]
@@ -626,15 +607,6 @@ end
 end OAI.NumberTheory.Transcendence.Arith.Scl.Rules
 end
 
-/-!
-# More inference rules: asymptotics
-
-At a generic point, event hypotheses can be used directly, and
-a function tending to +infinity can beat any finite collection of
-terms in the outer context—even after taking logs any fixed number
-of times. We use a common threshold `t` enveloping such terms.
--/
-
 noncomputable section
 public section
 namespace OAI.NumberTheory.Transcendence.Arith.Scl.Asym
@@ -642,7 +614,6 @@ open Filter Asymptotics
 
 universe u v w
 
-/-- Even the first n iterated logs beat t. -/
 def Wide (b : Bool) (t : ℝ) : ℕ → ℝ → Prop
   | 0, x => t < x
   | n + 1, x => t < x ∧ Wide b t n (Rules.L b x)
@@ -675,8 +646,6 @@ def escape : ℝ := (hasEscape b t n).choose
 
 private theorem escape_ok : 0 < escape b t n ∧ Wide b t n (escape b t n) :=
   (hasEscape b t n).choose_spec
-
--- Specialize asymptotic hypotheses
 
 theorem realTop (α : Type u) (l : Filter α) (f : α → ℝ)
     (h : Tendsto f l atTop) : ∀ᶠ i in l, Wide b t n (f i) :=
@@ -774,13 +743,11 @@ theorem intBotIntro (α : Type u) (l : Filter α) (f : α → ℤ)
     (h : ∀ c : ℤ, ∀ᶠ i in l, f i ≤ c) :
     Tendsto f l atBot := tendsto_atBot.mpr h
 
--- Pack events
 theorem andEvent (α : Type u) (l : Filter α) (p q : α → Prop)
     (h : ∀ᶠ i in l, p i) (k : ∀ᶠ i in l, q i) :
     ∀ᶠ i in l, p i ∧ q i :=
   h.and k
 
--- Build envelope of outer terms
 def costOf (n : ℕ) (x : ℝ) : ℝ := |n * x|
 def envelope (x y : ℝ) := max x y
 
@@ -795,7 +762,6 @@ theorem envelopeLeft (t x y : ℝ) (h : envelope x y ≤ t) : x ≤ t :=
 theorem envelopeRight (t x y : ℝ) (h : envelope x y ≤ t) : y ≤ t :=
   (le_max_right x y).trans h
 
--- Plain comparisons, including negated comparisons (for goals)
 theorem realNLe (a b : ℝ) (h : ¬a ≤ b) : b < a := lt_of_not_ge h
 theorem realNLt (a b : ℝ) (h : ¬a < b) : b ≤ a := le_of_not_gt h
 theorem realNEq (a b : ℝ) (h : ¬a = b) :
@@ -840,7 +806,6 @@ theorem intNEq (a b : ℤ) (h : ¬a = b) :
 
 theorem elimFalse (_h : False) : (0 : ℝ) < 0 := _h.elim
 
--- Arithmetic antecedents as guards
 theorem notLe (a b : ℝ) (h : b < a) : ¬a ≤ b := h.not_ge
 theorem notLt (a b : ℝ) (h : b ≤ a) : ¬a < b := h.not_gt
 theorem ne (a b : ℝ) (h : 0 < |a - b|) : a ≠ b := sub_ne_zero.mp (abs_pos.mp h)
@@ -884,12 +849,6 @@ end OAI.NumberTheory.Transcendence.Arith.Scl.Asym
 end
 end
 
-/-!
-# Proof-producing linear solver interface
-
-Compiles simplex oracle certificates into Lean proofs using Pack.
--/
-
 namespace OAI.NumberTheory.Transcendence.Arith.Scl
 
 noncomputable section
@@ -912,10 +871,8 @@ end
 public meta section
 open Lean
 
-/-- Lazy proof term with dependency bitset for branch decisions. -/
 structure Pf where
   deps : Nat
-  /-- Coarse recursion guard (length of chain of lazy proof constructors). -/
   height : Nat
   val : Thunk Expr
   deriving Inhabited
@@ -950,8 +907,6 @@ namespace Farkas
 def fromFacts (v : Array Expr) (ps : Array (Fact × Int)) (target : Option (Lit × Nat)) : Expr :=
   emit v (ps.map fun (f, c) => (f.lit, f.pf.get, c)) target
 
-/-- Rough resource guardrails: depth of chained lazy proofs and
-size of a large Pack certificate. -/
 def heightLimit : Nat := 600
 
 def height (ps : Array (Fact × Int)) : Nat :=
@@ -972,15 +927,12 @@ def certify (exprs : Array Expr) (premises : Array Fact) (cert : Simplex.Table.C
       let f := premises[j]!
       (ps.push (f, k), c, d ||| f.pf.deps))
     ((#[], 0, 0) : Array (Fact × Int) × Nat × Nat)
-  -- In entailment queries `target` is present and we started feasible,
-  -- so the coefficient c of its negation is positive.
   let target := target.map (·, c)
   let h := if large ps target then heightLimit + 1 else height ps
   ⟨d, h, Thunk.mk fun _ => fromFacts exprs ps target⟩
 
 end Farkas
 
-/-- Feasible linear state. -/
 structure LP where
   v : Array Expr
   t : Simplex.Table
@@ -992,7 +944,6 @@ def init (v : Array Expr) : LP where
   v
   t := Simplex.init v.size
 
-/-- Assert a fact without re-checking consistency yet. -/
 def push (lp : LP) (f : Fact) : LP :=
   { lp with
     t := lp.t.push f.lit.r f.lit.form
@@ -1002,15 +953,12 @@ def push (lp : LP) (f : Fact) : LP :=
   lp.t.holds l.form l.strict &&
   (l.r != .eq || lp.t.holds l.opp.form false)
 
-/-- Try proving an inequality (not equality). LP must currently be feasible. -/
 def prove (lp : LP) (l : Lit) (budget : Nat) : Option Pf :=
   (lp.t.prove l.form l.strict budget).map fun c =>
     Farkas.certify lp.v lp.assumptions c (some l)
 
 end LP
 
-/-- A guarded constraint. Guards are inequalities. Proof takes
-the guards in order as arguments. -/
 structure Rule where
   guards : List Lit := []
   result : Lit

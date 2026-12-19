@@ -1,13 +1,6 @@
 import OAI.LinearAlgebra.SpectralBooks.IntervalMoments
 import OAI.LinearAlgebra.SpectralBooks.SphereProjections
 
-/-! # Recovery of a sphere measure from even moments on hemispheres
-
-On the negative hemisphere for a given projection, the squared projection determines
-the projection by the negative square root. Its law is compactly supported, so
-its moments determine its law. The scalar projections then determine the measure.
--/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -53,8 +46,6 @@ private theorem negativeProjection_eq_of_even_moments
   exact (hrecover ξ).symm.trans ((congrArg (Measure.map (fun t : ℝ ↦ -Real.sqrt t)) heq).trans
     (hrecover η))
 
-/-- Even projection moments on all closed hemispheres determine a finite measure
-on the sphere. -/
 theorem sphereMeasure_eq_of_hemisphere_even_moments [FiniteDimensional ℝ E]
     (ξ η : Measure (Metric.sphere (0 : E) 1)) [IsFiniteMeasure ξ] [IsFiniteMeasure η]
     (hmom : ∀ (z v : E) (j : ℕ),

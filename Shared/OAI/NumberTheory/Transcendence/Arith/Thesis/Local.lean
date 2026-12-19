@@ -5,12 +5,6 @@ public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 public import Mathlib.Analysis.Fourier.FourierTransform
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
 
-/-! # Local Fourier data
-
-The additive character ψ (positive sign at infinity), module and Haar measures,
-Fourier with negative sign and self-dual normalization, and test functions.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -131,8 +125,6 @@ def Infinity.localTrace (w : InfinitePlace K) : (inf w).Completion →+ ℝ wher
     Continuous (localTrace w) :=
   continuous_const.mul (Complex.continuous_re.comp (isometry_embedding w).continuous)
 
-/-- Standard local additive character (archimedean positive sign).
-At finite places this is defined using global approximation. -/
 def psi : AddChar v.Completion ℂ :=
   match v with
   | .inf w => phase.compAddMonoidHom (Infinity.localTrace w)
@@ -182,7 +174,6 @@ lemma unitsBorelSpace (F : Type*) [GroupWithZero F] [TopologicalSpace F] [Contin
 
 instance : BorelSpace v.Completionˣ := unitsBorelSpace _
 
-/-- Absolute module, with local-degree exponent. -/
 def moduleCharacter : v.Completion →*₀ ℝ where
   toFun x := ‖x‖ ^ v.deg
   map_mul' _ _ := by rw [norm_mul, mul_pow]
@@ -200,12 +191,9 @@ lemma moduleCharacter_pos (x : v.Completionˣ) : 0 < v.moduleCharacter x := by
 @[fun_prop] lemma continuous_moduleCharacter : Continuous v.moduleCharacter :=
   continuous_norm.pow _
 
-/-- Annihilator of the unit ball. -/
 def dualBall : Set v.Completion :=
   {x | ∀ y : v.Completion, ‖y‖ ≤ 1 → v.psi (x*y) = 1}
 
-/-- Fallback to one if a normalization is not positive.
-This guard allows Haar measures to be defined before the nondegeneracy proof. -/
 def positiveOrOne (x : ℝ) : ℝ :=
   if 0 < x then x else 1
 
@@ -218,7 +206,6 @@ def finDx : Measure v.Completion :=
   let c := (Real.sqrt (μ.real (Metric.closedBall 0 1) * μ.real v.dualBall))⁻¹
   ENNReal.ofReal (positiveOrOne c) • μ
 
-/-- Self-dual additive Haar measure. -/
 def dx : Measure v.Completion :=
   match v with
   | .fin w => (fin w).finDx
@@ -263,9 +250,6 @@ def densityDmul : Measure v.Completionˣ :=
   (Measure.comap Units.val v.dx).withDensity
     (fun x => ENNReal.ofReal ((v.moduleCharacter x)⁻¹))
 
-/-- Multiplicative Haar measure: at finite places the compact open units have volume
-one; at infinite places use dx divided by module. (The definition includes a fallback
-until we prove this is Haar.) -/
 def dmul : Measure v.Completionˣ :=
   if v.IsInf then
     if Measure.IsHaarMeasure v.densityDmul then v.densityDmul else Measure.haar
@@ -282,17 +266,14 @@ instance : Measure.IsHaarMeasure v.dmul := by
     · exact (ENNReal.ofReal_pos.mpr (positiveOrOne_pos _)).ne'
     · exact ENNReal.ofReal_ne_top
 
-/-- Fourier transform, negative sign. -/
 def fourier (f : v.Completion → ℂ) (x : v.Completion) : ℂ :=
   ∫ y, f y * v.psi (-(x * y)) ∂v.dx
 
-/-- Local test function. -/
 def Test : (v.Completion → ℂ) → Prop :=
   match v with
   | .fin _ => fun f => IsLocallyConstant f ∧ HasCompactSupport f
   | .inf w => fun f => ∃ g : SchwartzMap (inf w).Completion ℂ, (g : _ → ℂ) = f
 
-/-- Standard test at finite places. -/
 def basic : v.Completion → ℂ :=
   {x | ‖x‖ ≤ 1}.indicator (fun _ => 1)
 

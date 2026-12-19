@@ -15,7 +15,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.SeriesBlocks
 
 open MvPowerSeries
 
-/-- Glue two multi-indices. -/
 def sumIndex : ((σ →₀ ℕ) × (τ →₀ ℕ)) ≃+ (σ ⊕ τ →₀ ℕ) where
   toEquiv := Finsupp.sumFinsuppEquivProdFinsupp.symm
   map_add' x y := by ext i; cases i <;> rfl
@@ -45,7 +44,6 @@ variable [CommSemiring R]
 def sumFn (f : MvPowerSeries (σ ⊕ τ) R) : MvPowerSeries σ (MvPowerSeries τ R) :=
   fun i j ↦ coeff (sumIndex (i, j)) f
 
-/-- Two blocks of variables, with the first block outermost. -/
 def sumEquiv : MvPowerSeries (σ ⊕ τ) R ≃ₐ[R] MvPowerSeries σ (MvPowerSeries τ R) where
   toFun := sumFn
   invFun g k := coeff (sumIndex.symm k).2 (coeff (sumIndex.symm k).1 g)

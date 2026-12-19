@@ -3,21 +3,6 @@ module
 public import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Calculus.Rademacher
 
-/-!
-# Turning pressure drops into a bound by differentiation
-
-The activation inequality uses a finite set `ι` of intercepts to perturb. A downward shift
-in the direction `a v` corresponds to charging the gain available at a finite place `v`.
-A downward shift in a common diagonal direction corresponds to an archimedean penalty for
-powers of the input variables. A product formula compares the associated changes in cost.
-Here we give the differential argument, abstracted from the tensors. The derivative exists
-after a simultaneous small perturbation of the intercepts.
-
-We can't just assume the cost function convex: e.g., the pressures of "dummy" masks
-subtracted from total pressure are themselves convex in intercepts. Crucially we do have
-convexity in the common diagonal direction.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -29,8 +14,6 @@ open scoped NNReal Topology
 
 variable {ι : Type}
 
-/-- `C x t` denotes `B` with all facets lowered by `t`, agreeing in the perturbation region Ω.
-This is convex for lowering arbitrarily far, including outside that region. -/
 structure Lowering (Ω : Set (ι → ℝ)) (B : (ι → ℝ) → ℝ) (C : (ι → ℝ) → ℝ → ℝ) : Prop where
   mono : MonotoneOn B Ω
   convex (x) (hx : x ∈ Ω) : ConvexOn ℝ (Ici 0) (C x)
@@ -46,7 +29,6 @@ variable [Fintype ι]
 private lemma entry_le_norm (x : ι → ℝ) (i : ι) : |x i| ≤ ‖x‖ := by
   simpa only [Real.norm_eq_abs] using norm_le_pi_norm x i
 
-/-- Monotonicity and diagonal convexity imply local Lipschitzness. -/
 private lemma lipschitz (h : Lowering Ω B C) {r : ℝ} (hr : 0 < r)
     (hΩ : {x | ‖x‖ ≤ 4 * r} ⊆ Ω) :
     ∃ K, LipschitzOnWith K B (Metric.ball 0 r) := by
@@ -69,7 +51,6 @@ private lemma lipschitz (h : Lowering Ω B C) {r : ℝ} (hr : 0 < r)
     have ht' : t ≤ ‖x‖ + ‖y‖ := dist_le_norm_add_norm x y
     have hx' : x ∈ Ω := hΩ (show ‖x‖ ≤ _ by linarith)
     have hy' : y ∈ Ω := hΩ (show ‖y‖ ≤ _ by linarith)
-    -- From x, take the secant r up, t down
     let z := fun i => x i + r
     let w := fun i => x i - t
     have hz : z ∈ Ω := hΩ ((pi_norm_le_iff_of_nonneg hn).mpr fun i => by
@@ -192,7 +173,6 @@ private lemma cost_le_peak_mul (h : Lowering Ω B C) (hx : Ω ∈ 𝓝 x)
 
 variable {V : Type}
 
-/-- Derivative form of the activation inequality. -/
 private lemma derivative_bound
     (h : Lowering Ω B C) (hx : Ω ∈ 𝓝 x) (hD : HasFDerivAt B D x)
     {fee U M : ℝ} (hf : 0 ≤ fee)
@@ -224,10 +204,6 @@ private lemma derivative_bound
 
 end
 
-/-- Activation penalty bound via perturbations. `fee` is an archimedean fee compared to the
-gain at each facet, `surplus` the gap above it, `peak` a shift big enough to get to base cost.
-`U` includes losses due to earlier sensors and a small loss paid on all new sensors. The
-place directional comparison `hPF` comes from a product formula for the pressure. -/
 theorem penalty_bound {V : Type} {peak fee surplus U b base M : ℝ}
     (h : Lowering Ω B C) (hΩ : Ω ∈ 𝓝 0)
     (hp : 0 < peak) (hz : ∀ x ∈ Ω, C x peak ≤ base)

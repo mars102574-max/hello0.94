@@ -13,30 +13,12 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Width
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Birth.Can
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Seed.Saturation
 
-/-!
-# Localize a high seed's first factors
-
-Re-split each distinct shared first factor, separately in each lane.
-For estimates we can simply fix a sufficiently large, polynomial, fan
-parameter; the width after this step only has to be polylog in multiplicity
-(note we don't change the observable, whose width must remain polylog
-in **precision**).
--/
-
 noncomputable section
 
-/-!
-## Fan for re-splitting a seed's first packet
-
-Its middle bin isolates the open sector containing the original angle.
-This serves the same purpose as the fan in "Localizing the bits" (line 8317);
-the two sector cuts suffice since we also cut first along the vertical.
--/
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.ClockSector
 
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 
-/-- Fan with one middle sector. -/
 def fan (I : ClockSector) : Fan 1 where
   x := EuclideanSpace.single 0 1
   y := EuclideanSpace.single 1 1
@@ -59,14 +41,6 @@ theorem mem_inside_fan_mid {I : ClockSector} {p : Plane} :
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.ClockSector
 
-/-!
-## Separating anchor and output
-
-Purely planar obstruction to a contribution from the discard pieces when re-splitting a
-seed's bit packet, as in the argument immediately after (a:bitanchor). We measure separation
-by a multiple of the linear functional `Iy.lo * s - r`, avoiding slope division in the
-addition step.
--/
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.ClockTriple
 open OAI.NumberTheory.Transcendence.Tensor
 
@@ -89,9 +63,6 @@ theorem small (h : Iy.MBound M) (hm : 1000 ≤ M) (A : Plane) :
   have hy : |Iy.lo| ≤ M := abs_le.mpr ⟨h.1, Iy.sep.le.trans h.2⟩
   scl only [hm, norm_nonneg A, hy, ha 0, ha 1]
 
-/-- An endpoint in the open sector cannot be the sum of a momentum of norm at most
-`M ^ (-10)` (discarded piece) and one which either has comparably small norm or lies in
-the anchor's open sector. -/
 theorem separate (t : ClockTriple q M Ix Iy Iw)
     (hq : 1 ≤ q) (hM : 1000 * q ≤ M)
     {A B : Plane} (hA : M ^ 10 * ‖A‖ ≤ 1)
@@ -117,13 +88,6 @@ theorem separate (t : ClockTriple q M Ix Iy Iw)
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.ClockTriple
 
-/-!
-## Re-splitting preserves the seed's geometric payload
-
-The localized first factor uses only the middle piece. This is safe because the product
-of any discarded piece with the anchor has spectrum missing all endpoints, by separation
-(`pass_mul_y`). Cf. (a:bitanchor).
--/
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.SeedBank
 
 open NumberField OAI.NumberTheory.Transcendence.Tensor
@@ -158,7 +122,6 @@ theorem raw_le_split (hM : 1 ≤ S.M) (hm : 1 ≤ (m : ℝ)) :
     _ ≤ _ := pow_le_pow_left₀ (by linarith)
       (le_mul_of_one_le_left (by linarith) hm) _
 
-/-- Convert a raw payload to a localized one by re-splitting its first packets. -/
 theorem resplit (h : S.Raw q m C V o) (hq : 1 ≤ (q : ℝ)) (hm : 1 ≤ (m : ℝ))
     (U : S.X → Fan.Bin 1 → Cell)
     (hU : ∀ i b (p : Plane), p ∉ (S.Ix i).fan.inside b →
@@ -170,7 +133,6 @@ theorem resplit (h : S.Raw q m C V o) (hq : 1 ≤ (q : ℝ)) (hm : 1 ≤ (m : �
     ∃ S' : SeedBank K n E, S'.Valid q m C V o := by
   classical
   let c : Fan.Bin 1 := .mid 0
-  -- Every discarded piece has large support everywhere.
   have large (i : S.X) (b) (hb : b ≠ c) (p : Plane) :
       S.M ^ 10 * ‖p‖ ≤ (S.Ux i ⊔ U i b : Cell).support p := by
     by_cases hi : (S.Ix i).interior p
@@ -180,7 +142,6 @@ theorem resplit (h : S.Raw q m C V o) (hq : 1 ≤ (q : ℝ)) (hm : 1 ≤ (m : �
       apply (hU i b p ?_).trans (Cell.support_mono le_sup_right p)
       exact fun h' ↦ hb (Fan.unique _ h' (Fan.inside_subset_cover _ _ hc))
     · exact (h.x_wall i p hi).trans (Cell.support_mono le_sup_left p)
-  -- Keep only the middle sector.
   let S' : SeedBank K n E :=
     { S with
       x i j := z i j c
@@ -207,18 +168,10 @@ theorem resplit (h : S.Raw q m C V o) (hq : 1 ≤ (q : ℝ)) (hm : 1 ≤ (m : �
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.SeedBank
 
-/-!
-## Precision for re-splitting
-
-Numerical bounds used to strengthen a high seed's wall.
--/
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.SeedBank
 
 open Filter
 
-/-- For large `m`, one can choose the parameter `B` for all the re-splits so as to have
-small enough error after summing (`m ^ C` calls per lane), strong enough new walls, and
-width bounds still polylogarithmic. -/
 theorem eventually_settings (C : ℕ) (threshold : ℝ) :
     ∀ᶠ m : ℕ in atTop,
       1 ≤ m ∧ 1 ≤ Real.log m ∧
@@ -236,8 +189,6 @@ theorem eventually_settings (C : ℕ) (threshold : ℝ) :
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.SeedBank
 
-/-! ## Production of localized seeds -/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance
 
 open Birth NumberField Primes
@@ -246,7 +197,6 @@ variable {K : Type} [Field K] [NumberField K] {n C : ℕ}
 
 namespace SeedBank
 
-/-- Do the re-splits and keep the right sectors. -/
 theorem exists_split {S : State} {q m : ℕ}
     {o : Sig n S.E (𝓞 K)} {bank : SeedBank K n S.E}
     (h : bank.Raw q m C S.view o)
@@ -257,7 +207,6 @@ theorem exists_split {S : State} {q m : ℕ}
     ∃ (T : State) (f : Hom S T), Born f (n * ((m : ℝ) ^ C * (1 / B))) ∧
       ∃ b : SeedBank K n T.E, b.Valid q m (C + 5) T.view (fun i ↦ o i ∘ f) := by
   have hl0 : 0 ≤ Real.log m ^ C := pow_nonneg (by linarith) _
-  -- Choose fan walls independent of lane.
   choose U wall split using
     fun i : bank.X ↦ sp.split (bank.Ix i).fan (by simpa using hB)
   obtain ⟨T, f, hf, z, hsplit⟩ := Can.pi fun k : bank.X × Fin n ↦
@@ -292,7 +241,6 @@ end SeedBank
 variable {Q : DigitPrime K} {sa : ScaleParams}
 variable {H : ColdPrice K} {J : ColdPrice (ZMod Q.q)}
 
-/-- Produce localized seeds from raw seeds. -/
 public theorem CanRawSeed.toCanSeed [FiniteRead]
     (h : CanRawSeed Q sa H J) (split : Fan.SplittingThm) :
     CanSeed Q sa H J := by

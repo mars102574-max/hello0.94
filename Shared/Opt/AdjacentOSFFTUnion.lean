@@ -5,25 +5,6 @@ import Opt.BenchOSFFT_1M_W1
 import Opt.BenchOSFFT_1M_W2
 import Opt.AdjacentQ80Union
 
-/-! # End-to-End Two Adjacent Complete Pure-`Init` OS-FFT Windows & $T = 10^6$ Zero Verification
-
-1. Independently certifies two full 64-unit adjacent pure-`Init` OS-FFT windows meeting at the exact
-   integer seam `1146`:
-   - **Window 1** `[1082, 1146]`: `BenchOSFFT_1082.ok` (pure `Init`, `[propext]` only, `53` sign changes)
-     + `FastRS` Turing bounds (`715 ≤ N(1082)`, `count 0 1146 ≤ 768`) -> `Buthe.CriticalLineOn 1082 1146`.
-   - **Window 2** `[1146, 1210]`: `BenchOSFFT_1146.ok` (pure `Init`, `[propext]` only, `54` sign changes)
-     + `FastRS` Turing bounds (`768 ≤ N(1146)` from `AdjacentQ80Union`, `count 0 1210 ≤ 822`)
-     -> `Buthe.CriticalLineOn 1146 1210`.
-   - **Union**: joined cleanly via `criticalLineOn_append` -> **`Buthe.CriticalLineOn 1082 1210`**
-     (**107 simple critical-line zeros** across `[1082, 1210]`, directly usable as `Buthe.SliceZeroEvidence.tailOnLine`!).
-
-2. Also lifts the two adjacent $T = 10^6$ pure-`Init` OS-FFT MegaLeaf certificates (`BenchOSFFT_1M_W1.ok` and
-   `BenchOSFFT_1M_W2.ok`) through `OSBridge.checkOSWindow_zeros` to unconditionally certify
-   **`1,216 + 1,219 = 2,435` formally verified distinct critical-line zeros of `riemannZeta` at $T \approx 10^6$**!
-
-ZERO `sorry`, ZERO `native_decide`, pure standard axioms `[propext, Classical.choice, Quot.sound]`.
--/
-
 namespace Buthe.StageTwo.Opt.AdjacentOSFFTUnion
 
 open Buthe Buthe.StageTwo Buthe.StageTwo.ZetaWindow Buthe.StageTwo.Opt Enclosure
@@ -32,8 +13,6 @@ open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge
 set_option exponentiation.threshold 2048
 set_option maxRecDepth 1000000
 set_option maxHeartbeats 0
-
-/-! ### 1. Reusable `F128 → F80` Anchor Verification Helper -/
 
 def checkF80FromF128 (f80 : F80) (f128 : F128) : Bool :=
   Nat.ble ((f80.c * (2 ^ 48 : Int) - f128.c).natAbs + f128.r) (f80.r * 2 ^ 48)
@@ -78,9 +57,6 @@ private theorem ofNat_encloses (n : Nat) : (F80.ofNat n).Encloses (n : ℝ) := b
   rw [hsh, Nat.cast_zero, zero_div, Int.cast_mul, Int.cast_natCast, Int.cast_natCast,
     mul_div_cancel_right₀ _ hpos.ne', sub_self, abs_zero]
 
-/-! ### 2. Anchor Validity for `BenchOSFFT_1082`, `BenchOSFFT_1146`, `BenchOSFFT_1M_W1`, `BenchOSFFT_1M_W2` -/
-
--- `314928 = 2^4 * 3^9`
 private def log314928F : F128 := (log2F.smul 4).add (log3F.smul 9)
 
 private theorem log314928F_encloses : log314928F.Encloses (Real.log (314928 : ℝ)) := by
@@ -96,7 +72,6 @@ theorem valid_1082 : BenchOSFFT_1082.cert.Valid :=
   ⟨⟨314928, by norm_num, ofNat_encloses 314928, checkF80FromF128_sound log314928F_encloses check_log1082_ok⟩,
    by decide⟩
 
--- `331776 = 2^12 * 3^4` (reuses `FewBand1150.logU0F`)
 private theorem check_log1146_ok : checkF80FromF128 BenchOSFFT_1146.cert.anchor.logU0 FewBand1150.logU0F = true := by
   decide +kernel
 
@@ -104,7 +79,6 @@ theorem valid_1146 : BenchOSFFT_1146.cert.Valid :=
   ⟨⟨331776, by norm_num, ofNat_encloses 331776, checkF80FromF128_sound FewBand1150.logU0F_encloses check_log1146_ok⟩,
    by decide⟩
 
--- `252824086986 = 2^38 * (1 - 22053819958 / 2^38)` (`|x| ≈ 0.0802 < 1/12`, 1 `log1p128` call!)
 private def delta1MW1 : Option F128 := log1p128 11 40 (F128.ofRat true 22053819958 274877906944)
 
 private def checkLog1MW1 : Bool :=
@@ -138,7 +112,6 @@ theorem valid_1M_W1 : BenchOSFFT_1M_W1.cert.Valid := by
     rw [hlogEq] at hsumE
     exact checkF80FromF128_sound hsumE h
 
--- `253145991726 = 2^38 * (1 - 21731915218 / 2^38)` (`|x| ≈ 0.0791 < 1/12`, 1 `log1p128` call!)
 private def delta1MW2 : Option F128 := log1p128 11 40 (F128.ofRat true 21731915218 274877906944)
 
 private def checkLog1MW2 : Bool :=
@@ -172,9 +145,6 @@ theorem valid_1M_W2 : BenchOSFFT_1M_W2.cert.Valid := by
     rw [hlogEq] at hsumE
     exact checkF80FromF128_sound hsumE h
 
-/-! ### 3. Independent Reflected `FastRS` Turing Prefix Bounds at `1082`, `1146`, `1210` -/
-
--- Smooth anchor `u0 = 294912 = 2^15 * 3^2` covering `[1048, 1082]` (`|u - u0|/u0 ≤ 0.069 < 1/8`).
 private def anchor1082 : ThetaAnchor where
   u0 := F128.ofInt 294912
   invU0 := F128.ofRat false 1 294912
@@ -188,7 +158,6 @@ private theorem anchor1082_valid : anchor1082.Valid := by
   exact F128.add_encloses (by simpa using F128.smul_encloses 15 log2F_encloses)
     (by simpa using F128.smul_encloses 2 log3F_encloses)
 
--- Smooth anchor `u0 = 373248 = 2^9 * 3^6` covering `[1210, 1241]` (`|u - u0|/u0 ≤ 0.032 < 1/8`).
 private def anchor1210 : ThetaAnchor where
   u0 := F128.ofInt 373248
   invU0 := F128.ofRat false 1 373248
@@ -335,8 +304,6 @@ theorem prefix_upper_1210 : ZetaWindow.count 0 1210 ≤ 822 := by
     have hb := checkTuringUpper_sound anchor1210_valid (buildSieve_valid F128.zero_encloses ht) h
     exact_mod_cast (ZetaWindow.count_prefix_le_N (show (1210 : ℝ) < (1210100 : ℝ) / 1000 by norm_num)).trans hb
 
-/-! ### 4. End-to-End `Buthe.CriticalLineOn 1082 1210` (Two Full 64-Unit OS-FFT Windows, 107 Simple Zeros) -/
-
 private theorem checkEnds_sound {lo hi : ℕ} {cert : OSWindowCert}
     (h : (adjacentPairs cert.sampleIdxs).all (fun p =>
       Nat.ble (lo * 2 ^ cert.tShift) (cert.t0Num + p.1 * cert.hNum) &&
@@ -367,13 +334,8 @@ theorem window_1146_1210 :
   rw [hlen]
   exact ZetaWindow.window_bound (by norm_num) (by norm_num) AdjacentQ80Union.prefix_lower_1146 prefix_upper_1210
 
-/-- Complete union of two adjacent 64-unit pure-`Init` OS-FFT windows `[1082, 1146] ∪ [1146, 1210]`
-    covering all **107 simple critical-line zeros** in `(1082, 1210]` (directly usable as
-    `Buthe.SliceZeroEvidence.tailOnLine`!). -/
 theorem critical_line_1082_1210 : Buthe.CriticalLineOn 1082 1210 :=
   criticalLineOn_append window_1082_1146.1 window_1146_1210.1
-
-/-! ### 5. High-Height $T = 10^6$ Formally Verified Distinct Critical-Line Zeros (`1,216 + 1,219 = 2,435`!) -/
 
 theorem zeros_1M_W1 :
     (adjacentPairs BenchOSFFT_1M_W1.cert.sampleIdxs).length = 1216 ∧

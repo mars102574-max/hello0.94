@@ -3,13 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Seed.Sector
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Defs
 
-/-!
-# Endpoints for the high digit
-
-Conditions at endpoints use the open sector of the output interval. Endpoints are defined
-on all of `Momentum`, avoiding a reduction to finite points in the tag test itself.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -17,7 +10,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 open OAI.NumberTheory.Transcendence.Tensor
 open scoped RealInnerProductSpace
 
-/-- The horizontal strip on which the adjustment is carried out per packet. -/
 def Momentum.ClockHoriz (P : Momentum) : Prop :=
   ((0.9 : ℝ) : EReal) ≤ P.s ∧ P.s ≤ ((1.1 : ℝ) : EReal)
 
@@ -27,11 +19,9 @@ theorem Momentum.clockHoriz_of {p : Plane} :
 
 namespace ClockSector
 
-/-- Sector interior on `Momentum`, used with a positive horizontal bound. -/
 def core (I : ClockSector) (P : Momentum) : Prop :=
   ((0 : ℝ) : EReal) < P.coord !₂[-I.lo, 1] ∧ P.coord !₂[-I.hi, 1] < ((0 : ℝ) : EReal)
 
-/-- Endpoints in the open sector. -/
 def Endpoint (I : ClockSector) (P : Momentum) : Prop :=
   P.ClockHoriz ∧ I.core P
 

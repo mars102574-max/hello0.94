@@ -6,15 +6,6 @@ import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.FieldTheory.Galois.Basic
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90
 
-/-!
-# An elementary Herbrand quotient calculation
-
-For abelian groups with a finite cyclic action we study the index of the
-norm image in the invariants. For the applications here, H¹ vanishes,
-and we show directly the invariance of this index when enlarging by
-finite index. We also calculate the index on permutation modules.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -25,7 +16,6 @@ open Function Subgroup
 
 variable {A B G : Type*} [CommGroup A] [CommGroup B] [Group G]
 
-/-- Action on a multiplicative abelian group. -/
 abbrev MAction (G A : Type*) [Group G] [CommGroup A] :=
   G →* Monoid.End A
 
@@ -33,7 +23,6 @@ namespace MAction
 
 variable (ρ : MAction G A)
 
-/-- The invariant subgroup. -/
 def fixed : Subgroup A where
   carrier := {x | ∀ g, ρ g x = x}
   one_mem' _ := map_one _
@@ -42,7 +31,6 @@ def fixed : Subgroup A where
 
 lemma mem_fixed (x : A) : x ∈ ρ.fixed ↔ ∀ g, ρ g x = x := Iff.rfl
 
-/-- Difference operator. -/
 def D (g : G) : A →* A :=
   MonoidHom.id A / (show A →* A from ρ g)
 
@@ -50,7 +38,6 @@ lemma D_apply (g : G) (x : A) : ρ.D g x = x / ρ g x := rfl
 
 variable [Fintype G]
 
-/-- Norm endomorphism. -/
 def N : A →* A where
   toFun x := ∏ g, ρ g x
   map_one' := by simp
@@ -58,10 +45,8 @@ def N : A →* A where
 
 lemma N_apply (x : A) : ρ.N x = ∏ g, ρ g x := rfl
 
-/-- Index of norms in invariants (zero for infinite index). -/
 def h0 : ℕ := ρ.N.range.relIndex ρ.fixed
 
-/-- Vanishing of H¹ (generator g). -/
 def H90 (g : G) : Prop := ρ.N.ker ≤ (ρ.D g).range
 
 lemma range_N : ρ.N.range ≤ ρ.fixed := by
@@ -114,7 +99,6 @@ private lemma cat (i : A →* B) (hi : Injective i)
 
 variable (σ : MAction G B)
 
-/-- Finite-index invariance of the Herbrand quotient in the H¹-acyclic case. -/
 lemma transfer {g : G} (hg : ∀ a, a ∈ zpowers g)
     (ha : ρ.H90 g) (hb : σ.H90 g)
     (i : A →* B) (hi : Injective i) (hf : i.range.index ≠ 0)
@@ -138,7 +122,6 @@ lemma transfer {g : G} (hg : ∀ a, a ∈ zpowers g)
     relIndex_mul_relIndex _ _ _ (map_mono ρ.range_N) hf', k, mul_comm,
     relIndex_mul_relIndex _ _ _ hn σ.range_N]
 
-/-- Product action. -/
 def prod : MAction G (A × B) where
   toFun g := MonoidHom.prodMap (ρ g) (σ g)
   map_one' := by rw [map_one, map_one]; rfl
@@ -181,7 +164,6 @@ lemma index_pow_Z (n : ℕ) :
     simp [mul_comm]
   rw [e, AddSubgroup.index_toSubgroup, Int.index_zmultiples, Int.natAbs_natCast]
 
-/-- The trivial ℤ module. -/
 def Z (G : Type*) [Group G] : MAction G (Multiplicative ℤ) :=
   1
 
@@ -203,11 +185,8 @@ lemma h0_Z : (Z G).h0 = Fintype.card G := by
   have e : (Z G).N = powMonoidHom (Fintype.card G) := MonoidHom.ext N_Z
   rw [h0, hf, relIndex_top_right, e, index_pow_Z]
 
-/-! ### Permutation modules -/
-
 open scoped Classical
 
-/-- Action by permuting factors. -/
 def perm (G I A : Type*) [Group G] [MulAction G I] [CommGroup A] :
     MAction G (I → A) where
   toFun g :=
@@ -251,7 +230,6 @@ private lemma sparse [Fintype I] {g : G} (hg : ∀ a, a ∈ zpowers g)
     rw [← Finset.prod_div_distrib]
     exact prod_mem (fun i _ ↦ div_mem_D _ hg _ _)
 
-/-- For a permutation module on I, h0 is a product over orbits J. -/
 lemma herbrand_perm (A : Type*) [CommGroup A] [Fintype I] [Fintype J]
     {g : G} (hg : ∀ a, a ∈ zpowers g)
     (b : I → J) (r : J → I) (hb : ∀ a : G, ∀ i, b (a • i) = b i)
@@ -341,11 +319,8 @@ end MAction
 
 namespace MAction
 
-/-! ### Field action -/
-
 variable (K L : Type) [Field K] [Field L] [Algebra K L]
 
-/-- Galois action on the multiplicative group. -/
 def field : MAction Gal(L/K) Lˣ where
   toFun g := Units.map g.toAlgHom.toMonoidHom
   map_one' := rfl

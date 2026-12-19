@@ -21,7 +21,6 @@ end OAI.NumberTheory.Transcendence.Tensor.Flat
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
-/-- Homogeneity of the soft maximum under positive scaling. -/
 lemma scaleBot_soft {I : Type*} [Fintype I] {a : ℝ} (ha : 0 < a)
     (w : ℝ) (c : I → WithBot ℝ) :
     scaleBot a (soft w c) = soft (a * w) (fun i => scaleBot a (c i)) := by

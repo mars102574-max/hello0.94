@@ -4,13 +4,6 @@ import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Finset.Max
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorSpec
 
-/-!
-# Local parent trees and aggregation
-
-Certify a directed tree by breadth-first distances with port-number
-tie-breaking. Certify sums with subtree totals. Tools for local separator labels.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
@@ -19,7 +12,6 @@ namespace Separator
 open Function
 
 variable {I V : Type}
-/-- Unique solution of a triangular recursion. -/
 theorem triangular {I A : Type} [Nonempty A] {r : I → I → Prop} (h : WellFounded r)
     (Φ : (I → A) → I → A)
     (tri : ∀ i f g, (∀ j, r j i → f j = g j) → Φ f i = Φ g i) :
@@ -40,7 +32,6 @@ namespace Parent
 
 variable {M : ℕ}
 
-/-- Distance and uphill port. -/
 abbrev Label (M : ℕ) := Fin M × Port
 
 def depth (c : Label M) : ℕ := c.1.val
@@ -166,7 +157,6 @@ theorem exists_valid [Finite V] (hm : Nat.card V ≤ M) (hg : G.Preconn)
   exact ⟨fun v => (⟨d v, bound v⟩, slot v), fun v =>
     ⟨lip v, fun e => ⟨zero v e, (hs v).1 e⟩, (hs v).2⟩⟩
 
-/-- Uphill along port `i`. -/
 abbrev sends (p : Label M) (i : Port) := depth p ≠ 0 ∧ i = p.2
 
 def child (G : Map V) (p : V → Label M) (v : V) (i : Port) :=
@@ -188,7 +178,6 @@ theorem Valid.child_lt (h : Valid G root p) (v : V) (i : Port) (hc : child G p v
     depth (p v) < depth (p (G.flip (v, i)).1) := by
   simpa using h.send_lt (G.flip (v, i)) hc
 
-/-- Induct from root(s) toward leaves. -/
 theorem Valid.topDown (h : Valid G root p) {P : V → Prop}
     (base : ∀ v, root v = true → P v)
     (step : ∀ v i, child G p v i → P v → P (G.flip (v, i)).1) (v : V) :
@@ -264,8 +253,6 @@ theorem Totals.bound [Fintype V] (ht : Totals G p wt s) (hp : Valid G root p)
   hp.topDown (P := fun v => s v ≤ ∑ u, wt u)
     (fun v e => (ht.root_val hp hr v e).le)
     (fun v i hc ih => (ht.child_le v i hc).trans ih) v
-
-/-! ## Names by intervals -/
 
 def start (G : Map V) (p : V → Label M) (s : V → ℕ) (v : V) (i : Port) : ℕ :=
   1 + ∑ j, if j < i then subpay G p s v j else 0
@@ -362,8 +349,6 @@ theorem Prefix.numbering [Fintype V] (hn : Prefix G root p s n)
     rw [hf]
     exact i.isLt
 
-/-! ## Packaging the local certificates -/
-
 abbrev Row (M t u : ℕ) := Label M × Fin (t+1) × Fin u
 
 theorem row_card (M t u X : ℕ) (hX : 2 ≤ X) (h : M ≤ X)
@@ -418,7 +403,6 @@ theorem count [Fintype V] (c : V → Row M t u)
 
   exact (congrArg Fin.val const).trans (((h r).2.1 er).trans (ht.root_val hp hr r er))
 
-/-- Local certificate for sums. -/
 def sumScheme (M B : ℕ) : SumScheme M B where
   alphabet := Row M (M*B) (M*B+1)
   finite := inferInstance
@@ -446,7 +430,6 @@ def sumScheme (M B : ℕ) : SumScheme M B where
       (Prod.ext (Fin.ext (congrFun (uniq _ ht') v)) (Fin.ext (count b hr hb' v)))
   sound _ _ hr _ b hb' v := count b hr hb' v
 
-/-- Number-and-connect certificate. -/
 def nameScheme (M : ℕ) : NameScheme M where
   alphabet := Row M M M
   finite := inferInstance

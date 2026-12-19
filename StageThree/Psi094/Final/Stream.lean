@@ -1,8 +1,6 @@
 import Psi094.Final.Checks
 import Direct300.Pages
 
-/-! Fold the signed samples and the width charge along the page tree.
-The equations below relate the result to the original flat-list checker. -/
 namespace Psi094.Final.Eval
 open Buthe Buthe.Opt.OneShotZeroBracket
 set_option autoImplicit false

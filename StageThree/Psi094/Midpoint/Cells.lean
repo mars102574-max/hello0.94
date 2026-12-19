@@ -1,7 +1,5 @@
 import Psi094.Midpoint.Abel
 
-/-! Integer certificates of integrated zero-count bounds. Each cell pays
-in units of 10⁻⁹. All proposed bounds are verified by natural arithmetic. -/
 namespace Psi094.Midpoint
 open Psi094.Tail
 set_option autoImplicit false

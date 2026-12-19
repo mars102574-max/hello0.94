@@ -5,11 +5,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Place.Defs
 public import Mathlib.Analysis.Normed.Group.Tannery
 public import Mathlib.NumberTheory.LSeries.Convergence
 
-/-!
-# Dedekind zeta and ideals
-
--/
-
 @[expose] public section
 noncomputable section
 

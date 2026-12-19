@@ -7,13 +7,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Geometric
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Sum
 import OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry
 
-/-!
-# The one-row one-tap system
-
-Evaluate via the geometric partition sum. Each contributing sector
-is exactly a shared word-label between the two sites.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded

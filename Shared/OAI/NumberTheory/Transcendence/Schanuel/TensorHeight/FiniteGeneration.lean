@@ -6,10 +6,6 @@ import Mathlib.Data.Fintype.Option
 import Mathlib.Algebra.Order.Pi
 import Mathlib.Algebra.Order.Monoid.TypeTags
 
-/-!
-# Finite generation and grouping words into blocks
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
@@ -17,7 +13,6 @@ namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
 open Multiplicative
 variable {M : Type*} [CommMonoid M]
 
-/-- Nonnegative-weight lines of a finitely generated inventory. -/
 def cut (w : M →* Multiplicative ℤ) (P : Submonoid M) : Submonoid M where
   carrier := {x ∈ P | 0 ≤ toAdd (w x)}
   one_mem' := ⟨P.one_mem, by simp⟩
@@ -25,11 +20,9 @@ def cut (w : M →* Multiplicative ℤ) (P : Submonoid M) : Submonoid M where
     rintro x y ⟨hx, h⟩ ⟨hy, k⟩
     exact ⟨P.mul_mem hx hy, by rw [map_mul, toAdd_mul]; exact add_nonneg h k⟩
 
-/-- Gordan's lemma, here with a single inequality. -/
 theorem fg_cut (w : M →* Multiplicative ℤ) {P : Submonoid M} (hP : P.FG) :
     (cut w P).FG := by
   obtain ⟨s, rfl⟩ := hP
-  -- Use multiplicity vectors on s plus a slot for leftover weight.
   let G := Multiplicative (Option s → ℕ)
   have : WellQuasiOrderedLE G := inferInstanceAs (WellQuasiOrderedLE (Option s → ℕ))
   let eval : G →* M :=
@@ -69,9 +62,6 @@ theorem fg_cut (w : M →* Multiplicative ℤ) {P : Submonoid M} (hP : P.FG) :
 
 variable {A : Type*}
 
-/-- A scheme for extending evidence from letters to words, with two
-parameters: available tokens (of type A), and a bit overhead.
-The same tokens may be reused; the bit overhead adds. -/
 structure Batch (P : M → Set A → ℝ → Prop) : Prop where
   mono {x s t b c} : P x s b → s ⊆ t → b ≤ c → P x t c
   one : P 1 ∅ 0
@@ -125,9 +115,6 @@ private theorem uniformly_finset
       (h.mono (q _ (Submonoid.prod_mem _ fun y hy =>
         pow_mem (Submonoid.subset_closure hy) _)) Set.subset_union_right le_rfl)
 
-/-- Given evidence for each generator and cost-free evidence for
-some positive power of each generator, each with some finite stock
-of tokens, get uniform overhead and stock for all words. -/
 theorem uniformly {U : Set M} (hf : U.Finite)
     (single : ∀ x ∈ U, ∃ (s : Set A) (_ : s.Finite) (b : ℝ), P x s b)
     (large : ∀ x ∈ U, ∃ (s : Set A) (_ : s.Finite) (n : ℕ), 0 < n ∧ P (x^n) s 0) :

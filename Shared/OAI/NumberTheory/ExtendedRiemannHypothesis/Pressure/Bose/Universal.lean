@@ -2,14 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Basic
 
-/-!
-# Universal properties of Bose system constructions
-
-Embeddings out of a system extended by new rows or taps are specified
-simply by exhibiting an embedding of the old system and the corresponding
-rows or taps in the target system.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Bose
@@ -34,8 +26,6 @@ lemma addTap_embeds_iff {b : Pair} {z : Signal R L X} {e : X → Y} :
       T.Embeds U e ∧ U.Taps (Signal.rename e z) b := by
   simp [addTap, addTaps_embeds_iff]
 
-/-- Embedding a product is embedding each factor (after pulling the
-labels back along projections). -/
 theorem prod_embeds_iff {L' : Type} {U : Bose R L' Y} {V : Bose R (L × L') Z}
     {e : X ⊕ Y → Z} (he : Function.Injective e) :
     (T.prod U).Embeds V e ↔

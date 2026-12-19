@@ -3,19 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Birth.Defs
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.API
 
-/-!
-# Amalgamation of births
-
-The pushout of two extensions has label space the pullback of the
-label spaces. Such squares paste, are unique up to isomorphism (hence
-determine the price), and exist subject to surjectivity. This proves
-
-* `Nominal.of_exists`: any presentation of the contextual extension
-  suffices to check the estimate
-* `Born.trans`: composition adds errors
-* `Born.push`: stability under extension.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Birth
@@ -130,9 +117,6 @@ end Square
 
 variable {f : Hom S T}
 
-/-- To prove the birth bound it suffices to exhibit a suitable
-presentation of each contextual extension (amalgamation) and prove
-the bound there. -/
 theorem Nominal.of_exists (h : ∀ U (g : Hom S U),
     ∃ (V : State) (j : Hom T V) (i : Hom U V),
       Square f g j i ∧ ∀ ⦃K : Type⦄ [Field K] (p : ColdPrice K),

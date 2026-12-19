@@ -4,16 +4,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.HostPacket
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DiskCable
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Bound
 
-/-!
-# A host for the score
-
-We give one simple Host whose counts are the universal score (plus an
-indicator). Certificate state at each site together with the neighboring
-states can be packed onto cables. Thus our distributed local checks give
-a local tensor; net signs of global states (sum of products of tensor outputs)
-compute the score because of the uniqueness of trace certificates.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Host
@@ -23,8 +13,6 @@ set_option exponentiation.threshold 6000
 open Codec
 
 variable (s : Scale)
-
-/-! ## Computing the score by a local check with state -/
 
 abbrev queueNet := sorter (s.L + qh s) (Packet s)
 
@@ -40,7 +28,6 @@ abbrev siteCodec : Codec (Site s) :=
 
 variable {s}
 
-/-- Site compatibility. -/
 def Check (h : s.Header) (z : Star s) : Prop :=
   CheckSorted h.1 (ordinary (z none).1) (fun d => (z d).2.1) ∧
   Cargo.Check h.1 (letters h (z none).1) (fun d => (z d).2.2)
@@ -112,8 +99,6 @@ theorem state_count :
 
 end
 
-/-! ## Complexity of the local check -/
-
 section
 variable (s) (w : ℕ)
 
@@ -157,14 +142,6 @@ theorem digits_sign :
     (.const (k := 0) 0)).mono (by diag_bound s)
 
 end
-
-/-! ## Cable packing
-
-Each cable contains the owner's state, and from the other end the neighbor's
-state. A normal local use encodes a whole star in this way. There is also
-room reserved for a special case, when all bits are true, enabling a unit
-contribution to the count.
--/
 
 def pair (a b : State s) (j : Fin s.n) : Bool :=
   if hj : j.val < (stateCodec s).len then
@@ -284,8 +261,6 @@ theorem verifier_fast (s : Scale) : (verifier s).Fast := by
       rw [Nat.mul_zero]
       diag_bound s [s.pin_len, s.cables_len.le, (s.fast_invocCodec (w := 0)).len_le])
 
-/-! ## Global cable compatibility -/
-
 def hotWire (s : Scale) : s.Wiring :=
   ⟨fun _ => hot s, fun _ _ _ => rfl⟩
 
@@ -309,7 +284,6 @@ theorem wire_injective : Function.Injective (wire (s := s)) := by
   simp only [wire, pack, pair_index] at h
   exact h
 
-/-- Any locally supported wiring is hot or consistently encodes states. -/
 theorem wire_cases (c : s.Wiring)
     (hc : ∀ p, c.val p = hot s ∨ ∃ z, pack z = c.val p) :
     c = hotWire s ∨ ∃ z, wire z = c := by

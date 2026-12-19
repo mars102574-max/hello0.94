@@ -4,12 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Thesis.Global
 public import Mathlib.MeasureTheory.Measure.Haar.DistribChar
 public import Mathlib.NumberTheory.NumberField.Ideal.Basic
 
-/-! # Local Haar module
-
-Scaling of `dx` by the module character, normalization of `dmul`. Also local integrability
-and estimates for height and Mellin integrals via contraction.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -214,8 +208,6 @@ private lemma weightDmul_toReal (a) :
     (v.weightDmul a).toReal = (v.moduleCharacter a.val)⁻¹ :=
   ENNReal.toReal_ofReal (inv_pos.mpr (v.moduleCharacter_pos a)).le
 
-/-- Archimedean multiplicative integration = additive with density.
-State the two conclusions together; the variant with explicit `unitOf` follows. -/
 lemma dmul_transfer (hv : v.IsInf)
     (f : v.Completionˣ → E) (g : v.Completion → E)
     (h : ∀ x : v.Completionˣ, (v.moduleCharacter x)⁻¹ • f x = g x) :
@@ -290,8 +282,6 @@ lemma integral_dx_complex (hw : w.IsComplex) (f : (inf w).Completion → E) :
   rw [he.integral_map, integral_smul_measure]
   simp
 
-/-- Multiplicative integral at a real place as a Lebesgue integral.
-`g` should include the density factor; no need to know its value at 0. -/
 lemma dmul_real (hw : w.IsReal)
     (f : (inf w).Completionˣ → ℂ) (g : ℝ → ℂ)
     (h : ∀ x : (inf w).Completionˣ, f x / (|equivReal hw x| : ℝ) = g (equivReal hw x)) :
@@ -326,8 +316,6 @@ lemma dmul_complex (hw : w.IsComplex)
 
 end Infinity
 
-/-! ## Local integrability and estimates -/
-
 private lemma eLp_le_iff {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {f : α → ℝ} (hm : Measurable f) (hp : ∀ x, 0 ≤ f x) {C : ℝ} (hc : 0 ≤ C) :
     eLpNorm f 1 μ ≤ ENNReal.ofReal C ↔ Integrable f μ ∧ ∫ x, f x ∂μ ≤ C := by
@@ -340,8 +328,6 @@ private lemma eLp_le_iff {α : Type*} [MeasurableSpace α] {μ : Measure α}
   have hf : MemLp f 1 μ := h.trans_lt ENNReal.ofReal_lt_top
   exact hi (memLp_one_iff_integrable.mp hf)
 
-/-- Contraction bound. Used with powers of the module, on the additive or
-multiplicative group. -/
 private lemma contraction_bound {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {T : α → α} (ht : MeasurableEmbedding T) {c d : ℝ} (hc : 0 ≤ c) (hc' : c < 1)
     (hd : 0 ≤ d) (hcd : c*d < 1) (hmap : μ.map T = ENNReal.ofReal d • μ)
@@ -466,7 +452,6 @@ lemma invCube_bound_fin (w : FinPlace K)
     ENNReal.toReal_one, one_div, Real.rpow_neg (by positivity)]
   norm_num
 
-/-- Local module power, truncated to the unit ball. -/
 def smallPower (s : ℝ) (x : v.Completionˣ) : ℝ :=
   if ‖x.val‖ ≤ 1 then (v.moduleCharacter x)^s else 0
 

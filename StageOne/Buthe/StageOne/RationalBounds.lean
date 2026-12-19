@@ -4,7 +4,6 @@ import Buthe.StageOne
 namespace Buthe.StageOne
 open Buthe.StageTwo PsiSlice
 
-/-- Interpret the project's unnormalised positive fractions as Lean core rationals. -/
 def rat (x : PosRat) : Rat := x.num / (x.den : Rat)
 
 theorem rat_spec (a : PosRat) : rat a * a.den = (a.num : Rat) :=

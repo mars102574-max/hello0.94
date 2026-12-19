@@ -12,13 +12,10 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Envelope
 
 variable {A B : Type*} [AddCommMonoid A] [AddCommMonoid B]
 
-/-- Prices from all decompositions. -/
 def offers (f : A → ℝ) (x : A) : Set ℝ :=
   {r | ∃ (I : Type) (_ : Fintype I) (y : I → A), ∑ i, y i = x ∧
     r = ∑ i, f (y i)}
 
-/-- Greatest subadditive minorant of a nonnegative function,
-with value zero at zero. -/
 def hull (f : A → ℝ) (x : A) := sInf (offers f x)
 
 lemma single_mem_offers (f : A → ℝ) (x : A) : f x ∈ offers f x :=

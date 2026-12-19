@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.CFT.Char
 public import OAI.NumberTheory.Transcendence.Arith.Relative
 
-/-!
-# The field cut out by a character
--/
-
 @[expose] public section
 noncomputable section
 
@@ -14,10 +10,8 @@ namespace OAI.NumberTheory.Transcendence.Arith.CFT
 
 namespace Char
 
-
 variable {K L : IntermediateField ℚ ℂ} [NumberField K] (χ : Char (GK K))
 
-/-- The fixed field of the kernel of `χ`. -/
 def H : IntermediateField ℚ ℂ :=
   (exists_GKrel_eq χ.ker χ.isOpen_ker).choose
 
@@ -52,7 +46,6 @@ section
 
 variable [Algebra.IsAlgebraic ℚ L] [(GKrel K L).Normal] (h : K ≤ L) (h' : χ.H ≤ L)
 
-/-- Character on the relative Galois group of a Galois extension containing `χ.H`. -/
 def onRel : letI := incAlg h; Gal(L/K) →* qbar :=
   letI := incAlg h
   (QuotientGroup.lift (GKrel K L) χ.toMonoidHom ((χ.H_le_iff h).mp h')).comp
@@ -66,7 +59,6 @@ def onRel : letI := incAlg h; Gal(L/K) →* qbar :=
 
 end
 
-/-- `χ` realized on the Galois group of `χ.H`. -/
 def onH : Gal(χ.H/K) →* qbar :=
   χ.onRel χ.le_H le_rfl
 

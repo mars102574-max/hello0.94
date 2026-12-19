@@ -29,7 +29,6 @@ private def via (g : WittVector q R →+* S) (f : W R → S)
     obtain ⟨y, rfl⟩ := truncate_surjective q e R y
     rw [← map_mul, h, h, h, map_mul]
 
-/-- Apply a homomorphism coefficientwise in truncated Witt vectors. -/
 public def map (f : R →+* S) : W R →+* W S :=
   via ((truncate e).comp (WittVector.map f))
     (fun x => .mk q (fun i => f (x.coeff i))) (by intro x; ext; simp)
@@ -43,7 +42,6 @@ private theorem pow_zero [CharP R q] : (q : W R) ^ e = 0 := by
   exact fun _ h => WittVector.coeff_p_pow_eq_zero _ _ h.ne
 
 variable (q e) in
-/-- Truncated Teichmüller. -/
 public def teich : R →*₀ W R where
   toFun x := truncate e (WittVector.teichmuller q x)
   map_one' := by simp
@@ -61,16 +59,12 @@ public theorem map_teich (f : R →+* S) (x : R) :
 
 end Naturality
 
-/-! ## A basis lifted from characteristic q -/
-
 section Approximation
 
 variable {R ι : Type} [CommRing R] [CharP R q] [PerfectRing R q] [Algebra (ZMod q) R]
 variable (b : Module.Basis ι (ZMod q) R)
 open WittVector (teichmuller constantCoeff truncate)
 
-/-- Lift one digit of a Witt vector: after correcting by a combination
-of basis lifts, the constant coefficient vanishes so we can divide by q. -/
 private theorem approxStep [Fintype ι] (x : WittVector q R) :
     ∃ (a : ι → ℕ) (y : WittVector q R), x = (∑ i, a i * teichmuller q (b i)) + q * y := by
   let z := constantCoeff x
@@ -104,7 +98,6 @@ private theorem approx [Fintype ι] (x : WittVector q R) (d : ℕ) :
 
 include b in
 variable (e) in
-/-- The `(ℤ/q^e)^ι` coordinates surject onto the Witt vectors via basis lifts. -/
 private theorem exists_pack_surjective [Finite ι] :
     ∃ f : (ι → ZMod (q ^ e)) →+ W R, Function.Surjective f := by
   let := Fintype.ofFinite ι
@@ -124,7 +117,6 @@ private theorem exists_pack_surjective [Finite ι] :
 end Approximation
 
 variable (q e) in
-/-- Pack the prime-power labels bijectively onto a finite Witt grid. -/
 public theorem galois_pack {n : ℕ} (hn : n ≠ 0) :
     Nonempty ((Fin n → ZMod (q ^ e)) ≃+ W (GaloisField q n)) := by
   let := Fintype.ofFinite (GaloisField q n)
@@ -135,22 +127,16 @@ public theorem galois_pack {n : ℕ} (hn : n ≠ 0) :
   rw [TruncatedWittVector.card, Fintype.card_fun, Fintype.card_fin, ZMod.card]
   rw [← Nat.card_eq_fintype_card, GaloisField.card _ _ hn, pow_right_comm]
 
-/-! ## The grid seen in a fixed algebraically closed field -/
-
-/-- A Witt grid encoding n-tuples. -/
 public structure Grid (q : ℕ) [Fact q.Prime] (e n : ℕ) (F : Type) [Field F] where
-  /-- The `q^n`-element scalar grid. -/
   grid : Finset F
   card : grid.card = q ^ n
   unit_pow : ∀ {x y}, x ∈ grid → y ∈ grid → x ≠ y → (x - y) ^ (q ^ n - 1) = 1
-  /-- Encode a prime-power n-tuple as one truncated Witt vector. -/
   enc : (Fin n → ZMod (q ^ e)) →+ TruncatedWittVector q e F
   injective : Function.Injective enc
   inside : ∀ x i, (enc x).coeff i ∈ grid
   covers : ∀ y : TruncatedWittVector q e F, (∀ i, y.coeff i ∈ grid) → y ∈ Set.range enc
 
 variable (q e) in
-/-- Embed the Galois field in F to construct the grid. -/
 public theorem grid_nonempty (F : Type) [Field F] [IsAlgClosed F] [CharP F q] {n : ℕ}
     (hn : n ≠ 0) : Nonempty (Grid q e n F) := by
   classical

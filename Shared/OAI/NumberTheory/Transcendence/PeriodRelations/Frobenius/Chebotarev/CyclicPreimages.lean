@@ -8,24 +8,7 @@ import Mathlib.GroupTheory.FiniteAbelian.Duality
 import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 import OAI.NumberTheory.Transcendence.Arith.Local.Frob
 import OAI.NumberTheory.Transcendence.Arith.Relative
--- Use private lemmas about HasMean
 import all OAI.NumberTheory.Transcendence.Arith.Prime.CyclicDensity
-
-/-!
-# Chebotarev via cyclic preimages
-
-For finite G and g ∈ G, rational prime p, count pairs (v,x):
-v of degree one over p and x ∈ G conjugating a Frobenius representative
-into g. We bound this count (cofinitely) by a weight with natural
-mean one. This already implies Chebotarev, since summing the bounds
-over all g gives no room left over.
-
-Use the fixed field L of the preimage of H = zpowers g:
-lift each pair (v,x) to a place w of L over v with g as a
-Frobenius; as at most |H| pairs map to a given w, we need only count
-primes of L giving g in its cyclic extension. Here use characters
-and `PIT`.
--/
 
 noncomputable section
 
@@ -159,7 +142,6 @@ lemma fiber_agree (p : Nat.Primes) (ι : qbar →+* Qpbar p)
 section
 variable [Fintype G] (q : GK K →* G) (fr : FinPlace K → GK K)
 
-/-- Pairs (v,x) taking the chosen Frobenius to the prescribed element. -/
 def pairs (g : G) (p : Nat.Primes) :=
   ((ones K p) ×ˢ Finset.univ).filter fun (v, x) => x⁻¹ * q (fr v) * x = g
 
@@ -258,8 +240,6 @@ lemma majorant (ho : IsOpen (q.ker : Set (GK K))) (g : G) :
 
 end
 
-/-! ## Squeezing -/
-
 lemma log_nn (n : ℕ) : 0 ≤ Real.log n / n := by
   rcases n with _|n
   · simp
@@ -333,8 +313,6 @@ lemma hasMean_classSet {s : Finset G} (hs : ClassSet (s : Set G)) :
   simpa [div_eq_inv_mul, ← mul_assoc] using h.const_mul (Fintype.card G : ℝ)⁻¹
 
 end
-
-/-! ## Prime counting to density -/
 
 open Topology
 

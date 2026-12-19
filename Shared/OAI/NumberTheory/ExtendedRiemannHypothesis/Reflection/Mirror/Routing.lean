@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Pages
 import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
-/-!
-# Routing labels
-
-If two diagonals share a site, they supply a diagonal on the
-union simply by local enforcement of equality. In particular
-a tensor on the pair of pages is supplied by a product of two
-single-page tensors.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror
@@ -21,7 +12,6 @@ open scoped Classical
 
 variable {K X I J : Type} [Field K]
 
-/-- Joining diagonals by local equality. -/
 lemma label_join [Finite I] [Finite J] (f : I → X) (g : J → X)
     (D : Type) [Finite D] {i : I} {j : J} (h : f i = g j) :
     ((Raw.label K f D).obj * (Raw.label K g D).obj).Res

@@ -2,21 +2,12 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale
 
-/-!
-Rounding statement for the prime excess (lines 920–1011). It converts excess relative to a
-smooth **subprobability** on lifts into excess on a single fundamental domain for *all* scales
-in the dilation band, even after trimming.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes
 
 open Filter Real
 
-/-- Smoothed excess. Only count primes in a slightly smaller window than the one available for
-the desired rounded fundamental domain. No support or exact normalization requirement on
-`W`: missing probability can be assigned arbitrarily. -/
 def Smoothed (b m q : ℕ) (H : Band) (d : ℕ) (w : Nat.Primes → ℝ) : Prop :=
   ∃ W : ℝ → ℝ,
     (∀ x, 0 ≤ W x) ∧

@@ -5,48 +5,29 @@ public import Mathlib.RingTheory.PowerSeries.WellKnown
 public import Mathlib.Order.Filter.Finite
 import Mathlib.Tactic.LinearCombination
 
-/-! # The two tails of the Wick kernel
-
-Part of the shifted crossing proof.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.Transcendence.Shared.SpectralBooks
 
-
-section -- Fermion/WickKernel
-
-/-! # Integral expansions of the fermionic contraction kernel
-
-After setting `z = 1` and `w = X`, the creation-deletion contraction
-is the expansion of a power of `(1-X)⁻¹`. Forward and reversed products
-expand at zero and infinity respectively. Multiplication by `1-X` is the
-backward difference of their integer-indexed coefficient sequences.
--/
+section
 
 noncomputable section
 namespace Fermion
 open PowerSeries
 open scoped PowerSeries
 
-/-- Numerator from differentiating the two ends of the propagator. -/
 def kernelNumerator (i j : ℕ) : ℤ := (-1)^i * ((i+j).choose i : ℤ)
 
-/-- The forward expansion of `(1-X)^(-k)`, extended by zero at negative degrees. -/
 def forwardKernel (k : ℕ) : ℤ → ℤ
   | .ofNat n => coeff n (invOneSubPow ℤ k).val
   | .negSucc _ => 0
 
-/-- The expansion at infinity of the same rational function. -/
 def reverseKernel (k : ℕ) (s : ℤ) : ℤ := (-1)^k * forwardKernel k (-s-k)
 
 theorem forwardKernel_succ_nat (k n : ℕ) :
     forwardKernel (k+1) n = ((k+n).choose k : ℤ) := by
   simp [forwardKernel, invOneSubPow_val_succ_eq_mk_add_choose]
 
-/-- The differentiated scalar from contracting a mode `r` of the first
-field with the matching mode of the second field. -/
 theorem differentiated_kernel (r i j : ℕ) :
     negativeChoose r i * (r.choose j : ℤ) =
       kernelNumerator i j * forwardKernel (i+j+1) ((r : ℤ)-j) := by
@@ -65,7 +46,6 @@ theorem differentiated_kernel (r i j : ℕ) :
     have he : (r : ℤ)-j = .negSucc (j-r-1) := by omega
     simp [he, forwardKernel]
 
-/-- On coefficient sequences this is multiplication by `1-X`. -/
 def kernelDifference (f : ℤ → ℤ) (s : ℤ) := f s - f (s-1)
 
 private theorem annihilate (k : ℕ) : (1 - (X : ℤ⟦X⟧)) * (invOneSubPow ℤ (k+1)).val =
@@ -131,7 +111,6 @@ theorem kernel_zero_equal : forwardKernel 0 = reverseKernel 0 := by
   · rw [show -Int.negSucc n = Int.ofNat (n+1) by simp [Int.ofNat_eq_natCast, Int.negSucc_eq]]
     simp [forwardKernel, invOneSubPow_zero]
 
-/-- Clearing all poles gives identical coefficients in the two expansions. -/
 theorem kernel_partial_cancellation (L k : ℕ) (h : k ≤ L) :
     kernelDifference^[L] (forwardKernel k) = kernelDifference^[L] (reverseKernel k) := by
   obtain ⟨n,rfl⟩ := Nat.exists_eq_add_of_le h
@@ -141,8 +120,6 @@ theorem kernel_partial_cancellation (L k : ℕ) (h : k ≤ L) :
       show kernelDifference^[k] (reverseKernel k) = reverseKernel 0 by
         simpa using iterate_reverseKernel k 0, kernel_zero_equal]
 
-/-- Leaving one pole produces the formal delta distribution. Every integer
-degree has coefficient one. -/
 theorem kernel_full_delta (L : ℕ) (s : ℤ) :
     (kernelDifference^[L] (forwardKernel (L+1))) s -
       (kernelDifference^[L] (reverseKernel (L+1))) s = 1 := by
@@ -159,15 +136,7 @@ end
 
 end
 
-section -- Fermion/WickApproximation
-
-/-! # Stabilization of products of truncated fermionic kernels
-
-The forward expansion is an ordinary polynomial approximation at zero. The
-reverse expansion uses the reciprocal polynomial variable with the sign and
-degree shift determined by the pole order. Truncated kernels multiply in
-these two presentations, and their coefficients stabilize in each degree.
--/
+section
 
 noncomputable section
 namespace Fermion
@@ -185,8 +154,6 @@ private theorem poleEmbed_mul (rev : Bool) (k l : ℕ) (P Q : Polynomial ℤ) :
   · simp only [poleEmbed, ite_true, pow_add, map_mul, Nat.cast_add, neg_add, T_add]
     ring
 
-/-- Coefficientwise approximation of the order-`k` pole with numerator `c`.
-The polynomial witnesses use the ordinary variable even in the reverse chart. -/
 def PoleApprox (rev : Bool) (k : ℕ) (c : ℤ) (p : ℕ → LaurentPolynomial ℤ) : Prop :=
   ∃ P : ℕ → Polynomial ℤ, (∀ N, p N = poleEmbed rev k (P N)) ∧
     ∀ n : ℕ, ∀ᶠ N in atTop, (P N).coeff n = c * forwardKernel k n
@@ -220,8 +187,6 @@ theorem mul {rev : Bool} {k l : ℕ} {c d : ℤ} {p q : ℕ → LaurentPolynomia
 
 end PoleApprox
 
-/-- A single kernel retaining precisely the first `n` nonnegative coefficients
-in its chosen expansion variable. -/
 def trimPole (rev : Bool) (k : ℕ) (c : ℤ) (n : ℕ) : LaurentPolynomial ℤ :=
   if rev then ∑ t ∈ Finset.range n,
     LaurentPolynomial.C ((-1)^k * c * forwardKernel k (t:ℤ)) * T (-(t:ℤ)-k)
@@ -287,21 +252,13 @@ end
 
 end
 
-section -- Fermion/WickContractionForward
-
-/-! # The forward finite contraction kernel
-
-Only modes `r ≥ j` contribute to the contraction of a field at one with
-a field at `X`. Reindexing by `t = r - j` yields the truncation of the
-forward power series at degree `N - j` (exclusive).
--/
+section
 
 namespace Fermion
 
 open LaurentPolynomial Finset
 noncomputable section
 
-/-- The contraction at `(1, X)` is the truncated Taylor expansion of the kernel. -/
 theorem contractionPolynomial_forward (N i j : ℕ) :
     contractionPolynomial N (false, i) (true, j) =
       ∑ t ∈ range (N - j), C (kernelNumerator i j * forwardKernel (i + j + 1) (t : ℤ)) *
@@ -325,13 +282,7 @@ end Fermion
 
 end
 
-section -- Fermion/WickContractionReverse
-
-/-! # Reverse Laurent expansion of a truncated contraction
-
-For the reversed pair the first possible mode is `i`, and its translate by
-`t` contributes at Laurent degree `-t-i-j-1`.
--/
+section
 
 namespace Fermion
 open LaurentPolynomial
@@ -356,8 +307,6 @@ private theorem reverse_contraction_mode (i j t : ℕ) :
   congr 2
   ring
 
-/-- The negative truncated contraction of a reversed field pair, as a Laurent
-polynomial in the second variable. -/
 theorem neg_contractionPolynomial_reverse (N i j : ℕ) :
     -contractionPolynomial N (true,j) (false,i) =
       ∑ t ∈ Finset.range (N-i),
@@ -382,18 +331,10 @@ end Fermion
 
 end
 
-section -- Fermion/WickContractionApprox
-
-/-! # Pole approximation for a single contraction
-
-At $(1,X)$ the forward contraction and the negative reversed contraction
-give the two Laurent expansions of the same differentiated propagator.
--/
+section
 
 namespace Fermion
 
-/-- Both orientations of the finite-mode contraction approximate the pole
-of order `i+j+1` and numerator `kernelNumerator i j`. -/
 theorem poleApprox_contractionPolynomial (rev : Bool) (i j : ℕ) :
     PoleApprox rev (i+j+1) (kernelNumerator i j)
       (fun N ↦ if rev then -contractionPolynomial N (true,j) (false,i)
@@ -408,20 +349,12 @@ end Fermion
 
 end
 
-section -- Fermion/WickPoles
-
-/-! # Pole orders of partial Wick contractions
-
-A matched pair of derivative orders `i,j` contributes `i+j+1` poles.
-Each unmatched field has strictly positive doubled energy, so a partial
-matching of equal-size lists loses at least one pole.
--/
+section
 
 namespace Fermion
 
 variable {α : Type*}
 
-/-- Doubled energy of a list of possibly labeled differentiated fields. -/
 def wordWeight (mode : α → ℕ) (l : List α) : ℕ := (l.map (fun x ↦ 2 * mode x + 1)).sum
 
 theorem wordWeight_eq (mode : α → ℕ) (l : List α) :
@@ -447,13 +380,11 @@ private theorem wordWeight_erase (mode : α → ℕ) (l : List α) (j : Fin l.le
 
 namespace Matching
 
-/-- Total Laurent pole order for the pairs in a Wick matching. -/
 def poleOrder (mode : α → ℕ) : {l r : List α} → Matching l r → ℕ
   | [], _, _ => 0
   | _ :: _, _, .inl p => poleOrder mode p
   | x :: _, r, .inr ⟨j, p⟩ => mode x + mode r[j.val] + 1 + poleOrder mode p
 
-/-- Matched and unmatched fields partition the doubled energy exactly. -/
 theorem twice_poleOrder_add_residual (mode : α → ℕ) (l r : List α) (p : Matching l r) :
     2 * p.poleOrder mode + wordWeight mode p.residual = wordWeight mode l + wordWeight mode r := by
   induction l generalizing r with
@@ -468,7 +399,6 @@ theorem twice_poleOrder_add_residual (mode : α → ℕ) (l r : List α) (p : Ma
       simp only [poleOrder, residual, wordWeight, List.map_cons, List.sum_cons] at *
       omega
 
-/-- The cleared order kills an incomplete contraction of two equally large blocks. -/
 theorem poleOrder_le_of_residual_ne_nil (mode : α → ℕ) {l r : List α}
     (p : Matching l r) (hlr : l.length = r.length) (hp : p.residual ≠ []) :
     p.poleOrder mode ≤ order (wordWeight mode l) (wordWeight mode r) := by
@@ -478,7 +408,6 @@ theorem poleOrder_le_of_residual_ne_nil (mode : α → ℕ) {l r : List α}
   simp only [order, wordWeight_eq]
   omega
 
-/-- A full contraction of two nonempty equal-size blocks leaves one pole. -/
 theorem poleOrder_eq_of_residual_nil (mode : α → ℕ) {l r : List α}
     (p : Matching l r) (hlr : l.length = r.length) (hl : l ≠ []) (hp : p.residual = []) :
     p.poleOrder mode = order (wordWeight mode l) (wordWeight mode r) + 1 := by
@@ -494,23 +423,13 @@ end Fermion
 
 end
 
-section -- Fermion/WickMatchingProduct
-
-/-!
-# Products of scalar contractions in a partial Wick matching
-
-A multiplicative estimate for an individual pair extends to any signed
-matching. The pole orders add. The numerator includes the permutation signs
-from the positions of the two fields that are contracted.
--/
+section
 
 namespace Fermion.Matching
 
 open LaurentPolynomial
 noncomputable section
 
-/-- Lift a multiplicative scalar-kernel estimate to the signed weight of a
-matching. Constant Laurent polynomials have order zero. -/
 theorem weight_product_estimate {α : Type*} (mode : α → ℕ)
     (R : ℕ → ℤ → (ℕ → LaurentPolynomial ℤ) → Prop)
     (hC : ∀ c, R 0 c (fun _ ↦ C c))
@@ -537,16 +456,7 @@ end Fermion.Matching
 
 end
 
-section -- Fermion/WickMatchingApprox
-
-/-!
-# Laurent approximations for individual Wick matchings
-
-Reversing the block order changes the sign of every scalar contraction.
-After accounting for those signs, the forward and reverse kernels have the
-same pole order and numerator. The estimate holds at every fixed coefficient
-once the mode cutoff is sufficiently large.
--/
+section
 
 namespace Fermion.Matching
 
@@ -570,20 +480,12 @@ end Fermion.Matching
 
 end
 
-section -- Fermion/WickClear
-
-/-! # Clearing contraction kernels in a Laurent matrix entry
-
-At a fixed degree, a Laurent polynomial residual uses finitely many
-coefficients of the propagator. Clearing a pole of order `L` takes `L`
-backward differences before this finite convolution.
--/
+section
 
 noncomputable section
 namespace Fermion
 open Filter LaurentPolynomial
 
-/-- The coefficient action of a Laurent polynomial on a two-sided sequence. -/
 def laurentAction (P : LaurentPolynomial ℤ) (f : ℤ → ℤ) (s : ℤ) : ℤ :=
   ∑ t ∈ P.coeff.support, f (s-t) * P.coeff t
 
@@ -592,7 +494,6 @@ theorem laurentAction_coeff (P Q : LaurentPolynomial ℤ) (s : ℤ) :
   simpa only [laurentAction, Finsupp.sum, sub_eq_add_neg] using
     AddMonoidAlgebra.coeff_mul_apply_right Q P s
 
-/-- Coefficientwise stabilization is preserved by a fixed Laurent residual. -/
 theorem eventually_coeff_mul_residual (p : ℕ → LaurentPolynomial ℤ) (f : ℤ → ℤ)
     (h : ∀ s, ∀ᶠ N : ℕ in atTop, (p N).coeff s = f s)
     (P : LaurentPolynomial ℤ) (s : ℤ) :
@@ -603,7 +504,6 @@ theorem eventually_coeff_mul_residual (p : ℕ → LaurentPolynomial ℤ) (f : �
   rw [laurentAction_coeff]
   exact Finset.sum_congr rfl fun t ht => congrArg (· * P.coeff t) (hN t ht)
 
-/-- Multiplying by the clearing polynomial takes iterated backward differences. -/
 theorem coeff_clear_pow (Q : LaurentPolynomial ℤ) (L : ℕ) (s : ℤ) :
     ((1 - T 1)^L * Q).coeff s = (kernelDifference^[L] Q.coeff) s := by
   induction L generalizing s with
@@ -623,7 +523,6 @@ private theorem eventually_kernelDifference_iterate (p : ℕ → ℤ → ℤ) (f
     filter_upwards [ih s, ih (s-1)] with N h₁ h₂
     simp only [Function.iterate_succ_apply', kernelDifference, h₁, h₂]
 
-/-- Clear the kernel denominator and then convolve with the finite residual. -/
 theorem eventually_coeff_clear_residual (p : ℕ → LaurentPolynomial ℤ) (f : ℤ → ℤ)
     (h : ∀ s, ∀ᶠ N : ℕ in atTop, (p N).coeff s = f s)
     (P : LaurentPolynomial ℤ) (L : ℕ) (s : ℤ) :
@@ -635,15 +534,12 @@ theorem eventually_coeff_clear_residual (p : ℕ → LaurentPolynomial ℤ) (f :
   simp_rw [coeff_clear_pow]
   exact eventually_kernelDifference_iterate (fun N => (p N).coeff) f h L t
 
-/-- The residuals of an incompletely contracted term cancel after all its poles are cleared. -/
 theorem laurentAction_kernel_partial_cancellation (P : LaurentPolynomial ℤ) (L k : ℕ)
     (h : k ≤ L) (s : ℤ) :
     laurentAction P (kernelDifference^[L] (forwardKernel k)) s =
       laurentAction P (kernelDifference^[L] (reverseKernel k)) s := by
   rw [kernel_partial_cancellation L k h]
 
-/-- With one remaining simple pole, the residual multiplies the formal delta
-by the sum of its coefficients. -/
 theorem laurentAction_kernel_full_delta (P : LaurentPolynomial ℤ) (L : ℕ) (s : ℤ) :
     laurentAction P (kernelDifference^[L] (forwardKernel (L+1))) s -
       laurentAction P (kernelDifference^[L] (reverseKernel (L+1))) s =
@@ -652,7 +548,6 @@ theorem laurentAction_kernel_full_delta (P : LaurentPolynomial ℤ) (L : ℕ) (s
   rw [← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun t _ => by rw [← sub_mul, kernel_full_delta, one_mul]
 
-/-- Differencing leaves a constant integral numerator in front of the kernel. -/
 theorem iterate_kernelDifference_const_mul (a : ℤ) (f : ℤ → ℤ) (L : ℕ) :
     kernelDifference^[L] (fun s => a * f s) = fun s => a * (kernelDifference^[L] f) s := by
   induction L with
@@ -665,7 +560,6 @@ theorem laurentAction_const_mul (P : LaurentPolynomial ℤ) (a : ℤ) (f : ℤ �
     laurentAction P (fun t => a * f t) s = a * laurentAction P f s := by
   simp only [laurentAction, Finset.mul_sum, mul_assoc]
 
-/-- A common integral numerator survives the cutoff, clearing and convolution. -/
 theorem eventually_coeff_clear_residual_const_mul (p : ℕ → LaurentPolynomial ℤ)
     (a : ℤ) (f : ℤ → ℤ) (h : ∀ s, ∀ᶠ N : ℕ in atTop, (p N).coeff s = a * f s)
     (P : LaurentPolynomial ℤ) (L : ℕ) (s : ℤ) :
@@ -674,8 +568,6 @@ theorem eventually_coeff_clear_residual_const_mul (p : ℕ → LaurentPolynomial
   simpa only [iterate_kernelDifference_const_mul, laurentAction_const_mul] using
     eventually_coeff_clear_residual p _ h P L s
 
-/-- Forward and reverse cutoff terms cancel for any pole order at most the
-clearing order, at every fixed degree and with a common Laurent residual. -/
 theorem eventually_coeff_clear_partial (p q : ℕ → LaurentPolynomial ℤ) (a : ℤ)
     (k L : ℕ) (hk : k ≤ L)
     (hp : ∀ s, ∀ᶠ N : ℕ in atTop, (p N).coeff s = a * forwardKernel k s)
@@ -687,8 +579,6 @@ theorem eventually_coeff_clear_partial (p q : ℕ → LaurentPolynomial ℤ) (a 
     eventually_coeff_clear_residual_const_mul q a _ hq P L s] with N h₁ h₂
   rw [h₁, h₂, laurentAction_kernel_partial_cancellation P L k hk, sub_self]
 
-/-- Forward and reverse cutoff terms with one pole left produce the delta
-coefficient times the common numerator and the residual evaluated at one. -/
 theorem eventually_coeff_clear_full (p q : ℕ → LaurentPolynomial ℤ) (a : ℤ) (L : ℕ)
     (hp : ∀ s, ∀ᶠ N : ℕ in atTop, (p N).coeff s = a * forwardKernel (L+1) s)
     (hq : ∀ s, ∀ᶠ N : ℕ in atTop, (q N).coeff s = a * reverseKernel (L+1) s)
@@ -705,13 +595,7 @@ end
 
 end
 
-section -- Fermion/WickClearMatching
-
-/-! # Coefficients of an individual cleared Wick matching
-
-Both expansion orders have a common normal-ordered residual Laurent polynomial.
-A complete matching has the empty residual, whose matrix element is the Kronecker delta.
--/
+section
 
 noncomputable section
 namespace Fermion
@@ -727,8 +611,6 @@ private theorem sum_empty_residual (α β : State) :
       Finsupp.single_eq_same]
   · simp [mixedNormal, h]
 
-/-- Coefficientwise stabilization of the two matching weights suffices for the cleared
-matrix entry. The finite pole-order computation distinguishes full and partial matchings. -/
 theorem Matching.eventually_clear_of_coeff {l r : List FieldLabel} (p : Matching l r)
     (hlen : l.length = r.length) (hne : l ≠ [])
     (f g : ℕ → LaurentPolynomial ℤ) (a : ℤ)
@@ -755,17 +637,13 @@ end
 
 end
 
-section -- Fermion/WickClearTerm
-
-/-! # Cancellation of individual forward and reverse fermionic contractions -/
+section
 
 noncomputable section
 namespace Fermion
 
 open LaurentPolynomial Filter
 
-/-- After coefficientwise stabilization and clearing, exactly the full matchings
-remain. Their integral numerators multiply the identity on the input state. -/
 theorem Matching.eventually_clear_term {l r : List FieldLabel} (p : Matching l r)
     (hlen : l.length = r.length) (hne : l ≠ [])
     (hl : ∀ f ∈ l, f.1 = false) (hr : ∀ g ∈ r, g.1 = true) (α β : State) (s : ℤ) :
@@ -788,13 +666,7 @@ end
 
 end
 
-section -- Fermion/WickMultiplier
-
-/-! # Coefficients of the clearing polynomial
-
-The signed binomial multiplier of the fermionic coefficient identity is the
-finite-difference stencil for multiplication by a power of `1 - T 1`.
--/
+section
 
 namespace Fermion
 
@@ -805,7 +677,6 @@ private theorem multiplier_succ_succ (L a : ℕ) :
   simp only [multiplier, pow_succ, Nat.choose_succ_succ, Nat.cast_add]
   ring
 
-/-- The binomial multiplier gives the coefficients of the iterated backward difference. -/
 theorem iterate_kernelDifference_eq_sum (f : ℤ → ℤ) (L : ℕ) (s : ℤ) :
     (kernelDifference^[L] f) s = ∑ a ∈ range (L+1), multiplier L a * f (s-a) := by
   induction L generalizing s with
@@ -825,8 +696,6 @@ theorem iterate_kernelDifference_eq_sum (f : ℤ → ℤ) (L : ℕ) (s : ℤ) :
       Nat.cast_zero, sub_zero] at *
     omega
 
-/-- Padding the multiplier sum with zero coefficients gives the finite index
-used in the integral coefficient identity. -/
 theorem iterate_kernelDifference_eq_fin_sum (f : ℤ → ℤ) {L H : ℕ} (h : L ≤ H) (s : ℤ) :
     (kernelDifference^[L] f) s = ∑ a : Fin (H+1), multiplier L a * f (s-a) := by
   rw [iterate_kernelDifference_eq_sum, Fin.sum_univ_eq_sum_range (fun a : ℕ ↦ multiplier L a * f (s-a))]
@@ -837,7 +706,6 @@ theorem iterate_kernelDifference_eq_fin_sum (f : ℤ → ℤ) {L H : ℕ} (h : L
   · intro _ _
     rfl
 
-/-- Extract the signed binomial convolution from a cleared Laurent coefficient. -/
 theorem coeff_clear_pow_multiplier (f : LaurentPolynomial ℤ) (L : ℕ) (s : ℤ) :
     ((1 - T 1)^L * f).coeff s = ∑ a ∈ range (L+1), multiplier L a * f.coeff (s-a) := by
   rw [coeff_clear_pow, iterate_kernelDifference_eq_sum]

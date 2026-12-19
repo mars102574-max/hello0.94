@@ -2,19 +2,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Defs
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
-/-!
-# Basic properties of angular measure
-
-`angular` is the measure on the unit circle assigning to an arc
-the volume of its sector in the unit disk. We provide
-
-* `ae_norm_angular`, `Continuous.integrable_angular`;
-* `angular_univ`, `angular_real_univ`;
-* `angular_pos` (positivity on opens meeting the circle);
-* `measurePreserving_angular` (symmetry);
-* `angular_real_strip_le` (a linear bound near each direction).
--/
-
 public section
 
 open MeasureTheory OAI.NumberTheory.Transcendence.Tensor

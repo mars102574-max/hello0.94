@@ -1,8 +1,6 @@
 import Psi094.Continuous.Pair
 import Psi094.Midpoint.Sweep
 
-/-! A finite test over log x. The halo uses 15 sample sites on each
-side of the actual grid. The table has no periodicity requirement. -/
 namespace Psi094.Continuous
 open Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedEndToEnd
 open Psi094.Midpoint Psi094.Weight

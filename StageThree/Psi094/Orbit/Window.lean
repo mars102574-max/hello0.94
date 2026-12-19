@@ -1,8 +1,5 @@
 import Psi094.Orbit.Block
 
-/-! The implementation doubles the number of sites at each level.
-A model supplies the two central samples and the exact two-sided
-cosine recurrence. -/
 namespace Psi094.Orbit
 open Buthe.StageTwo.Opt.OSBridge
 noncomputable section

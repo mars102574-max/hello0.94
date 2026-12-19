@@ -3,17 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Artin.BrauerPush
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Inflation
 
-/-!
-# Support through a quotient
-
-Consider an additive invariant of representations of a finite group.
-`Supported` means it vanishes on irreps nontrivial on a given subgroup.
-For support on ker(f), pushing along f detects vanishing at zero.
-Moreover if the invariant vanishes on pushforwards along e,
-it vanishes everywhere provided f∘e has range equal to f's.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -66,7 +55,6 @@ lemma mono {N N' : Subgroup G} (h : Supported N d) (he : N' ≤ N) :
 variable (h : Supported f.ker d) (hd : IsAdditive d)
 include h hd
 
-/-- A supported invariant factors through pushforward. -/
 theorem projects (hf : Function.Surjective f) (A : Artin k G) :
     d A = d ((A.push f).pull f) := by
   refine hd.eq_of_irred ((hd.compPull f).compPush f) ?_ A
@@ -80,7 +68,6 @@ lemma projects_range (A : Artin k G) :
     d A = d ((A.push f.rangeRestrict).pull f.rangeRestrict) :=
   projects f.rangeRestrict (by rwa [MonoidHom.ker_rangeRestrict]) hd f.rangeRestrict_surjective A
 
-/-- If the pushforward vanishes, so does the invariant. -/
 theorem zero_of_dim_push_zero (ha : (A.push f).dim = 0) : d A = 0 := by
   rw [h.projects_range f hd]
   apply (hd.compPull f.rangeRestrict).all.of_dim_zero
@@ -91,7 +78,6 @@ theorem zero_of_dim_push_zero (ha : (A.push f).dim = 0) : d A = 0 := by
 
 variable {H : Type} [Group H] [TopologicalSpace H] [DiscreteTopology H]
 
-/-- Ascent of vanishing through subgroups with same image. -/
 theorem ascend (e : H →* G)
     (he : ∀ x : G, ∃ y : H, f (e y) = f x)
     (hz : ∀ B : Artin k H, d (B.push e) = 0) (A : Artin k G) :

@@ -1,46 +1,6 @@
 import Opt.Stage3GVPointwiseKernel
 import Opt.Stage3BandlimitedEndToEnd
 
-/-!
-# End-to-End Real-Analysis Soundness for Pointwise-Coupled Stage-3 Local-Floor,
-Degree-7 Bernstein Screening & Bidirectional Interval FFT
-(`Opt/Stage3GVPointwiseEndToEnd.lean`)
-
-Provides full Mathlib real-analysis proofs (ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`)
-connecting `Opt/Stage3GVPointwiseKernel.lean` and the bidirectional interval-FFT algorithm to
-`Opt/Stage3BandlimitedWeighted.lean` and `Opt/Stage3BandlimitedEndToEnd.lean`:
-
-1. **Degree-7 Bernstein Polynomial Enclosure & Linear Interpolation Soundness**:
-   - Non-negativity (`bern7Basis_nonneg`), partition of unity (`sum_bern7Basis_eq_one`), and
-     convex-hull upper bound (`bern7_convex_le`) for the degree-7 Bernstein basis on `[0, 1]`.
-   - Exact Lagrange(`-3..4`) → Bernstein(`0..7`) basis conversion (`bern7Interp_at_node`,
-     `bern7Mat_row_sum`, `bern7Mat_row_l1_le`).
-   - Inductive Rolle theorem (`exists_iteratedDeriv_eq_zero_of_roots`) yielding BOTH the linear
-     remainder `D₂ h² / 8` (`linear_interp_error_le`) AND the degree-7 Bernstein Cauchy remainder
-     `D₈ h⁸ (105/16)² / 8!` (`bern7_interp_error_le`, `bern7_noisy_upper_enclosure`).
-   - Exact `k`-th derivative bounds for `-gvBoxSumM` and `+gvBoxSumm` (`gvBoxSum_iteratedDeriv_bound`).
-2. **Bidirectional Complex-Ball Frequency-Binned FFT Soundness**:
-   - Exact real-variable complex-exponential Taylor integral remainder (`norm_cexp_I_sub_taylor_le`):
-     `‖e^{iθ} - ∑_{p < r} (iθ)^p / p!‖ ≤ |θ|^r / r!` for ALL `θ ∈ ℝ` and ALL `r ∈ ℕ`.
-   - Single-complex-DFT bidirectional channel packing (`bidir_channel_packing_eq`):
-     real/imag parts of one complex DFT simultaneously recover `2 Re(a z)` and `2 Re(b z)`.
-   - Complete frequency-binned FFT soundness (`bidir_freq_binned_fft_sound`,
-     `gvBoxSum_bidir_fft_sound`) when binning `γ_n = k_n Δω + δ_n / (halfM · h)` with `|δ_n| ≤ dmax`.
-3. **Pure-`Nat` Local Static Floor & Two-Stage Screened Pointwise Checker Soundness**:
-   - `localStaticFloorQ_sound`: certifies `localStaticFloorQ H uQ30 / 2^30 ≥ √(e^t) * (31416/10000/H + 5/H²)`.
-   - `checkBernstein7Channel_sound` & `checkPointwiseLeaves_sound`: lifts `checkPointwiseScreenedLeaves`
-     to continuous pointwise bounds across `[tGrid d 3, tGrid d (2^d - 4)]`.
-   - Direct bridges `psiBoundOn_1e18_1e19_of_pointwiseScreenedLeaves_OAI_RH` and
-     `psiBoundOn_1e18_1e19_topBands96_of_pointwiseScreenedLeaves_OAI_RH` into
-     `Stage3BandlimitedWeighted.psiBoundOn_1e18_1e19_pointwise_localFloor_OAI_RH` and
-     `Stage3BandlimitedEndToEnd.psiBoundOn_1e18_1e19_topBands96_scaled_pointwise_OAI_RH`!
-4. **Concrete Instantiated End-to-End Theorem on `(10¹⁸, 10¹⁹]`**:
-   - `gvActive300_1e18_1e19_pointwise_localFloor_bound`: lifts `gvPointwise300_1e19_ok`
-     (`1,024` grid points, `998` linear-screened + `19` Bernstein-7 refined cells!) to certify
-     `√x * (b_+(2π/H) - 1) - gvBoxSumM ≤ 9238/10000` and
-     `√x * (1 - b_-(2π/H)) + gvBoxSumm ≤ 9238/10000` for EVERY real `x ∈ (10¹⁸, 10¹⁹]`!
--/
-
 namespace Buthe.Opt.Stage3GVPointwiseEndToEnd
 
 open Complex Real Buthe
@@ -72,9 +32,6 @@ private lemma exp_bound_small5 {x : ℝ} (hx : |x| ≤ 1) :
   norm_num at h
   exact h.trans_eq (by ring)
 
-/-! ### 1. Degree-7 Bernstein Basis, Inductive Rolle Theorem & Interpolation Enclosures -/
-
-/-- Elementary 8-tuple indexed by `Fin 8` (avoids `Matrix.vecCons` simp overhead). -/
 def vec8 {α : Type*} (a0 a1 a2 a3 a4 a5 a6 a7 : α) : Fin 8 → α
   | ⟨0, _⟩ => a0
   | ⟨1, _⟩ => a1
@@ -85,7 +42,6 @@ def vec8 {α : Type*} (a0 a1 a2 a3 a4 a5 a6 a7 : α) : Fin 8 → α
   | ⟨6, _⟩ => a6
   | ⟨7, _⟩ => a7
 
-/-- Degree-7 Bernstein basis polynomial `b_{7,k}(u) = C(7, k) u^k (1 - u)^(7 - k)`. -/
 def bern7Basis (k : Fin 8) (u : ℝ) : ℝ :=
   (Nat.choose 7 k.1 : ℝ) * u ^ k.1 * (1 - u) ^ (7 - k.1)
 
@@ -103,21 +59,18 @@ private lemma bern7Basis_6 (u : ℝ) : bern7Basis 6 u = 7 * u ^ 6 * (1 - u) := b
   unfold bern7Basis; rw [show Nat.choose 7 (6 : Fin 8).1 = 7 by decide]; simp
 private lemma bern7Basis_7 (u : ℝ) : bern7Basis 7 u = u ^ 7 := by simp [bern7Basis]
 
-/-- Non-negativity of every degree-7 Bernstein basis function on `[0, 1]`. -/
 theorem bern7Basis_nonneg (k : Fin 8) {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
     0 ≤ bern7Basis k u := by
   unfold bern7Basis
   have h1u : 0 ≤ 1 - u := by linarith
   positivity
 
-/-- Partition of unity: `∑_{k=0}^7 C(7, k) u^k (1 - u)^(7 - k) = 1`. -/
 theorem sum_bern7Basis_eq_one (u : ℝ) :
     ∑ k : Fin 8, bern7Basis k u = 1 := by
   rw [Fin.sum_univ_eight, bern7Basis_0, bern7Basis_1, bern7Basis_2, bern7Basis_3,
     bern7Basis_4, bern7Basis_5, bern7Basis_6, bern7Basis_7]
   ring
 
-/-- Convex-hull upper bound for any degree-7 Bernstein polynomial on `[0, 1]`. -/
 theorem bern7_convex_le {B : Fin 8 → ℝ} {M u : ℝ}
     (hu0 : 0 ≤ u) (hu1 : u ≤ 1) (hB : ∀ k : Fin 8, B k ≤ M) :
     ∑ k : Fin 8, B k * bern7Basis k u ≤ M := by
@@ -127,7 +80,6 @@ theorem bern7_convex_le {B : Fin 8 → ℝ} {M u : ℝ}
     _ = M * ∑ k : Fin 8, bern7Basis k u := (Finset.mul_sum ..).symm
     _ = M := by rw [sum_bern7Basis_eq_one, mul_one]
 
-/-- Exact rational Lagrange(`-3..4`) → Bernstein(`0..7`) conversion matrix (denominator `529,200`). -/
 def bern7MatInt : Fin 8 → Fin 8 → ℤ
   | ⟨0, _⟩ => vec8 0 0 0 529200 0 0 0 0
   | ⟨1, _⟩ => vec8 (-720) 7560 (-45360) 510300 75600 (-22680) 5040 (-540)
@@ -189,7 +141,6 @@ private lemma bern7RowDotInt_eq : ∀ i j : Fin 8,
     bern7RowDotInt i j = if j = i then 529200 else 0 := by
   decide
 
-/-- Exact interpolation property at all 8 stencil nodes `-3, -2, -1, 0, 1, 2, 3, 4`. -/
 theorem bern7Interp_at_node (y : Fin 8 → ℝ) (i : Fin 8) :
     bern7Interp y ((i.1 : ℝ) - 3) = y i := by
   have hsum : ∀ (u : ℝ), bern7Interp y u =
@@ -328,7 +279,6 @@ private lemma iteratedDeriv_eight_bern7Interp (y : Fin 8 → ℝ) (u : ℝ) :
         iteratedDeriv_eight_bern7Basis, mul_zero, ih, add_zero]
   exact hsum Finset.univ
 
-/-- Nodal polynomial `ω₈(u) = (u + 3)(u + 2)(u + 1) u (u - 1)(u - 2)(u - 3)(u - 4)`. -/
 def bern7NodePoly (u : ℝ) : ℝ :=
   (u + 3) * (u + 2) * (u + 1) * u * (u - 1) * (u - 2) * (u - 3) * (u - 4)
 
@@ -336,7 +286,6 @@ private lemma bern7NodePoly_at_node (i : Fin 8) :
     bern7NodePoly ((i.1 : ℝ) - 3) = 0 := by
   fin_cases i <;> simp [bern7NodePoly] <;> norm_num
 
-/-- Sharp uniform bound `|ω₈(u)| ≤ (105 / 16)²` on `[0, 1]` by symmetric pairing around `u = 1/2`. -/
 theorem abs_bern7NodePoly_le {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
     |bern7NodePoly u| ≤ (105 / 16 : ℝ) ^ 2 := by
   set v : ℝ := u - 1 / 2
@@ -395,9 +344,6 @@ private lemma iteratedDeriv_eight_bern7NodePoly (u : ℝ) :
   rw [hd]
   norm_num
 
-/-- **Inductive Rolle's Theorem**: if `g` is `C^n` and vanishes at `n + 1` strictly increasing
-    points `pts 0 < pts 1 < ... < pts n`, then `iteratedDeriv n g ξ = 0` for some
-    `ξ ∈ [pts 0, pts n]`. -/
 theorem exists_iteratedDeriv_eq_zero_of_roots :
     ∀ (n : ℕ) (g : ℝ → ℝ), ContDiff ℝ n g →
       ∀ (pts : Fin (n + 1) → ℝ), StrictMono pts → (∀ i, g (pts i) = 0) →
@@ -441,7 +387,6 @@ private lemma iteratedDeriv_comp_affine {n : ℕ} {f : ℝ → ℝ} (hf : ContDi
   congr 1
   exact congrFun (iteratedDeriv_comp_const_add n f t0) (h * u)
 
-/-- **Linear Interpolation Error Bound (`D₂ h² / 8`)** on `[t0, t0 + h]` via 2-step Rolle. -/
 theorem linear_interp_error_le {f : ℝ → ℝ} {t0 h D2 u : ℝ}
     (hf : ContDiff ℝ 2 f) (hh : 0 < h)
     (hD2 : ∀ t ∈ Set.Icc t0 (t0 + h), |iteratedDeriv 2 f t| ≤ D2)
@@ -520,7 +465,6 @@ theorem linear_interp_error_le {f : ℝ → ℝ} {t0 h D2 u : ℝ}
           hu_prod (abs_nonneg _) (by positivity)
     _ = D2 * h ^ 2 / 8 := by ring
 
-/-- **Noisy Linear Coarse Upper Enclosure** on `[t0, t0 + h]`. -/
 theorem linear_noisy_upper_enclosure {f : ℝ → ℝ} {t0 h D2 eps va vb : ℝ}
     (hf : ContDiff ℝ 2 f) (hh : 0 < h)
     (hD2 : ∀ t ∈ Set.Icc t0 (t0 + h), |iteratedDeriv 2 f t| ≤ D2)
@@ -543,8 +487,6 @@ theorem linear_noisy_upper_enclosure {f : ℝ → ℝ} {t0 h D2 eps va vb : ℝ}
     linarith
   linarith
 
-/-- **Degree-7 Bernstein Interpolation Error Bound (`D₈ h⁸ (105/16)² / 40320`)** on `[t0, t0 + h]`
-    via 8-step Rolle's theorem on the 9 distinct roots `{-3, -2, -1, 0, u, 1, 2, 3, 4}`. -/
 theorem bern7_interp_error_le {f : ℝ → ℝ} {t0 h D8 u : ℝ}
     (hf : ContDiff ℝ 8 f) (hh : 0 < h)
     (hD8 : ∀ t ∈ Set.Icc (t0 - 3 * h) (t0 + 4 * h), |iteratedDeriv 8 f t| ≤ D8)
@@ -632,9 +574,6 @@ theorem bern7_interp_error_le {f : ℝ → ℝ} {t0 h D8 u : ℝ}
           hω (abs_nonneg _) (by positivity)
     _ = D8 * h ^ 8 * (105 / 16 : ℝ) ^ 2 / 40320 := by ring
 
-/-- **Full Noisy-Stencil Degree-7 Bernstein Upper Enclosure** on `[t0, t0 + h]`:
-    combines Bernstein convex-hull non-negativity + partition of unity, Lebesgue row `L¹ ≤ 8/5`,
-    and the degree-7 Cauchy remainder `D₈ h⁸ (105/16)² / 40320`. -/
 theorem bern7_noisy_upper_enclosure {f : ℝ → ℝ} {t0 h D8 eps M : ℝ} {yHat : Fin 8 → ℝ}
     (hf : ContDiff ℝ 8 f) (hh : 0 < h)
     (hD8 : ∀ t ∈ Set.Icc (t0 - 3 * h) (t0 + 4 * h), |iteratedDeriv 8 f t| ≤ D8)
@@ -656,8 +595,6 @@ theorem bern7_noisy_upper_enclosure {f : ℝ → ℝ} {t0 h D8 eps M : ℝ} {yHa
   have hpoly := bern7_convex_le hu0 hu1 hBtrue
   unfold bern7Interp at herr
   linarith
-
-/-! ### 1B. Exact `k`-th Derivative Bounds for `-gvBoxSumM` and `+gvBoxSumm` -/
 
 private lemma contDiff_exp_mul_I_re (γ : ℝ) (K : ℂ) :
     ContDiff ℝ ⊤ (fun t : ℝ => (Complex.exp (((γ * t : ℝ) : ℂ) * I) * K).re) := by
@@ -698,8 +635,6 @@ private lemma iteratedDeriv_exp_mul_I_re (γ : ℝ) :
     rw [hderiv, ih ((γ : ℂ) * I * K) t]
     congr 2; rw [pow_succ]; ring
 
-/-- **Smoothness & Exact `k`-th Derivative Bound for `-gvBoxSumM` and `+gvBoxSumm`**
-    at ANY fixed `σ, H` and ANY `ZeroBox` list `bs`. -/
 theorem gvBoxSum_iteratedDeriv_bound (σ H : ℝ) (bs : List Buthe.ZeroBox) (k : ℕ) :
     ContDiff ℝ ⊤ (fun t : ℝ => -gvBoxSumM σ H (Real.exp t) bs) ∧
     ContDiff ℝ ⊤ (fun t : ℝ => gvBoxSumm σ H (Real.exp t) bs) ∧
@@ -807,11 +742,6 @@ theorem gvBoxSum_iteratedDeriv_bound (σ H : ℝ) (bs : List Buthe.ZeroBox) (k :
     congr 1; ext b; rw [norm_neg]
   rw [← hnorm_neg]; exact hbdM t
 
-/-! ### 2. Soundness of Bidirectional Complex-Ball Frequency-Binned FFT -/
-
-/-- **Single-DFT Bidirectional Channel Packing Identity**:
-    packing `c = (a + i b) * z` and `d = conj((a - i b) * z)` recovers BOTH
-    `2 Re(a z)` in the real part and `2 Re(b z)` in the imaginary part simultaneously! -/
 theorem bidir_channel_packing_eq (a b z : ℂ) :
     let c := (a + I * b) * z
     let d := starRingEnd ℂ ((a - I * b) * z)
@@ -820,9 +750,6 @@ theorem bidir_channel_packing_eq (a b z : ℂ) :
   dsimp only [c, d]
   constructor <;> simp [Complex.mul_re, Complex.mul_im] <;> ring
 
-/-- **Exact Real-Variable Complex Exponential Taylor Remainder (`|θ|^r / r!`)**:
-    holds for ALL `θ ∈ ℝ` (including `|θ| ≤ π/2 > 1`!) and ALL `r ∈ ℕ`, proved via
-    the integral remainder formula using `‖e^{i u}‖ = 1` along `[0, θ]`. -/
 theorem norm_cexp_I_sub_taylor_le :
     ∀ (r : ℕ) (θ : ℝ),
       ‖Complex.exp ((θ : ℂ) * I) - ∑ p ∈ Finset.range r, ((θ : ℂ) * I) ^ p / (p.factorial : ℂ)‖ ≤
@@ -925,15 +852,9 @@ theorem norm_cexp_I_sub_taylor_le :
         mul_comm ((r + 1 : ℕ) : ℝ)]
       push_cast; ring
 
-/-- Complex DFT of length `M` evaluated at signed index `m : ℤ`. -/
 def dftAt (M : ℕ) (bins : ℕ → ℂ) (m : ℤ) : ℂ :=
   ∑ q ∈ Finset.range M, bins q * Complex.exp (-2 * (Real.pi : ℂ) * I * (q : ℂ) * (m : ℂ) / (M : ℂ))
 
-/-- Frequency-binned bidirectional complex DFT evaluator of Taylor order `r` for `N` frequencies:
-    bins each frequency `γ_n` at integer bin `k_n` with residual `δ_n = (γ_n h - 2π k_n / M) * halfM`
-    into BOTH `(-k_n) mod M` (with `(a_n + i b_n) e^{i γ_n t_c}`) and `k_n mod M`
-    (with `conj((a_n - i b_n) e^{i γ_n t_c})`), runs ONE complex DFT per Taylor order `p < r`,
-    and evaluates the degree-`(r - 1)` polynomial at `r_j = (j - halfM) / halfM`. -/
 def fftBidirBins {N : ℕ} (M : ℕ) (tc : ℝ) (γ : Fin N → ℝ) (a b : Fin N → ℂ)
     (k : Fin N → ℤ) (δ : Fin N → ℝ) (p : ℕ) (q : ℕ) : ℂ :=
   ∑ n : Fin N,
@@ -966,12 +887,6 @@ private lemma cexp_dft_mod_eq {M : ℕ} (hM : 0 < M) (idx m : ℤ) :
     rw [hdiff]; push_cast; field_simp [hMC]; ring
   rw [harg, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
 
-/-- **Soundness of Bidirectional Complex-Ball Frequency-Binned FFT**:
-    when `M = 2 * halfM > 0`, `δ_n = (γ_n h - 2π k_n / M) * halfM` with `|δ_n| ≤ dmax`,
-    and grid point `t_j = t_c + (j - halfM) * h` has `|r_j| ≤ 1`:
-    the real part of `fftBidirEval` encloses `2 ∑ Re(a_n e^{i γ_n t_j})` AND the imaginary part
-    simultaneously encloses `2 ∑ Re(b_n e^{i γ_n t_j})`, both within
-    `(∑ 2 (‖a_n‖ + ‖b_n‖)) * dmax^r / r!`! -/
 theorem bidir_freq_binned_fft_sound {N M halfM r j : ℕ} {tc h dmax : ℝ}
     {γ : Fin N → ℝ} {a b : Fin N → ℂ} {k : Fin N → ℤ} {δ : Fin N → ℝ}
     (hhalf : 0 < halfM) (hM : M = 2 * halfM)
@@ -997,7 +912,6 @@ theorem bidir_freq_binned_fft_sound {N M halfM r j : ℕ} {tc h dmax : ℝ}
     have hjR : (j : ℝ) ≤ 2 * (halfM : ℝ) := by exact_mod_cast hj
     constructor <;> linarith
   set mZ : ℤ := (j : ℤ) - (halfM : ℤ)
-  -- Step 1: exact algebraic collapse of the binned DFT sum for each order p
   have hdft_collapse : ∀ p : ℕ,
       dftAt M (fftBidirBins M tc γ a b k δ p) mZ =
       ∑ n : Fin N,
@@ -1029,7 +943,6 @@ theorem bidir_freq_binned_fft_sound {N M halfM r j : ℕ} {tc h dmax : ℝ}
         2 * (Real.pi : ℂ) * I * (k n : ℂ) * (mZ : ℂ) / (M : ℂ) := by push_cast; ring
     rw [hneg_arg]
     dsimp only [c, d]; ring
-  -- Step 2: express target complex sum `target = (2 ∑ Re(a_n e^{i γ_n t_j}), 2 ∑ Re(b_n e^{i γ_n t_j}))`
   set target : ℂ := ∑ n : Fin N,
     let zt := Complex.exp (((γ n * tj : ℝ) : ℂ) * I)
     (a n + I * b n) * zt + starRingEnd ℂ ((a n - I * b n) * zt)
@@ -1041,7 +954,6 @@ theorem bidir_freq_binned_fft_sound {N M halfM r j : ℕ} {tc h dmax : ℝ}
     dsimp only [target]
     rw [Complex.im_sum, Finset.mul_sum]
     exact Finset.sum_congr rfl fun n _ => (bidir_channel_packing_eq (a n) (b n) _).2
-  -- Step 3: bound `‖out - target‖ ≤ normL1 * dmax^r / r!`
   have hnorm_total : ‖out - target‖ ≤ normL1 * dmax ^ r / (r.factorial : ℝ) := by
     have hout_eq : out = ∑ n : Fin N,
         (let z := Complex.exp (((γ n * tc : ℝ) : ℂ) * I)
@@ -1186,9 +1098,6 @@ private lemma list_map_sum_eq_finset {α : Type*} (L : List α) (f : α → ℝ)
   rw [List.map_ofFn]
   rfl
 
-/-- **Direct Graham–Vaaler Specialization of Bidirectional Frequency-Binned FFT**:
-    shows that ONE complex DFT of length `M = 2 * halfM` simultaneously encloses BOTH
-    `-gvBoxSumM σ H (exp t_j) boxes` (in `.re`) and `+gvBoxSumm σ H (exp t_j) boxes` (in `.im`)! -/
 theorem gvBoxSum_bidir_fft_sound {σ H tc h dmax : ℝ} {M halfM r j : ℕ}
     (boxes : List Buthe.ZeroBox)
     (hhalf : 0 < halfM) (hM : M = 2 * halfM)
@@ -1231,9 +1140,6 @@ theorem gvBoxSum_bidir_fft_sound {σ H tc h dmax : ℝ} {M halfM r j : ℕ}
   rw [← hsumM, ← hsumm]
   exact ⟨hre, him⟩
 
-/-! ### 3. Soundness of Local Static Floor, Degree-7 Bernstein Leaf & Screened Grid Checker -/
-
-/-- Exact rational upper bound `e^(663/32) ≤ 995,536,026 = EXP_BASE_HALF_663_32`. -/
 theorem exp_663_div_32_le : Real.exp (663 / 32 : ℝ) ≤ (EXP_BASE_HALF_663_32 : ℝ) := by
   have hsplit : Real.exp (663 / 32 : ℝ) = Real.exp 1 ^ 21 * Real.exp (-(9 / 32 : ℝ)) := by
     rw [← Real.exp_nat_mul, ← Real.exp_add]; congr 1; norm_num
@@ -1271,7 +1177,6 @@ private lemma nat_div_add1_ge_div {a d : ℕ} (hd : 0 < d) :
   change (a : ℝ) / (d : ℝ) ≤ ((a / d + 1 : ℕ) : ℝ)
   push_cast; linarith
 
-/-- Soundness of pure-`Nat` `expHalfSqQ30`: bounds `exp (2 * u)` from above in `Q30`. -/
 theorem expHalfSqQ30_sound {uQ30 : ℕ} {u : ℝ}
     (hu0 : 0 ≤ u) (hu1 : u ≤ 1) (hle : u ≤ (uQ30 : ℝ) / Q30R') :
     Real.exp (2 * u) ≤ (expHalfSqQ30 uQ30 : ℝ) / Q30R' := by
@@ -1330,9 +1235,6 @@ theorem expHalfSqQ30_sound {uQ30 : ℕ} {u : ℝ}
   rw [h2u]
   exact nat_mul_shiftRight30_add1_ge (Real.exp_pos u).le (Real.exp_pos u).le heu heu
 
-/-- **Soundness of Pure-`Nat` Per-Leaf Local Static Floor (`localStaticFloorQ`)**:
-    for any `H > 0` and any `t ∈ [663/16, 663/16 + 4]` with `(t - 663/16)/4 ≤ uQ30 / 2^30`:
-    `√(exp t) * (31416/10000 / H + 5 / H²) ≤ localStaticFloorQ H uQ30 / 2^30`. -/
 theorem localStaticFloorQ_sound {H uQ30 : ℕ} {t : ℝ}
     (hH : 0 < H) (ht0 : 663 / 16 ≤ t) (ht1 : t ≤ 663 / 16 + 4)
     (hu : (t - 663 / 16) / 4 ≤ (uQ30 : ℝ) / Q30R') :
@@ -1365,7 +1267,6 @@ theorem localStaticFloorQ_sound {H uQ30 : ℕ} {t : ℝ}
     simp only [nat_mul_eq]; push_cast; ring
   exact hprod.trans (div_le_div_of_nonneg_right (nat_div_add1_ge_div hden_pos) hQ.le)
 
-/-- Exact soundness of division-free, bias-invariant `checkBernstein7Channel`. -/
 theorem checkBernstein7Channel_sound {stQ padQ capQ v0 v1 v2 v3 v4 v5 v6 v7 : ℕ}
     (h : checkBernstein7Channel stQ padQ capQ v0 v1 v2 v3 v4 v5 v6 v7 = true) :
     let yHat : Fin 8 → ℝ := fun i => b30RVal (vec8 v0 v1 v2 v3 v4 v5 v6 v7 i)
@@ -1438,8 +1339,6 @@ theorem checkBernstein7Channel_sound {stQ padQ capQ v0 v1 v2 v3 v4 v5 v6 v7 : �
       refine le_trans ?_ hd
       field_simp [hQ.ne']; ring_nf; exact le_rfl
 
-/-- Midpoint grid coordinates on `[5304/128, 5602/128]` (`span = 149/64`) at depth `d`:
-    `ptGridMid d j = 663/16 + (2*j + 1) * (149 / (128 * 2^d))`, spacing `ptGridStep d = 149 / (64 * 2^d)`. -/
 def ptGridStep (d : ℕ) : ℝ := 149 / (64 * (2 : ℝ) ^ d)
 def ptGridMid (d j : ℕ) : ℝ := 663 / 16 + (2 * (j : ℝ) + 1) * (149 / (128 * (2 : ℝ) ^ d))
 
@@ -1466,9 +1365,6 @@ private lemma cellRightUQ30_eq {d j : ℕ} (hd : d ≤ 21) :
   rw [← hpow]
   ring
 
-/-- **Soundness of Single Pointwise-Coupled Screened Cell (`checkPointwiseScreenedCell`)**:
-    covers EVERY `t ∈ [ptGridMid d j, ptGridMid d (j + 1)]` whether Stage-1 linear screening
-    OR Stage-2 degree-7 Bernstein refinement passed! -/
 theorem checkPointwiseScreenedCell_sound
     {H d j linPadQ bern7PadQ capQ : ℕ} {fM fm : ℝ → ℝ} {D2 D8 eps : ℝ}
     {s0 s1 s2 s3 s4 s5 s6 s7 : ℕ × ℕ}
@@ -1494,7 +1390,6 @@ theorem checkPointwiseScreenedCell_sound
   have hhpos : 0 < ptGridStep d := by unfold ptGridStep; positivity
   have hstep1 : ptGridMid d (j + 1) = ptGridMid d j + ptGridStep d := by
     simpa using ptGridMid_add_step d j 1
-  -- Monotonicity of local static floor: `√(exp t) ≤ √(exp (ptGridMid d (j + 1)))`
   have hst_t : Real.sqrt (Real.exp t) * (31416 / 10000 / (H : ℝ) + 5 / (H : ℝ) ^ 2) ≤
       (localStaticFloorQ H (cellRightUQ30 d j) : ℝ) / Q30R' := by
     have hmono : Real.sqrt (Real.exp t) ≤ Real.sqrt (Real.exp (ptGridMid d (j + 1))) :=
@@ -1521,7 +1416,7 @@ theorem checkPointwiseScreenedCell_sound
   unfold checkPointwiseScreenedCell at hok
   dsimp only at hok
   by_cases hlin : checkLinearCell stQ linPadQ capQ s3 s4 = true
-  · -- Case 1: Stage-1 linear coarse screening passed!
+  ·
     unfold checkLinearCell at hlin
     simp only [Bool.and_eq_true, Nat.ble_eq, nat_add_eq] at hlin
     obtain ⟨hM_lin, hm_lin⟩ := hlin
@@ -1570,7 +1465,7 @@ theorem checkPointwiseScreenedCell_sound
     have hMb := hmax_le hM_lin
     have hmb := hmax_le hm_lin
     exact ⟨by linarith, by linarith⟩
-  · -- Case 2: Stage-2 degree-7 Bernstein refinement passed!
+  ·
     rw [Bool.eq_false_iff.mpr hlin] at hok
     simp only [Bool.false_eq_true, ↓reduceIte, checkBernstein7Leaf, Bool.and_eq_true] at hok
     have hBM := checkBernstein7Channel_sound hok.1
@@ -1628,11 +1523,6 @@ private lemma checkPointwiseScreenedLeavesAux_cell
     | [] | [_] | [_, _] | [_, _, _] | [_, _, _, _] | [_, _, _, _, _] | [_, _, _, _, _, _] =>
       simp only [List.length_cons, List.length_nil] at hlt; omega
 
-/-- **Master Soundness Theorem for `checkPointwiseScreenedLeaves` (`checkPointwiseLeaves_sound`)**:
-    any smooth pair `(fM, fm)` enclosed on the `2^d`-point midpoint grid by `grid : List Z` within
-    `eps` and passing `checkPointwiseScreenedLeaves H d linPadQ bern7PadQ capQ grid = true`
-    satisfies the continuous pointwise-coupled local-floor bound at EVERY real
-    `t ∈ [ptGridMid d 3, ptGridMid d (2^d - 4)]`! -/
 theorem checkPointwiseLeaves_sound
     {H d linPadQ bern7PadQ capQ : ℕ} {fM fm : ℝ → ℝ} {D2 D8 eps : ℝ}
     {grid : List (ℕ × ℕ)}
@@ -1747,8 +1637,6 @@ theorem checkPointwiseLeaves_sound
       hfM hfm hD2_cell hD8_cell hgrid_cell hlinPad hb7Pad hcell t ht_in_cell
   · contradiction
 
-/-- Exact lower logarithmic coverage of the `d = 10` (`1,024`-point) grid with 3 guard points:
-    `ptGridMid 10 3 ≤ log (10¹⁸)`. -/
 theorem ptGrid_t3_le_log_1e18 : ptGridMid 10 3 ≤ Real.log ((10 ^ 18 : ℕ) : ℝ) := by
   rw [Real.le_log_iff_exp_le (by positivity)]
   have hval : ptGridMid 10 3 = 41 + 58387 / 131072 := by unfold ptGridMid; norm_num
@@ -1769,8 +1657,6 @@ theorem ptGrid_t3_le_log_1e18 : ptGridMid 10 3 ≤ Real.log ((10 ^ 18 : ℕ) : �
   refine hmul.trans ?_
   norm_num
 
-/-- Exact upper logarithmic coverage of the `d = 10` (`1,024`-point) grid with 3 guard points:
-    `log (10¹⁹) ≤ ptGridMid 10 1020`. -/
 theorem log_1e19_le_ptGrid_t1020 : Real.log ((10 ^ 19 : ℕ) : ℝ) ≤ ptGridMid 10 1020 := by
   rw [Real.log_le_iff_le_exp (by positivity)]
   have hval : ptGridMid 10 1020 = 44 + (-(31763 / 131072)) := by unfold ptGridMid; norm_num
@@ -1821,11 +1707,6 @@ private lemma log_1e19_le_ptGrid_end_of_ge10 {d : ℕ} (hd : 10 ≤ d) :
     div_le_div_of_nonneg_left (by norm_num) (by positivity) (by nlinarith)
   linarith
 
-/-- **Direct Bridge into `Stage3BandlimitedWeighted.psiBoundOn_1e18_1e19_pointwise_localFloor_OAI_RH`**:
-    connects `checkPointwiseScreenedLeaves` (for ANY `H ∈ [2e10, 4e10]`, ANY `d ∈ [10, 21]`,
-    and ANY `ValidWideZeroList 0 H boxes` whose oscillatory sums are grid-enclosed within `eps`
-    by `grid`, e.g. from our verified batch evaluator or bidirectional interval FFT!) directly
-    to `Buthe.PsiBoundOn (10^18) (10^19)`! -/
 theorem psiBoundOn_1e18_1e19_of_pointwiseScreenedLeaves_OAI_RH
     {H d linPadQ bern7PadQ capQ : ℕ} {D2 D8 eps : ℝ}
     (hHLo : 20000000000 ≤ (H : ℝ)) (hHHi : (H : ℝ) ≤ 40000000000)
@@ -1887,9 +1768,6 @@ theorem psiBoundOn_1e18_1e19_of_pointwiseScreenedLeaves_OAI_RH
         Real.sqrt x * (31416 / 10000 / (H : ℝ) + 5 / (H : ℝ) ^ 2) := by linarith
     linarith
 
-/-- **Direct Bridge into `Stage3BandlimitedEndToEnd.psiBoundOn_1e18_1e19_topBands96_scaled_pointwise_OAI_RH`**:
-    at `H = 3.15 × 10¹⁰`, combines `topBands96_ok` (Q20 or Q80 scaled bands, `midErr ≤ 0.016064`)
-    with `checkPointwiseScreenedLeaves` at `capQ ≤ PT_CAP_Q30` (`991,922,697 ≤ 9238/10000 * 2^30`)! -/
 theorem psiBoundOn_1e18_1e19_topBands96_of_pointwiseScreenedLeaves_OAI_RH
     {s d linPadQ bern7PadQ capQ : ℕ} {D2 D8 eps : ℝ}
     (hs : 0 < s) (hd10 : 10 ≤ d) (hd21 : d ≤ 21) (hcap : capQ ≤ PT_CAP_Q30)
@@ -1930,8 +1808,6 @@ theorem psiBoundOn_1e18_1e19_topBands96_of_pointwiseScreenedLeaves_OAI_RH
   have hmid_le : (17248165 : ℝ) / Q30R' ≤ 161 / 10000 := by unfold Q30R'; norm_num
   exact psiBoundOn_1e18_1e19_of_pointwiseScreenedLeaves_OAI_RH
     (by norm_num) (by norm_num) hd10 hd21 hval (by linarith) hD2 hD8 hgrid hlinPad hb7Pad hok
-
-/-! ### 4. Concrete Instantiated End-to-End Theorem on `(10¹⁸, 10¹⁹]` for `active300` -/
 
 private lemma natDiff_val (a b : ℕ) : (natDiff a b : ℝ) = |(a : ℝ) - (b : ℝ)| := by
   unfold natDiff
@@ -2827,8 +2703,6 @@ private lemma pt_step_dw_eq (j : ℕ) (hj10 : j < 10) :
   rw [← hpow]
   ring
 
-/-- Parametric soundness of `checkPointwiseGVScalar` over ABSTRACT coefficient/step/rotor lists
-    (so the kernel NEVER evaluates the closed 1,024-leaf `scalarGridAux` term in WHNF!). -/
 private lemma checkPointwiseGVScalar_active300_sound
     {cMs cms : List (ℕ × ℕ)} {ss : List (List (ℕ × ℕ))} {rots : List (ℕ × ℕ)}
     {x : ℝ} (hxLo : ((10 ^ 18 : ℕ) : ℝ) < x) (hxHi : x ≤ ((10 ^ 19 : ℕ) : ℝ))
@@ -3012,12 +2886,6 @@ private lemma checkPointwiseGVScalar_active300_sound
         gvBoxSumm σ H x (active300.map ZetaWindow.simpleBox) ≤ (PT_CAP_Q30 : ℝ) / Q30R' at hD
     exact ⟨by linarith, by linarith⟩
 
-/-- **Concrete Instantiated Rational-Floor Pointwise-Coupled Theorem on `(10¹⁸, 10¹⁹]`**:
-    Directly lifts our pure-`Init` machine-checked `gvPointwise300_1e19_ok` (`1,024` grid points,
-    local static floor `localStaticFloorQ`, `998` linear-screened + `19` degree-7 Bernstein refined
-    hot cells!) + `gvCoeffs300_ok` to certify for **EVERY real `x ∈ (10¹⁸, 10¹⁹]`**:
-    `√x * (31416/10000 / H + 5 / H²) - gvBoxSumM(active300) ≤ 9238 / 10000` and
-    `√x * (31416/10000 / H + 5 / H²) + gvBoxSumm(active300) ≤ 9238 / 10000`! -/
 theorem gvActive300_1e18_1e19_pointwise_rationalFloor_bound :
     ∀ x : ℝ, ((10 ^ 18 : ℕ) : ℝ) < x → x ≤ ((10 ^ 19 : ℕ) : ℝ) →
       let σ := 1 + 1 / Real.log x
@@ -3067,12 +2935,6 @@ theorem gvActive300_1e18_1e19_pointwise_rationalFloor_bound :
   exact checkPointwiseGVScalar_active300_sound hxLo hxHi hM hm
     (by simp [buildStepsPT1e19]) hsteps hrot0 gvPointwise300_1e19_ok
 
-/-- **Concrete Instantiated End-to-End Pointwise-Coupled Theorem on `(10¹⁸, 10¹⁹]`**
-    (matching the exact `bernPos`/`bernNeg` hypothesis shape of
-    `Stage3BandlimitedEndToEnd.psiBoundOn_1e18_1e19_topBands96_scaled_pointwise_OAI_RH`!):
-    For EVERY real `x ∈ (10¹⁸, 10¹⁹]` at `H = 3.15 × 10¹⁰`:
-    - `√x * (bernPos (2π/H) - 1) - gvBoxSumM (1 + 1/log x) H x active300 ≤ 9238 / 10000`,
-    - `√x * (1 - bernNeg (2π/H)) + gvBoxSumm (1 + 1/log x) H x active300 ≤ 9238 / 10000`. -/
 theorem gvActive300_1e18_1e19_pointwise_localFloor_bound :
     ∀ x : ℝ, ((10 ^ 18 : ℕ) : ℝ) < x → x ≤ ((10 ^ 19 : ℕ) : ℝ) →
       let σ := 1 + 1 / Real.log x

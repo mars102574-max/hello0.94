@@ -7,13 +7,6 @@ public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.MvPolynomial.Eval
 import Mathlib.Combinatorics.Nullstellensatz
 
-/-! # Multivariate Lagrange interpolation with coefficient bounds
-
-For an affine box grid with finitely many nodes on each axis, take the
-tensor product of the univariate basis. Here we package the basis elements
-as polynomials; we take the number of nodes the same on each axis.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -24,7 +17,6 @@ open MvPolynomial
 
 variable {B ι K : Type*} [Fintype B] [Fintype ι]
 
-/-- Turn a vector of bounded exponents into a multiexponent. -/
 def toExp {n : ℕ} (e : B → Fin n) : B →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm (fun b => (e b).val)
 
@@ -40,7 +32,6 @@ section
 variable [Field K]
 
 open Classical in
-/-- Fundamental polynomials for interpolation on the grid. -/
 def mvL (z : B → ι → K) (i : B → ι) : MvPolynomial B K :=
   ∑ e : B → Fin n, monomial (toExp e) (∏ b : B, lagrange n (z b) (e b) (i b))
 
@@ -103,7 +94,6 @@ theorem eval_mvL_grid [DecidableEq (B → ι)] (hz : ∀ b, Function.Injective (
     obtain ⟨b, hb⟩ := Function.ne_iff.mp hne
     exact Finset.prod_eq_zero (Finset.mem_univ b) (ite_eq_right hb)
 
-/-- Interpolation formula on a box grid. -/
 theorem mvL_interp [DecidableEq B] (hz : ∀ b, Function.Injective (z b))
     {p : MvPolynomial B K} (hp : ∀ b, degreeOf b p < n) :
     ∑ i : B → ι, C (eval (fun b => z b (i b)) p) * mvL z i = p := by

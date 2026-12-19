@@ -11,45 +11,32 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 
-/-!
-# Complex rectangle enclosures: the `Complex.IsNear` predicate
-
-A complex `z` is enclosed by a rectangle: independent `IsNear` enclosures of `z.re` and `z.im`. All
-arithmetic on `ℂ` reduces to the real combinators applied componentwise.
--/
 @[expose] public section
-
 
 namespace Enclosure
 
-/-- `z` lies in the rectangle whose real and imaginary sides are the two `IsNear` enclosures. -/
 def Complex.IsNear (z : ℂ)
     (reNeg : Bool) (reCn reCd reRn reRd : ℕ)
     (imNeg : Bool) (imCn imCd imRn imRd : ℕ) : Prop :=
   Real.IsNear z.re reNeg reCn reCd reRn reRd ∧
   Real.IsNear z.im imNeg imCn imCd imRn imRd
 
-/-- Real-part accessor. -/
 theorem Complex.IsNear.re_isNear {z : ℂ}
     {reNeg : Bool} {reCn reCd reRn reRd : ℕ} {imNeg : Bool} {imCn imCd imRn imRd : ℕ}
     (h : Complex.IsNear z reNeg reCn reCd reRn reRd imNeg imCn imCd imRn imRd) :
     Real.IsNear z.re reNeg reCn reCd reRn reRd := h.1
 
-/-- Imaginary-part accessor. -/
 theorem Complex.IsNear.im_isNear {z : ℂ}
     {reNeg : Bool} {reCn reCd reRn reRd : ℕ} {imNeg : Bool} {imCn imCd imRn imRd : ℕ}
     (h : Complex.IsNear z reNeg reCn reCd reRn reRd imNeg imCn imCd imRn imRd) :
     Real.IsNear z.im imNeg imCn imCd imRn imRd := h.2
 
-/-- Build a rectangle enclosure of the explicit complex number `⟨re, im⟩` from independent
-enclosures of its real and imaginary parts. -/
 theorem Complex.IsNear.mk {re im : ℝ}
     {reNeg : Bool} {reCn reCd reRn reRd : ℕ} {imNeg : Bool} {imCn imCd imRn imRd : ℕ}
     (hre : Real.IsNear re reNeg reCn reCd reRn reRd)
     (him : Real.IsNear im imNeg imCn imCd imRn imRd) :
     Complex.IsNear ⟨re, im⟩ reNeg reCn reCd reRn reRd imNeg imCn imCd imRn imRd := ⟨hre, him⟩
 
-/-- Negation. `−z` flips the sign flag of each component; magnitudes and radii are unchanged. -/
 theorem Complex.IsNear.neg {z : ℂ}
     {reNeg : Bool} {reCn reCd reRn reRd : ℕ} {imNeg : Bool} {imCn imCd imRn imRd : ℕ}
     (h : Complex.IsNear z reNeg reCn reCd reRn reRd imNeg imCn imCd imRn imRd) :
@@ -59,8 +46,6 @@ theorem Complex.IsNear.neg {z : ℂ}
   · rw [Complex.neg_re]; exact hre.neg
   · rw [Complex.neg_im]; exact him.neg
 
-/-- Addition. From `IsNear` enclosures of the componentwise sums `z.re+w.re` and `z.im+w.im`,
-conclude the rectangle enclosure of `z+w`. -/
 theorem Complex.IsNear.add {z w : ℂ}
     {reN : Bool} {reCn reCd reRn reRd : ℕ} {imN : Bool} {imCn imCd imRn imRd : ℕ}
     (hre : Real.IsNear (z.re + w.re) reN reCn reCd reRn reRd)
@@ -70,8 +55,6 @@ theorem Complex.IsNear.add {z w : ℂ}
   · rw [Complex.add_re]; exact hre
   · rw [Complex.add_im]; exact him
 
-/-- Subtraction. From `IsNear` enclosures of the componentwise differences `z.re−w.re` and
-`z.im−w.im`, conclude the rectangle enclosure of `z−w`. -/
 theorem Complex.IsNear.sub {z w : ℂ}
     {reN : Bool} {reCn reCd reRn reRd : ℕ} {imN : Bool} {imCn imCd imRn imRd : ℕ}
     (hre : Real.IsNear (z.re - w.re) reN reCn reCd reRn reRd)
@@ -81,8 +64,6 @@ theorem Complex.IsNear.sub {z w : ℂ}
   · rw [Complex.sub_re]; exact hre
   · rw [Complex.sub_im]; exact him
 
-/-- Multiplication. From `IsNear` enclosures of the two real combinations
-`z.re·w.re − z.im·w.im` and `z.re·w.im + z.im·w.re`, conclude the rectangle enclosure of `z·w`. -/
 theorem Complex.IsNear.mul {z w : ℂ}
     {reN : Bool} {reCn reCd reRn reRd : ℕ} {imN : Bool} {imCn imCd imRn imRd : ℕ}
     (hre : Real.IsNear (z.re * w.re - z.im * w.im) reN reCn reCd reRn reRd)
@@ -92,17 +73,8 @@ theorem Complex.IsNear.mul {z w : ℂ}
   · rw [Complex.mul_re]; exact hre
   · rw [Complex.mul_im]; exact him
 
-/-! ### Paired-input combine lemmas
-
-The `*LitP` variants consume the paired proofs `h1`/`h2` directly, carrying both components'
-literal-output conditions in one application. Sign conditions use the raw `Bool.rec` forms
-`numPosC`/`numNegC`. -/
-
-/-- `numPos` spelled as a raw `Bool.rec`, so the kernel reduces it without `cond`/`Bool.casesOn`
-wrappers. -/
 def numPosC (neg : Bool) (cn : ℕ) : ℕ := @Bool.rec (fun _ => ℕ) cn 0 neg
 
-/-- `numNeg` in raw `Bool.rec` form; see `numPosC`. -/
 def numNegC (neg : Bool) (cn : ℕ) : ℕ := @Bool.rec (fun _ => ℕ) 0 cn neg
 
 theorem numPosC_eq (neg : Bool) (cn : ℕ) : numPosC neg cn = numPos neg cn := by
@@ -111,8 +83,6 @@ theorem numPosC_eq (neg : Bool) (cn : ℕ) : numPosC neg cn = numPos neg cn := b
 theorem numNegC_eq (neg : Bool) (cn : ℕ) : numNegC neg cn = numNeg neg cn := by
   cases neg <;> rfl
 
-/-- Paired addition with literal outputs: `Real.IsNear.addLit` on both components. Suffix `r`/`i`
-marks the real/imaginary component. -/
 theorem Complex.IsNear.addLitP {z w : ℂ}
     {nxr : Bool} {cnxr cdxr rnxr rdxr : ℕ} {nxi : Bool} {cnxi cdxi rnxi rdxi : ℕ}
     {nyr : Bool} {cnyr cdyr rnyr rdyr : ℕ} {nyi : Bool} {cnyi cdyi rnyi rdyi : ℕ}
@@ -148,7 +118,6 @@ theorem Complex.IsNear.addLitP {z w : ℂ}
     (Real.IsNear.addLit h1.1 h2.1 hcdxr hcdyr hrdxr hrdyr hnumr hcdRr' hrdRr' hcr hrr)
     (Real.IsNear.addLit h1.2 h2.2 hcdxi hcdyi hrdxi hrdyi hnumi hcdRi' hrdRi' hci hri)
 
-/-- Paired subtraction with literal outputs; see `Complex.IsNear.addLitP`. -/
 theorem Complex.IsNear.subLitP {z w : ℂ}
     {nxr : Bool} {cnxr cdxr rnxr rdxr : ℕ} {nxi : Bool} {cnxi cdxi rnxi rdxi : ℕ}
     {nyr : Bool} {cnyr cdyr rnyr rdyr : ℕ} {nyi : Bool} {cnyi cdyi rnyi rdyi : ℕ}
@@ -186,7 +155,6 @@ theorem Complex.IsNear.subLitP {z w : ℂ}
   · cases nyr <;> simpa [numPos, numNeg] using hnumr
   · cases nyi <;> simpa [numPos, numNeg] using hnumi
 
-/-- Rectangle recentre: `Real.IsNear.recentre` on both components in one application. -/
 theorem Complex.IsNear.recentre2 {z : ℂ}
     {rN : Bool} {rCn rCd rRn rRd : ℕ} {iN : Bool} {iCn iCd iRn iRd : ℕ}
     {rCn' rCd' rRn' rRd' iCn' iCd' iRn' iRd' : ℕ}
@@ -209,7 +177,6 @@ theorem Complex.IsNear.recentre2 {z : ℂ}
   ⟨h.1.recentre hrcd hrcd' hrrd hrrd' hrfloor hrrad,
    h.2.recentre hicd hicd' hird hird' hifloor hirad⟩
 
-/-- One-sided rectangle recentre: round only the real component. -/
 theorem Complex.IsNear.recentreRe {z : ℂ}
     {rN : Bool} {rCn rCd rRn rRd : ℕ} {iN : Bool} {iCn iCd iRn iRd : ℕ}
     {rCn' rCd' rRn' rRd' : ℕ}
@@ -224,7 +191,6 @@ theorem Complex.IsNear.recentreRe {z : ℂ}
     Complex.IsNear z rN rCn' rCd' rRn' rRd' iN iCn iCd iRn iRd :=
   ⟨h.1.recentre hrcd hrcd' hrrd hrrd' hrfloor hrrad, h.2⟩
 
-/-- One-sided rectangle recentre: round only the imaginary component. -/
 theorem Complex.IsNear.recentreIm {z : ℂ}
     {rN : Bool} {rCn rCd rRn rRd : ℕ} {iN : Bool} {iCn iCd iRn iRd : ℕ}
     {iCn' iCd' iRn' iRd' : ℕ}
@@ -239,45 +205,33 @@ theorem Complex.IsNear.recentreIm {z : ℂ}
     Complex.IsNear z rN rCn rCd rRn rRd iN iCn' iCd' iRn' iRd' :=
   ⟨h.1, h.2.recentre hicd hicd' hird hird' hifloor hirad⟩
 
-/-- Rectangle enclosure of `z` from enclosures of `z.re`, `z.im`; the projection form of `mk`. -/
 theorem Complex.IsNear.of_parts {z : ℂ}
     {reNeg : Bool} {reCn reCd reRn reRd : ℕ} {imNeg : Bool} {imCn imCd imRn imRd : ℕ}
     (hre : Real.IsNear z.re reNeg reCn reCd reRn reRd)
     (him : Real.IsNear z.im imNeg imCn imCd imRn imRd) :
     Complex.IsNear z reNeg reCn reCd reRn reRd imNeg imCn imCd imRn imRd := ⟨hre, him⟩
 
-/-- Transport a rectangle enclosure along an equality of the enclosed complex value. -/
 theorem Complex.IsNear.of_eq {z w : ℂ}
     {reNeg : Bool} {reCn reCd reRn reRd : ℕ} {imNeg : Bool} {imCn imCd imRn imRd : ℕ}
     (he : z = w) (h : Complex.IsNear w reNeg reCn reCd reRn reRd imNeg imCn imCd imRn imRd) :
     Complex.IsNear z reNeg reCn reCd reRn reRd imNeg imCn imCd imRn imRd := by
   rw [he]; exact h
 
-/-- The real part of a complex inverse as a product: `(z⁻¹).re = z.re · (normSq z)⁻¹`. -/
 theorem Complex.inv_re_eq_mul (z : ℂ) : (z⁻¹).re = z.re * (Complex.normSq z)⁻¹ := by
   rw [Complex.inv_re, div_eq_mul_inv]
 
-/-- The imaginary part of a complex inverse as a product: `(z⁻¹).im = (−z.im) · (normSq z)⁻¹`. -/
 theorem Complex.inv_im_eq_mul (z : ℂ) : (z⁻¹).im = -z.im * (Complex.normSq z)⁻¹ := by
   rw [Complex.inv_im, div_eq_mul_inv, neg_mul]
 
-/-- `normSq z = z.re·z.re + z.im·z.im`, the form the real combinators assemble. -/
 theorem Complex.normSq_eq_mul_add_mul (z : ℂ) :
     Complex.normSq z = z.re * z.re + z.im * z.im := Complex.normSq_apply z
 
-/-! ### The complex logarithm, componentwise
-
-For `z = ⟨p/q, r/q⟩` in the right half-plane, the real part of `Complex.log z` is `½·log(normSq z)`
-and the imaginary part is `arctan(r/p)`. -/
-
-/-- In the right half-plane `z.arg = arctan(z.im/z.re)`. -/
 theorem Complex.arg_eq_arctan_of_re_pos {z : ℂ} (hz : 0 < z.re) :
     z.arg = Real.arctan (z.im / z.re) := by
   have h1 : -(Real.pi / 2) < z.arg := Complex.neg_pi_div_two_lt_arg_iff.mpr (Or.inl hz)
   have h2 : z.arg < Real.pi / 2 := Complex.arg_lt_pi_div_two_iff.mpr (Or.inl hz)
   rw [← Complex.tan_arg z, Real.arctan_tan h1 h2]
 
-/-- Real part of `Complex.log ⟨p/q, r/q⟩` as `½·log(N/M)` with `N = p²+r²`, `M = q²`. -/
 theorem clog_re_eq (p r q N M : ℕ) (hq : Nat.ble (nat_lit 1) q = true)
     (hN : Nat.beq N ((p.mul p).add (r.mul r)) = true) (hM : Nat.beq M (q.mul q) = true) :
     (Complex.log ⟨sfrac false p q, sfrac false r q⟩).re
@@ -297,7 +251,6 @@ theorem clog_re_eq (p r q N M : ℕ) (hq : Nat.ble (nat_lit 1) q = true)
   push_cast
   ring
 
-/-- Imaginary part of `Complex.log ⟨p/q, r/q⟩` (`p, q > 0`) as `arctan(r/p)`. -/
 theorem clog_im_eq (p r q : ℕ) (hp : Nat.ble (nat_lit 1) p
       = true) (hq : Nat.ble (nat_lit 1) q = true) :
     (Complex.log ⟨sfrac false p q, sfrac false r q⟩).im = Real.arctan ((r : ℝ) / p) := by

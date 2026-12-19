@@ -1,16 +1,6 @@
 module
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DiskBasic
 
-/-!
-# Substitution in panels
-
-Choose disjoint connected windows in a panel and list the cut darts of
-each window in an order satisfying the `Map.OpenLift` property (availability
-of such an order is dealt with elsewhere). We show the map resulting from
-replacing such windows by disks with corresponding boundary again satisfies
-the disk identity. We work with a named family of windows and fixed wiring.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
@@ -46,7 +36,6 @@ inductive Subs (old : Window b k) : Window b k → Prop
       (lift : old.G.OpenLift (List.ofFn old.stub))
       (disk : newW.G.Disk (List.ofFn newW.stub)) : Subs old newW
 
-
 private structure Admissible (W : Window b k) (x : Fin b → Plane)
     (u : Dart W.V → Plane) : Prop where
   sum (v : W.V) : ∑ p, u (v,p) = 0
@@ -63,7 +52,6 @@ private theorem admissible_iff {W : Window b k} (h : ∀ v, W.terminal v = none)
     refine ⟨hu.sum, fun d hd _ => hu.neg d ?_, ?_⟩
     · simpa using hd
     · simp [h]
-
 
 private theorem Subs.pull {old newW : Window b k} (h : Subs old newW)
     {x : Fin b → Plane} {u : Dart newW.V → Plane} (hu : newW.Admissible x u) :
@@ -94,7 +82,6 @@ theorem Subs.unique {old newW : Window b k} (h : Subs old newW) {t : Fin b}
   | replace _ _ h₂ => simp [h₂]
 
 end
-
 
 variable {I : Type} {k : I → ℕ}
     (W : ∀ i, Window b (k i))
@@ -181,7 +168,6 @@ private theorem flow_iff (r : Fin b → Σ i, (W i).V)
 
 variable {W φ hinv}
 
-/-- Simultaneously replacing windows preserves the panel condition. -/
 theorem glue_subs [Finite I] {W' : ∀ i, Window b (k i)}
     (h : ∀ i, (W i).Subs (W' i))
     (hp : (glue W φ hinv).Panel (terminals W)) :

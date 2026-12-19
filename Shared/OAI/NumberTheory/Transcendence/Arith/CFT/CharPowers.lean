@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.CFT.Char
 import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
-/-!
-# Powers of a character
--/
-
 @[expose] public section
 noncomputable section
 
@@ -76,7 +72,6 @@ lemma ker_eq_iff_pow (χ ψ : Char G) :
   · rintro ⟨i, hi, rfl⟩
     exact (χ.ker_pow_eq_of_coprime hi).symm
 
-/-- Enumerate all powers. -/
 def powers (χ : Char G) : Finset (Char G) :=
   (Finset.range (orderOf χ)).image (χ ^ ·)
 
@@ -90,7 +85,6 @@ lemma card_powers (χ : Char G) : χ.powers.card = orderOf χ := by
   rw [powers, Finset.card_image_of_injOn, Finset.card_range]
   simpa using pow_injOn_Iio_orderOf (x := χ)
 
-/-- Powers with the same kernel. -/
 def faithfulPowers (χ : Char G) : Finset (Char G) :=
   χ.powers.filter (fun ψ => ψ.ker = χ.ker)
 
@@ -99,7 +93,6 @@ lemma mem_faithfulPowers {χ ψ : Char G} :
   rw [faithfulPowers, Finset.mem_filter, mem_powers]
   exact and_iff_right_of_imp fun h => h.ge
 
-/-- Powers with odd exponent. -/
 def oddPowers (χ : Char G) : Finset (Char G) :=
   (χ ^ 2).powers.image (· * χ)
 

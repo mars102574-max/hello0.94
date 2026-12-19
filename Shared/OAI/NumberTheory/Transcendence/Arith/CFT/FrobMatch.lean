@@ -4,10 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.CFT.Spec
 import OAI.NumberTheory.Transcendence.Arith.CFT.HeckeExt
 import OAI.NumberTheory.Transcendence.Arith.Local.Frob
 
-/-!
-# Matching at one unramified prime
--/
-
 @[expose] public section
 noncomputable section
 
@@ -17,7 +13,6 @@ open Filter NumberField Local Place
 
 variable {K : IntermediateField ℚ ℂ} [NumberField K]
 
-/-- Match at a specified prime in the unramified sense. -/
 def FrobMatch (χ : GalChar K) (ψ : Hecke K) {p : ℕ} [Fact p.Prime]
     (ι : qbar →+* Qpbar p) : Prop :=
   ∀ g : GK K, IsGeoFrobK K ι g⁻¹ →

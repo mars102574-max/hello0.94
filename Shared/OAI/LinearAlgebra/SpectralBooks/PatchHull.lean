@@ -1,11 +1,5 @@
 import OAI.LinearAlgebra.SpectralBooks.PatchPrice
 
-/-! # Finite convex hulls inside a patch
-
-Keeping all occupied sites fixed and moving one extra index along a straight
-segment yields the convexity of its price sublevel within the patch.
--/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks

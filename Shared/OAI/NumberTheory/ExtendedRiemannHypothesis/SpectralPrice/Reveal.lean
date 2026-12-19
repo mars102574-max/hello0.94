@@ -12,7 +12,6 @@ open TensorPrice (Raw)
 
 variable {S K : Type} [Field K] {W : Finset S → ℝ}
 
-/-- Cost of adding copies of a signal readable at every site in `s`. -/
 public theorem val_reveal (p : Price W (trivAV K))
     {X A : Type} [Finite X] [Finite A] [Nonempty A]
     (L : Layout S X) (T : X → K) (x : X → A)

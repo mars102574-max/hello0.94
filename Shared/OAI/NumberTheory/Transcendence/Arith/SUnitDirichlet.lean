@@ -7,16 +7,6 @@ import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
 import Mathlib.LinearAlgebra.Dimension.Torsion.Finite
 import Mathlib.GroupTheory.FiniteAbelian.Basic
 
-/-!
-# Equivariant S-unit theorem
-
-For number fields, the S-units tensored with ℚ give the augmentation representation
-on the S-places. We provide a family of S-units with logarithmic sign conditions
-proving this; at infinity we use the ordinary units of the Mathlib proof of Dirichlet's
-unit theorem. The upper bound on rank (and finite generation) follows by mapping to
-divisors, with kernel the ordinary units.
--/
-
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Arith
 
@@ -93,7 +83,6 @@ private lemma upper (K : Type*) [Field K] [NumberField K] (S : Set Nat.Primes)
 instance finite [_root_.Finite (places K S)] : Module.Finite ℤ (Additive (SUnits K S)) :=
   (upper K S).1
 
-/-- The logarithmic embedding. -/
 @[expose] def logMap : Additive (SUnits K S) →ₗ[ℤ] (places K S → ℝ) :=
   (AddMonoidHom.mk'
     (fun x w ↦ w.val.deg * Real.log (w.val.abv x.toMul.val)) (by
@@ -200,7 +189,6 @@ private lemma existsFamily (K : Type*) [Field K] [NumberField K] (S : Set Nat.Pr
     rw [← down_mul]
     rfl
 
-/-- An equivariant family, indexed by places over S and infinity. -/
 def family (v : places K S) : SUnits K S :=
   ((existsFamily K S).choose v).toMul
 
@@ -263,7 +251,6 @@ lemma kernel_family (x : places K S → ℝ) (hx : ∑ v, x v = 0)
   rw [Finset.sum_comm]
   simp [← Finset.mul_sum, A, sum_logMap]
 
-/-- Equivariant comparison of augmented lattices. -/
 @[expose] def augmented :
     (places K S → ℤ) →ₗ[ℤ] Additive (SUnits K S) × ℤ where
   toFun x := (∑ v, x v • Additive.ofMul (family v), ∑ v, x v)
@@ -333,7 +320,6 @@ lemma augmented_cokernel_finite :
   rw [LinearMap.finrank_range_of_inj (augmented_injective (K := K) (S := S)),
     finrank_fintype_fun_eq_card, rank_int_prod, finrank_self, rank, Nat.card_eq_fintype_card]
 
-/-- The augmentation submodule of functions on a finite set. -/
 @[expose] def zeroSum (ι R : Type*) [Fintype ι] [CommRing R] : Submodule R (ι → R) :=
   LinearMap.ker (⟨⟨fun x ↦ ∑ i, x i, by simp [Finset.sum_add_distrib]⟩,
     by simp [Finset.mul_sum]⟩ : (ι → R) →ₗ[R] R)
@@ -371,7 +357,6 @@ private lemma send_bijective : Bijective (send (K := K) (S := S)) := by
   apply Nat.add_right_cancel (m := 1)
   rw [finrank_zeroSum, rank_rationalize, rank]
 
-/-- S-unit theorem over ℚ. -/
 def familyEquiv :
     zeroSum (places K S) ℚ ≃ₗ[ℚ] ℚ ⊗[ℤ] Additive (SUnits K S) :=
   LinearEquiv.ofBijective send send_bijective

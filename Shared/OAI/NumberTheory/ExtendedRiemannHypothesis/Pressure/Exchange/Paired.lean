@@ -7,17 +7,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Exchange.Cancel
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Exchange.Pressure
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Phase
 
-/-!
-# Cancellation of paired rows
-
-To do comparisons in T, we may adjoin paired rows u and v following
-Paired rows in the exchange estimate. Start with a dummy mask, one side row u, and
-exchange its head tap for row v. This introduces the pairing phase.
-
-Here we prove the specialization `PairedLaw`, which has a tap of u
-at just one additional pair, and none for v (besides its own row).
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData
@@ -26,7 +15,6 @@ open Bose
 
 variable {R K L X : Type} [CommRing R] [Field K] {p : ℕ}
 
--- The exchange happens on top of row u, with signal -u.
 private def base (T : Bose R L X) (A J : Pair) : Bose R L (X ⊕ Unit) :=
   (T.addRows (fun _ => A)).addTap J (Signal.var (.inr ()))
 
@@ -38,7 +26,6 @@ private lemma read_negU (T : Bose R L X) (A J : Pair) :
 
 private abbrev noRows : Empty → Pair := Empty.elim
 
--- The dummy mask. Its head tap is at dual B.
 private abbrev dummy {A J B : Pair} (hJ : J.b < A.b) (hB : -B.b < A.b) : Mask where
   Y := Unit
   I := Unit
@@ -68,7 +55,6 @@ private lemma mask_eq [Bose.Law] {A J B : Pair} (hJ : J.b < A.b) (hB : -B.b < A.
     rw [maskSide, addTap_embeds_iff, addRows_embeds_iff (hf.comp e.injective)]
     change ((base T A J).Embeds V f ∧ _) ∧ _ ↔ _
     rw [base, addTap_embeds_iff, mask, addTaps_embeds_iff]
-    -- The new dummy taps are the head tap (dual B) and the side tap (J).
     simp only [dummy, Mask.Tap, Mask.tapSig, Mask.tapLoc, Mask.share, Option.elim_none,
       Sum.forall, Sigma.forall, Unique.forall_iff, Sum.elim_inl, Sum.elim_inr, map_zero,
       Finset.univ_unique, Finset.sum_singleton, zero_sub, IsEmpty.forall_iff,
@@ -103,13 +89,11 @@ private lemma balanced_dummy [Mask.Law] [Fact p.Prime]
     {A J B : Pair} (hJ : J.b < A.b) (hB : -B.b < A.b)
     (hb : D.Balanced (T.paired A J B) (D.pairedWeight w)) :
     D.Balanced (T.mask (dummy hJ hB) 0) (BoseWeight.rename Sum.inl w) := by
-  -- Cold exchange preserves pressure exactly.
   have hc (t P H) (ha : D.Admissible t P H) :
       (T.paired A J B).press H t (D.pairedWeight w) ≤
       (T.mask (dummy hJ hB) 0).press H t (BoseWeight.rename Sum.inl w) := by
     rw [← mask_eq _ _ ha.pos, exchange_cold ha _ _ _ 0, Pair.dual_dual,
       phase_eq _ _ ha.pos]
-  -- Thermal pressure does not drop by more than o(1).
   refine Rel.trans_left (Rel.mono hb (fun _ _ _ _ => le_rfl) hc) ?_
   intro ε hε
   have hx := D.exchange_hot B.dual noRows 0 (read_negU T A J) (by simpa using hB)
@@ -121,7 +105,6 @@ private lemma balanced_dummy [Mask.Law] [Fact p.Prime]
 
 end
 
-/-- Paired-row cancellation, from the mask laws. -/
 public theorem pairedLaw [Mask.Law] : PairedLaw where
   cancel hJ hB hb := mask_zero_cancel _ (balanced_dummy _ _ _ hJ hB hb)
 

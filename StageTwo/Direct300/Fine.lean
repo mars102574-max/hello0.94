@@ -2,8 +2,6 @@ import Direct300.Schedule
 import Psi094.Shard.Seal
 import Psi094.Tail.Count
 
-/-! All fresh Direct300 rows share the same Q80 denominator. The independent
-prefix below 16,384 retains the original denominators of its certified boxes. -/
 namespace Direct300.Fine
 open Buthe Buthe.StageTwo Buthe.StageTwo.Opt
 open Buthe.Opt.OneShotZeroBracket Buthe.Opt.Stage3ExplicitFormula

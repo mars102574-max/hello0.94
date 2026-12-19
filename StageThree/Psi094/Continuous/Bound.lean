@@ -1,7 +1,5 @@
 import Psi094.Weight.Pair
 
-/-! Uniform frequency-weighted bound for the actual two coefficients.
-Multiplication by the frequency cancels the pole, including at zero. -/
 namespace Psi094.Continuous
 open Complex Psi094.Weight
 noncomputable section

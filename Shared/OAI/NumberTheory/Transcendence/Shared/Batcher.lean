@@ -8,47 +8,23 @@ public import Mathlib.Order.BooleanAlgebra.Basic
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Data.Nat.Bitwise
 
-/-!
-# Bitonic sorting
-
-Modified port of parts of OAI/Computability/VPVNP/RAMSort*.lean from
-OpenAI's November release under Apache License 2.0 (see LICENSE).
-Corresponding files identified by section names
-(e.g. section Network is from RAMSortNetwork.lean).
-Changes include module mode, namespace, and combining files.
-We also include an explicit layer API at the end.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.Transcendence.Batcher
 
-/-!
-# Batcher's bitonic sorting network
-
-Lemma 10.1 of *VP and VNP differ over every field* sorts records by phases.
-A phase on a block of size `2^(b+1)` compares its two halves at stride
-`2^b`, then continues the merge in parallel in the two halves. The phase
-begins with an ascending left half and a descending right half.
--/
-
 section Network
 
-/-- A contiguous block of records in the network. -/
 abbrev Wires (b : ℕ) (α : Type*) := Fin (2 ^ b) → α
 
 private theorem double_width (b : ℕ) : 2 ^ (b + 1) = 2 ^ b + 2 ^ b := by
   rw [Nat.pow_succ, Nat.mul_two]
 
-/-- Read the first half of a block. -/
 def lo {b : ℕ} {α : Type*} (x : Wires (b + 1) α) (i : Fin (2 ^ b)) : α :=
   x ⟨i, by rw [double_width]; omega⟩
 
-/-- Read the second half of a block. -/
 def hi {b : ℕ} {α : Type*} (x : Wires (b + 1) α) (i : Fin (2 ^ b)) : α :=
   x ⟨i + 2 ^ b, by rw [double_width]; omega⟩
 
-/-- Write the two halves of a block. -/
 def join {b : ℕ} {α : Type*} (x y : Wires b α) (i : Fin (2 ^ (b + 1))) : α :=
   if h : (i : ℕ) < 2 ^ b then x ⟨i, h⟩
   else y ⟨i - 2 ^ b, by have := double_width b; have := i.isLt; omega⟩
@@ -68,27 +44,22 @@ def join {b : ℕ} {α : Type*} (x y : Wires b α) (i : Fin (2 ^ (b + 1))) : α 
   change i.val - 2 ^ b + 2 ^ b = i.val
   omega
 
-/-- Equality of blocks can be checked separately on each half. -/
 theorem eq_of_halves {b : ℕ} {α : Type*} {x y : Wires (b + 1) α}
     (h₀ : lo x = lo y) (h₁ : hi x = hi y) : x = y := by
   rw [← join_lo_hi x, ← join_lo_hi y, h₀, h₁]
 
 variable {α : Type*} [LinearOrder α]
 
-/-- Value written at the smaller index of a comparator. -/
 def lower (up : Bool) (x y : α) : α := if up then min x y else max x y
 
-/-- Value written at the larger index of a comparator. -/
 def upper (up : Bool) (x y : α) : α := if up then max x y else min x y
 
-/-- One merge phase. The two recursive calls are parallel disjoint blocks. -/
 def merge : (b : ℕ) → Bool → Wires b α → Wires b α
   | 0, _, x => x
   | b + 1, up, x =>
     join (merge b up (fun i ↦ lower up (lo x i) (hi x i)))
       (merge b up (fun i ↦ upper up (lo x i) (hi x i)))
 
-/-- Sort a block, with ascending order requested by `true`. -/
 def sort : (b : ℕ) → Bool → Wires b α → Wires b α
   | 0, _, x => x
   | b + 1, up, x => merge (b + 1) up (join (sort b true (lo x)) (sort b false (hi x)))
@@ -104,7 +75,6 @@ private theorem map_join {b : ℕ} (f : α → β) (x y : Wires b α) :
   simp only [Function.comp_apply, join]
   split <;> rfl
 
-/-- Thresholding commutes with every comparator, and hence with a full merge. -/
 theorem merge_map (f : α → β) (hf : Monotone f) (b : ℕ) (up : Bool) (x : Wires b α) :
     f ∘ merge b up x = merge b up (f ∘ x) := by
   induction b generalizing up with
@@ -114,7 +84,6 @@ theorem merge_map (f : α → β) (hf : Monotone f) (b : ℕ) (up : Bool) (x : W
     congr 1 <;> congr 1 <;> funext i <;>
       cases up <;> simp [lower, upper, lo, hi, hf.map_min, hf.map_max]
 
-/-- A monotone map can be pushed from the output to the input of the network. -/
 theorem sort_map (f : α → β) (hf : Monotone f) (b : ℕ) (up : Bool) (x : Wires b α) :
     f ∘ sort b up x = sort b up (f ∘ x) := by
   induction b generalizing up with
@@ -127,18 +96,10 @@ end Map
 
 end Network
 
-/-!
-# Record multiplicities in the bitonic network
-
-Each comparator outputs its two inputs in one of the two orders. Consequently the
-list of records in a whole block is permuted by the network, including repeated records.
--/
-
 section Perm
 
 variable {α : Type*}
 
-/-- In wire order, joining two contiguous blocks concatenates their record lists. -/
 theorem ofFn_join {b : ℕ} (x y : Wires b α) :
     List.ofFn (join x y) = List.ofFn x ++ List.ofFn y := by
   apply List.ext_getElem
@@ -154,7 +115,6 @@ private theorem ofFn_halves {b : ℕ} (x : Wires (b + 1) α) :
 
 variable [LinearOrder α]
 
-/-- A single parallel comparison layer preserves all input records. -/
 theorem compare_perm {n : ℕ} (up : Bool) (x y : Fin n → α) :
     (List.ofFn (fun i ↦ lower up (x i) (y i)) ++ List.ofFn (fun i ↦ upper up (x i) (y i))).Perm
       (List.ofFn x ++ List.ofFn y) := by
@@ -174,7 +134,6 @@ theorem compare_perm {n : ℕ} (up : Bool) (x y : Fin n → α) :
     dsimp [wt] at heads
     omega
 
-/-- A merge phase preserves the multiset of records of the input block. -/
 theorem merge_perm (b : ℕ) (up : Bool) (x : Wires b α) :
     (List.ofFn (merge b up x)).Perm (List.ofFn x) := by
   induction b with
@@ -183,7 +142,6 @@ theorem merge_perm (b : ℕ) (up : Bool) (x : Wires b α) :
     rw [merge, ofFn_join, ← ofFn_halves x]
     exact ((ih _).append (ih _)).trans (compare_perm up (lo x) (hi x))
 
-/-- The full network preserves every record and its multiplicity. -/
 theorem sort_perm (b : ℕ) (up : Bool) (x : Wires b α) :
     (List.ofFn (sort b up x)).Perm (List.ofFn x) := by
   induction b generalizing up with
@@ -196,17 +154,8 @@ theorem sort_perm (b : ℕ) (up : Bool) (x : Wires b α) :
 
 end Perm
 
-/-!
-# Boolean bitonic sequences
-
-A cyclic block of consecutive ones describes the thresholded input to a
-bitonic merge. Comparing opposite positions splits the block into two
-shorter blocks, independently of its starting position.
--/
-
 section Pulse
 
-/-- A periodic sequence whose first `ones` positions after shifting are true. -/
 def pulse (width shift ones i : ℕ) : Bool := decide ((i + shift) % width < ones)
 
 private theorem opposite_residues (x : ℕ) {n : ℕ} (hn : 0 < n) :
@@ -231,8 +180,6 @@ private theorem opposite_residues (x : ℕ) {n : ℕ} (hn : 0 < n) :
     rw [h₁, h₂]
     omega
 
-/-- The smaller Boolean output at each opposite pair is a pulse with the
-excess over half the original width. -/
 theorem pulse_and {n : ℕ} (hn : 0 < n) (shift ones i : ℕ) :
     (pulse (2 * n) shift ones i && pulse (2 * n) shift ones (i + n)) =
       pulse n shift (ones - n) i := by
@@ -241,8 +188,6 @@ theorem pulse_and {n : ℕ} (hn : 0 < n) (shift ones i : ℕ) :
   rcases opposite_residues (i + shift) hn with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;>
     rw [h₁, h₂] <;> omega
 
-/-- The larger Boolean output at each opposite pair is a pulse capped at
-half the original width. -/
 theorem pulse_or {n : ℕ} (hn : 0 < n) (shift ones i : ℕ) :
     (pulse (2 * n) shift ones i || pulse (2 * n) shift ones (i + n)) =
       pulse n shift (min ones n) i := by
@@ -252,8 +197,6 @@ theorem pulse_or {n : ℕ} (hn : 0 < n) (shift ones i : ℕ) :
   rcases opposite_residues (i + shift) hn with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;>
     rw [h₁, h₂] <;> omega
 
-/-- A rising segment at cut `a` followed by a falling segment at cut `b`
-forms one cyclic pulse of length `n - a + b`. -/
 theorem pulse_of_segments {n a b i : ℕ} (ha : a ≤ n) (hb : b ≤ n) (hi : i < 2 * n) :
     pulse (2 * n) (2 * n - a) (n - a + b) i =
       if i < n then decide (a ≤ i) else decide (i - n < b) := by
@@ -269,16 +212,6 @@ theorem pulse_of_segments {n a b i : ℕ} (ha : a ≤ n) (hb : b ≤ n) (hi : i 
 
 end Pulse
 
-/-!
-# Correctness of the bitonic record sort
-
-At any threshold a bitonic block has one cyclic interval of ones. Opposite
-comparisons produce a smaller and a larger pulse. Recursing sorts these into
-the two halves of the correct output, whose one counts are determined by
-truncating the old one count at half the block size. Thresholding then lifts
-the Boolean result to any linearly ordered record type.
--/
-
 section Correct
 
 private theorem width_succ (b : ℕ) : 2 ^ (b + 1) = 2 * 2 ^ b := by
@@ -286,7 +219,6 @@ private theorem width_succ (b : ℕ) : 2 ^ (b + 1) = 2 * 2 ^ b := by
 
 private def pulseBlock (b s k : ℕ) : Wires b Bool := fun i ↦ pulse (2 ^ b) s k i
 
-/-- The Boolean block with `k` ones in the specified order. -/
 def orderedBits (b : ℕ) (up : Bool) (k : ℕ) : Wires b Bool :=
   fun i ↦ if up then decide (2 ^ b - k ≤ i.val) else decide (i.val < k)
 
@@ -343,8 +275,6 @@ private theorem bits_join_pulse (b k t : ℕ) (hk : k ≤ 2 ^ b) (ht : t ≤ 2 ^
   simp only [pulseBlock, hw, hseg, join, orderedBits, ite_true, Bool.false_eq_true, ite_false]
   split <;> rfl
 
-/-- The network sorts every Boolean block into a single run of zeros and a
-single run of ones in the requested order. -/
 theorem sort_bits (b : ℕ) (up : Bool) (x : Wires b Bool) :
     ∃ k ≤ 2 ^ b, sort b up x = orderedBits b up k := by
   induction b generalizing up with
@@ -367,7 +297,6 @@ private theorem cut_mono {α : Type*} [LinearOrder α] (a : α) :
   intro x y h
   exact Bool.le_iff_imp.mpr (by simpa using fun hax : a ≤ x ↦ hax.trans h)
 
-/-- Batcher's ascending network sorts the entire block. -/
 theorem sort_monotone {α : Type*} [LinearOrder α] (b : ℕ) (x : Wires b α) :
     Monotone (sort b true x) := by
   intro i j hij
@@ -380,7 +309,6 @@ theorem sort_monotone {α : Type*} [LinearOrder α] (b : ℕ) (x : Wires b α) :
   simp [cut, orderedBits] at hi hj
   exact hj.mpr (hi.trans (Nat.add_le_add_right hij k))
 
-/-- Odd-numbered intermediate blocks are sorted in descending order. -/
 theorem sort_antitone {α : Type*} [LinearOrder α] (b : ℕ) (x : Wires b α) :
     Antitone (sort b false x) := by
   intro i j hij
@@ -395,18 +323,8 @@ theorem sort_antitone {α : Type*} [LinearOrder α] (b : ℕ) (x : Wires b α) :
 
 end Correct
 
-/-!
-# Routing comparator layers between sites
-
-In Lemma 10.1 of *VP and VNP differ over every field*, every site holds a block of
-`2^h = 4H` consecutive positions. A comparator at stride `2^j` pairs positions whose
-indices differ in bit `j`. When `j < h` this changes only the offset inside the block.
-Otherwise every record in the block goes to the same other site with its offset preserved.
--/
-
 section Routing
 
-/-- The comparator partner of an array index in a layer with stride `2^j`. -/
 def partner (j x : ℕ) : ℕ := x ^^^ 2 ^ j
 
 @[simp] theorem partner_partner (j x : ℕ) : partner j (partner j x) = x :=
@@ -417,7 +335,6 @@ theorem partner_ne (j x : ℕ) : partner j x ≠ x := by
   have h := congrArg (fun y ↦ x ^^^ y) heq
   simp [partner] at h
 
-/-- A comparator partner is a valid position in the same power-of-two array. -/
 theorem partner_lt {b j x : ℕ} (hx : x < 2 ^ b) (hj : j < b) : partner j x < 2 ^ b :=
   Nat.xor_lt_two_pow hx (Nat.pow_lt_pow_right (by decide) hj)
 
@@ -430,44 +347,30 @@ private theorem partner_split (j site h : ℕ) {off : ℕ} (ho : off < 2 ^ h) :
   rw [← Nat.div_add_mod' (partner j (site * 2 ^ h + off)) (2 ^ h)]
   simp only [partner, Nat.xor_div_two_pow, Nat.xor_mod_two_pow, hdiv, Nat.mul_add_mod_of_lt ho]
 
-/-- The low bit belongs to the offset, so every comparator is internal to its site. -/
 theorem partner_local (site : ℕ) {h j off : ℕ} (ho : off < 2 ^ h) (hj : j < h) :
     partner j (site * 2 ^ h + off) = site * 2 ^ h + partner j off := by
   have hstride : 2 ^ j < 2 ^ h := Nat.pow_lt_pow_right (by decide) hj
   rw [partner_split j site h ho]
   simp [Nat.div_eq_of_lt hstride, Nat.mod_eq_of_lt hstride, partner]
 
-/-- A high bit changes the site and leaves every within-site offset unchanged. -/
 theorem partner_cross (site : ℕ) {h j off : ℕ} (ho : off < 2 ^ h) (hj : h ≤ j) :
     partner j (site * 2 ^ h + off) = partner (j - h) site * 2 ^ h + off := by
   have hm : (2 ^ j : ℕ) % 2 ^ h = 0 := Nat.mod_eq_zero_of_dvd (pow_dvd_pow 2 hj)
   rw [partner_split j site h ho]
   simp [Nat.pow_div hj (by decide : 0 < (2 : ℕ)), hm, partner]
 
-/-- The partner of a lower-half index lies at the same offset in the upper half. -/
 theorem partner_lo {j i : ℕ} (hi : i < 2 ^ j) : partner j i = i + 2 ^ j := by
   simpa [partner, Nat.add_comm] using (partner_cross 0 hi (le_refl j))
 
-/-- The reverse comparison sends the upper-half index back to its lower-half mate. -/
 theorem partner_hi {j i : ℕ} (hi : i < 2 ^ j) : partner j (i + 2 ^ j) = i := by
   rw [← partner_lo hi, partner_partner]
 
 end Routing
 
-/-!
-# Addressed layers of the bitonic sorting network
-
-Lemma 10.1 uses one XOR mask at every site of a layer. The layer definitions
-below act on records indexed by natural numbers. Their restrictions to aligned
-finite blocks agree with the recursive bitonic network. In particular the
-result at each index of a finite array is independent of all records outside it.
--/
-
 section Layers
 
 variable {α : Type*}
 
-/-- Read an aligned block of `2^k` records from the global array. -/
 def block (k site : ℕ) (x : ℕ → α) : Wires k α := fun i ↦ x (site * 2 ^ k + i)
 
 private theorem leftBase (k site : ℕ) : (2 * site) * 2 ^ k = site * 2 ^ (k + 1) := by
@@ -492,13 +395,10 @@ private theorem rightBase (k site : ℕ) :
 
 variable [LinearOrder α]
 
-/-- A layer with stride `2^j`. The direction function is shared by the
-positions of each block being merged. -/
 def comparatorLayer (j : ℕ) (direction : ℕ → Bool) (x : ℕ → α) (i : ℕ) : α :=
   let p := partner j i
   if i < p then lower (direction i) (x i) (x p) else upper (direction i) (x p) (x i)
 
-/-- Strides in a phase are applied from `2^(k-1)` down to one. -/
 def runStrides : ℕ → (ℕ → Bool) → (ℕ → α) → (ℕ → α)
   | 0, _, x => x
   | k + 1, direction, x => runStrides k direction (comparatorLayer k direction x)
@@ -526,8 +426,6 @@ private theorem stride_right (k site : ℕ) (direction : ℕ → Bool) (x : ℕ 
     partner_local site hpos (Nat.lt_succ_self k), partner_hi i.isLt, hd _ hpos,
     ite_eq_right (by omega)]
 
-/-- A phase of addressed layers acts on every aligned block exactly as
-`merge`, when that block has the indicated common direction. -/
 theorem block_runStrides (k site : ℕ) (direction : ℕ → Bool) (x : ℕ → α) (up : Bool)
     (hd : ∀ i < 2 ^ k, direction (site * 2 ^ k + i) = up) :
     block k site (runStrides k direction x) = merge k up (block k site x) := by
@@ -551,21 +449,16 @@ theorem block_runStrides (k site : ℕ) (direction : ℕ → Bool) (x : ℕ → 
       apply hd
       omega
 
-/-- Even-numbered blocks in phase `a` are ascending. -/
 def phaseDirection (a i : ℕ) : Bool := decide ((i / 2 ^ a) % 2 = 0)
 
 @[simp] theorem phaseDirection_block (a site : ℕ) {i : ℕ} (hi : i < 2 ^ a) :
     phaseDirection a (site * 2 ^ a + i) = decide (site % 2 = 0) := by
   simp [phaseDirection, Nat.mul_comm site, Nat.mul_add_div (Nat.two_pow_pos a), Nat.div_eq_of_lt hi]
 
-/-- Execute phases one through `a`, choosing the comparator directions
-from the global block numbers. -/
 def runPhases : ℕ → (ℕ → α) → (ℕ → α)
   | 0, x => x
   | a + 1, x => runStrides (a + 1) (phaseDirection (a + 1)) (runPhases a x)
 
-/-- Every phase produces a recursively sorted block, ascending for even
-block numbers and descending for odd ones. -/
 theorem block_runPhases (a site : ℕ) (x : ℕ → α) :
     block a site (runPhases a x) = sort a (decide (site % 2 = 0)) (block a site x) := by
   induction a generalizing site with
@@ -576,8 +469,6 @@ theorem block_runPhases (a site : ℕ) (x : ℕ → α) :
     apply eq_of_halves <;> simp [ih]
 
 end Layers
-
-/-! ## Explicit-layer API -/
 
 theorem phaseDirection_eq (a i : ℕ) : phaseDirection a i = !(i.testBit a) := by
   simp [phaseDirection, Nat.testBit_eq_decide_div_mod_eq, ← decide_not]

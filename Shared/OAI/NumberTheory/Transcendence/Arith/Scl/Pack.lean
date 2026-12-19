@@ -3,57 +3,11 @@ module
 public import Mathlib.Basic.Real.Basic
 public meta import OAI.NumberTheory.Transcendence.Arith.Scl.Simplex
 
-/-!
-# Farkas certificates by Kronecker packing
-
-We want to derive a real linear inequality from a finite family of
-inequalities (or equalities), by linear combination. Write everything
-as nonnegativity (or positivity) conditions on linear expressions.
-It remains to show that some *linear expression* evaluates to zero.
-We'll do this by Kronecker packing: substitute powers of a sufficiently
-large natural number and compute.
-
-* `Slots`: an environment of real variables, annotated by the
-  corresponding powers of the base.
-* `Word e x k`: in environment e there's a not-too-big linear form
-  evaluating to x, whose Kronecker encoding is congruent to k
-  modulo the *next* power ("cap"). Think of k as produced by a
-  signed evaluation with a positive bias — each occurrence of a
-  variable or its negation contributes at least cap. Thus k also
-  bounds coefficient sizes.
-* `Pass e k s`: a valid nonnegativity assertion (strict if s) about a word
-  of score k.
-* Certificate theorems in `Pack`, building from slots to words to
-  nonnegativity to conclusion. Numeric index is a **single** natural,
-  usually computed by an addition. Score expressions are built symbolically and only reduced
-  at the final check.
-* Meta API: `Farkas.emit`.
-
-Proof heart of this module: `digits`, that coefficients less than
-the base in absolute value can't give a zero below the next power
-without all vanishing (hence evaluation at the variables is zero too).
-Applied for decoding as follows. Our word vouches that score k
-is congruent to the Kronecker encoding z modulo the next power c,
-and that each coefficient has modulus ≤ k / c. If the score is a
-multiple of c less than c times the base, then z is also a multiple
-of c; by `digits`, the latter forces zero, as desired.
-
-At the meta level we expect to hit these decoding conditions because:
-the score is computed on syntax (distribute signs through, turn each
-signed variable of weight d into 2*c ± d, and apply nonnegative scalings
-and addition). Thus if there's exact linear cancellation, we expect
-score exactly 2*c times the "mass" (total absolute weight of all
-occurrences, before any cancellation); set base larger than twice the mass.
-
-Part of the `scl` tactic; may also be useful independently.
--/
-
 namespace OAI.NumberTheory.Transcendence.Arith.Scl
 noncomputable section
 @[expose] public section
 namespace RealTerm
 
--- Fixed operators, for convenient expression construction
 abbrev zero : ℝ := 0
 abbrev one : ℝ := 1
 abbrev neg (a : ℝ) := -a
@@ -81,9 +35,6 @@ public inductive Slots (b : Nat) : Nat → Type where
 
 variable {b c : Nat}
 
-/-- There are integer coefficients of modulus ≤ m such that the linear
-form evaluates to x in this environment, and evaluates to z at the
-corresponding powers of the base b + 1. -/
 private def Reps {c : Nat} (s : Slots b c) (m : Nat) (x : ℝ) (z : ℤ) : Prop :=
   match s with
   | .nil => x = 0 ∧ z = 0
@@ -264,7 +215,6 @@ theorem natM (k n : Nat) (h : Word e (RealTerm.neg 1) k) :
     Word e (RealTerm.neg (RealTerm.nat n)) (Nat.mul n k) := by
   simpa using scaleM e 1 k n h
 
-/-- A word of score k is nonnegative (positive if s). -/
 def Pass (k : Nat) (s : Bool) : Prop :=
   ∃ x, Word e x k ∧ (bif s then 0 < x else 0 ≤ x)
 
@@ -344,10 +294,6 @@ end Pack
 public meta section
 open Lean
 
-/-- Linear expression. Reals, with scaling by Nat (coerced) on either
-side. Use add-neg for subtraction, assuming defeq. For a one variable,
-just use a variable interpreted as one. The `nat u n` constructor denotes
-the real `(n : ℝ)`; it assumes variable number `u` is interpreted as one. -/
 inductive Side where
   | zero
   | var (i : Nat)
@@ -386,7 +332,6 @@ namespace Lit
 @[inline] def lt (a b : Side) : Lit := ⟨.lt, a, b⟩
 @[inline] def eq (a b : Side) : Lit := ⟨.eq, a, b⟩
 @[inline] def strict (l : Lit) : Bool := l.r == .lt
-/-- Complement for inequalities -/
 @[inline] def opp (l : Lit) : Lit := ⟨if l.strict then .le else .lt, l.rhs, l.lhs⟩
 @[inline] def form (l : Lit) : Simplex.Form := l.rhs.fma (l.lhs.fma [] (-1)) 1
 
@@ -401,7 +346,6 @@ end Lit
 
 namespace Farkas
 
-/-- A formal linear combination of assumptions, paired with their proofs. -/
 abbrev Combo := Array (Lit × Expr × Int)
 
 structure Scan where
@@ -415,8 +359,6 @@ def Combo.scan (ps : Combo) (target : Option (Lit × Nat)) : Scan :=
   let s := ps.foldl (fun s (l, _, k) => s.add l k.natAbs) ({} : Scan)
   if let some (l, n) := target then s.add l n else s
 
-/-- A word with a sign: records a real-valued term `x` and a proof of
-`Word env (±x) score`. -/
 structure Term where
   x : Expr
   score : Expr
@@ -545,34 +487,9 @@ def Table.emit (t : Table) (ps : Combo) (target : Option (Lit × Nat)) : Expr :=
         a.pf, b.pf, mkRawNatLit (k - 1), finishTrue]
     if l.strict then mkApp f p.pf else mkApp2 f (toExpr p.strict) p.pf
 
-/-- Produce an inequality proof or contradiction by linear combination.
-
-* `v` is the array of real expressions for variables.
-* `ps` gives hypotheses (`Lit`, a comparison between two `Side`s),
-  proofs, and nonzero integer combination coefficients, positive for
-  inequalities.
-* `target = some (l,n)`: conclusion is the inequality `l`, and n is
-  a positive integer. We require that the combination of the hypotheses
-  yields n times this inequality. More precisely, combining the
-  *formal* linear expressions (RHS minus LHS, cf. `Lit.form`) of the
-  hypotheses with the given coefficients must yield n times that
-  of `l`. And if `l` is strict, there must be a strict hypothesis.
-* `target = none`: contradiction. Require the combination to give zero,
-  with some strict hypothesis.
-
-Expressions and proofs of literals must refer to the same `v`.
-`.nat u _` requires `v[u]` to be defeq to one.
-
-Resource expectations (also for `emitZero`): suitable for tens to
-hundreds of summands of moderate bit complexity. `Side`s are treated
-as trees, not DAGs. Proof DAG depth includes an O(number of distinct
-variables used) term from the environment. Packed natural numbers have
-bit length comparable to number of variables used times coefficient
-bit complexity. -/
 def emit (v : Array Expr) (ps : Combo) (target : Option (Lit × Nat)) : Expr :=
   (mkTable v (ps.scan target)).emit ps target
 
-/-- Prove that a formally vanishing linear expression is zero. -/
 def emitZero (v : Array Expr) (x : Side) : Expr :=
   let t := mkTable v (Scan.add {} (.eq x .zero) 1)
   let a := t.term false x

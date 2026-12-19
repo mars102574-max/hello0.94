@@ -4,15 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Tangent.Locat
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Tangent.Target
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Tactic
 
-/-!
-# More estimates on tangent zones
-
-In particular:
-* Momenta within zones satisfy the fraction tolerance.
-* Even the weaker pin error bound ensures a summand is in its wider strip.
-* At contact points in the target, the precision margin covers the boost.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -37,7 +28,6 @@ theorem zone_slope (hi : 1 ≤ i) (h : P ∈ l.zone i) : |slope P| < p.U := by
     (mul_lt_mul_of_pos_right (neg_lt_neg (by pulse_bound p)) hp)
     h.2.1, h.2.2⟩
 
-/-- The horizontal fraction test. -/
 theorem zone_ratio (hi : 1 ≤ i) (hP : P ∈ l.zone i) (hQ : Q ∈ l.zone 1) :
     |Q 0 / P 0 - 1 / i| ≤ p.chi := by
   have hp := zone_pos hi hP
@@ -59,7 +49,6 @@ theorem strip_of_pin (hP : P ∈ l.zone i)
   apply le_trans (abs_sub_le _ (P 0 / i) _)
   exact le_trans (add_le_add h hP.1.le) (by pulse_bound p)
 
-/-- Part of the target region where this particular tangent makes contact. -/
 def contact (l : Tangent p p.psi) : Set Plane :=
   {P ∈ p.boostRegion | l.A * (P 0 / p.k) + l.C = p.psi (P 0 / p.k)}
 
@@ -88,7 +77,6 @@ theorem contact_strip_unit (h : P ∈ l.contact) : (p.k : ℝ)⁻¹ • P ∈ l.
   change |P 0 / p.k - l.t0| ≤ _ at hs
   simpa [strip, dev, div_eq_inv_mul] using hs
 
-/-- Unscaled aspiration on the target. -/
 def goal (p : Params q) (P : Plane) : ℝ := (1 + p.sigma) * p.k * p.psi (P 0 / p.k)
 
 theorem goal_bound (h : P ∈ l.contact) : goal p P ≤ l.aff p.k P + p.zeta := by

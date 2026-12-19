@@ -4,23 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.TapPL
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Gap
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Compactness
 
-/-!
-# Localizing in cut arrangements
-
-Each signal of interest at a stage will be *resolved*: a sum of pieces localized to
-cells of the given cut arrangement. Localization is witnessed by a high-sided convex
-profile tapped on the piece.
-
-We prove the approximate product axiom for resolved signals by picking a piece of
-each factor, then
-
-* counting tags at these two pieces, with extra control for a noncentral piece;
-* locating these pieces along a momentum splitting, using the infimal convolution
-  tapped on the product.
-
-This is the finite part of §"Recovering multiplication at the same momenta".
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Transfer
@@ -30,7 +13,6 @@ open Set Bose
 variable {C : Finset Cut} {s t : Set C} {P Q : Momentum}
 
 open scoped Classical in
-/-- Strict membership in the sign cell, encoded by which cuts we're to the right of. -/
 def Fits (s : Set C) (P : Momentum) : Prop :=
   ∀ c : C, if c ∈ s then c.val.b < P.coord c.val.u else P.coord c.val.u < c.val.b
 
@@ -80,8 +62,6 @@ variable {R k L X Y : Type} [CommRing R] [Field k] {π : R →+* k}
   {g : Gap π m T} {H : ℝ}
   {x y : Signal R L X}
 
-/-- Localized via a nonnegative, high-sided convex profile. Off center we also have
-vanishing of the polynomial constant term, for using the two-tag product rule. -/
 structure Localized (T : Bose R L X) (H : ℝ) (s : Set C) (x : Signal R L X) : Prop where
   witness : ∃ f, T.Tapped x f ∧ 0 ≤ f ∧ ∀ P, f.eval P ≤ H → Fits s P
   vanishes : s ≠ ∅ → ∀ l, MvPolynomial.constantCoeff (x l) = 0
@@ -125,7 +105,6 @@ lemma locate (hx : Localized T H s x) (hy : Localized T H t y)
 
 end Localized
 
-/-- A decomposition into localized pieces. -/
 structure Resolution (T : Bose R L X) (H : ℝ) (x : Signal R L X)
     (u : Set C → Signal R L X) : Prop where
   sum : ∑ s, u s = x
@@ -167,7 +146,6 @@ lemma spectrum (hx : Resolution T H x u) (hg : g.G ≤ H) :
   obtain ⟨t, ht, hpt⟩ := g.spectra.spec_sum _ _ _ hp
   exact (Finset.mem_erase.mp ht).1 (((hx.loc t).fits hg hpt).unique ((hx.loc s).fits hg hs))
 
-/-- Approximate product axiom on resolved signals. -/
 lemma product (hx : Resolution T H x u) (hy : Resolution T H y v)
     (hg : g.G ≤ H) (hp : P ∈ g.spec i (x * y)) :
     ∃ (X Y X' Y' : Momentum) (a b : ℕ),

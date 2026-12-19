@@ -10,23 +10,6 @@ public import Mathlib.Order.Interval.Set.LinearOrder
 public import Mathlib.Order.SuccPred.IntervalSucc
 public import Mathlib.Topology.MetricSpace.Basic
 
-/-!
-# Annulus
-
-In this file we define annuli in (pseudo)(e)metric spaces.
-
-For a point `x` and radii `r R`, the set `Metric.annulusIoo x r R` consists of all `y` such that
-`dist y x ∈ Set.Ioo r R`. We provide analogous definitions for `Ioc`, `Ico`, `Icc`, and also for the
-half-infinite intervals `Ioi`, `Ici` (these are complements of `closedBall`/`ball`).
-
-We also define `Metric.eannulusIxx` using `edist` (hence radii in `ℝ≥0∞`), and relate these to
-`Metric.annulusIxx` via `ENNReal.ofReal` when `edist = ENNReal.ofReal ∘ dist`.
-
-## Tags
-
-annulus
--/
-
 @[expose] public section
 
 open Set
@@ -37,24 +20,16 @@ namespace Metric
 
 variable {X : Type*} [PseudoMetricSpace X]
 
-/-! ### Annulus defined using `dist` -/
-
-/-- The annulus `{y | dist y x ∈ Set.Ioo r R}` in a pseudo metric space. -/
 def annulusIoo (x : X) (r R : ℝ) : Set X := (fun y : X ↦ dist y x) ⁻¹' Ioo r R
 
-/-- The annulus `{y | dist y x ∈ Set.Ioc r R}` in a pseudo metric space. -/
 def annulusIoc (x : X) (r R : ℝ) : Set X := (fun y : X ↦ dist y x) ⁻¹' Ioc r R
 
-/-- The annulus `{y | dist y x ∈ Set.Ico r R}` in a pseudo metric space. -/
 def annulusIco (x : X) (r R : ℝ) : Set X := (fun y : X ↦ dist y x) ⁻¹' Ico r R
 
-/-- The annulus `{y | dist y x ∈ Set.Icc r R}` in a pseudo metric space. -/
 def annulusIcc (x : X) (r R : ℝ) : Set X := (fun y : X ↦ dist y x) ⁻¹' Icc r R
 
-/-- The exterior `{y | dist y x ∈ Set.Ioi r}` (complement of `closedBall x r`). -/
 def annulusIoi (x : X) (r : ℝ) : Set X := (fun y : X ↦ dist y x) ⁻¹' Ioi r
 
-/-- The exterior `{y | dist y x ∈ Set.Ici r}` (complement of `ball x r`). -/
 def annulusIci (x : X) (r : ℝ) : Set X := (fun y : X ↦ dist y x) ⁻¹' Ici r
 
 variable {x : X} {r R : ℝ}
@@ -219,9 +194,7 @@ theorem iUnion_annulusIoc_eq_annulusIoi {x : X} {f : ℕ → ℝ} (hf : ∀ n, f
     congrArg (fun s : Set ℝ ↦ (fun y : X ↦ dist y x) ⁻¹' s)
       (_root_.iUnion_Ioc_map_succ_eq_Ioi (β := ℝ) hf h2f)
 
-/-! ### Pairwise disjoint annuli over succ orders -/
-
-open scoped Function -- required for scoped `on` notation
+open scoped Function
 
 variable {ι : Type*} [LinearOrder ι] [SuccOrder ι]
 
@@ -255,24 +228,16 @@ namespace Metric
 
 variable {X : Type*} [PseudoEMetricSpace X]
 
-/-! ### Annulus defined using `edist` -/
-
-/-- The annulus `{y | edist y x ∈ Set.Ioo r R}` in a pseudo emetric space. -/
 def eannulusIoo (x : X) (r R : ℝ≥0∞) : Set X := (fun y : X ↦ edist y x) ⁻¹' Ioo r R
 
-/-- The annulus `{y | edist y x ∈ Set.Ioc r R}` in a pseudo emetric space. -/
 def eannulusIoc (x : X) (r R : ℝ≥0∞) : Set X := (fun y : X ↦ edist y x) ⁻¹' Ioc r R
 
-/-- The annulus `{y | edist y x ∈ Set.Ico r R}` in a pseudo emetric space. -/
 def eannulusIco (x : X) (r R : ℝ≥0∞) : Set X := (fun y : X ↦ edist y x) ⁻¹' Ico r R
 
-/-- The annulus `{y | edist y x ∈ Set.Icc r R}` in a pseudo emetric space. -/
 def eannulusIcc (x : X) (r R : ℝ≥0∞) : Set X := (fun y : X ↦ edist y x) ⁻¹' Icc r R
 
-/-- The exterior `{y | edist y x ∈ Set.Ioi r}`. -/
 def eannulusIoi (x : X) (r : ℝ≥0∞) : Set X := (fun y : X ↦ edist y x) ⁻¹' Ioi r
 
-/-- The exterior `{y | edist y x ∈ Set.Ici r}`. -/
 def eannulusIci (x : X) (r : ℝ≥0∞) : Set X := (fun y : X ↦ edist y x) ⁻¹' Ici r
 
 @[simp] lemma eannulusIoo_eq_preimage (x : X) (r R : ℝ≥0∞) :
@@ -326,9 +291,7 @@ lemma eannulusIcc_mono {x : X} {r₁ R₁ r₂ R₂ : ℝ≥0∞} (hr : r₂ ≤
     eannulusIcc x r₁ R₁ ⊆ eannulusIcc x r₂ R₂ := by
   intro y hy; exact ⟨hr.trans hy.1, hy.2.trans hR⟩
 
-/-! ### Pairwise disjoint eannuli over succ orders -/
-
-open scoped Function -- required for scoped `on` notation
+open scoped Function
 
 variable {ι : Type*} [LinearOrder ι] [SuccOrder ι]
 
@@ -359,8 +322,6 @@ theorem pairwise_disjoint_on_eannulusIoo_succ {x : X} {f : ι → ℝ≥0∞} (h
 end Metric
 
 namespace Metric
-
-/-! ### `ENNReal.ofReal` bridge lemmas in a pseudo metric space -/
 
 variable {X : Type*} [PseudoMetricSpace X]
 variable {x : X} {r R : ℝ}
@@ -418,7 +379,6 @@ lemma eannulusIcc_ofReal (h : 0 < r ∨ 0 ≤ R) :
     have hRr : R < r := hR'.trans hr
     have hER : ENNReal.ofReal R < ENNReal.ofReal r :=
       (ENNReal.ofReal_lt_ofReal_iff').2 ⟨hRr, hr⟩
-    -- both sides are empty, since the corresponding intervals are empty
     simp [annulusIcc, Icc_eq_empty_of_lt hRr, eannulusIcc, Icc_eq_empty_of_lt hER]
 
 lemma eannulusIoi_ofReal (hr : 0 ≤ r) :

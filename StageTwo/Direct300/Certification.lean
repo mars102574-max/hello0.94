@@ -8,7 +8,6 @@ set_option maxHeartbeats 1200000
 
 variable {a b c l m r : ℕ} {xs ys : Psi094.Shard.Data}
 
-/-- A row count and the two Turing bounds suffice to seal a right-closed interval. -/
 structure Checked (a b l r : ℕ) (xs : Psi094.Shard.Data) : Prop where
   monotone : l ≤ r
   body : ∃ w, Fine.Sheet a b (r-l) w xs
@@ -29,7 +28,6 @@ theorem Checked.append (x : Checked a b l m xs) (y : Checked b c m r ys) :
   rw [show r-l = (m-l)+(r-m) by omega]
   exact p.append q
 
-/-- Each leaf needs a proof of the actual brackets and both endpoint inequalities. -/
 inductive Certified : {a b l r : ℕ} → Schedule a b l r → Psi094.Shard.Data → Prop where
   | leaf {s : Slice} {ok : s.Valid} {w : ℕ} {xs : Psi094.Shard.Data}
       (receipt : Fine.Sheet s.lower s.upper s.expected w xs)

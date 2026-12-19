@@ -2,22 +2,11 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Defs
 
-/-!
-# Basic view identities and monotonicity
-
-We often have definitional implications/equalities of the local
-relations, but views bundle additional properties. This API lets one
-work either at the level of views (e.g. as a semilattice), or at the
-level of local data by reducing to `rel`.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.View
 
 variable {S S' S'' X Y Z : Type} {A B : Type*} {I : Sort*}
-
-/-! ## Suprema -/
 
 @[simp]
 theorem rel_finset_sup {J : Type*} (t : Finset J) (V : J → View S X) (s : S) (x y : X) :
@@ -66,8 +55,6 @@ theorem join_join_comm {J : Sort*} [Finite I] [Finite J] (V : I → J → View S
 theorem join_sup [Finite I] (V W : I → View S X) :
     (join fun i => V i ⊔ W i) = join V ⊔ join W :=
   ext fun _ _ _ => forall_and
-
-/-! ## Signals held -/
 
 variable {V W : View S X} {s : S} {f : X → A} {g : X → B}
 
@@ -155,8 +142,6 @@ theorem copy_injective (s : S) (f : X → A) (hf : Function.Injective f) :
 theorem copy_const (s : S) (a : A) : copy s (fun _ : X => a) = ⊥ := by
   ext; simp
 
-/-! ## Label changes and site changes -/
-
 @[gcongr]
 theorem comap_mono (h : V ≤ W) (r : Y → X) : V.comap r ≤ W.comap r :=
   fun _ _ _ k => h k
@@ -237,8 +222,6 @@ theorem map_atom (s : S) (X : Type) (p : S → S') :
     (atom s X).map p = atom (p s) X :=
   map_copy s _ p
 
-/-! ## Products -/
-
 @[gcongr]
 theorem prod_mono (h : V ≤ W) {V' W' : View S Y} (h' : V' ≤ W') :
     V.prod V' ≤ W.prod W' :=
@@ -278,8 +261,6 @@ theorem map_pow (V : View S X) (n : ℕ) (p : S → S') :
 
 theorem comap_pow (V : View S X) (n : ℕ) (r : Y → Fin n → X) :
     (V.pow n).comap r = join fun i => V.comap (fun y => r y i) := rfl
-
-/-! ## Centering -/
 
 section
 variable [Zero S]
@@ -358,8 +339,6 @@ theorem center_pow (V : View S X) (n : ℕ) :
 
 end
 
-/-! ## Separation -/
-
 theorem Separates.mono (h : V.Separates) (he : V ≤ W) : W.Separates :=
   fun _ _ k => h fun s => he (k s)
 
@@ -398,8 +377,6 @@ theorem Separates.pow (h : V.Separates) (n : ℕ) : (V.pow n).Separates :=
 end OAI.NumberTheory.ExtendedRiemannHypothesis.View
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.View
-
-/-! ## Support -/
 
 variable {S S' X Y : Type} {A : Type*}
 
@@ -479,7 +456,6 @@ theorem supp_pow (V : View S X) (n : ℕ) :
     (V.pow n).supp ⊆ V.supp :=
   (supp_pi _).trans (Set.iUnion_subset fun _ => Set.Subset.refl _)
 
-/-- Relocating sites only depends on the map on the support. -/
 theorem map_congr (V : View S X) {p q : S → S'} (h : Set.EqOn p q V.supp) :
     V.map p = V.map q := by
   ext t x y
@@ -492,8 +468,6 @@ theorem map_congr (V : View S X) {p q : S → S'} (h : Set.EqOn p q V.supp) :
     · exact V.rel_of_notMem hs _ _
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.View
-
-/-! ## Compatibility with layout operations -/
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Layout
 

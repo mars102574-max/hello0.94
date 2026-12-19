@@ -3,18 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Schanuel.Cube.Displacement
 public import OAI.NumberTheory.Transcendence.Schanuel.Cube.Plane
 
-/-!
-## Scaffold
-
-Labels per bin, covering boundary pins as well as hidden sites,
-repeated. On top of the expense of pin-only labels (β, or close),
-an extension can spend some excess; but if the excess is moderate then
-every hidden site is close to its bin's pin. This is the role of the
-repetition.
-
-Also here: preparation of the neighborhood and device.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -26,10 +14,8 @@ open scoped Classical
 
 variable {K ι : Type} [Field K] [Fintype ι] (r b : Batch)
 
-/-- Surface scale. -/
 def J (ι : Type) [Fintype ι] (r b : Batch) := N r b ^ (Fintype.card ι - 1)
 
-/-- Total label count divided by J. -/
 def budget (ι : Type) [Fintype ι] (r : Batch) := Fintype.card (Cell ι r) * r.side
 
 lemma J_pos (ι : Type) [Fintype ι] (r b : Batch) : 0 < J ι r b := pow_pos (N_pos ..) _
@@ -89,7 +75,6 @@ abbrev device [Nonempty ι] : Device K ι (Boundary ι r) where
 
 variable {K ι r b}
 
-/-- Baseline expense from corners (divided by J). -/
 def baseline (p : Price K (Boundary ι r)) : ℝ :=
   r.side * ∑ c, p.width (pins c)
 
@@ -176,7 +161,6 @@ def price : Price K ι := c.H.pull c.v
 
 def ref (r) := c.H.pull (refPos r c.v)
 
-/-- Boundary price close to reference tests. -/
 structure Near (p : Price K (Boundary ι r)) : Prop where
   pairs (i j) : |p.d i j - dist (refPos r c.v i) (refPos r c.v j)| ≤ r.h ^ 3
   estimate : |baseline p - baseline (c.ref r)| ≤ 1/8
@@ -219,7 +203,6 @@ abbrev outline [Laws] [Geometry K] (r : Batch) : Outline c.H where
   nonneg := baseline_nonneg _
   C := budget ι r
 
-/-- Coefficient of allowed distance to designated anchor, in bin units. -/
 def allowance : ℝ :=
   Fintype.card (Corner ι) * (extent c.v + 1) + c.price c.T
 
@@ -262,14 +245,11 @@ lemma Near.net {X : Type} [MetricSpace X] {p : Price K X} (e : p.d = dist)
 
 end Challenge
 
-/-! ### Smoothing controls prices -/
-
 def stencil {ι X : Type} (g : Mesh ι X) (x : ι → ℕ) : ι → X :=
   fun i => g (x + step i 1)
 
 variable {X : Type}
 
-/-- Fill in hidden positions. -/
 def fill (b) (A : Boundary ι r → X) (g : Mesh ι X) : Sites ι r b → X :=
   Sum.elim A (fun x => g x.val)
 

@@ -1,7 +1,5 @@
 import Psi094.Continuous.Cell
 
-/-! Finite local test for both signed sides. Static charges may vary by
-cell or use an upper bound shared by a whole block. -/
 namespace Psi094.Continuous
 open Buthe Buthe.Opt.Stage3ExplicitFormula Psi094.Weight
 noncomputable section

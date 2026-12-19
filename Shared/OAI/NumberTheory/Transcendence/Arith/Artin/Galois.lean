@@ -20,7 +20,6 @@ namespace Artin
 
 variable (A : Artin k (GK K))
 
-/-- Restriction to larger field. -/
 @[implicit_reducible] def res (h : K ≤ L) : Artin k (GK L) :=
   A.comp (Subgroup.inclusion (GK_antitone h)) (continuous_subtype_val.subtype_mk _)
 
@@ -29,15 +28,12 @@ variable (A : Artin k (GK K))
 
 variable [NumberField K]
 
-/-- Induction to smaller field. -/
 @[implicit_reducible] def ind (h : L ≤ K) : Artin k (GK L) :=
   A.coind (Subgroup.inclusion (GK_antitone h)) (isOpenMap_inclusion_GK h)
 
-/-- Induction to ℚ. -/
 abbrev overQ : Artin k (GK ⊥) :=
   A.ind bot_le
 
-/-- Totally odd representation of a totally real field. -/
 def IsOdd [IsTotallyReal K] : Prop :=
   ∀ g, A.ρ (archConjK K g) = -1
 
@@ -47,7 +43,6 @@ namespace Arith.CFT.Char
 
 variable {G : Type} [Group G] [TopologicalSpace G] (χ : CFT.Char G)
 
-/-- Corresponding one-dimensional representation. -/
 @[implicit_reducible] def toArtin : Artin qbar G where
   V := qbar
   ρ := (algebraMap qbar (Module.End qbar qbar)).toMonoidHom.comp χ.toMonoidHom

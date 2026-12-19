@@ -5,14 +5,6 @@ public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Comparison
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Boundary
 public import OAI.NumberTheory.Transcendence.Schanuel.Cube.Basic
 
-/-!
-# No tile discount
-
-The square estimates, the boundary coupons, and transaction
-finance give a short-selling contradiction if there's a discount.
-This proves the height obstruction on all finite sets of sites.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
@@ -116,10 +108,6 @@ private lemma rates {I : Type} [Fintype I] {N J : ℕ}
           t⁻¹ * ((N:ℝ) * (N:ℝ)⁻¹ * (J * (x - 18))) by ring,
         mul_inv_cancel₀ np.ne', one_mul, mul_inv_cancel_left₀ ht.ne']
 
-/-- Upper estimate / budget of an extending price.
-Its pullback is tested on scaffold and placements.
-The scale and error here are already in the units needed
-for the tile discount lemma. -/
 private lemma upper (h : Good w s z L d)
     [Finite B] (f : w.B → B) (p : Price K B)
     (off : BoundaryBound w.U (w.β + H.pull s z) w.C D C Y (p.pull f)) :
@@ -218,7 +206,6 @@ private lemma grid_finance (sale : PriceDefect (H.pull s))
     rw [eq]
     exact lower h sale.live (q'.pull F) (off _)
 
-/-- The fence on all finite arrangements from a square price. -/
 theorem fence_square [Laws] (H : Price K Plane) (metric : H.d = dist)
     (sq : Square H) [Finite S] [Nonempty S] (s : S → Plane) :
     FiniteObstruction K S (H.pull s) := by

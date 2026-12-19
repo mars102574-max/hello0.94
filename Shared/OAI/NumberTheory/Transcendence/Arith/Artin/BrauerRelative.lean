@@ -14,7 +14,6 @@ variable {G : Type} [Group G] [TopologicalSpace G]
   {Q : Type} [Group Q] [TopologicalSpace Q] [DiscreteTopology Q] [Finite Q]
   {M : Type*} [AddCommGroup M]
 
-/-- Inflate an induction of a character. -/
 lemma inflate [IsTopologicalGroup G] [CompactSpace G]
     (q : G →* Q) (qc : Continuous q) (hq : Function.Surjective q)
     (K : Subgroup Q) (χ : CFT.Char K)
@@ -78,7 +77,6 @@ lemma push (f : Q →* G) (hi : Function.Injective f)
   change χ (e.symm (e x)) ≠ 1
   rwa [e.symm_apply_apply]
 
-
 lemma subgroup (H : Subgroup G) (hz : Subgroup.center G ≤ H) :
     Test (N.comap H.subtype) (fun V => d V.pushSub) := by
   rintro K hK χ ⟨x,hx,hne⟩
@@ -100,7 +98,6 @@ lemma line (A : Artin qbar G) (ha : A.dim = 1) (hk : ¬ N ≤ A.ρ.ker) : d A = 
   exact hne (by rw [ker_congr e, ← acts_one, ← he]; exact χ.acts x)
 
 end Test
-
 
 omit [TopologicalSpace G] [DiscreteTopology G] [Finite G]
     [TopologicalSpace Q] [DiscreteTopology Q] [Finite Q] in
@@ -140,7 +137,6 @@ private lemma faithful (A : Artin qbar G) (ha : A.Irred) (hk : ¬N ≤ A.ρ.ker)
     (hd.compPull q) (ht.quotient hd q hq) B ((irred_pull B q hq).mp ha)
     (fun h => hk (Subgroup.map_le_iff_le_comap.mp h)))
 
-
 private lemma loc [N.Normal] : LocalSupport (QuotientGroup.mk' N) d := by
   intro H hz hne
   have hn' : Nat.card H < Nat.card G := by
@@ -152,7 +148,6 @@ private lemma loc [N.Normal] : LocalSupport (QuotientGroup.mk' N) d := by
   refine ih _ hn' _ ?_ _ (hd.compPush H.subtype) (ht.subgroup hd H hz)
   rw [← Subgroup.map_le_iff_le_comap, map_commutator_eq]
   exact (Subgroup.commutator_mono le_top le_top).trans hn
-
 
 private lemma step : Supported N d := by
   intro A ha hk
@@ -183,7 +178,6 @@ private lemma step : Supported N d := by
     rw [QuotientGroup.ker_mk', (MonoidHom.ker_eq_bot_iff _).mpr hf] at le
     exact bot_unique le
   exact hne (hl.of_glues hd hn' hg A ha hk')
-
 
 omit ih
 

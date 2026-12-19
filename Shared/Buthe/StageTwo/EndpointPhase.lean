@@ -4,8 +4,6 @@ namespace Buthe.StageTwo.HighEndpoint
 
 open Native Enclosure
 
-/-- Rotate the two certified components on one integer grid. The constant table
-    is independent of the height and is shared by the endpoints at this precision. -/
 def rotatedValue (tn td W : ℕ) (x y : Encl) : Option Encl := do
   let Q := dyadic W
   let tab := termTable 0 W

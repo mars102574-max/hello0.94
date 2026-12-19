@@ -1,7 +1,5 @@
 import Psi094.Orbit.Prec
 
-/-! The two real coordinates determine the real part of e^(itγ)/ρ
-on the critical line. The denominator is bounded away from zero. -/
 namespace Psi094.Orbit
 open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge
 noncomputable section

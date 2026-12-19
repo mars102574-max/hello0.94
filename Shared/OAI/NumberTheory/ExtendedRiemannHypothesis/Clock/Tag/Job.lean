@@ -8,13 +8,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Tag.Compare
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Fan.Spectral
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Seed.RigidSupport
 
-/-!
-# A clock correction job in a tag test
-
-Job tag verification: transport the integral trace through the test map and
-apply `Clock.Tag.Speed.trace_tag`.
--/
-
 public section
 
 open NumberField
@@ -27,8 +20,6 @@ open Fan (Bin)
 
 variable {K : Type} [Field K] [NumberField K] {p : Params} {γ : 𝓞 K} {E : Type}
 
-/-- The tag postcondition holds for any trace, assuming holdings,
-geometry bounds and correction formula conditions. -/
 theorem Job.tag (j : Job p γ E)
     {n : ℕ} {fan : Fan n} {time : Bin n → ℝ} {ends : Finset (Bin n)} {walls : Bin n → Cell}
     {f : Expr (Bin n) (Letter p.B)} {T : View Plane E} {r : E → 𝓞 K}

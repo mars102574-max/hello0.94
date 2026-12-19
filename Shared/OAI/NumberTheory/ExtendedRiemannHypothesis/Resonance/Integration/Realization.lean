@@ -10,20 +10,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Mirror
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.CenteredPrice
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Width
 
-/-!
-# Realizing a pulse on the initial tensor
-
-Bundle exactly the result of applying the integer pulse construction.
-For pricing, pass to the pulse on the leading residues. We'll always
-treat prices allowing copies of the second vector label `A` at an
-arbitrary finite set `D`. High digits will take `D` empty; low digits
-will take a singleton on the positive horizontal axis.
-
-Verify that, with the mirror bound and the pulse saturation theorem,
-we obtain both the birth (including the toll for those copies) and the
-saturation estimates, for all sufficiently large lane counts.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -36,13 +22,10 @@ open Primes Birth Filter
 
 variable {K : Type} [Field K]
 
-/-! ## Realization -/
-
 section
 
 variable [NumberField K] (Q : DigitPrime K)
 
-/-- A realization of the paired pulse extending the initial tensor. -/
 structure Realization (p : Params Q.q) (n : ℕ) where
   T : State
   f : Hom (Initial.start p n) T
@@ -60,18 +43,15 @@ namespace Realization
 
 variable {Q} {n : ℕ} {p : Params Q.q} (r : Realization Q p n)
 
-/-- Paired integer output. -/
 def out : Sig n r.T.E (𝓞 K × 𝓞 K) :=
   r.fork.raw r.setup.ctrl p.k
 
 lemma pulse : Pulse r.setup r.out :=
   ⟨_, r.final, rfl⟩
 
-/-- Leading integer output, our digit observable. -/
 def o : Sig n r.T.E (𝓞 K) :=
   lead r.out
 
-/-- View with copies of the second vector label. -/
 def star (D : Finset Plane) : View Plane r.T.E :=
   r.T.view ⊔ (Initial.extra D).comap r.f
 
@@ -85,7 +65,6 @@ variable (D : Finset Plane)
 lemma le_star : r.T.center ≤ (r.star D).center :=
   sup_le_sup le_sup_left le_rfl
 
-/-- Setup in the residue field, leading component. -/
 def reduced : Setup p (r.star D) n (ZMod Q.q) :=
   r.setup.map (Q.res.comp (RingHom.fst _ _)) (r.le_star D)
 
@@ -94,9 +73,6 @@ lemma reduced_pulse : Pulse (r.reduced D) (sigMap Q.res r.o) := by
     (Q.res.comp (RingHom.fst (𝓞 K) (𝓞 K))) (r.le_star D) r.pulse
   exact hp
 
-/-- The mirror reveal of this reduced pulse is already defined over the
-initial labels; consequently its price increment can be bounded from
-below using the birth comparison. -/
 lemma copy_b :
     View.copy !₂[-1, 1] (Function.swap (r.reduced D).b) = Initial.reveal.comap r.f := by
   have hb : Function.swap (r.reduced D).b =
@@ -110,8 +86,6 @@ lemma copy_b :
 
 variable {sa : ScaleParams} {s : Scale Q.q sa}
 
-/-- The two price estimates needed: birth charge and standalone
-saturation, the latter for every profile. -/
 structure Priced (H : ColdPrice K) (J : ColdPrice (ZMod Q.q)) (d : Digit s) : Prop where
   birth (D : Finset Plane) :
     H.center r.T.view + n * Initial.toll p D ≤
@@ -121,8 +95,6 @@ structure Priced (H : ColdPrice K) (J : ColdPrice (ZMod Q.q)) (d : Digit s) : Pr
 
 end Realization
 
-/-- Eventually every digit admits a pulse realization for tuned
-parameters, even for every lane count (price estimates not yet requested). -/
 theorem realize (hc : Construction) (hq : 10 ^ 6 ≤ Q.q) (sa : ScaleParams) :
     ∀ᶠ s in Scale.large Q.q sa, ∀ d : Digit s,
       ∃ p : Params Q.q, Tuned Q p d ∧ ∀ n, Nonempty (Realization Q p n) := by
@@ -139,23 +111,9 @@ theorem realize (hc : Construction) (hq : 10 ^ 6 ≤ Q.q) (sa : ScaleParams) :
 
 end
 
-/-!
-## Price estimates after realizing a pulse
-
-See "Price of the low residues" and "The mirror estimate after splitting".
-We leverage the small total birth error twice:
-
-* the move from H to J and copying the A-vector costs (at least)
-  its toll up to the birth error;
-* the mirror reveal, over J and even after those copies, has high
-  cost by the mirror bound, again allowing for birth error.
--/
-
 open Reflection.Mirror
 
 namespace Initial
-
-/-! ### Before extensions, the prices are simple -/
 
 variable {q : ℕ} [Fact q.Prime] (p : Params q) (n : ℕ)
 variable (J : ColdPrice (ZMod q))
@@ -173,8 +131,6 @@ private lemma base_eq (H : ColdPrice K) :
     J.center ((View.copies _ id).prod (View.copies _ id))
   rw [Price.center_prod, Price.center_prod, copies, copies, copies, copies]
 
-/-- Changing price and copying `A` on an extra set `D` increases
-the price by exactly the corresponding toll. -/
 private lemma cost_extra (H : ColdPrice K) (D : Finset Plane) :
     J.center ((start p n).view ⊔ extra D) = H.center (start p n).view + n * toll p D := by
   have hx : Cell.hull (p.Kinsites ∪ D) = p.Kin ⊔ Cell.hull D := by
@@ -187,8 +143,6 @@ private lemma cost_extra (H : ColdPrice K) (D : Finset Plane) :
   unfold toll Params.Kin
   ring
 
-/-- Increment for revealing the permuted vector in the initial
-tensor with extra copies. -/
 private lemma cost_reveal (D : Finset Plane) :
     J.center ((start p n).view ⊔ extra D ⊔ reveal) - J.center ((start p n).view ⊔ extra D) =
     J.center (baseView q n p.Ssites p.Kinsites ⊔ View.copy !₂[-1, 1] permuted) -
@@ -206,8 +160,6 @@ variable [NumberField K] {Q : DigitPrime K} {n : ℕ} {p : Params Q.q}
 variable (r : Realization Q p n)
 variable (H : ColdPrice K) (J : ColdPrice (ZMod Q.q))
 variable (D : Finset Plane)
-
-/-! ### Transfer through all extensions -/
 
 private lemma birth :
     H.center r.T.view + n * Initial.toll p D ≤ J.center (r.star D) + n / p.B ^ 120 := by
@@ -249,8 +201,6 @@ private lemma mirror_error (p : Params Q.q) (n : ℕ) (I : ℝ) :
 
 variable {sa : ScaleParams} {s : Scale Q.q sa} {d : Digit s}
 
-/-- Every realization succeeds in the price estimates, on sufficiently
-many lanes. -/
 theorem priced (hm : MirrorBound) (hs : PulseSaturation)
     (h : Tuned Q p d) :
     ∀ᶠ n in atTop, ∀ r : Realization Q p n, r.Priced H J d := by

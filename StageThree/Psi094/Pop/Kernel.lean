@@ -1,7 +1,5 @@
 import Psi094.Billion.Fast
 
-/-! Wide parallel addition of bit counts. All arithmetic uses Nat primitives.
-    Each mask is independent of w and can be shared between leaves. -/
 namespace Psi094.Pop
 
 def mask (k : Nat) : Nat → Nat

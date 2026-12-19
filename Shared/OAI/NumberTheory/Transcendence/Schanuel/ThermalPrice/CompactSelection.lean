@@ -3,18 +3,6 @@ module
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Mathlib.Tactic.Linarith
 
-/-!
-## A simultaneous selection trick with no measures
-
-Continuous scores f on a compact space of solutions. We can find a
-solution with nonnegative score. Furthermore we can simultaneously
-saturate all spendable nonpositive penalties, where to score_approx a penalty
-it suffices to dominate a score approximately *on adding translates*.
-
-Convolution supplies the additivity trick.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -32,8 +20,6 @@ namespace ScoreSystem
 
 variable {A : Type*} [AddCommMonoid A] {X : Type*} (E : ScoreSystem A X)
 
-/-- Spendable: some sum of translates, up to arbitrarily small
-error per term, dominates a score function. -/
 def ScoreApprox (f : X → ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε →
     ∃ (I : Type) (_ : Fintype I) (_ : Nonempty I) (a : I → A), ∃ g ∈ E.score,
@@ -74,7 +60,6 @@ lemma pick {f} (cf : Continuous f) (hf : E.ScoreApprox f) : ∃ x, 0 ≤ f x := 
   have : f (E.shift (a i) z) ≤ f x := hx trivial
   linarith
 
-/-- Spendable, continuous, nonpositive. -/
 def penalties (E : ScoreSystem A X) : AddSubmonoid (X → ℝ) where
   carrier := {g | E.ScoreApprox g ∧ Continuous g ∧ ∀ x, g x ≤ 0}
   zero_mem' := ⟨E.score_approx E.score.zero_mem, continuous_const, fun _ => le_rfl⟩

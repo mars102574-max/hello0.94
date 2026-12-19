@@ -19,8 +19,6 @@ theorem prefix_gain_append {a b c d : ℝ} {m n : ℕ}
   push_cast
   linarith [riemannZeta.N_mono seam]
 
-/-- Wide witness intervals in thousandths are used only to bound a prefix
-    count. They are never exported as the Q80 coordinates of a window. -/
 macro "count_em " a:num b:num " cutoffs " l:num r:num " orders " p:num q:num : tactic =>
   `(tactic| exact riemannZeta.exists_zero_of_zIntervalEM_certificate
     ({ fst := ($a : ℝ)/1000, snd := ($b : ℝ)/1000, fst_le_snd := by norm_num,

@@ -14,7 +14,6 @@ def psiHiOut : Nat := 4611883291750229031
 def lgLoOut  : Nat := 16766714331712
 def lgHiOut  : Nat := 16766717439376
 
-/-- Pure-kernel verification of segment range `[0, 16)` covering `(0, 4194304]`. -/
 theorem chunk_ok :
     checkSieveChunk1e8 ops_00 0 16
       psiLoIn psiHiIn lgLoIn lgHiIn pp_00

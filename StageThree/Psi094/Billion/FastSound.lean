@@ -1,7 +1,6 @@
 import Opt.MidRange1e8.SieveSound
 import Psi094.Billion.Fast
 
-/-! Equivalence to the original sieve, including bits above the segment. -/
 namespace Psi094.Billion
 
 open Buthe ArithmeticFunction
@@ -15,7 +14,6 @@ open Buthe.Opt.MidRange1e8.SieveSound
 set_option maxRecDepth 262144
 set_option maxHeartbeats 400000
 
--- Private arithmetic lemma from Opt.MidRange1e8.SieveSoundBase.
 private theorem geoMask_spec {d : ℕ} (hd : 0 < d) :
     ∀ cnt : ℕ,
       let g := ((2 ^ (cnt * d) - 1) / (2 ^ d - 1))

@@ -3,19 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Semisimple
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Pairing
 
-/-!
-# Characters classify Artin representations
-
-Character equality iff isomorphism. Constituents and their
-multiplicities. Linear independence. In `Irr` we retain
-the character itself and arbitrarily choose its model `rep`.
-
-For general characteristic-zero k, `mult` is an isotypic
-multiplicity weighted by endomorphism-algebra dimension;
-over algebraically closed k it is ordinary multiplicity.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -26,7 +13,6 @@ namespace Artin
 
 variable {k G : Type} [Field k] [Group G] [TopologicalSpace G]
   (A B C : Artin k G)
-
 
 @[simp] theorem Irr.character_ofRep (h : A.Irred) :
     (Irr.ofRep A h).character = A.character := rfl
@@ -51,8 +37,6 @@ theorem exists_mult_pos_iff : (∃ i, 0 < A.mult i) ↔ 0 < A.dim := by
   rw [Nat.pos_iff_ne_zero, ne_eq, ← mult_eq_zero_iff, funext_iff]
   simp [Nat.pos_iff_ne_zero]
 
-
-/-- Embedding criterion. -/
 theorem mult_le_iff : A.mult ≤ B.mult ↔ ∃ f : A.Hom B, Function.Injective f := by
   refine ⟨fun h => ?_, fun ⟨f,hf⟩ => mult_le_of_injective f hf⟩
   induction A using peel generalizing B with
@@ -78,7 +62,6 @@ theorem mult_le_iff : A.mult ≤ B.mult ↔ ∃ f : A.Hom B, Function.Injective 
     exact ⟨p.toIntertwiningMap.comp (g.comp e.symm.toIntertwiningMap),
       (EquivLike.injective p).comp (hg.comp (EquivLike.injective e.symm))⟩
 
-
 theorem dim_le_of_mult_le (h : A.mult ≤ B.mult) : A.dim ≤ B.dim := by
   obtain ⟨f,hf⟩ := (A.mult_le_iff B).mp h
   exact dim_le_of_injective f hf
@@ -93,7 +76,6 @@ theorem iso_iff_mult_eq : Nonempty (A.Iso B) ↔ A.mult = B.mult :=
   ⟨fun ⟨e⟩ => mult_iso e,
    fun h => iso_of_mult_le A B h.le (dim_le_of_mult_le B A h.ge)⟩
 
-/-- Character criterion. -/
 theorem iso_iff : Nonempty (A.Iso B) ↔ A.character = B.character :=
   ⟨fun ⟨e⟩ => e.character,
    fun h => (iso_iff_mult_eq A B).mpr (mult_congr h)⟩
@@ -104,7 +86,6 @@ theorem character_eq_iff : A.character = B.character ↔ ∀ i, A.mult i = B.mul
 variable {A B} in
 def isoOfCharacter (h : A.character = B.character) : A.Iso B :=
   Classical.choice ((iso_iff ..).mpr h)
-
 
 namespace Irr
 
@@ -167,7 +148,6 @@ theorem Irred.mult_pos_iff (ha : A.Irred) (i : Irr k G) :
   rw [← i.character_rep]
   exact i.irred.pair_pos_iff_character ha
 
-
 theorem finite_support_mult : (Function.support A.mult).Finite := by
   induction A using peel with
   | zero A ha => rw [A.mult_eq_zero_iff.mpr ha]; simp
@@ -181,7 +161,6 @@ theorem finite_support_mult : (Function.support A.mult).Finite := by
       exact .inl (Irr.ext ((h.mult_pos_iff i).mp this))
     · exact .inr hc
 
-/-- Irreducible constituents. -/
 def constituents : Finset (Irr k G) :=
   A.finite_support_mult.toFinset
 
@@ -200,13 +179,11 @@ def constituents : Finset (Irr k G) :=
     i.rep.constituents = {i} := by
   ext; simp [Irr.mult_rep_pos]
 
-
 variable {A B} in
 theorem constituents_congr (h : A.character = B.character) :
     A.constituents = B.constituents := by
   ext; rw [mem_constituents, mem_constituents, mult_congr h]
 
-/-- Peel with chosen irreducibles. -/
 @[elab_as_elim] theorem peelIrr {motive : Artin k G → Prop} (A : Artin k G)
     (zero : ∀ A, A.dim = 0 → motive A)
     (step : ∀ A (i : Irr k G) C, (i.rep.prod C).Iso A →
@@ -219,7 +196,6 @@ theorem constituents_congr (h : A.character = B.character) :
     rw [← e.character]
     simp
 
-/-- Peeling using constituents of a fixed representation. -/
 theorem of_constituents (P : Artin k G → Prop) (h0 : P (null k G))
     (hp : ∀ A B, P A → P B → P (A.prod B))
     (he : ∀ A B : Artin k G, A.character = B.character → P A → P B)
@@ -233,7 +209,6 @@ theorem of_constituents (P : Artin k G → Prop) (h0 : P (null k G))
     rw [← constituents_congr e.character, constituents_prod, i.constituents_rep] at hi
     exact he _ _ e.character
       (hp _ _ (hi i (by simp)) (ih fun j hj => hi j (Finset.mem_union_right _ hj)))
-
 
 variable {A B} in
 omit [IsTopologicalGroup G] [CompactSpace G] [CharZero k] in
@@ -262,7 +237,6 @@ omit [CompactSpace G] [CharZero k] in
 
 @[simp] theorem irred_dual : A.dual.Irred ↔ A.Irred :=
   ⟨fun h => (irred_congr A.character_dual_dual).mp h.dual, fun h => h.dual⟩
-
 
 def Irr.dual (i : Irr k G) : Irr k G :=
   .ofRep i.rep.dual i.irred.dual
@@ -293,7 +267,6 @@ theorem Irr.mult_rep [DecidableEq (Irr k G)] (i j : Irr k G) :
     i.rep.mult j = if j = i then 1 else 0 := by
   rw [mult, j.irred.pair_eq i.irred]
   simp
-
 
 omit [IsTopologicalGroup G] [CompactSpace G] [CharZero k] in
 @[simp] theorem Irr.mult_rep_self (i : Irr k G) : i.rep.mult i = 1 :=

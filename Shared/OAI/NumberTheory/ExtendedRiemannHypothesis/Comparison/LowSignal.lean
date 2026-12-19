@@ -5,26 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Cell
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.Holds
 
-/-!
-# Low signals of the finite comparison
-
-* `Low Q E`: one low signal and its data (apart from the centered label tensor).
-* `V.withLows lows`: add residue copies (`V` and such extensions are used as
-  **centered** labels, as in `p.center`).
-* `charge lows`: the nominal price increase.
-* `LowOK V n lows M B`: holdings, angular budget per lane ≤ M, size bounds B.
-
-Relative to "Height and angular budgets":
-
-* We ask for polynomial (rather than QP) bounds, but only on the
-  quantities needed.
-* We use a weighted angular budget (twice destination depth, normalized
-  here by the undoubled depth). This also suffices: on the set where
-  the unweighted angular integral at e.g. factor 1.5 is charged,
-  this weight dominates half the horizontal coordinate.
-* We allow holding in the convex-deterministic closure.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -35,19 +15,12 @@ open Primes MeasureTheory
 
 variable {K : Type} [Field K] [NumberField K]
 
-/-- Data of a low signal. -/
 structure Low (Q : DigitPrime K) (E : Type) where
-  /-- Signal itself, indexed by labels. -/
   x : E → 𝓞 K
-  /-- Log width bound. -/
   h : ℝ
-  /-- Holding polytope. -/
   cell : Cell
-  /-- Frequency band. -/
   S : Band
-  /-- Frequency lower bound. -/
   s : ℝ
-  /-- Depth of destination (positive). -/
   v : ℝ
   h_nonneg : 0 ≤ h
   width (e : E) : WidthLE (x e) h
@@ -62,36 +35,28 @@ namespace Low
 
 variable (a : Low Q E)
 
-/-- Destination of residue copy. -/
 def dest : Plane := a.v • axis
 
-/-- Residue copied there. -/
 def res : E → ZMod Q.q := Q.res ∘ a.x
 
-/-- Charged cost for copying this residue. -/
 def charge : ℝ :=
   (Real.log Q.q) * ∫ P : Plane, max (a.v * P 0 - a.cell.support P) 0 ∂angular
 
-/-- Weighted angular budget term. -/
 def budget : ℝ :=
   (1 + a.h) / a.s *
     ((∫ P : Plane, max (2 * a.v * P 0 - a.cell.support P) 0 ∂angular) / a.v)
 
-/-- Pull back a low signal along a map on labels. -/
 def comap {E' : Type} (f : E' → E) : Low Q E' :=
   { a with x := a.x ∘ f, width := fun e => a.width (f e) }
 
 end Low
 
-/-- View after low residue copies. -/
 def View.withLows (V : View Plane E) [Finite ι] (lows : ι → Low Q E) : View Plane E :=
   V ⊔ View.join (fun i => View.copy (lows i).dest (lows i).res)
 
-/-- Total low charge. -/
 def charge [Fintype ι] (lows : ι → Low Q E) : ℝ :=
   ∑ i, (lows i).charge
 
-/-- Bounds on the low signals in an `n`-lane configuration. -/
 structure LowOK (V : View Plane E) (n : ℕ) [Fintype ι] (lows : ι → Low Q E)
     (M B : ℝ) : Prop where
   holds (i : ι) : V.center.HoldsOn (lows i).cell (lows i).x
@@ -144,7 +109,6 @@ lemma mono (h : LowOK V n lows M B) {M' B' : ℝ} (hM : M ≤ M') (hB : B ≤ B'
   inv_s_le i := (h.inv_s_le i).trans hB
   card_S_le i := (h.card_S_le i).trans hB
 
-/-- Extend the estimates after pulling back low signals to any extended label context. -/
 lemma pull (h : LowOK V n lows M B) {E' : Type} {f : E' → E} {W : View Plane E'}
     (hw : V.comap f ≤ W.center) :
     LowOK W n (fun i => (lows i).comap f) M B where

@@ -2,8 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Defs
 
-/-! Scalar extension and permutation actions as Artin representations. -/
-
 @[expose] public section
 noncomputable section
 
@@ -17,7 +15,6 @@ section
 
 variable (L : Type) [Field L] [Algebra k L]
 
-/-- Extend scalars to L. -/
 @[implicit_reducible] def baseChange : Artin L G where
   V := L ⊗[k] A.V
   ρ :=
@@ -59,7 +56,6 @@ variable (k) {X : Type} (σ : G →* Equiv.Perm X) (hσ : IsOpen (σ.ker : Set G
 section
 variable [Finite X]
 
-/-- Functions on a finite G-set. -/
 @[implicit_reducible] def permFun (ho : IsOpen (σ.ker : Set G)) : Artin k G where
   V := X → k
   ρ :=
@@ -103,7 +99,6 @@ def sumFunction (X : Type) [Fintype X] : (X → k) →ₗ[k] k where
   map_add' := by simp [Finset.sum_add_distrib]
   map_smul' := by simp [Finset.mul_sum]
 
-/-- Augmentation representation on zero-sum functions. -/
 @[implicit_reducible] def augmentation (ho : IsOpen (σ.ker : Set G)) : Artin k G :=
   (permFun k σ ho).onSubmodule (sumFunction k X).ker <| by
     intro g x hx

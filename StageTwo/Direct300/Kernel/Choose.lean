@@ -8,7 +8,6 @@ structure Guard where
   hi : ℕ
   points : List Bracket
 
-/-- The two buffers have fixed length and use the same scan as the body. -/
 def guardHeight : ℕ := 64
 
 def buffer (left : Bool) (t n : ℕ) : Option Guard := do

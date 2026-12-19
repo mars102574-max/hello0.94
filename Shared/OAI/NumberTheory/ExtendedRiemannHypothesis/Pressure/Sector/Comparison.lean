@@ -6,17 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Count
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Rate
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Sum
 
-/-!
-# Blocking a local transformation: price comparison
-
-We apply the identity `Transform.output_eq_sum`.
-* `Transform.cost_piece`: the cost of each summand is bounded by
-  the cost of a single source sector.
-* `Transform.pick`: by a price bound on sums, pick a near-optimal
-  source sector, now also accounting for scores.
-* `Transform.pressure`: pass to the limit to complete the comparison.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded
@@ -98,7 +87,6 @@ private theorem sites :
 
 variable [Finite L]
 
-/-- Choose a contributing source total degree almost matching the target rate. -/
 theorem pick :
     ∃ w : ℝ, ∀ {m n : ℕ} (_ : 0 < m) (_ : 0 < n) {e} (_ : b.sector n e ≠ 0)
       (t : Finset (Deg X I)) (_ : t.Nonempty) (_ : ∀ d, T.Live m n e d → d ∈ t),

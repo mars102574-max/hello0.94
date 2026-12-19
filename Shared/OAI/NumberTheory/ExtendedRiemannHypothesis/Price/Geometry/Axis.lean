@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Price
 
-
 @[expose] public section
 
 noncomputable section
@@ -12,7 +11,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 open OAI.NumberTheory.Transcendence.Tensor
 open scoped RealInnerProductSpace
 
-/-- Horizontal unit vector D. -/
 def axis : Plane := !₂[1, 0]
 
 @[simp] lemma axis_zero : axis 0 = 1 := rfl

@@ -9,27 +9,16 @@ public import Enclosure.BinarySplit.Basic
 public import Enclosure
 public import Enclosure.BinarySplit.Taylor
 
-/-!
-# `exp` on the ℕ binary-split engine
-
-`exp(u/v) = ∑_i (u/v)^i/i!` is a positive series, computed as a single ℕ binary split
-(`p = u`, `q = v·(j+1)`). Negatives go through `exp(-x) = 1/exp(x)`; large
-arguments through the halving identity `exp(u) = (exp(u/2ᵏ))^(2ᵏ)`.
--/
 @[expose] public section
-
 
 namespace BSN
 open Enclosure
 
 open Finset
 
-/-- `exp(u/v)`: `p = u`, `q = v·(j+1)`. -/
 def expNatP (u : ℕ) : ℕ → ℕ := fun _ => u
 def expNatQ (v : ℕ) : ℕ → ℕ := fun j => Nat.mul v (Nat.succ j)
 
-/-- Reciprocal enclosure for `exp (-x)` (`x ≥ 0`) via `exp(-x) = 1/exp(x)`: from a positive inner
-enclosure `hpos` of `exp x`, re-round the reciprocal to the dyadic `p'/Q'`. -/
 theorem exp_neg_recip_bound (Q D0 Q' D p p' : ℕ) (x : ℝ) (hx : 0 ≤ x)
     (hp : Nat.ble 1 p) (hQ : Nat.ble 1 Q) (hQ' : Nat.ble 1 Q')
     (hD : Nat.ble 1 D) (hD0 : Nat.ble 1 D0) (hQp : Q.ble p)
@@ -78,8 +67,6 @@ theorem exp_neg_recip_bound (Q D0 Q' D p p' : ℕ) (x : ℝ) (hx : 0 ≤ x)
           div_le_div_iff₀ (by positivity) hDR, one_mul]
         nlinarith
 
-/-- Enclosure for `exp` of a negative fraction `-u/v` (`v ≥ 1`): the fraction wrapper of
-`exp_neg_recip_bound` with `x = u/v`. -/
 theorem exp_neg_bound (u v Q D0 Q' D p p' : ℕ)
     (hp : Nat.ble 1 p) (hQ : Nat.ble 1 Q) (hQ' : Nat.ble 1 Q')
     (hD : Nat.ble 1 D) (hD0 : Nat.ble 1 D0) (hQp : Q.ble p)
@@ -91,8 +78,6 @@ theorem exp_neg_bound (u v Q D0 Q' D p p' : ℕ)
   exact exp_neg_recip_bound Q D0 Q' D p p' ((u : ℝ) / v) (by positivity)
     hp hQ hQ' hD hD0 hQp hr1 hr2 hcomb hpos
 
-/-- Each running product of the split is an exp Taylor term:
-`∏_{0≤j≤i}(u/(v·(j+1))) = (u/v)^(i+1)/(i+1)!`. -/
 theorem exp_fold_term (u v i : ℕ) (hv : v ≠ 0) :
     ∏ j ∈ Finset.Ico 0 (i + 1), ((u : ℚ) / ((v * (j + 1) : ℕ) : ℚ))
       = ((u : ℚ) / v) ^ (i + 1) / ((i + 1).factorial : ℚ) := by
@@ -107,8 +92,6 @@ theorem exp_fold_term (u v i : ℕ) (hv : v ≠ 0) :
   have hfne : ((i + 1).factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
   field_simp
 
-/-- The value of the split. With `(T,Q,P) = binarySplit (fun _ => u) (fun j => v·(j+1)) 0 (N-1)`,
-the exp Taylor partial sum `∑_{i<N} (u/v)^i/i!` equals `(Q+T)/Q`. -/
 theorem exp_value (u v N T Q P : ℕ) (hv : v ≠ 0) (hN : 1 ≤ N)
     (h : (T, Q, P) = binarySplit (fun _ => u) (fun j => v * (j + 1)) 0 (N - 1)) :
     (((Q + T : ℕ) : ℚ) / (Q : ℚ))
@@ -116,7 +99,6 @@ theorem exp_value (u v N T Q P : ℕ) (hv : v ≠ 0) (hN : 1 ≤ N)
   have hqne : ∀ i, (fun j ↦ v * (j + 1)) i ≠ 0 := by intro i; simp [hv]
   obtain ⟨hQ0, hspec⟩ := binarySplit_range_spec hqne h
   rw [Finset.sum_congr rfl (fun i _ ↦ by simpa using exp_fold_term u v i hv)] at hspec
-  -- split off the i = 0 term of the range-N sum
   have hNeq : N = N - 1 + 1 := by lia
   rw [hNeq, Finset.sum_range_succ']
   rw [hspec]
@@ -127,14 +109,10 @@ theorem exp_value (u v N T Q P : ℕ) (hv : v ≠ 0) (hN : 1 ≤ N)
   ring
 
 open Real in
-/-- Enclosure for `exp(u/v)` via binary splitting. The certificate is a `binarySplit` returning
-`(T, Qd, P)` with Taylor-sum value `(Qd+T)/Qd`, rounded to the dyadic `p/Q`. -/
 theorem exp_dyadic_bound (u v N Nm Qd D T P Q p : ℕ)
     (hu : u.blt ((N.succ).mul v)) (hQd : Nat.ble 1 Qd) (hD : Nat.ble 1 D) (hv : Nat.ble 1 v)
     (hN : Nat.ble 1 N) (hNm : (Nm.succ).beq N)
     (hsplit : binarySplit (expNatP u) (expNatQ v) 0 Nm = (T, Qd, P))
-    -- the tail factor `v^N·N!` is expressed as `v·N·Qd`, where `Qd = v^(N-1)·(N-1)!` is the
-    -- split's own denominator.
     (htail : (((u.pow N).mul (N.succ)).mul v).mul (Nat.mul 2 D) |>.ble
       (((v.mul N).mul Qd).mul (((N.succ).mul v).sub u)))
     (hr1 : (p.mul Qd).ble ((Qd.add T).mul Q)) (hr2 : ((Qd.add T).mul Q).blt ((p.succ).mul Qd))
@@ -144,7 +122,6 @@ theorem exp_dyadic_bound (u v N Nm Qd D T P Q p : ℕ)
     have h : Nm + 1 = N := Nat.eq_of_beq_eq_true hNm
     lia
   subst hNm'
-  -- `Qd = v^(N-1)·(N-1)!` from the split's product component, hence `v·N·Qd = v^N·N!`
   have hQdeq : Qd = v ^ (N - 1) * (N - 1).factorial := by
     have h := (binarySplit_PQ (p := expNatP u) (q := expNatQ v) (m := 0) (n := N - 1)).2
     rw [hsplit] at h
@@ -172,7 +149,6 @@ theorem exp_dyadic_bound (u v N Nm Qd D T P Q p : ℕ)
   have hQr : (0 : ℝ) < Q := by exact_mod_cast hQ0
   have hx0 : 0 ≤ (u : ℝ) / v := by positivity
   have hxlt : (u : ℝ) / v < (N : ℝ) + 1 := by rw [div_lt_iff₀ hvr]; exact_mod_cast hu
-  -- value link: the dyadic-free fraction (Qd+T)/Qd is the exp Taylor partial sum
   have hsum : ∑ k ∈ Finset.range N, ((u : ℝ) / v) ^ k / (k.factorial : ℝ)
       = ((Qd + T : ℕ) : ℝ) / (Qd : ℝ) := by
     have hq := exp_value u v N T Qd P hvne (Nat.le_of_ble_eq_true hN) hsplit.symm
@@ -205,7 +181,6 @@ theorem exp_dyadic_bound (u v N Nm Qd D T P Q p : ℕ)
   exact grid_round _ _ _ _ Q D (hexp.trans htail') (by exact_mod_cast hr1) (by exact_mod_cast hr2)
     hqs' hDr hQr hQ
 
-/-- Recast `exp (↑u/↑1)` as `exp ↑u` for the integer path (`↑u/↑1` is not defeq to `↑u`). -/
 theorem exp_int_of_rat (u : ℕ) (neg : Bool) (cn cd rn rd : ℕ)
     (h : Real.IsNear (Real.exp ((u : ℝ) / ((1 : ℕ) : ℝ))) neg cn cd rn rd) :
     Real.IsNear (Real.exp ((u : ℕ) : ℝ)) neg cn cd rn rd := by

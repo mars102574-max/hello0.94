@@ -11,7 +11,6 @@ open Tensor Tensor.Flat
 open Filter Topology
 open scoped Classical Matrix
 
-/-- Cold price (nat log), default 0 -/
 def ice {X : Type} (v : Profile) (L : Layout Plane X) (x : X → ℂ) : ℝ :=
   Real.log (v.ρ L x)
 

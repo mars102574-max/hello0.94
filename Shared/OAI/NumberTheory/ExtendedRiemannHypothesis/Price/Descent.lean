@@ -6,43 +6,7 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Limit
 import OAI.NumberTheory.Transcendence.Arith.Place.RelativeLemmas
 import Mathlib.Analysis.Complex.IsIntegral
 
-/-!
-# Global price, conditionally on the AH input
-
-This is the ultralimit step of r:input. Choose price data over
-successively larger totally imaginary number fields. Instead of an
-enumeration we index by a directed set of fields; Stage construction
-adapted with modifications from `OAI.NumberTheory.Transcendence.Arith.Adelic.Defs`
-(its private `Stage`).
-
-At each sufficiently large stage, test a fixed tensor over a fixed
-number field, and choose samples for places **above** that field by
-the finite descent theorem. Their valuations on the algebraic
-closure, pointwise, make sense eventually and even stabilize along
-the ultrafilter (only finitely many possible values for each field
-element). This lets us get samples in the limit valued on all of the
-algebraic closure. We get the inequality by just passing to the
-limit, all sums being finite.
-
-`Price.LocalProductFormula.global` is the resulting existence theorem.
--/
-
 noncomputable section
-
-/-!
-## Finite descent of the product formula property
-
-If the product formula holds over a number field, then we can also test it on tensors
-over any subfield at finite places *downstairs*: we get thermal samples
-on the original field extending each base place and satisfying the
-estimate with the weights for the subfield.
-
-This is the descent step of r:input. Weight compatibility and
-normalizations are from the Place library. The archimedean term is
-exactly invariant (also for real places becoming complex). For finite
-places we keep, on each fiber, the sample with largest price for the
-test tensor.
--/
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
@@ -69,7 +33,6 @@ private lemma arch_eq (T : X → K) :
   rw [Place.finsum_split hf]
   simp [logArch, arch]
 
-/-- The archimedean term in product formula is invariant under field extension. -/
 public lemma arch_map (i : K →+* F) (T : X → K) : arch (i ∘ T) = arch T := by
   rw [arch_eq, arch_eq, ← Place.weighted_comap i (finite_arch T)]
   exact finsum_congr fun w => by cases w <;> rfl
@@ -85,7 +48,6 @@ private lemma weight_above (i : K →+* F) (v : FinPlace K) :
   rw [← Place.sum_weight_above i v.place, ← (FinPlace.aboveEquiv i v).sum_comp]
   rfl
 
-/-- Product formula test on a subfield, retaining samples above it. -/
 public theorem ProductFormulaAt.from_subfield {H : ColdPrice A} {j : F →+* A}
     (h : H.ProductFormulaAt j) (i : K →+* F) (L : Layout Plane X) {T : X → K}
     (hn : T ≠ 0) (hi : ∀ x, IsIntegral ℤ (T x))
@@ -120,8 +82,6 @@ public theorem ProductFormulaAt.from_subfield {H : ColdPrice A} {j : F →+* A}
 end ColdPrice
 end OAI.NumberTheory.ExtendedRiemannHypothesis
 
-/-! ## Global model -/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 
 open OAI.NumberTheory.Transcendence Tensor Arith Filter Topology IntermediateField
@@ -132,7 +92,6 @@ namespace Tower
 
 variable {I : Type} {F : I → Type} [∀ i, Field (F i)]
 
-/-- Every number field in A embeds eventually. -/
 def Grows (u : Ultrafilter I) (φ : ∀ i, A → F i) : Prop :=
   ∀ {K : Type} [Field K] [NumberField K] (j : K →+* A),
     ∀ᶠ i in u, ∃ e : K →+* F i, φ i ∘ j = e
@@ -188,7 +147,6 @@ lemma Grows.stable (g : Grows u φ) (w : ∀ i, FinPlace (F i)) (x : A) :
   obtain ⟨b, hb⟩ := frequently_exists.mp h.frequently
   exact ⟨b, Ultrafilter.frequently_iff_eventually.mp hb⟩
 
-/-- Stagewise thermal sample, place included. -/
 abbrev Local (p : ColdPrice K) (t : ℝ) :=
   Σ w, p.Sample (.id K) t w
 
@@ -223,7 +181,6 @@ lemma Grows.sample (g : Grows u φ)
     filter_upwards [tr.all T] with i hi
     exact (P i).2.upper L fun x => (hi x).le.trans (h x)
 
-/-- Abstract tower limit, assuming the fields grow sufficiently. -/
 lemma Grows.pf (g : Grows u φ)
     (h : ∀ i, ∃ q : ColdPrice (F i), q.ProductFormulaAt (.id _)) :
     ∃ q : ColdPrice A, q.ProductFormula := by
@@ -231,7 +188,6 @@ lemma Grows.pf (g : Grows u φ)
   obtain ⟨H, hH⟩ := g.model.cold_limit p
   refine ⟨H, ?_⟩
   intro K _ _ j X _ L T hn hi s t ht
-  -- Test at each sufficiently large stage.
   have stage : ∀ᶠ i in u, ∃ P : s → Local (p i) t,
       (∀ v : s, ∀ x, (P v).2.av ((φ i ∘ j) x) = v.val.abv x ^ t) ∧
       0 ≤ (∑ v : s, v.val.place.weight *
@@ -239,15 +195,12 @@ lemma Grows.pf (g : Grows u φ)
     filter_upwards [g j] with i ⟨e, he⟩
     rw [← Function.comp_assoc, he]
     exact ColdPrice.ProductFormulaAt.from_subfield (hp i) e L hn hi s ht
-  -- Choose samples `P i v` over the tower (dummy samples outside `B`).
   obtain ⟨B, hB, h⟩ := eventually_iff_exists_mem.mp stage
   have : ∀ i, Nonempty (Local (p i) t) := fun i => local_nonempty (p i) (hp i) ht
   choose! P hP using h
-  -- For each v take a limit of samples.
   choose Q hQ using fun v : s =>
     g.sample hH (fun i => P i v) (v := v.val) (j := j)
       (mem_of_superset hB fun i hi => (hP i hi).1 v)
-  -- Pass the estimate itself through the limit.
   exact ⟨Q, ge_of_tendsto ((tendsto_finsetSum _ fun v _ =>
     ((Converges.real (hQ v) g.model L _).sub (hH.real g.model L _)).const_mul _).add_const _)
     (mem_of_superset hB fun i hi => (hP i hi).2)⟩
@@ -258,7 +211,6 @@ namespace Tower
 
 open scoped Classical
 
-/-- Similar to `Stage` in `OAI.NumberTheory.Transcendence.Arith.Adelic.Defs`, also keeping i. -/
 structure Stage where
   field : IntermediateField ℚ ℂ
   [fd : FiniteDimensional ℚ field]
@@ -302,7 +254,6 @@ end Tower
 
 open Tower
 
-/-- Existence of an arithmetic price satisfying the product formula. -/
 public theorem LocalProductFormula.global (h : LocalProductFormula) : ∃ H : ColdPrice A, H.ProductFormula := by
   let σ : A →ₐ[ℚ] ℂ := IsAlgClosed.lift
   exact Grows.pf (grows_project σ.toRingHom) fun s => h _ s.mem

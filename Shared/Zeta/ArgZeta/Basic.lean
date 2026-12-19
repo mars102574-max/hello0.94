@@ -18,58 +18,23 @@ public import Mathlib.Analysis.PSeriesComplex
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SumIntegralComparisons
 
-/-!
-# The auxiliary integral `I(t)` and limiting behaviour of `ζ` towards `+∞`
-
-The log-modulus line integral `I(t) = ∫_{1/2}^∞ log|ζ(σ + it)| dσ` underlying Lehman's bound for
-`∫ S(t) dt`, the limiting behaviour of `ζ` and `arg ζ` along horizontal rays towards `+∞`, and the
-shared `p`-series / sum-integral toolkit used throughout the chapter.
-
-## Main definitions
-
-- `logNormZetaIntegral`: the integral `I(t)` of `def:lb_I`.
-
-## Main results
-
-- `tendsto_riemannZeta_atTop_nhds_one`: `ζ(σ + it) → 1` as `σ → +∞`.
-- `tendsto_arg_riemannZeta_atTop` (`lem:lb_arg_tendsto`): `arg ζ(σ + it) → 0` as `σ → +∞`.
-- `integrableOn_log_norm_riemannZeta_Ioi` (`lem:lb_I_integrable`): the integrand of `I(t)` is
-  integrable on `[1/2, ∞)`, away from the zeros of `ζ`.
-- `neg_tsum_one_div_le_log_norm_riemannZeta`, `log_norm_riemannZeta_le_tsum_one_div`,
-  `abs_log_norm_riemannZeta_le_tsum_one_div`: two-sided control of the integrand by the real
-  `p`-series tail `ζ(σ) - 1 = ∑_n (n+2)^{-σ}`, for `σ > 1`.
-- `logNormZetaIntegral_tail_ge` (`lem:ll_tail`): a `t`-independent lower bound for the tail
-  `∫_{1/2+d}^∞ log|ζ(σ + it)| dσ` and for the strip `∫_{1/2+d}^{1/2+2d} log|ζ(σ + it)| dσ`.
--/
 @[expose] public section
-
 
 open Complex Filter Topology MeasureTheory
 
-/-- **The log-modulus line integral** `I(t) = ∫_{1/2}^∞ log|ζ(σ + it)| dσ` of `def:lb_I`. -/
 noncomputable def logNormZetaIntegral (t : ℝ) : ℝ :=
   ∫ σ in Set.Ioi (1 / 2 : ℝ), Real.log ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖
 
-/-! ## The shared `p`-series / sum-integral toolkit
-
-The shifted `p`-series `∑_n (n + m)^{-a}` and its comparison with `∫ x^{-a}`, used throughout the
-chapter. -/
-
-/-- The shifted real `p`-series `∑_n ((n+2)^{-p})` is summable for `1 < p`; the `|·|`-free form of
-mathlib's `Real.summable_one_div_nat_add_rpow`. -/
 theorem Real.summable_one_div_nat_add_two_rpow {p : ℝ} (hp : 1 < p) :
     Summable (fun n : ℕ ↦ 1 / ((n : ℝ) + 2) ^ p) := by
   refine ((Real.summable_one_div_nat_add_rpow 2 p).mpr hp).congr (fun n ↦ ?_)
   rw [abs_of_nonneg (by positivity)]
 
-/-- The map `x ↦ x^{-σ}` is antitone on `[a, b]` for `0 ≤ σ` and `0 < a`. -/
 theorem Real.antitoneOn_rpow_neg_Icc {σ a b : ℝ} (hσ : 0 ≤ σ) (ha : 0 < a) :
     AntitoneOn (fun x : ℝ ↦ x ^ (-σ)) (Set.Icc a b) := fun x hx _ _ hxy ↦
   Real.rpow_le_rpow_of_nonpos (by simp only [Set.mem_Icc] at hx; linarith [hx.1]) hxy
     (neg_nonpos.mpr hσ)
 
-/-- Pass a finite-window comparison `∫_{c}^{c+N} f ≤ ∑_{i<N} a(i+k)` to the improper integral and
-the full series: `∫_{Ioi c} f ≤ ∑' n, a(n+k)`. -/
 theorem Real.integral_Ioi_le_tsum_of_window {a : ℕ → ℝ} {f : ℝ → ℝ} {c : ℝ} (k : ℕ)
     (hsum : Summable a) (hInt : IntegrableOn f (Set.Ioi c))
     (hcmp : ∀ N : ℕ, (∫ x in c..(c + (N : ℝ)), f x) ≤ ∑ i ∈ Finset.range N, a (i + k)) :
@@ -79,8 +44,6 @@ theorem Real.integral_Ioi_le_tsum_of_window {a : ℕ → ℝ} {f : ℝ → ℝ} 
       (tendsto_atTop_add_const_left _ c tendsto_natCast_atTop_atTop))
     ((summable_nat_add_iff k).mpr hsum).hasSum.tendsto_sum_nat hcmp
 
-/-- Reverse-direction companion of `Real.integral_Ioi_le_tsum_of_window`: pass a finite-window
-comparison `∑_{i<N} a(i+k) ≤ ∫_{c}^{c+N} f` to `∑' n, a(n+k) ≤ ∫_{Ioi c} f`. -/
 theorem Real.tsum_le_integral_Ioi_of_window {a : ℕ → ℝ} {f : ℝ → ℝ} {c : ℝ} (k : ℕ)
     (hsum : Summable a) (hInt : IntegrableOn f (Set.Ioi c))
     (hcmp : ∀ N : ℕ, ∑ i ∈ Finset.range N, a (i + k) ≤ ∫ x in c..(c + (N : ℝ)), f x) :
@@ -90,8 +53,6 @@ theorem Real.tsum_le_integral_Ioi_of_window {a : ℕ → ℝ} {f : ℝ → ℝ} 
     (intervalIntegral_tendsto_integral_Ioi c hInt
       (tendsto_atTop_add_const_left _ c tendsto_natCast_atTop_atTop)) hcmp
 
-/-- **Shifted tail `p`-series vs. improper integral.** For `m : ℕ`, `m > 0` and `a > 1`,
-`∑_n (n+m+1)^{-a} ≤ ∫_m^∞ x^{-a} dx = m^{1-a}/(a-1)`. -/
 theorem Real.tsum_one_div_nat_add_rpow_le {a : ℝ} (m : ℕ) (hm : 0 < m) (ha : 1 < a) :
     ∑' n : ℕ, 1 / ((n : ℝ) + (m + 1)) ^ a ≤ (m : ℝ) ^ (1 - a) / (a - 1) := by
   have hneg : (-a : ℝ) < -1 := by linarith
@@ -113,13 +74,10 @@ theorem Real.tsum_one_div_nat_add_rpow_le {a : ℝ} (m : ℕ) (hm : 0 < m) (ha :
   rw [← hintval]
   exact Real.tsum_le_integral_Ioi_of_window 0 hsum (integrableOn_Ioi_rpow_of_lt hneg hm0) hcmp
 
-/-- **Shifted tail `p`-series bound.** For `a > 1`, `∑_n 1/(n+2)^a ≤ 1/(a-1)`, the `p`-series
-form of the pole bound `ζ(a) - 1 ≤ 1/(a-1)`. -/
 theorem Real.tsum_one_div_nat_add_two_rpow_le_inv_sub_one {a : ℝ} (ha : 1 < a) :
     ∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ a ≤ 1 / (a - 1) := by
   simpa [Real.one_rpow, one_add_one_eq_two] using Real.tsum_one_div_nat_add_rpow_le 1 one_pos ha
 
-/-- The real tail `∑_n ((n+2)^{-σ})` of `ζ(σ) - 1` tends to `0` as `σ → +∞`. -/
 private theorem tendsto_tsum_one_div_nat_add_two_rpow_atTop :
     Tendsto (fun σ : ℝ ↦ ∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ σ) atTop (𝓝 0) := by
   have hab : ∀ k : ℕ, Tendsto (fun σ : ℝ ↦ 1 / ((k : ℝ) + 2) ^ σ) atTop (𝓝 0) := by
@@ -141,7 +99,6 @@ private theorem tendsto_tsum_one_div_nat_add_two_rpow_atTop :
     (Real.summable_one_div_nat_add_two_rpow (by norm_num)) hab h_bound
   simpa using this
 
-/-- Termwise bound `‖ζ(s) - 1‖ ≤ ∑_n ((n+2)^{-Re s})`, for `Re s > 1`. -/
 theorem norm_riemannZeta_sub_one_le {s : ℂ} (hs : 1 < s.re) :
     ‖riemannZeta s - 1‖ ≤ ∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ s.re := by
   have hshift : Summable (fun n : ℕ ↦ 1 / ((n : ℂ) + 1) ^ s) := by
@@ -169,7 +126,6 @@ theorem norm_riemannZeta_sub_one_le {s : ℂ} (hs : 1 < s.re) :
           ((Real.summable_one_div_nat_add_two_rpow hs).congr (fun n ↦ (htn n).symm))
     _ = ∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ s.re := tsum_congr htn
 
-/-- **`ζ(σ + it) → 1` as `σ → +∞`.** -/
 theorem tendsto_riemannZeta_atTop_nhds_one (t : ℝ) :
     Tendsto (fun σ : ℝ ↦ riemannZeta ((σ : ℂ) + Complex.I * t)) atTop (𝓝 1) := by
   have h : Tendsto (fun σ : ℝ ↦ riemannZeta ((σ : ℂ) + Complex.I * t) - 1) atTop (𝓝 0) := by
@@ -181,7 +137,6 @@ theorem tendsto_riemannZeta_atTop_nhds_one (t : ℝ) :
   have h1 := h.add_const (1 : ℂ)
   simpa using h1
 
-/-- **`arg ζ(σ + it) → 0` as `σ → +∞`** (`lem:lb_arg_tendsto`). -/
 theorem tendsto_arg_riemannZeta_atTop (t : ℝ) :
     Tendsto (fun σ : ℝ ↦ (riemannZeta ((σ : ℂ) + Complex.I * t)).arg) atTop (𝓝 0) := by
   have hcont : ContinuousAt Complex.arg 1 :=
@@ -189,7 +144,6 @@ theorem tendsto_arg_riemannZeta_atTop (t : ℝ) :
   have := hcont.tendsto.comp (tendsto_riemannZeta_atTop_nhds_one t)
   simpa [Function.comp_def] using this
 
-/-- The Basel-type value `∑_n ((n+2)^{-2}) = π²/6 - 1`. -/
 private theorem tsum_one_div_nat_add_two_sq :
     ∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ 2 = Real.pi ^ 2 / 6 - 1 := by
   have key := Summable.sum_add_tsum_nat_add 2 hasSum_zeta_two.summable
@@ -199,8 +153,6 @@ private theorem tsum_one_div_nat_add_two_sq :
   simp only [one_div]
   linarith [key]
 
-/-- Tail comparison across exponents: for `1 < a ≤ σ` the shifted `p`-series tail at `σ` is
-bounded by the tail at `a` scaled by `2^{a-σ}`. -/
 theorem Real.tsum_one_div_nat_add_two_rpow_le_mul_tsum {a σ : ℝ} (ha : 1 < a) (hσ : a ≤ σ) :
     ∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ σ ≤ (2 : ℝ) ^ (a - σ) * ∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ a := by
   rw [← tsum_mul_left]
@@ -218,9 +170,6 @@ theorem Real.tsum_one_div_nat_add_two_rpow_le_mul_tsum {a σ : ℝ} (ha : 1 < a)
   exact mul_le_mul_of_nonneg_left
     (Real.rpow_le_rpow_of_nonpos (by norm_num) hx (by linarith)) (Real.rpow_nonneg hxpos.le _)
 
-/-- Exponential form of `Real.tsum_one_div_nat_add_two_rpow_le_mul_tsum`: for `1 < a ≤ σ` the
-shifted `p`-series tail at `σ` is dominated by `C₀ · exp (-(log 2)·σ)` with
-`C₀ = (∑_n (n+2)^{-a})·2^a`. -/
 theorem Real.tsum_one_div_nat_add_two_rpow_le_mul_exp_neg {a σ : ℝ} (ha : 1 < a) (hσ : a ≤ σ) :
     ∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ σ
       ≤ ((∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ a) * 2 ^ a) * Real.exp (-(Real.log 2 * σ)) := by
@@ -230,7 +179,6 @@ theorem Real.tsum_one_div_nat_add_two_rpow_le_mul_exp_neg {a σ : ℝ} (ha : 1 <
       rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2)]; congr 1; ring]
   ring
 
-/-- Tail estimate: for `σ ≥ 2` the real tail `∑_n ((n+2)^{-σ})` is `≤ (π²/6 - 1)·2^{2-σ}`. -/
 private theorem tsum_one_div_nat_add_two_rpow_le_mul_rpow {σ : ℝ} (hσ : 2 ≤ σ) :
     ∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ σ ≤ (Real.pi ^ 2 / 6 - 1) * (2 : ℝ) ^ (2 - σ) := by
   have h := Real.tsum_one_div_nat_add_two_rpow_le_mul_tsum (by norm_num : (1 : ℝ) < 2) hσ
@@ -239,7 +187,6 @@ private theorem tsum_one_div_nat_add_two_rpow_le_mul_rpow {σ : ℝ} (hσ : 2 �
     tsum_one_div_nat_add_two_sq, mul_comm] at h
   exact h
 
-/-- **Uniform tail bound for `Re s ≥ 2`.** -/
 theorem norm_riemannZeta_sub_one_le_of_two_le_re {s : ℂ} (hs : 2 ≤ s.re) :
     ‖riemannZeta s - 1‖ ≤ Real.pi ^ 2 / 6 - 1 := by
   have h1 : ‖riemannZeta s - 1‖ ≤ ∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ s.re :=
@@ -254,8 +201,6 @@ theorem norm_riemannZeta_sub_one_le_of_two_le_re {s : ℂ} (hs : 2 ≤ s.re) :
     _ ≤ (Real.pi ^ 2 / 6 - 1) * 1 := mul_le_mul_of_nonneg_left h3 hpos
     _ = Real.pi ^ 2 / 6 - 1 := mul_one _
 
-/-- **`ζ` stays in the slit plane for `Re s ≥ 2`**, so the principal argument may be read off
-along any path with `Re ≥ 2`. -/
 theorem riemannZeta_mem_slitPlane_of_two_le_re {s : ℂ} (hs : 2 ≤ s.re) :
     riemannZeta s ∈ Complex.slitPlane := by
   have hb := norm_riemannZeta_sub_one_le_of_two_le_re hs
@@ -266,8 +211,6 @@ theorem riemannZeta_mem_slitPlane_of_two_le_re {s : ℂ} (hs : 2 ≤ s.re) :
   rw [Complex.mem_slitPlane_iff]
   exact Or.inl (by linarith)
 
-/-- Near `1` the log-modulus is controlled by the displacement: if `‖w - 1‖ ≤ 1/2` then
-`|log‖w‖| ≤ 2‖w - 1‖`. -/
 private theorem abs_log_norm_le_two_mul_norm_sub_one {w : ℂ} (hw : ‖w - 1‖ ≤ 1 / 2) :
     |Real.log ‖w‖| ≤ 2 * ‖w - 1‖ := by
   set ε : ℝ := ‖w - 1‖ with hε
@@ -286,9 +229,6 @@ private theorem abs_log_norm_le_two_mul_norm_sub_one {w : ℂ} (hw : ‖w - 1‖
   · have h2 := Real.log_le_sub_one_of_pos hwpos
     linarith
 
-/-- **Tail domination of the `I(t)` integrand.** For `σ ≥ 4` and any real `t`, the integrand
-`log‖ζ(σ + it)‖` is dominated in absolute value by the integrable exponential
-`8(π²/6 - 1)·exp(-(log 2)·σ)`. -/
 theorem abs_log_norm_riemannZeta_le_exp {t σ : ℝ} (hσ : 4 ≤ σ) :
     |Real.log ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖|
       ≤ 8 * (Real.pi ^ 2 / 6 - 1) * Real.exp (-(Real.log 2 * σ)) := by
@@ -329,15 +269,10 @@ theorem abs_log_norm_riemannZeta_le_exp {t σ : ℝ} (hσ : 4 ≤ σ) :
     _ ≤ 2 * ((Real.pi ^ 2 / 6 - 1) * (4 * Real.exp (-(Real.log 2 * σ)))) := by linarith [hbound]
     _ = 8 * (Real.pi ^ 2 / 6 - 1) * Real.exp (-(Real.log 2 * σ)) := by ring
 
-/-- The exponential `σ ↦ exp(-(b·σ))` (with `b > 0`) is integrable on every right-infinite ray
-`(c, ∞)`. The `neg_mul`-normalised restatement of mathlib's `exp_neg_integrableOn_Ioi`. -/
 theorem Real.integrableOn_exp_neg_mul_Ioi {b : ℝ} (hb : 0 < b) (c : ℝ) :
     IntegrableOn (fun σ : ℝ ↦ Real.exp (-(b * σ))) (Set.Ioi c) := by
   simpa [neg_mul] using exp_neg_integrableOn_Ioi c hb
 
-/-- **Continuity of the `I(t)` integrand.** On any set `S` of abscissae along which the path
-`σ ↦ σ + it` avoids the pole `1` and the zeros of `ζ`, the integrand `σ ↦ log‖ζ(σ + it)‖` is
-continuous. -/
 theorem continuousOn_log_norm_riemannZeta {t : ℝ} {S : Set ℝ}
     (hpole : ∀ σ ∈ S, ((σ : ℂ) + Complex.I * t) ≠ 1)
     (hzero : ∀ σ ∈ S, riemannZeta ((σ : ℂ) + Complex.I * t) ≠ 0) :
@@ -352,9 +287,6 @@ theorem continuousOn_log_norm_riemannZeta {t : ℝ} {S : Set ℝ}
   simp only [Set.mem_compl_iff, Set.mem_singleton_iff, norm_ne_zero_iff]
   exact hzero σ hσ
 
-/-- **Convergence of `I`** (`lem:lb_I_integrable`). For `t ≠ 0` with no zero of `ζ` on the closed
-ray `{σ + it : σ ≥ 1/2}`, the integrand of `I(t)` is integrable on `[1/2, ∞)`, so
-`logNormZetaIntegral t` is well defined and finite. -/
 theorem integrableOn_log_norm_riemannZeta_Ioi {t : ℝ} (ht : t ≠ 0)
     (hne : ∀ σ : ℝ, (1 / 2 : ℝ) ≤ σ → riemannZeta ((σ : ℂ) + Complex.I * t) ≠ 0) :
     IntegrableOn (fun σ : ℝ ↦ Real.log ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖)
@@ -366,8 +298,6 @@ theorem integrableOn_log_norm_riemannZeta_Ioi {t : ℝ} (ht : t ≠ 0)
     rw [h] at him; simp only [one_im] at him; exact ht him.symm
   have hfcont : ContinuousOn f (Set.Ici (1 / 2 : ℝ)) :=
     continuousOn_log_norm_riemannZeta (fun σ _ ↦ hne1 σ) (fun σ hσ ↦ hne σ hσ)
-  -- Split at `σ = 4`, the smallest convenient cut making the tail bound
-  -- `‖ζ(σ + it) - 1‖ ≤ (π²/6 - 1)·2^{2-σ}` drop below `1/2` on `(4, ∞)`.
   rw [← Set.Ioc_union_Ioi_eq_Ioi (show (1 / 2 : ℝ) ≤ 4 by norm_num)]
   apply IntegrableOn.union
   · exact (ContinuousOn.integrableOn_Icc
@@ -385,7 +315,6 @@ theorem integrableOn_log_norm_riemannZeta_Ioi {t : ℝ} (ht : t ≠ 0)
       rw [Real.norm_eq_abs, hf]
       exact abs_log_norm_riemannZeta_le_exp hσ4.le
 
-/-- The prime-indexed summand `p ↦ p^{-s}` is summable for `Re s > 1`. -/
 private theorem summable_prime_cpow_neg {s : ℂ} (hs : 1 < s.re) :
     Summable (fun p : Nat.Primes ↦ (p : ℂ) ^ (-s)) := by
   have h : Summable (fun n : ℕ ↦ (n : ℂ) ^ (-s)) := by
@@ -393,8 +322,6 @@ private theorem summable_prime_cpow_neg {s : ℂ} (hs : 1 < s.re) :
     rw [Complex.cpow_neg, one_div]
   exact h.comp_injective Nat.Primes.coe_nat_injective
 
-/-- **Euler-product lower bound on `log‖ζ‖`.** For `σ > 1` and any `t`, `log‖ζ(σ + it)‖` is
-bounded below by minus the real `p`-series tail `∑_n (n+2)^{-σ} = ζ(σ) - 1`. -/
 theorem neg_tsum_one_div_le_log_norm_riemannZeta {σ t : ℝ} (hσ : 1 < σ) :
     -(∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ σ)
       ≤ Real.log ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖ := by
@@ -406,14 +333,12 @@ theorem neg_tsum_one_div_le_log_norm_riemannZeta {σ t : ℝ} (hσ : 1 < σ) :
     (hsummand.clog_one_sub).neg
   have hre : Summable (fun p : Nat.Primes ↦ (-Complex.log (1 - (p : ℂ) ^ (-s))).re) :=
     (Complex.hasSum_re hlog.hasSum).summable
-  -- the identity `log‖ζ s‖ = ∑_p Re(-log(1 - p^{-s}))`
   have hlogeq : Real.log ‖riemannZeta s‖
       = ∑' p : Nat.Primes, (-Complex.log (1 - (p : ℂ) ^ (-s))).re := by
     have hnorm : ‖riemannZeta s‖
         = Real.exp ((∑' p : Nat.Primes, -Complex.log (1 - (p : ℂ) ^ (-s))).re) := by
       rw [← riemannZeta_eulerProduct_exp_log hs1, Complex.norm_exp]
     rw [hnorm, Real.log_exp, Complex.re_tsum hlog]
-  -- the termwise lower bound `-(1/p^σ) ≤ Re(-log(1 - p^{-s}))`
   have hterm : ∀ p : Nat.Primes,
       -(1 / (p : ℝ) ^ σ) ≤ (-Complex.log (1 - (p : ℂ) ^ (-s))).re := by
     intro p
@@ -436,7 +361,6 @@ theorem neg_tsum_one_div_le_log_norm_riemannZeta {σ t : ℝ} (hσ : 1 < σ) :
           have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 1 + (p : ℝ) ^ (-σ) by linarith)
           linarith
       _ = 1 / (p : ℝ) ^ σ := by rw [Real.rpow_neg hppos.le, one_div]
-  -- compare the prime tail with the full `(n+2)` tail
   have hsum_tail : Summable (fun n : ℕ ↦ 1 / ((n : ℝ) + 2) ^ σ) :=
     Real.summable_one_div_nat_add_two_rpow hσ
   have hsum_prime : Summable (fun p : Nat.Primes ↦ 1 / (p : ℝ) ^ σ) :=
@@ -462,7 +386,6 @@ theorem neg_tsum_one_div_le_log_norm_riemannZeta {σ t : ℝ} (hσ : 1 < σ) :
     _ ≤ ∑' p : Nat.Primes, (-Complex.log (1 - (p : ℂ) ^ (-s))).re :=
         Summable.tsum_le_tsum hterm hsum_prime.neg hre
 
-/-- **Upper bound on `log‖ζ‖`.** For `σ > 1`, `log‖ζ(σ + it)‖ ≤ ∑_n (n+2)^{-σ} = ζ(σ) - 1`. -/
 theorem log_norm_riemannZeta_le_tsum_one_div {σ t : ℝ} (hσ : 1 < σ) :
     Real.log ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖ ≤ ∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ σ := by
   set s : ℂ := (σ : ℂ) + Complex.I * t with hs_def
@@ -483,15 +406,11 @@ theorem log_norm_riemannZeta_le_tsum_one_div {σ t : ℝ} (hσ : 1 < σ) :
           (show (0 : ℝ) < 1 + ∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ σ by linarith)
         linarith
 
-/-- **Two-sided bound on `log‖ζ‖`.** For `σ > 1`, `|log‖ζ(σ + it)‖| ≤ ∑_n (n+2)^{-σ}`. -/
 theorem abs_log_norm_riemannZeta_le_tsum_one_div {σ t : ℝ} (hσ : 1 < σ) :
     |Real.log ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖| ≤ ∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ σ :=
   abs_le.mpr ⟨neg_tsum_one_div_le_log_norm_riemannZeta hσ,
     log_norm_riemannZeta_le_tsum_one_div hσ⟩
 
-/-- Given a nonnegative integrable majorant `g` on `(a, ∞)` with
-`∫_a^∞ g ≤ C` and `-g ≤ log‖ζ(σ+it)‖` pointwise, both `∫_a^∞ log‖ζ‖` and, for any upper limit `b`,
-`∫_a^b log‖ζ‖` are `≥ -C`. -/
 theorem neg_le_logNormZetaIntegral_of_majorant {a C b t : ℝ} {g : ℝ → ℝ}
     (hg_int : IntegrableOn g (Set.Ioi a)) (hgnn : ∀ σ ∈ Set.Ioi a, 0 ≤ g σ)
     (hgC : ∫ σ in Set.Ioi a, g σ ≤ C)
@@ -510,7 +429,6 @@ theorem neg_le_logNormZetaIntegral_of_majorant {a C b t : ℝ} {g : ℝ → ℝ}
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with σ hσ using hgnn σ hσ
   exact ⟨by linarith, by linarith⟩
 
-/-- `log‖ζ(σ+it)‖` is integrable on `(a, ∞)` for `a > 1`. -/
 theorem integrableOn_log_norm_riemannZeta_Ioi_of_one_lt {a : ℝ} (ha : 1 < a) (t : ℝ) :
     IntegrableOn (fun σ : ℝ ↦ Real.log ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖)
       (Set.Ioi a) := by
@@ -530,9 +448,6 @@ theorem integrableOn_log_norm_riemannZeta_Ioi_of_one_lt {a : ℝ} (ha : 1 < a) (
   exact (abs_log_norm_riemannZeta_le_tsum_one_div (lt_trans ha hσ)).trans
     (Real.tsum_one_div_nat_add_two_rpow_le_mul_exp_neg ha hσ.le)
 
-/-- **Tail witness from any majorant of the `ζ`-tail sum.** For `1 < a`, let `g` be integrable on
-`(a, ∞)` with `∑_n (n+2)^{-σ} ≤ g σ` there and `∫_a^∞ g ≤ C`. Then both `∫_a^∞ log‖ζ(σ+it)‖` and,
-for any upper limit `b`, `∫_a^b log‖ζ(σ+it)‖` are `≥ -C`. -/
 theorem neg_le_logNormZetaIntegral_of_tsum_le {a C b t : ℝ} {g : ℝ → ℝ} (ha : 1 < a)
     (hg_int : IntegrableOn g (Set.Ioi a))
     (hg : ∀ σ ∈ Set.Ioi a, ∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ σ ≤ g σ)
@@ -545,8 +460,6 @@ theorem neg_le_logNormZetaIntegral_of_tsum_le {a C b t : ℝ} {g : ℝ → ℝ} 
       linarith [hg σ hσ, neg_tsum_one_div_le_log_norm_riemannZeta (t := t) (lt_trans ha hσ)])
     (integrableOn_log_norm_riemannZeta_Ioi_of_one_lt ha t)
 
-/-- **The tail witness with its constant exposed.** The geometric-majorant instance of
-`neg_le_logNormZetaIntegral_of_tsum_le`, with `C_t = (∑_n 1/(n+2)^a)/log 2 = (ζ(a) - 1)/log 2`. -/
 theorem logNormZetaIntegral_tail_ge_const {a : ℝ} (ha : 1 < a) (b t : ℝ) :
     (-((∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ a) / Real.log 2)
         ≤ ∫ σ in Set.Ioi a, Real.log ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖)
@@ -571,13 +484,9 @@ theorem logNormZetaIntegral_tail_ge_const {a : ℝ} (ha : 1 < a) (b t : ℝ) :
         = (∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ a) * (2 ^ a * Real.exp (-(Real.log 2 * a)))
           / Real.log 2 by ring, h2a, mul_one]
 
-/-- **Lower bound on the tail of `I(t)`** (`lem:ll_tail`). For a width-`d` strip with `d > 1/2`,
-both `∫_{1/2+d}^∞ log|ζ(σ+it)| dσ` and `∫_{1/2+d}^{1/2+2d} log|ζ(σ+it)| dσ` are bounded below by a
-single `t`-independent constant. -/
 theorem logNormZetaIntegral_tail_ge {d : ℝ} (hd : 1 / 2 < d) :
     ∃ C : ℝ, ∀ t : ℝ,
       (-C ≤ ∫ σ in Set.Ioi (1 / 2 + d), Real.log ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖) ∧
       (-C ≤ ∫ σ in Set.Ioo (1 / 2 + d) (1 / 2 + 2 * d),
               Real.log ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖) :=
   ⟨_, fun t ↦ logNormZetaIntegral_tail_ge_const (by linarith) (1 / 2 + 2 * d) t⟩
-

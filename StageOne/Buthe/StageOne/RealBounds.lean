@@ -3,23 +3,17 @@ import Buthe.StageOne.Chebyshev
 namespace Buthe.StageOne
 open Buthe.StageTwo
 
-/-- Rational upper bounds of an exact real. Inclusion is reversed in the real order. -/
 structure UpperValue where
   boundedBy : Rat → Prop
 
 instance : LE UpperValue := ⟨fun a b => ∀ q, b.boundedBy q → a.boundedBy q⟩
 
-/-- The closed upper cut of the nonnegative square root. -/
 def sqrt (x : EnclosedReal) : UpperValue :=
   ⟨fun q => 0 ≤ q ∧ ∀ i, rat (x.ball i).lower ≤ q*q⟩
 
-/-- Multiplication of an upper cut by a strictly positive rational. -/
 def mulPositive (c : Rat) (_ : 0 < c) (x : UpperValue) : UpperValue :=
   ⟨fun r => x.boundedBy (r/c)⟩
 
-/-- Upper bounds of the absolute difference of two nonnegative reals.
-    Every lower approximation of either operand is compared with every upper
-    approximation of the other, so this includes equality and exact endpoints. -/
 def absDiff (x y : EnclosedReal) : UpperValue :=
   ⟨fun q => 0 ≤ q ∧ ∀ i j,
     rat (x.ball i).lower - rat (y.ball j).upper ≤ q ∧
@@ -64,7 +58,6 @@ theorem floor_spec (x : EnclosedReal) :
   have e := (Rat.le_floor_iff (x := (n:Int))).mpr (show ((n:Int):Rat) ≤ _ from hn 0)
   omega
 
-/-- Standard Chebyshev function on nonnegative reals, right-continuous at integers. -/
 noncomputable def psi (x : EnclosedReal) := psiNat (floor x)
 
 theorem upper_floor_succ (x : EnclosedReal) : AtMostNat x (floor x+1) := by
@@ -100,8 +93,6 @@ theorem integer_between {x : EnclosedReal} {a n : Nat} (ha : AboveNat x a) (hn :
     rw [half] at q
     grind only
 
-/-- If a rational is below every upper approximation of x, it is at most any
-    rational above every lower approximation. This uses arbitrary precision. -/
 theorem compare_bounds (x : EnclosedReal) {a b : Rat}
     (ha : ∀ i, a ≤ rat (x.ball i).upper) (hb : ∀ i, rat (x.ball i).lower ≤ b) : a ≤ b := by
   apply Classical.byContradiction

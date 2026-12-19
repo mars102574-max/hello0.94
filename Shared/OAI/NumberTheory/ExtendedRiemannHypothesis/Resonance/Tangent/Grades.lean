@@ -3,23 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Tangent.Locate
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Probes.Depth
 
-/-!
-# Graded congruence
-
-`Deep p x f` says all lanes of the formal vector `x` have depth `f` (units c).
-
-Two useful families of such predicates:
-* `High p x S`: depth at least B⁴ on S.
-* `l.Tight i x S`: depth at least the affine function for tangent `l`
-  in degree `i`, plus precision ζ off S. In particular `S = Set.univ`
-  gives the graded component and `S = ∅` its negligible subspace.
-
-We never form quotient rings or actual spectra. Instead use congruence
-`l.Cong i x y` in the graded component modulo negligible vectors. Track
-possible shallowness via `S`: multiplication adds these sets; `High` allows
-cutting them down, sometimes to `∅`, by the maximum rule.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -31,10 +14,8 @@ open Probes (Depth)
 variable {q : ℕ} {p : Params q} {l : Tangent p p.psi} {E : Type} {D : Depth q E}
   {n : ℕ}
 
-/-- A formal vector of `n` lanes in the depth model. -/
 abbrev Vec (D : Depth q E) (n : ℕ) := Fin n → D.A
 
-/-- Depth in units of `c` on every lane. -/
 def Deep (p : Params q) (x : Vec D n) (f : Plane → ℝ) : Prop :=
   ∀ a, D.Has (x a) (fun P => p.c * f P)
 
@@ -80,11 +61,9 @@ theorem conv {e : Plane → ℝ} (hx : Deep p x f) (hy : Deep p y g)
 
 end Deep
 
-/-- Depth threshold for `High`. -/
 def cap (p : Params q) (S : Set Plane) : Plane → ℝ :=
   S.indicator fun _ => p.B ^ 4
 
-/-- High depth on `S`. -/
 abbrev High (p : Params q) (x : Vec D n) (S : Set Plane) : Prop :=
   Deep p x (cap p S)
 
@@ -135,11 +114,9 @@ theorem mul (hx : High p x S) (hy : High p y T)
 end High
 
 open scoped Classical in
-/-- Depth threshold for `Tight`. -/
 def ask (l : Tangent p p.psi) (i : ℕ) (S : Set Plane) (P : Plane) : ℝ :=
   if P ∈ S then l.aff i P else l.aff i P + p.zeta
 
-/-- Meets the affine bound everywhere, with an extra precision margin off `S`. -/
 abbrev Tight (l : Tangent p p.psi) (i : ℕ) (x : Vec D n) (S : Set Plane) : Prop :=
   Deep p x (l.ask i S)
 
@@ -210,8 +187,6 @@ theorem mul (hx : l.Tight i x S) (hy : l.Tight j y T)
     rw [ask_off hs, aff_add, add_right_comm]
     exact add_le_add le_rfl aff_le_ask
 
-/-- Cut the possible shallowness set down when an alternative expression
-gives high depth on the points to remove. -/
 theorem cut (hx : l.Tight i x S) (hx' : High p x T)
     (h : ∀ P ∈ S, P ∉ U → P ∈ T ∧ l.aff i P + p.zeta ≤ p.B ^ 4) :
     l.Tight i x U := by
@@ -228,7 +203,6 @@ theorem cut (hx : l.Tight i x S) (hx' : High p x T)
 
 end Tight
 
-/-- Both in the graded component and equal there modulo negligible vectors. -/
 structure Cong (l : Tangent p p.psi) (i : ℕ) (x y : Vec D n) : Prop where
   grade : l.Tight i x Set.univ
   err : l.Tight i (x - y) ∅
@@ -236,8 +210,6 @@ structure Cong (l : Tangent p p.psi) (i : ℕ) (x y : Vec D n) : Prop where
 theorem Tight.reflCong (hx : l.Tight i x S) : l.Cong i x x :=
   ⟨hx.univ, by rw [sub_self]; exact Deep.zero⟩
 
-/-- Patch two localized expressions when they agree to high depth on the
-entire region of possible shallowness. -/
 theorem Tight.patch (hx : l.Tight i x S) (hy : l.Tight i y S)
     (h : ∀ P ∈ S, l.aff i P + p.zeta ≤ p.B ^ 4) (hdiff : High p (x - y) S) :
     l.Cong i x y :=

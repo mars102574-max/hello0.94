@@ -2,17 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Cvx
 
-/-!
-# Matching affine pairs
-
-For finite sets of pairs `s` and `t`, Fourier--Motzkin elimination supplies a
-finite set of matches in the convex hulls (`Pair.matching`). Any upper bound on
-the matched evaluations at `X` can be realized as an upper bound for all
-`p ∈ s`, `q ∈ t` on a common splitting `P + Q = X` of the momentum. We'll use it
-both for exact infimal convolution and to recognize affine minorants of finite
-maxima (needed to interpolate taps).
--/
-
 @[expose] public section
 noncomputable section
 
@@ -21,12 +10,10 @@ open scoped RealInnerProductSpace
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
-
 namespace Motzkin
 
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
-/-- Non-strict version of existence between two finite sets. -/
 private lemma between (s t : Finset ℝ) (h : ∀ x ∈ s, ∀ y ∈ t, x ≤ y) :
     ∃ c, (∀ x ∈ s, x ≤ c) ∧ (∀ y ∈ t, c ≤ y) := by
   rcases s.eq_empty_or_nonempty with rfl | hs
@@ -34,8 +21,6 @@ private lemma between (s t : Finset ℝ) (h : ∀ x ∈ s, ∀ y ∈ t, x ≤ y)
     exact ⟨c, by simp, fun _ hy => hc hy⟩
   · exact ⟨s.max' hs, s.le_max', h _ (s.max'_mem _)⟩
 
-/-- Eliminate one slope. With the finite set fixed before the objective,
-the inequality can be applied simultaneously for all parameters. -/
 lemma one (s : Finset E) (D : E →ₗ[ℝ] ℝ) :
     ∃ t : Finset E, (∀ x ∈ t, x ∈ convexHull ℝ (s : Set E) ∧ D x = 0) ∧
       ∀ (L : E →ₗ[ℝ] ℝ) (r : ℝ), (∀ x ∈ t, L x ≤ r) →
@@ -119,7 +104,6 @@ end Motzkin
 
 namespace Pair
 
-/-- Finite matching theorem for pairs. -/
 lemma matching (s t : Finset Pair) :
     ∃ u : Finset (Pair × Pair),
       (∀ x ∈ u, x.1 ∈ convexHull ℝ (s : Set Pair) ∧
@@ -149,13 +133,10 @@ lemma matching (s t : Finset Pair) :
 
 variable {s : Finset Pair}
 
-/-- Any pair below an envelope is dominated by interpolation in the convex
-hull (same site, possibly lower intercept). -/
 lemma dominated_of_le {a : Pair} (hs : s.Nonempty) (ha : a.pl ≤ s.sup' hs Pair.pl) :
     ∃ p ∈ convexHull ℝ (s : Set Pair), p.site = a.site ∧ a.b ≤ p.b := by
   let q : Pair := ⟨a.site, -a.b⟩
   obtain ⟨u, hu, elim⟩ := matching s {q}
-  -- If all matches cost at most `r` at zero, then `0 ≤ r` by elimination.
   have h (r) (hr : ∀ x ∈ u, x.1 0 + x.2.b ≤ r) : 0 ≤ r := by
     obtain ⟨P, Q, e, h⟩ := elim 0 r hr
     have he : Q = -P := by linear_combination (norm := abel) e

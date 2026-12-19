@@ -5,14 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.FrobRead.Cov
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
-/-!
-# Filling a deficit on a momentum shell
-
-PL probe profiles dominating an affine read on one shell (with a strict margin),
-tapered to zero outside a small neighborhood. Their integrated deficits converge
-to the desired shell deficit. This will be used for `t:prules`, part (4).
--/
-
 open Filter MeasureTheory Set OAI.NumberTheory.Transcendence.Tensor
 open scoped InnerProductSpace Topology
 
@@ -22,7 +14,6 @@ noncomputable section
 
 variable {ρ : Plane → ℝ}
 
-/-- Positive homogeneous gauges control linear functionals. -/
 private theorem exists_bound
     (hρ : ∀ (a : ℝ), 0 ≤ a → ∀ X, ρ (a • X) = a * ρ X)
     (hc : Continuous ρ) (hp : ∀ X, X ≠ 0 → 0 < ρ X) (v : Plane) :
@@ -49,7 +40,6 @@ private theorem exists_bound
   rw [real_inner_smul_right, hρ a ha.le, mul_left_comm] at h'
   exact le_of_mul_le_mul_left h' ha
 
-/-- Move a momentum into the shell by dividing by a power. -/
 private theorem exists_on_shell
     (hρ : ∀ (a : ℝ), 0 ≤ a → ∀ X, ρ (a • X) = a * ρ X)
     {q : ℝ} (hq : 1 < q) (X) (hX : 1 ≤ ρ X) :
@@ -65,7 +55,6 @@ private theorem exists_on_shell
 
 variable {M q : ℝ}
 
-/-- Cost of the narrow cutoff. -/
 private def distShell (q y : ℝ) : ℝ := max 0 (max (1 - y) (y - q))
 
 private theorem distShell_pos {y : ℝ} (hy : y ∉ Icc 1 q) :
@@ -75,9 +64,6 @@ private theorem distShell_pos {y : ℝ} (hy : y ∉ Icc 1 q) :
   rw [max_le_iff, sub_nonpos, sub_nonpos] at hy
   exact hy
 
-/-- Uniformly bounded by `M` (when `M ≥ 0`); on the shell in our application this is
-`max 0 (x + ε)`;
-off it, this eventually vanishes. -/
 private def tapered (q M : ℝ) (n : ℕ) (x y : ℝ) : ℝ :=
   max 0 (min (M - (2 * M + n) * distShell q y) (x + 1 / (n + 1)))
 
@@ -114,8 +100,6 @@ private theorem tapered_outside {x y : ℝ} (hy : y ∉ Icc 1 q) :
   exact max_eq_left <| min_le_of_left_le <| sub_nonpos.mpr <|
     (div_le_iff₀ (distShell_pos hy)).mp hn
 
-/-- Integrated cost converges, with a closed shell on the right-hand side.
-We do not need a geometric formula for its boundary. -/
 private theorem tendsto_deficit
     (v : Plane) (hρ : Measurable ρ) (hM : 0 ≤ M)
     (hb : ∀ X, ρ X ∈ Icc 1 q → ⟪v, X⟫_ℝ ≤ M - 1)
@@ -156,11 +140,6 @@ private theorem tendsto_deficit
 
 end
 
-/-- Deficit limit principle. In the intended application `s` is the cost of
-adding an exact leg, `t` the probe cost before the deficit-filling requests and `k` the number of
-lanes. If every strict covering probe allows us to bound `s` by `t` plus
-the cost of filling in the deficit for that probe, then we also get the
-bound using just the shell deficit. -/
 public theorem le_shell_of_le_probe
     {q : ℕ} (hq : (1 : ℝ) < q)
     {ρ : PL} (hρ : ρ.Homog) (hp : ∀ X, X ≠ 0 → 0 < ρ X)
@@ -181,7 +160,6 @@ public theorem le_shell_of_le_probe
   let d := 0 ⊔ ((PL.const 1 - ρ) ⊔ (ρ - PL.const q))
   let f (n : ℕ) : PL := 0 ⊔ ((PL.const M - (2 * M + n) • d) ⊓ Pair.pl ⟨v, 1 / (n + 1)⟩)
   have hf (n : ℕ) (X) : f n X = tapered q M n ⟪v, X⟫_ℝ (ρ X) := rfl
-  -- Tapered deficit converges; plug in the strict-cover hypothesis termwise.
   have h0 : ρ 0 = 0 := by simpa using hρ 0 le_rfl 0
   have hsmall : ρ ⁻¹' Iic (1 / 2) ∈ 𝓝 (0 : Plane) :=
     ρ.continuous.continuousAt (Iic_mem_nhds (by rw [h0]; norm_num))

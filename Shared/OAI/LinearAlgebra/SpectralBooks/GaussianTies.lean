@@ -1,7 +1,5 @@
 import Mathlib.Probability.Distributions.Gaussian.Multivariate
 
-/-! # Uniqueness of projections of a finite set in a Gaussian direction -/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -14,8 +12,6 @@ section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-/-- A tie between two distinct points has Gaussian measure zero, since their
-difference gives a one-dimensional projection of positive variance. -/
 theorem measure_projection_tie_eq_zero {x y : E} (hxy : x ≠ y) :
     stdGaussian E {u : E | ⟪u, x⟫ = ⟪u, y⟫} = 0 := by
   let L : StrongDual ℝ E := innerSL ℝ (x - y)
@@ -32,7 +28,6 @@ theorem measure_projection_tie_eq_zero {x y : E} (hxy : x ≠ y) :
   change ⟪u, x⟫ = ⟪u, y⟫ ↔ ⟪x - y, u⟫ = 0
   rw [real_inner_comm u (x - y), inner_sub_right, sub_eq_zero]
 
-/-- Almost every Gaussian direction separates every pair in a finite point set. -/
 theorem ae_no_ties (S : Finset E) :
     ∀ᵐ u ∂stdGaussian E, ∀ x ∈ S, ∀ y ∈ S, ⟪u, x⟫ = ⟪u, y⟫ → x = y := by
   apply (ae_ball_iff S.countable_toSet).2

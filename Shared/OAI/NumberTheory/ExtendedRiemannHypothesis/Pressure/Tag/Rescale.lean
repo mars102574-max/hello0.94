@@ -3,21 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Bridge
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Exchange.Diagonal
 
-/-!
-# Rescaling rows
-
-Suppose we multiply each row variable by a nonzero scalar, and every
-tap polynomial scales by some nonzero scalar too. The pressure is
-unchanged if we
-
-* act on the **weight** (not taps) by this row substitution,
-* increase each pair intercept (rows and taps alike) by scale times
-  the log absolute value of its scalar.
-
-This follows from diagonal sector laws. We'll use it to implement the
-marker charge calculation on paired rows.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -26,7 +11,6 @@ variable {R K L X : Type} [CommRing R] [Field K]
 
 namespace BoseWeight
 
-/-- Action of rescaling row variables. -/
 @[expose]
 public def rescale (c : X → R) : BoseWeight R L X →+* BoseWeight R L X :=
   RingHom.pi fun l => (MvPowerSeries.rescale c).comp (Pi.evalRingHom _ l)
@@ -36,7 +20,6 @@ public lemma rescale_apply (c : X → R) (w : BoseWeight R L X) (l : L) :
 
 end BoseWeight
 
-/-- Increase the intercept by the cost of a scalar. -/
 @[expose]
 public def Pricing.adjust (P : Pricing R K) (t : ℝ) (a : K) (J : Pair) : Pair :=
   ⟨J.site, J.b + Real.log (P.v a) * t⟩
@@ -84,7 +67,6 @@ private lemma entry_rescale (hu : ∀ i, u i ≠ 0)
 
 attribute [local implicit_reducible] place
 
-/-- Invariance under simultaneous row rescaling and intercept adjustment. -/
 public theorem press_rescale [Graded.Law] [Finite L] [Finite X] {t : ℝ} (ht : t ≠ 0)
     (hc : ∀ i, c i ≠ 0) (hu : ∀ i, u i ≠ 0)
     (h : ∀ l i, MvPowerSeries.rescale c (series P l (T.tap i)) =

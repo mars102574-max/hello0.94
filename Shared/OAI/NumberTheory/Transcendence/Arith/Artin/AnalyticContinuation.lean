@@ -6,11 +6,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Artin.ComplexSpec
 public import OAI.NumberTheory.Transcendence.Arith.CFT.GalMatch
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.Mero
 
-/-!
-# Meromorphic continuation via Brauer induction
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -54,7 +49,6 @@ lemma ind (V : Artin qbar (GK L)) (e : K ≤ L) (h : V.IsComplexL (overPlaces (i
     (V.ind e).IsComplexL S f where
   nf := h.nf
   euler s hs := factors_hasProd_ind S e V s _ (h.hasProd hs)
-
 
 lemma null (S : Finset (FinPlace K)) : (Artin.null qbar (GK K)).IsComplexL S 1 where
   nf := fun _ _ => analyticAt_const.meromorphicNFAt

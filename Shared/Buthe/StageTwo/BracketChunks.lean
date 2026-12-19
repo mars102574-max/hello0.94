@@ -2,8 +2,6 @@ import Buthe.StageTwo.WindowCertificate
 
 namespace Buthe.StageTwo.WindowCertificate
 
-/-- Return the actual final upper endpoint, so the next block starts its
-    checks from exactly this point. An empty block preserves the cursor. -/
 def scanBrackets (left right : Nat) : List Bracket → Option Nat
   | [] => some left
   | b :: rest =>

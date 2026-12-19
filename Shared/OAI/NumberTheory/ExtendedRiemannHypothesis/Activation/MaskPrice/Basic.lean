@@ -4,13 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.MaskPrice.De
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Law
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Compare
 
-/-!
-# Real-valuedness and basic properties of mask price
-
-Negative profile at zero ensures real-values: upper bound by the mask law
-with the read from the full label at zero, lower bound general.
--/
-
 public section
 
 open OAI.NumberTheory.Transcendence.Tensor

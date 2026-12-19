@@ -8,18 +8,6 @@ import Mathlib.NumberTheory.RamificationInertia.Unramified
 import Mathlib.Topology.Algebra.Group.SubmonoidClosure
 import Mathlib.FieldTheory.Finite.GaloisField
 
-/-!
-# Inertia and Frobenius
-
-We prove existence of geometric Frobenius and the fact that it
-generates the decomposition group modulo inertia. The key input
-is surjectivity onto the residue Galois group, via lifting roots
-of unity and infinite Galois theory; we also compute the index
-after passage to the residue Galois group.
-
-See headers `Local.Basic`, `Local.Action` for scoped instances.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -27,9 +15,6 @@ namespace OAI.NumberTheory.Transcendence.Arith.Local
 
 open IntermediateField IsLocalRing Filter
 open scoped Topology
-
-
-/-! ### Residue action -/
 
 variable (p : ℕ) [Fact p.Prime]
 
@@ -45,7 +30,6 @@ theorem smul_res_algebraMap {F : Type*} [NormedField F]
 
 abbrev ResidueGal := Gal((res (Qpbar p))/(res ℚ_[p]))
 
-/-- Residue action as a homomorphism. -/
 def residueAction : GQp p →* ResidueGal p where
   toFun g :=
     { MulSemiringAction.toRingEquiv _ _ g with
@@ -62,7 +46,6 @@ theorem ker_residueAction : (residueAction p).ker = inertia p := by
   rw [MonoidHom.mem_ker, AlgEquiv.ext_iff, mem_inertia]
   rfl
 
--- Cache to avoid potentially expensive topology instance searches.
 scoped instance : T2Space (ResidueGal p) := krullTopology_t2
 
 scoped instance : IsAlgClosure (res ℚ_[p]) (res (Qpbar p)) :=
@@ -77,7 +60,6 @@ theorem residueAction_apply (g : GQp p) (x : res (Qpbar p)) :
 
 variable (F : IntermediateField ℚ_[p] (Qpbar p))
 
-/-- The residue field of F, as an intermediate field. -/
 def residueImage : IntermediateField (res ℚ_[p]) (res (Qpbar p)) :=
   (IsScalarTower.toAlgHom (res ℚ_[p]) (res F) (res (Qpbar p))).fieldRange
 
@@ -85,7 +67,6 @@ theorem mem_residueImage {x : res (Qpbar p)} :
     x ∈ residueImage F ↔ ∃ y, algebraMap (res F) (res (Qpbar p)) y = x :=
   Iff.rfl
 
-/-- Equivalence between `res F` and its image. -/
 def residueImageEquiv : res F ≃ₐ[res ℚ_[p]] residueImage F :=
   AlgHom.equivFieldRange _
 
@@ -146,8 +127,6 @@ theorem index_fixingSubgroup_sup_inertia :
     Subgroup.index_comap_of_surjective _ (residueAction_surjective p),
     map_fixingSubgroup_residueAction, ← finrank_eq_fixingSubgroup_index, finrank_residueImage]
 
-/-! ### Frobenius existence -/
-
 theorem exists_geoFrob_mem_fixingSubgroup [Finite (res F)] :
     ∃ g ∈ F.fixingSubgroup, IsGeoFrob g (localResCard F) := by
   let := Fintype.ofFinite (res F)
@@ -176,8 +155,6 @@ variable (p) in
 theorem exists_geoFrob : ∃ g : GQp p, IsGeoFrob g p := by
   simpa only [isGeoFrobAt_bot] using exists_geoFrobAt ⊥ (p := p) (Classical.arbitrary _)
 
-/-! ### Frobenius generation -/
-
 open Polynomial in
 theorem pow_card_eq_iff {k L : Type*} [Field k] [Field L] [Finite k]
     (f : k →+* L) (x : L) : x ^ Nat.card k = x ↔ ∃ y, f y = x := by
@@ -196,9 +173,6 @@ theorem pow_card_eq_iff_mem_residueImage [Finite (res F)] (x : res (Qpbar p)) :
 
 variable {K ι}
 
-/-- Frobenius together with inertia topologically generates the
-local Galois group: a closed subgroup containing both also contains
-that group. -/
 theorem fixingSubgroup_le_of_geoFrob [Finite (res F)]
     (H : Subgroup (GQp p)) (hH : IsClosed (H : Set (GQp p)))
     (hi : inertia p ⊓ F.fixingSubgroup ≤ H) {g : GQp p}
@@ -297,8 +271,6 @@ theorem IsGeoFrobK.range_le [NumberField K] {σ : GK K}
   rw [map_mul, map_pow]
   exact H.mul_mem (H.pow_mem h _) (hi i hi')
 
-/-! ### Changing Frobenius at a fixed place -/
-
 theorem IsGeoFrobAt.iff {g h : GQp p} (hg : IsGeoFrobAt K ι g) :
     IsGeoFrobAt K ι h ↔ g⁻¹ * h ∈ localInertia K ι := by
   rw [mem_localInertia]
@@ -334,8 +306,6 @@ theorem isGeoFrobK_iff_of_samePlace (h : SamePlace qbar ι ι') (σ : GK K) :
     IsGeoFrobK K ι σ ↔ IsGeoFrobK K ι' σ := by
   obtain ⟨_, rfl⟩ := samePlace_qbar_iff_post.mp h
   exact (isGeoFrobK_post ..).symm
-
-/-! ### Base change -/
 
 theorem IsGeoFrob.dvd [Finite (res F)] {n : ℕ} {g : GQp p}
     (hg : IsGeoFrob g (p ^ n)) (h : g ∈ F.fixingSubgroup) :
@@ -429,8 +399,6 @@ theorem IsGeoFrob.pow_mem_iff (hg : IsGeoFrob g p)
 
 end BaseChange
 
-/-! ### Inertia index -/
-
 theorem relIndex_sup {G : Type*} [Group G] (H N : Subgroup G) [N.Normal] :
     H.relIndex N = H.relIndex (H ⊔ N) := by
   rw [sup_comm]
@@ -484,8 +452,6 @@ theorem localInertia_le_localGal_iff (h : K ≤ L) :
   exact ⟨fun h => le_inf inf_le_left h, fun h => h.trans inf_le_right⟩
 
 end
-
-/-! ### Good primes -/
 
 open NumberField
 

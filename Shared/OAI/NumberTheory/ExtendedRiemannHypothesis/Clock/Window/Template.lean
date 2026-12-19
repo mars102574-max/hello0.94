@@ -4,43 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window.Definition
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window.Span
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window.Counting
 
-/-!
-# The bit identity and correction template
-
-We derive the bit identity using a Pascal recurrence in place of explicit coefficients.
-Writing `M` for the idempotent bit matrix, `D` for insertion of a bit slot,
-`E` for the polarized exponential and `U` for the inverse fast factor at speed `a`,
-set
-
-```
-  H(i,j) = [(D^j U) E]_i          f(i,j) = H(i,j) M
-```
-
-where `[_]_i` takes the coefficient at `i` bit slots. As `D E = E M`, we have
-
-```
-  H(i+1,j) = H(i,j+1) + f(i,j)
-  f(i+1,j) = f(i,j+1) + f(i,j).
-```
-
-Using the second identity:
-
-* Expand `M = f(0,0)` up to the diagonal `i+j=2k-1`.
-* If `j ≥ k`, expand `f(i,j)` going down in `i`, to the axis `i=0`, staying in
-  `j ≥ k` and `i+j < 2k`. On this axis `f(0,j) = [U]_j M`.
-* Similarly if `i ≥ k` expand to the axis `j=0`. Now
-
-```
-  f(i,0) = H(i,0) - [U]_i (1-M)
-```
-
-since `H(i,j)(1-M)` is constant on diagonals, by the first recurrence. And
-`H(i,0) = [U E]_i` is a slow coefficient.
-
-This expresses `M` using only slow coefficients and the terms `[U]_i`, `[U]_i M` for
-`k ≤ i < 2k`. Applying the spanning results gives the desired correction template.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window
 
 universe u v
@@ -177,8 +140,6 @@ end
 
 end Problem
 
-/-- Existence of the single-window correction template. The displacement span bound ensures
-that sufficiently high coefficients above the window vanish. -/
 public theorem hasTemplate {t : C → ℝ} {a b : ℝ} {B m k : ℕ}
     (hm : 0 < m) (hB : 0 < B) (hk : k = 4 * m * B) (ha : 0 < a) (hab : a ≤ b)
     (hspan : ∀ i j, t i - t j < (2 * (m : ℝ) * B) * b) :

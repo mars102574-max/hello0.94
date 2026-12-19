@@ -4,11 +4,6 @@ public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 public import Mathlib.LinearAlgebra.Eigenspace.Zero
 public import Mathlib.Algebra.Polynomial.Reverse
 
-/-!
-# Euler polynomials via root multiplicity
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -22,7 +17,6 @@ variable {k : Type*} [Field k]
 structure Good (P : k[X]) : Prop where
   eval : P.eval 0 = 1
   finite : ∀ a, P.IsRoot a → IsOfFinOrder a
-
 
 private lemma change_root (T : k[X] → k[X]) (hm : ∀ P Q, T (P*Q) = T P * T Q)
     (a b : k) (hr : ∀ P, (T P).IsRoot a ↔ P.IsRoot b)
@@ -58,7 +52,6 @@ lemma rootMultiplicity_reverse (P : k[X]) (h : P ≠ 0) (a : k) (ha : a ≠ 0) :
     exact he.trans ((reverse_natDegree_le _).trans (by rw [natDegree_X_sub_C]))
   · exact (rootMultiplicity_pos h').mpr ((hr _).mpr (by simp))
 
-
 namespace Good
 
 variable {P Q : k[X]}
@@ -92,7 +85,6 @@ lemma mult_comp [CharZero k] (h : Good P) {n : ℕ} (hn : 0 < n)
   rw [one_lt_rootMultiplicity_iff_isRoot he]
   rw [derivative_sub, derivative_X_pow, derivative_C]
   simp [IsRoot,ha,hn.ne']
-
 
 variable {ι : Type*}
 
@@ -160,7 +152,6 @@ lemma mult_reverse_charpoly (h : IsOfFinOrder T) (a : k) (ha : a ≠ 0) :
   rw [rootMultiplicity_reverse T.charpoly T.charpoly_monic.ne_zero a ha,
     ← LinearMap.finrank_maxGenEigenspace_eq,
     (isFinitelySemisimple_iff_isSemisimple.mpr ht).maxGenEigenspace_eq_eigenspace]
-
 
 lemma good_reverse_charpoly (h : IsOfFinOrder T) : Good T.charpoly.reverse := by
   have he : T.charpoly.reverse.eval 0 = 1 := by

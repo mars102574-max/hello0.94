@@ -4,24 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Geometry.Transfer
 public import OAI.NumberTheory.Transcendence.Basic
 import Mathlib.NumberTheory.NumberField.House
 
-/-!
-# The mesh separator
-
-Start in an integral coordinate format with a target `Y` and complex
-subspace `S`. If `Y` cannot be approximated by integer points of `S`
-divided by `D`, modulo a large `Q`, then a short integral separator
-`f` exists. This is inhomogeneous lattice transference. In addition, `f`
-vanishes on algebraic-integer points of small house whose conjugates
-lie in `S`. Indeed `f` evaluates there to an algebraic integer divisible
-by `DQ`, and we control the absolute value in all conjugates.
-
-In the restricted variant, targetting a real point, the Q-obstruction is
-only needed *inside* a second subspace T containing S. The short real probe
-agrees with an integral probe on T's integral points. To see this one
-extends a functional on a saturated sublattice. Vanishing still works:
-on each conjugate of the atom, the real probe agrees with the integral one.
--/
-
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Dual
 
@@ -32,8 +14,6 @@ open NumberField
 variable {K : Type} [Field K] [NumberField K]
 
 omit [Fintype I] in
-/-- The integer vectors obtained by expressing a point in an integral
-basis lie in the complex span of the conjugate points. -/
 lemma coeff_mem (S : Submodule ℂ (I → ℂ)) (x : I → 𝓞 K)
     (hx : ∀ σ : K →+* ℂ, (fun i => σ (x i)) ∈ S)
     (j : Module.Free.ChooseBasisIndex ℤ (𝓞 K)) :
@@ -182,7 +162,6 @@ lemma extend_integer (T : Submodule ℂ (I → ℂ)) (g : I → ℝ)
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Int.cast_sum, Int.cast_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ => by ring
 
-/-- The mesh lattice. -/
 def mesh (S T : Submodule ℂ (I → ℂ)) (D Q : ℤ) : AddSubgroup (I → ℝ) where
   carrier := {x | ∃ z d : I → ℤ, (fun i => (z i : ℂ)) ∈ S ∧ (fun i => (d i : ℂ)) ∈ T ∧
     ∀ i, x i = (z i : ℝ) / D + Q * d i}
@@ -208,9 +187,6 @@ def mesh (S T : Submodule ℂ (I → ℂ)) (D Q : ℤ) : AddSubgroup (I → ℝ)
       simp only [Pi.neg_apply, Int.cast_neg, hx]
       ring
 
-/-- Separator against atoms of house at most `B`.
-`H` is the dual search radius. Restricted variant.
--/
 public theorem mesh_separate_restricted [Arith.TransferLaws]
     (S T : Submodule ℂ (I → ℂ)) (sub : S ≤ T) (Y : I → ℝ)
     (D Q : ℤ) (hD : 0 < D) (hQ : 0 < Q)
@@ -238,7 +214,6 @@ public theorem mesh_separate_restricted [Arith.TransferLaws]
     refine hfar ⟨z, d, hz, hd, fun i => ?_⟩
     rw [sub_sub, ← heq, abs_sub_comm]
     exact (norm_le_pi_norm (x - Y) i).trans hx
-  -- Clear y's denominator on the subspace lattice.
   let g := (Q : ℝ) • y
   have hsmall (i) : |g i| ≤ Q * H := by
     simp only [g, Pi.smul_apply, smul_eq_mul, abs_mul, abs_of_pos Qpos]
@@ -272,9 +247,6 @@ public theorem mesh_separate_restricted [Arith.TransferLaws]
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]; ring
       _ < _ := mul_lt_mul_of_pos_left hgap Qpos
 
-/-- Separator against atoms of house at most `B`.
-`H` is the dual search radius.
--/
 public theorem mesh_separate [Arith.TransferLaws]
     (S : Submodule ℂ (I → ℂ)) (Y : I → ℤ)
     (D Q : ℤ) (hD : 0 < D) (hQ : 0 < Q)

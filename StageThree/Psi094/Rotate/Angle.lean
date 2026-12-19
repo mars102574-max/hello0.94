@@ -1,8 +1,6 @@
 import Psi094.Rotate.Kernel
 import Opt.OSFFTBridgeTrig
 
-/-! Convert Q128 logarithm and dyadic time to Q96. There is one
-downward rounding in the first term and no rounding in the middle term. -/
 namespace Psi094.Rotate
 open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge
 noncomputable section

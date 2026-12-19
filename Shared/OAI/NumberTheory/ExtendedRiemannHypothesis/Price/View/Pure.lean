@@ -3,17 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Basic
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Expansion
 
-/-!
-# Pure factors on views
-
-A product of local factors is called pure. Adapts parts of
-`OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions` to views.
-
-Warning: a pure factor with integral values need not be pure over
-the subring; the view may not have all combinations. Use purity over
-the intended scalar type.
--/
-
 @[expose] public section
 
 open OAI.NumberTheory.Transcendence.Tensor
@@ -22,9 +11,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.View
 
 variable {S S' X Y K : Type} {V : View S X} {W : View S Y}
 
-/-! ## Extending a local function -/
-
-/-- If a signal is held in a comap, extend it to a signal on the original view. -/
 theorem Has.exists_extend {A : Type*} [Nonempty A] {s : S}
     {f : X → Y} {g : X → A} (h : (W.comap f).Has s g) :
     ∃ g' : Y → A, W.Has s g' ∧ ∀ x, g' (f x) = g x := by
@@ -37,8 +23,6 @@ theorem Has.exists_extend {A : Type*} [Nonempty A] {s : S}
   intro x
   have hx : ∃ x', e (f x') = e (f x) := ⟨x, rfl⟩
   exact (dite_eq_left hx : k (e (f x)) = g hx.choose).trans (h ((he ..).mp hx.choose_spec))
-
-/-! ## Closure operations -/
 
 section Monoid
 variable [CommMonoid K] {T U : X → K}
@@ -130,7 +114,6 @@ theorem Pure.hom {K' : Type} [CommMonoid K'] {F : Type*} [FunLike F K K'] [Monoi
 
 end Monoid
 
-/-- Equality between quantities computable locally in each component. -/
 theorem pure_eq [CommMonoidWithZero K] [DecidableEq Y] (hs : W.Separates)
     {f g : X → Y} (hf : W.comap f ≤ V) (hg : W.comap g ≤ V) :
     V.Pure (fun x => if f x = g x then (1 : K) else 0) := by

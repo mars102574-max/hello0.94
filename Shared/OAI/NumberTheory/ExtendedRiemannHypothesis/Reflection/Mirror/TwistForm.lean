@@ -3,23 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.TwistSpec
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.TwistShuffle
 
-/-!
-# Twisted tensor on the plane
-
-For a tensor `U` on two pages and any list of permutations `π`, take
-a lane-shuffled power for each member of the list (shuffling at the
-second-page unshared sites), then tag by list position on the controls.
-Place on the plane.
-
-Here we give the algebra underlying `t:twist`, in particular
-* page factors: a tensor factor on either page contributes a plain
-  tensor power; for the second page this uses a controlled permutation
-  to undo the twist;
-* relative permutations: grouping pairs of list choices by their
-  relative permutation;
-* lane change and block sums.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Twist
@@ -31,10 +14,8 @@ open Equiv
 
 variable {K N I : Type} [Field K] {S : Finset Plane}
 
-/-- Control sites. -/
 abbrev ctr (S : Finset Plane) : S → Plane := Subtype.val
 
-/-- Apply a permutation at second-page unshared sites only. -/
 def action (S : Finset Plane) (σ : Perm N) : Pages S → Perm N :=
   Sum.elim (fun _ => 1) (fun _ => σ)
 
@@ -52,7 +33,6 @@ lemma action_page2 (σ : Perm N) (x : Plane) :
   · rw [← page_eq h, action_page1]
   · rw [page2_of_notMem h]; rfl
 
-/-- Payload layout after placing on the plane. -/
 abbrev placed (U : Raw K (Pages S)) (N : Type) : Layout Plane (N → U.X) :=
   (repeated U.lay N).map foldPages
 
@@ -64,11 +44,9 @@ lemma placed_page (f : Plane → Pages S) (hf : Function.LeftInverse foldPages f
 
 variable [Fintype N] [Finite I] (π : I → Perm N)
 
-/-- Payload for a single permutation. -/
 abbrev packet (U : Raw K (Pages S)) (σ : Perm N) : (N → U.X) → K :=
   shuffle U.lay U.val (action S σ)
 
-/-- Twist: packets tagged by list position, placed on the plane. -/
 def twist (π : I → Perm N) (U : Raw K (Pages S)) : Obj K Plane :=
   tagObj (ctr S) (placed U N) (fun i => packet U (π i))
 
@@ -125,7 +103,6 @@ lemma twist_factor2 (U : Raw K (Pages S)) (V : Raw K Plane) :
   change tagObj (ctr S) (placed U N) (fun i => packet U (π i)) *
     (Raw.of (repeated V.lay N) (tpi (fun _ : N => V.val))).obj = _
   rw [← tagObj_factor]
-  -- Controlled permutation at shared sites completes to a simultaneous permutation.
   apply tagObj_control (fun r => (Equiv.refl _).prodCongr (pullEquiv V.lay (τ r)))
   · intro s r r' x x' hr h
     have e : τ r s = τ r' s := by
@@ -142,11 +119,8 @@ lemma twist_factor2 (U : Raw K (Pages S)) (V : Raw K Plane) :
       funext; simp [τ, action_page2]; split <;> simp
     rw [e, shuffle_const]
 
-/-- The full permutation list. -/
 abbrev full (N : Type) : Perm N → Perm N := id
 
-/-- Product of a list twist and a full twist, regrouped by relative permutation.
-Each group is isomorphic to the list twist of the product. -/
 lemma twist_pair (U V : Raw K (Pages S)) :
     ∃ (X : Type) (_ : Finite X) (L : Layout Plane X) (t : Perm N → X → K),
       twist π U * twist (full N) V = tagObj (ctr S) L t ∧
@@ -186,7 +160,6 @@ lemma twist_congr (U : Raw K (Pages S)) (e : N ≃ M) :
   symm
   exact Fintype.prod_equiv e _ _ (fun n => congrArg U.val (pull_intertwine _ e h x n).symm)
 
-/-- Permutations within blocks. -/
 def blocks (N M : Type) : Perm N × Perm M → Perm (N ⊕ M) :=
   fun z => sumCongr z.1 z.2
 

@@ -1,7 +1,5 @@
 import Psi094.Orbit.Digit
 
-/-! The aggregate error is linear in the number of rows. The relation
-to a single digit requires a cardinality check so no carry is hidden. -/
 namespace Psi094.Orbit
 open Buthe.StageTwo.Opt.OSBridge Buthe.StageTwo.Opt.OSKernel
 noncomputable section

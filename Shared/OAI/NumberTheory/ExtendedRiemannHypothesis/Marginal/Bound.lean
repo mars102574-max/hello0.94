@@ -8,17 +8,7 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Marginal.Interpolation
 import OAI.NumberTheory.ExtendedRiemannHypothesis.SpectralPrice.Specialization
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.CenteredPrice
 
-/-!
-# Pricing the marginal degeneration
-
-The inequality associated to Eq. t:margdeg follows by polynomial
-specialization in views over an infinite extension (`Kernel.step`).
-The amplification limit gives t:marginal (`bound`).
--/
-
 public section
-
-/-! ## Polynomial specialization -/
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
@@ -26,7 +16,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 
 variable {S K X Y : Type}
 
-/-- Variant of `View.ires_kernel` over the ambient ring. -/
 theorem View.res_kernel {Z : Type} [CommRing K] [Finite X] [Fintype Y] [Finite Z]
     {V : View S X} {W : View S Y} {L : Layout S Z}
     {T : X × Y → K} {U : X × Z → K} {k : X × Y × Z → K}
@@ -36,8 +25,6 @@ theorem View.res_kernel {Z : Type} [CommRing K] [Finite X] [Fintype Y] [Finite Z
   let i : K →+* (⊤ : Subring K) := (RingHom.id K).codRestrict ⊤ (by simp)
   exact ires_kernel (hk.hom i) h
 
-/-- Price inequality for degeneration after extension of scalars,
-formulated on views. -/
 theorem Price.cost_specialize [Field K] [Finite X] [Finite Y] {W : Finset S → ℝ}
     (p : Price W (trivAV K)) {E : Type} [Field E] [Infinite E] (σ : K →+* E)
     (V : View S X) (T : X → K)
@@ -57,8 +44,6 @@ theorem Price.cost_specialize [Field K] [Finite X] [Finite Y] {W : Finset S → 
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis
 
-/-! ## Pricing a single degeneration -/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Marginal
 
 open OAI.NumberTheory.Transcendence.Tensor
@@ -68,8 +53,6 @@ variable [Finite E] [Finite G] [Fintype X] [Fintype I] [Fintype J]
 variable {L : I → X → G} {M : J → X → G}
 variable {n m : ℕ} {W : Finset S → ℝ}
 
-/-- Cost comparison for a single degeneration, using m fresh inputs
-for n originals. -/
 theorem Kernel.step (k : Kernel F L M n m) (p : Price W (trivAV K)) (σ : K →+* F)
     (s : I → S) (r : J → S) (V : View S E) (T : E → K) (x : E → X)
     (hx : V.Has 0 x) (hold : (observe s L).comap x ≤ V) :
@@ -77,8 +60,6 @@ theorem Kernel.step (k : Kernel F L M n m) (p : Price W (trivAV K)) (σ : K →+
       n • p.cost V T + m • p.cost (observe s L ⊔ observe r M).center 1 := by
   classical
   simp only [← Price.cost_tpow, ← Price.cost_tmul]
-  -- Reindex the target in the format:
-  -- original n-tuple e; replacement n-tuple u; L outputs; M outputs.
   let out := (Layout.atom 0 (Fin n → X)).prod
     ((Layout.shared s (Fin n → G)).prod (Layout.shared r (Fin n → G)))
   let graph (z : (Fin n → E) × (Fin n → X)) :=
@@ -95,10 +76,9 @@ theorem Kernel.step (k : Kernel F L M n m) (p : Price W (trivAV K)) (σ : K →+
       exact ⟨fun l => ⟨h l, fun j hj => congrFun (hM j hj) l⟩,
         fun l => ⟨fun i hi => congrFun (hL i hi) l, fun h => congrFun (h0 h) l⟩⟩
   rw [hgraph, Price.cost_comap]
-  -- Degenerate in this format.
   apply p.cost_specialize σ _ _ _ _ (fun ⟨e, u, a, b⟩ =>
     Polynomial.C (σ (tpow T n e)) * k.poly (x ∘ e) u a b)
-  · -- Nonzero parameter: restriction keeping e; kernel factors locally.
+  ·
     intro t ht
     apply View.res_kernel (k := fun ⟨e, y, u, a, b⟩ =>
       k.center t (x ∘ e) y u *
@@ -121,7 +101,7 @@ theorem Kernel.step (k : Kernel F L M n m) (p : Price W (trivAV K)) (σ : K →+
     · intro e z
       rw [Polynomial.eval_mul, Polynomial.eval_C, k.eval _ _ _ _ ht, Finset.mul_sum]
       simp [tpow]
-  · -- At zero: supported on the graph, retaining the coefficients from T.
+  ·
     let := Fintype.ofFinite E
     rintro ⟨e, u, a, b⟩
     rw [Polynomial.eval_mul, Polynomial.eval_C, k.at_zero]
@@ -132,8 +112,6 @@ theorem Kernel.step (k : Kernel F L M n m) (p : Price W (trivAV K)) (σ : K →+
     · simp
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Marginal
-
-/-! ## The marginal bound -/
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Marginal
 
@@ -155,9 +133,6 @@ private lemma amplifying {x y : WithBot ℝ} {u v : ℝ} (c : ℕ)
 
 variable {S K : Type} [Zero S] [Field K] {W : Finset S → ℝ}
 
-/-- Marginal bound (t:marginal), with scalar field of characteristic q.
-Also allows e = 0, arbitrary site systems, and arbitrary views in which
-the tuple x is readable at zero; costs may even be negative infinity. -/
 theorem bound (p : Price W (trivAV K)) (q e : ℕ) [Fact q.Prime] [CharP K q] :
     Bound p (ZMod (q ^ e)) := by
   classical
@@ -169,7 +144,6 @@ theorem bound (p : Price W (trivAV K)) (q e : ℕ) [Fact q.Prime] [CharP K q] :
   rw [p.coe_center, p.coe_center]
   exact k.step p (algebraMap K _) s r V T x hx hold
 
-/-- In particular the bound at the level of centered views and real costs. -/
 theorem Bound.center {p : Price W (trivAV K)}
     {G E A : Type} [AddCommGroup G] [Finite G] [Finite E] [Nonempty E] [Fintype A]
     (hb : Bound p G) (V : View S E) (x : E → A → G) (U U' : View S (A → G))

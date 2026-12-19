@@ -3,13 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.LogInterval
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensor.Tent
 
-/-!
-# Straight sensor centered at one scale
-
-The simple tents used for low and high sensors. The positive part reaches
-slope near `a` about scale `S`, falling steeply to zero on either side.
--/
-
 public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Tent
@@ -18,7 +11,6 @@ open Real
 
 variable {a C S : ℝ}
 
-/-- Straight tent with target depth `a` at `S`, losing `C` times distance from `S`. -/
 def near (ha : 0 < a) (hC : a < C) (hS : 0 < S) : Tent :=
   have hC' := ha.trans hC
   have hp := mul_pos hC' hS

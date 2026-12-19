@@ -9,18 +9,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Split
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Exchange.Coeff
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Phase
 
-/-!
-# Exchanging rows with taps
-
-This file prepares the two sides of the exchange and demonstrates
-the transposition identity: a mask with one tap and rows indexed by Y
-turns into one row, taps indexed by Y and an exponential phase in the
-weight. The coefficients agree up to legwise diagonal maps. No
-positions, intercepts, absolute values etc. are needed for the
-identity itself. We give formulas connecting the scores in terms
-of the intercepts on both sides.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -32,12 +20,10 @@ variable {R K L X I Y : Type} [CommRing R] [Field K]
 
 namespace Bose
 
-/-- A simple mask, with arbitrary intercepts. -/
 def maskSide [Fintype Y] (T : Bose R L X) (a : Pair) (r : Y → Pair)
     (z : Signal R L X) : Bose R L (X ⊕ Y) :=
   (T.addRows r).addTap a (Signal.rename Sum.inl z - ∑ y, Signal.var (.inr y))
 
-/-- Exchange the simple mask. (We must also insert the phase, below.) -/
 def phaseSide [Finite Y] (T : Bose R L X) (b : Pair) (s : Y → Pair) :
     Bose R L (X ⊕ Unit) :=
   (T.addRows (fun _ => b)).addTaps s (fun _ => Signal.var (.inr ()))
@@ -54,23 +40,18 @@ namespace LocalData
 
 variable {p : ℕ} (D : LocalData R K p)
 
-/-- Phase e(s^n z U) for the new row U. -/
 def phaseWeight [Finite X] [CharZero K] (n : ℕ)
     (z : Signal R L X) (w : BoseWeight K L X) : BoseWeight K L (X ⊕ Unit) :=
   BoseWeight.rename Sum.inl w *
     D.phase n (Signal.rename Sum.inl z * Signal.var (.inr ()))
 
-/-! ## Diagonal maps -/
-
 section
 
 variable (n : ℕ)
 
-/-- `(π s^n)^k/k!` -/
 def markedCoeff (k : ℕ) : K :=
   D.coeff k * (D.s ^ n) ^ k
 
-/-- `(-π s^n)^j/j!` -/
 def rowFactor (j : ℕ) : K :=
   (-1) ^ j * D.markedCoeff n j
 
@@ -84,8 +65,6 @@ private lemma rowFactor_eq (j : ℕ) :
 
 variable [Fintype Y]
 
-/-- Exchange factor on the phase side; multiply by this factor to
-return to mask coefficients. -/
 def multiplier (d : Deg (X ⊕ Unit) (I ⊕ Y)) : K :=
   (∏ y, D.rowFactor n (d.2 (.inr y))) * (D.markedCoeff n (d.1 (.inr ())))⁻¹
 
@@ -120,8 +99,6 @@ lemma multiplier_ne_zero (d : Deg (X ⊕ Unit) (I ⊕ Y)) :
 
 end
 
-/-! ## Comparing arrays -/
-
 private lemma graded_coeff_map (T : Bose R L X) (t : ℝ) (w : BoseWeight K L X)
     (l : L) (d : Deg X T.I) :
     ((T.map D.φ).graded t w).coeff l d =
@@ -132,11 +109,9 @@ variable [Finite X] [Fintype Y] (T : Bose R L X) (t : ℝ) (n : ℕ)
     (a : Pair) (r : Y → Pair) (b : Pair) (s : Y → Pair)
     (z : Signal R L X) (w : BoseWeight K L X)
 
-/-- The mask-side array, at scale t. -/
 def maskArray : Graded K L (X ⊕ Y) (T.I ⊕ Unit) :=
   ((T.maskSide a r z).map D.φ).graded t (BoseWeight.rename Sum.inl w)
 
-/-- The phase-side array. -/
 def phaseArray [CharZero K] : Graded K L (X ⊕ Unit) (T.I ⊕ Y) :=
   ((T.phaseSide b s).map D.φ).graded t (D.phaseWeight n z w)
 
@@ -153,7 +128,6 @@ lemma press_phaseSide [CharZero K] [Finite L] {P : Pricing R K} (h : P.map = D.�
 open Bose MvPowerSeries
 open OAI.NumberTheory.ExtendedRiemannHypothesis.SeriesBlocks
 
--- Common factor in both arrays
 private def common (l : L) (d : Deg X T.I) : MvPowerSeries X K :=
   w l * D.image l (T.powers d.2)
 
@@ -214,7 +188,6 @@ lemma array_score_diff (d : Deg X T.I) (j : Y →₀ ℕ) (k : ℕ) :
   simp only [mul_add, Finset.sum_add_distrib, add_div]
   abel
 
-/-- Single-copy diagonal identity, with no condition on leg positions. -/
 lemma array_exchange [Fact p.Prime] (l : L) :
     ∀ e, (D.maskArray T t a r z w).coeff l e =
       (D.phaseArray T t n b s z w).coeff l (swap e) * D.multiplier n (swap e) := by

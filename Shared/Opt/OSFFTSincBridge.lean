@@ -2,35 +2,6 @@ import Opt.OSFFTSincNarrow
 import Opt.OAIRHBridge
 import Opt.OSFFTBridge
 
-/-!
-# Soundness Bridge for Fixed-Point Gaussian-Windowed Sinc Narrowing (`Opt/OSFFTSincBridge.lean`)
-
-Closes the interface soundness gap identified in external review (`SincInterface.lean`, where
-`checkSincBracket48 [] [] [] ... = true` holds vacuously when inputs are uncertified) by tying
-every input of `OSFFTSincNarrow.checkSincEndpoint48` and `OSFFTSincNarrow.checkSincBracket48`
-explicitly to the grid point `t = t₀ + u · h`, cutoff `ν = ⌊√(t / (2π))⌋₊`, stencil half-width
-`R_s ≥ 2`, Gaussian width `σ > 0`, and `Zeta.hardyZ t`.
-
-Explicitly accounts for ALL 5 error sources in a unified rigorous budget `SincErrorBudget`:
-1. **Grid sample error (`ε_grid`)**: `2 · ε_grid · ∑_{k ∈ S} |φ_σ(u - k)|`,
-2. **Fixed-point weight & arithmetic rounding (`ε_fp`)**:
-   `2 · ε_w · ∑_{j < 2 R_s} ‖sGrid[j]‖ + (8 R_s + 4) / 2⁴⁸`,
-3. **Gaussian-windowed sinc aliasing + truncation tail (`ε_trunc`)**:
-   `2 · (2 √ν · (sincAliasErr σ g + sincTruncErr R_s σ))` — directly plugging into
-   `sinc_budget_3e10_26pt_lt`, `sinc_budget_3e10_32pt_lt`, and `sinc_budget_3e10_36pt_lt`,
-4. **Window phase / rotation error (`ε_phase`)**:
-   `2 · ε_rot · ‖evalSincSum48 sGrid wGrid‖`,
-5. **Riemann–Siegel correction & remainder error (`ε_RS`)**:
-   `ε_corr + hardyZErrorBoundRS₀ t`.
-
-Concludes that certified opposite-sign integer sinc evaluations beyond `errBound48` imply a
-genuine sign change of `Zeta.hardyZ`, a strict critical-line zero `riemannZeta (1/2 + I * t) = 0`,
-a certified `Buthe.ZeroBox`, `ValidWideZeroList`, and `Buthe.CriticalLineOn` / `Buthe.SliceZeroEvidence`
-via `OAIRHBridge`.
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.Opt.OSFFTSincBridge
 
 open Complex Real Finset Buthe Zeta.RiemannSiegel
@@ -41,21 +12,13 @@ open Buthe.Opt.OSFFTSincNarrow
 open Buthe.Opt.OneShotZeroBracket
 open Buthe.Opt.OAIRHBridge
 
-/-! ### 1. Exact Link Between `centeredMainPoly`, `mainSumOfPhase`, and `hardyZApproximantRS₀` -/
-
-/-- The Riemann–Siegel `C₀` correction term with the sign convention matching
-    `zVal = n48Add ms corrTerm` in `checkSincEndpoint48`:
-    `hardyZApproximantRS₀ t = mainSumOfPhase (θ(t)) t ν + rsCorrTerm ν t`. -/
 noncomputable def rsCorrTerm (ν : ℕ) (t : ℝ) : ℝ :=
   -((-1 : ℝ) ^ ν * (t / (2 * Real.pi)) ^ (-(1 / 4) : ℝ) *
     correction (Real.sqrt (t / (2 * Real.pi)) - (ν : ℝ)))
 
-/-- Exact target phase angle `φ(t) = θ(t) - ((log ν) / 2) · t` rotating `centeredMainPoly ν t`
-    back to the uncentered Riemann–Siegel main sum. -/
 noncomputable def sincTargetPhase (ν : ℕ) (t : ℝ) : ℝ :=
   riemannSiegelThetaApproximant 2 0 t - (Real.log (ν : ℝ) / 2) * t
 
-/-- Exact identity relating `OSFFTSincNarrow.centeredMainPoly` to `BSN.headSumC`. -/
 theorem centeredMainPoly_eq_expI_mul_headSumC (ν : ℕ) (t : ℝ) :
     centeredMainPoly ν t =
       expI ((Real.log (ν : ℝ) / 2) * t) * BSN.headSumC (1 / 2 + Complex.I * (t : ℂ)) (ν + 1) := by
@@ -65,8 +28,6 @@ theorem centeredMainPoly_eq_expI_mul_headSumC (ν : ℕ) (t : ℝ) :
   rw [mul_left_comm, ← Complex.exp_add]
   congr 2; push_cast; ring
 
-/-- Rotating `centeredMainPoly ν t` by `expI (sincTargetPhase ν t)` and taking `2 · Re` recovers
-    `mainSumOfPhase (riemannSiegelThetaApproximant 2 0 t) t ν` identically. -/
 theorem two_re_rot_mul_centeredMainPoly (ν : ℕ) (t : ℝ) :
     2 * (expI (sincTargetPhase ν t) * centeredMainPoly ν t).re =
       mainSumOfPhase (riemannSiegelThetaApproximant 2 0 t) t ν := by
@@ -75,7 +36,6 @@ theorem two_re_rot_mul_centeredMainPoly (ν : ℕ) (t : ℝ) :
   rw [sub_add_cancel, mainSumOfPhase_eq_two_re_headSumC]
   rfl
 
-/-- Exact decomposition of `hardyZApproximantRS₀ t` into rotated `centeredMainPoly` plus `rsCorrTerm`. -/
 theorem hardyZApproximantRS₀_eq_centered {ν : ℕ} {t : ℝ}
     (hfloor : ⌊Real.sqrt (t / (2 * Real.pi))⌋₊ = ν) :
     hardyZApproximantRS₀ t =
@@ -83,8 +43,6 @@ theorem hardyZApproximantRS₀_eq_centered {ν : ℕ} {t : ℝ}
   unfold hardyZApproximantRS₀ rsCorrTerm
   rw [hfloor, two_re_rot_mul_centeredMainPoly]
   ring
-
-/-! ### 2. Soundness of the Pure-`Nat` Q48 Dot Product `evalSincSum48` -/
 
 private theorem B48_eq_4096_Q48' : (B48 : ℝ) = 4096 * Q48R := by
   unfold B48 Q48R Q48; norm_num
@@ -115,13 +73,11 @@ private theorem n48Sub_val_of_abs_le {x y : Nat} {A B : ℝ}
     rw [Nat.cast_add]; nlinarith only [h1, h2, hAB, B48_eq_4096_Q48', Q48R_pos]
   exact Nat.cast_le.mp hleR
 
-/-- Exact list-valued complex dot product of `B48`-biased `CN48` values and `N48` weights. -/
 noncomputable def listDotC : List CN48 → List Nat → ℂ
   | [], _ => 0
   | _, [] => 0
   | s :: ss, w :: ws => cn48Val s * (n48Val w : ℂ) + listDotC ss ws
 
-/-- Exact list L1 product norm `∑ |re_j| |w_j|` / `∑ ‖s_j‖ |w_j|` helper. -/
 noncomputable def listProdNorm : List CN48 → List Nat → ℝ
   | [], _ => 0
   | _, [] => 0
@@ -256,7 +212,6 @@ theorem evalSincSum48Aux_approx (ss : List CN48) (ws : List Nat) (acc : CN48)
         rw [hsp]
         exact (abs_add_le _ _).trans (by linarith only [ihIm, hmIm])
 
-/-- Complex norm accuracy of `evalSincSum48 sGrid wGrid` against the exact real/complex dot product. -/
 theorem evalSincSum48_approx {sGrid : List CN48} {wGrid : List Nat}
     (hlen : sGrid.length = wGrid.length)
     (hbd : listProdNorm sGrid wGrid + (sGrid.length : ℝ) / Q48R ≤ 2000) :
@@ -295,11 +250,9 @@ theorem listProdNorm_eq_sum :
     simp only [listProdNorm, List.getElem_cons_zero, List.getElem_cons_succ, Fin.val_zero, Fin.val_succ]
     rw [listProdNorm_eq_sum ss ws hlen']
 
-/-- The `2 R_s`-point integer stencil `Icc (⌊u⌋ - R_s + 1) (⌊u⌋ + R_s)` centered around `u`. -/
 noncomputable def stencilSet (Rs : ℕ) (u : ℝ) : Finset ℤ :=
   Finset.Icc (⌊u⌋ - (Rs : ℤ) + 1) (⌊u⌋ + (Rs : ℤ))
 
-/-- Index `k_j = ⌊u⌋ - R_s + 1 + j` mapping list position `j ∈ {0 .. 2 R_s - 1}` to stencil index. -/
 noncomputable def stencilIdx (Rs : ℕ) (u : ℝ) (j : ℕ) : ℤ :=
   ⌊u⌋ - (Rs : ℤ) + 1 + (j : ℤ)
 
@@ -323,15 +276,6 @@ private theorem sum_stencilSet_eq_fin {α : Type*} [AddCommMonoid α] (Rs : ℕ)
     omega
   · intro _ _; rfl
 
-/-! ### 3. Explicit 5-Source Error Budget & Certified Sinc Endpoint Soundness -/
-
-/-- Explicit decomposition of all 5 error sources for a `2 R_s`-point fixed-point Gaussian-windowed
-    sinc evaluation at `t = t₀ + u · h`:
-    1. `epsGridTerm`: OS-FFT grid sample error propagated through `∑ |φ_σ(u - k)|`,
-    2. `epsFpTerm`: fixed-point weight quantization + Q48 dot-product & final arithmetic rounding,
-    3. `epsTruncTerm`: Gaussian-windowed Whittaker–Shannon aliasing + finite `2 R_s`-point truncation tail,
-    4. `epsPhaseTerm`: window phase / shift / rotation error `‖rot - exp(i φ(t))‖`,
-    5. `epsRSTerm`: Riemann–Siegel correction error + RS remainder `hardyZErrorBoundRS₀ t`. -/
 structure SincErrorBudget where
   epsGridTerm : ℝ
   epsFpTerm : ℝ
@@ -339,14 +283,9 @@ structure SincErrorBudget where
   epsPhaseTerm : ℝ
   epsRSTerm : ℝ
 
-/-- Total real error bound summing all 5 error sources. -/
 def SincErrorBudget.total (b : SincErrorBudget) : ℝ :=
   b.epsGridTerm + b.epsFpTerm + b.epsTruncTerm + b.epsPhaseTerm + b.epsRSTerm
 
-/-- Complete soundness certificate tying all inputs of `checkSincEndpoint48` to `t = t₀ + u · h`,
-    cutoff `ν`, stencil half-width `R_s ≥ 2`, Gaussian width `σ > 0`, and all 5 error sources.
-    Note: `2 ≤ Rs` and `sGrid.length = 2 * Rs`, `wGrid.length = 2 * Rs` strictly exclude the
-    empty-list vacuity identified in `SincInterface.lean`. -/
 structure SincEndpointCert (ν Rs : ℕ) (σ h g t0 u : ℝ)
     (sGrid : List CN48) (wGrid : List Nat) (rot : CN48) (corrTerm errBound48 : Nat) : Type where
   hν : 1 ≤ ν
@@ -359,12 +298,10 @@ structure SincEndpointCert (ν Rs : ℕ) (σ h g t0 u : ℝ)
   hNyq : (Real.log (ν : ℝ) / 2) * h / (2 * Real.pi) + g ≤ 1 / 2
   hT16 : 16 ≤ (t0 + u * h) / (2 * Real.pi)
   hFloor : ⌊Real.sqrt ((t0 + u * h) / (2 * Real.pi))⌋₊ = ν
-  -- Non-overflow guards for `Q48` arithmetic (satisfied with huge margin at all RH heights)
   hProdBd : listProdNorm sGrid wGrid + ((2 * Rs : ℕ) : ℝ) / Q48R ≤ 2000
   hsHatBd : ‖cn48Val (evalSincSum48 sGrid wGrid)‖ ≤ 1000
   hRotNorm : ‖cn48Val rot‖ ≤ 1.05
   hCorrNorm : |n48Val corrTerm| ≤ 10
-  -- Explicit non-negative error parameters for all 5 sources
   epsGrid : ℝ
   epsWeight : ℝ
   epsRot : ℝ
@@ -373,19 +310,14 @@ structure SincEndpointCert (ν Rs : ℕ) (σ h g t0 u : ℝ)
   hEpsWeightNN : 0 ≤ epsWeight
   hEpsRotNN : 0 ≤ epsRot
   hEpsCorrNN : 0 ≤ epsCorr
-  -- (1) Grid sample accuracy on every stencil point `k_j = ⌊u⌋ - R_s + 1 + j`
   hGridAcc : ∀ (j : Nat) (hj : j < 2 * Rs),
     ‖cn48Val (sGrid[j]'(hLenS.symm ▸ hj)) -
       centeredMainPoly ν (t0 + (stencilIdx Rs u j : ℝ) * h)‖ ≤ epsGrid
-  -- (2) Fixed-point kernel weight accuracy on every stencil point `k_j`
   hWeightAcc : ∀ (j : Nat) (hj : j < 2 * Rs),
     |n48Val (wGrid[j]'(hLenW.symm ▸ hj)) -
       gaussSinc σ (u - (stencilIdx Rs u j : ℝ))| ≤ epsWeight
-  -- (4) Window phase / rotation accuracy against `expI (θ(t) - (log ν / 2) · t)`
   hRotAcc : ‖cn48Val rot - expI (sincTargetPhase ν (t0 + u * h))‖ ≤ epsRot
-  -- (5) Riemann–Siegel correction accuracy against `rsCorrTerm ν t`
   hCorrAcc : |n48Val corrTerm - rsCorrTerm ν (t0 + u * h)| ≤ epsCorr
-  -- Budget dominance: `errBound48 / 2^48` covers the sum of ALL 5 error sources
   hBudget :
     let b : SincErrorBudget := {
       epsGridTerm := 2 * epsGrid * (∑ k ∈ stencilSet Rs u, |gaussSinc σ (u - (k : ℝ))|),
@@ -398,8 +330,6 @@ structure SincEndpointCert (ν Rs : ℕ) (σ h g t0 u : ℝ)
     }
     b.total ≤ (errBound48 : ℝ) / Q48R
 
-/-- Core error bound: under `SincEndpointCert`, the Q48 value `zVal` inside `checkSincEndpoint48`
-    approximates `Zeta.hardyZ (t₀ + u · h)` within `(errBound48 : ℝ) / Q48R`. -/
 theorem checkSincEndpoint48_val_error {ν Rs : ℕ} {σ h g t0 u : ℝ}
     {sGrid : List CN48} {wGrid : List Nat} {rot : CN48} {corrTerm errBound48 : Nat}
     (hCert : SincEndpointCert ν Rs σ h g t0 u sGrid wGrid rot corrTerm errBound48) :
@@ -412,7 +342,6 @@ theorem checkSincEndpoint48_val_error {ν Rs : ℕ} {σ h g t0 u : ℝ}
   set t : ℝ := t0 + u * h
   set φ : ℝ := sincTargetPhase ν t
   have hLenEq : sGrid.length = wGrid.length := hCert.hLenS.trans hCert.hLenW.symm
-  -- Step 1: Q48 arithmetic error in `re1`, `ms`, `zVal` (`≤ 4 / Q48R`)
   have hRotReLe : |n48Val rot.re| ≤ 1.05 :=
     (Complex.abs_re_le_norm (cn48Val rot)).trans hCert.hRotNorm
   have hRotImLe : |n48Val rot.im| ≤ 1.05 :=
@@ -466,7 +395,6 @@ theorem checkSincEndpoint48_val_error {ν Rs : ℕ} {σ h g t0 u : ℝ}
         2 * (n48Val re1 - (cn48Val rot * cn48Val sHat).re) := by ring
     rw [hsp, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
     linarith
-  -- Step 2: Combine `evalSincSum48_approx`, weight error, and `gaussSinc_dirichlet_poly_error_le`
   have hDotErr : ‖cn48Val sHat - listDotC sGrid wGrid‖ ≤ (4 * (Rs : ℝ)) / Q48R := by
     have h1 := evalSincSum48_approx hLenEq (by rw [hCert.hLenS]; exact hCert.hProdBd)
     rw [hCert.hLenS, Nat.cast_mul, Nat.cast_ofNat] at h1
@@ -544,7 +472,6 @@ theorem checkSincEndpoint48_val_error {ν Rs : ℕ} {σ h g t0 u : ℝ}
     have h2 := norm_sub_le_norm_sub_add_norm_sub (listDotC sGrid wGrid)
       (∑ k ∈ stencilSet Rs u, sFn k * (gaussSinc σ (u - (k : ℝ)) : ℂ)) (centeredMainPoly ν t)
     linarith
-  -- Step 3: Rotate & assemble all 5 error sources against `Zeta.hardyZ t`
   have hRotDiff : |2 * (cn48Val rot * cn48Val sHat).re - 2 * (expI φ * centeredMainPoly ν t).re| ≤
       2 * hCert.epsRot * ‖cn48Val sHat‖ + 2 * ‖cn48Val sHat - centeredMainPoly ν t‖ := by
     have hA : |(cn48Val rot * cn48Val sHat).re - (expI φ * cn48Val sHat).re| ≤
@@ -580,8 +507,6 @@ theorem checkSincEndpoint48_val_error {ν Rs : ℕ} {σ h g t0 u : ℝ}
   dsimp only [SincErrorBudget.total] at hBud
   linarith
 
-/-! ### 4. Sign Certification, Zero Existence, `T = 3.15 × 10¹⁰` Specializations & `OAIRHBridge` -/
-
 private theorem sign_of_n48_sep {zReal : ℝ} {zVal errBound48 : Nat} {wantNeg : Bool}
     (herr : |zReal - n48Val zVal| ≤ (errBound48 : ℝ) / Q48R)
     (hcheck :
@@ -615,9 +540,6 @@ private theorem sign_of_n48_sep {zReal : ℝ} {zVal errBound48 : Nat} {wantNeg :
     rw [hval] at hltR
     linarith [(abs_le.mp herr).2]
 
-/-- Soundness of a single `checkSincEndpoint48` evaluation: under `SincEndpointCert`
-    (explicitly covering all 5 error sources and non-empty stencil length `2 R_s ≥ 4`),
-    `checkSincEndpoint48 = true` certifies the strict sign of `Zeta.hardyZ (t₀ + u · h)`. -/
 theorem checkSincEndpoint48_sound {ν Rs : ℕ} {σ h g t0 u : ℝ}
     {sGrid : List CN48} {wGrid : List Nat} {rot : CN48} {corrTerm errBound48 : Nat} {wantNeg : Bool}
     (hCert : SincEndpointCert ν Rs σ h g t0 u sGrid wGrid rot corrTerm errBound48)
@@ -625,8 +547,6 @@ theorem checkSincEndpoint48_sound {ν Rs : ℕ} {σ h g t0 u : ℝ}
     if wantNeg then Zeta.hardyZ (t0 + u * h) < 0 else 0 < Zeta.hardyZ (t0 + u * h) :=
   sign_of_n48_sep (checkSincEndpoint48_val_error hCert) hok
 
-/-- Soundness of `checkSincBracket48` (sign change): certified opposite-sign integer sinc
-    evaluations at `tLo = t₀ + uLo · h` and `tHi = t₀ + uHi · h` imply `hardyZ tLo * hardyZ tHi < 0`. -/
 theorem checkSincBracket48_signChange {ν Rs : ℕ} {σ h g t0 uLo uHi : ℝ}
     {sGrid : List CN48} {wLo wHi : List Nat} {rotLo rotHi : CN48}
     {corrLo corrHi errBound48 : Nat} {initNeg : Bool}
@@ -644,8 +564,6 @@ theorem checkSincBracket48_signChange {ν Rs : ℕ} {σ h g t0 uLo uHi : ℝ}
   · simp only [ite_true, Bool.not_true, Bool.false_eq_true, ite_false] at h1 h2
     exact mul_neg_of_neg_of_pos h1 h2
 
-/-- Soundness of `checkSincBracket48` (strict critical-line zero existence via IVT on `hardyZ`):
-    concludes there exists `t ∈ (t₀ + uLo · h, t₀ + uHi · h)` with `riemannZeta (1/2 + I * t) = 0`. -/
 theorem checkSincBracket48_zero {ν Rs : ℕ} {σ h g t0 uLo uHi : ℝ}
     {sGrid : List CN48} {wLo wHi : List Nat} {rotLo rotHi : CN48}
     {corrLo corrHi errBound48 : Nat} {initNeg : Bool}
@@ -674,8 +592,6 @@ theorem checkSincBracket48_zero {ν Rs : ℕ} {σ h g t0 uLo uHi : ℝ}
     lt_of_le_of_ne ht.2 (fun heq => right_ne_zero_of_mul hne (heq ▸ hzero)),
     (hardyZ_eq_zero_iff_riemannZeta (ha0.trans ht.1)).mp hzero⟩
 
-/-- Helper turning a strict upper bound `truncCap` on `2 * √ν * (sincAliasErr σ g + sincTruncErr Rs σ)`
-    plus the remaining 4 error sources into `SincEndpointCert.hBudget`. -/
 theorem budget_of_truncCap {ν Rs : ℕ} {σ g u : ℝ} {sGrid : List CN48} {wGrid : List Nat}
     {epsGrid epsWeight epsRot epsCorr truncCap rsBound : ℝ} {errBound48 : Nat}
     (hLenS : sGrid.length = 2 * Rs)
@@ -696,9 +612,6 @@ theorem budget_of_truncCap {ν Rs : ℕ} {σ g u : ℝ} {sGrid : List CN48} {wGr
       (epsCorr + rsBound)).total ≤ (errBound48 : ℝ) / Q48R := by
   dsimp only [SincErrorBudget.total]; linarith
 
-/-- **Concrete `T = 3.15 × 10¹⁰` (`ν = 70,805`) 26-Point Tier-1 Sinc Bracket Theorem**:
-    plugs `OSFFTSincNarrow.sinc_budget_3e10_26pt_lt` (`< 111 / 10^7`) directly into the truncation
-    component (`2 * 111 / 10^7`) alongside all 4 remaining error sources! -/
 theorem checkSincBracket48_zero_3e10_26pt {h t0 uLo uHi : ℝ}
     {sGrid : List CN48} {wLo wHi : List Nat} {rotLo rotHi : CN48}
     {corrLo corrHi errBound48 : Nat} {initNeg : Bool}
@@ -712,8 +625,6 @@ theorem checkSincBracket48_zero_3e10_26pt {h t0 uLo uHi : ℝ}
       riemannZeta (1 / 2 + Complex.I * (t : ℂ)) = 0 :=
   ⟨sinc_budget_3e10_26pt_lt, checkSincBracket48_zero hu hCertLo hCertHi hok⟩
 
-/-- **Concrete `T = 3.15 × 10¹⁰` (`ν = 70,805`) 32-Point Tier-2 Sinc Bracket Theorem**:
-    plugs `OSFFTSincNarrow.sinc_budget_3e10_32pt_lt` (`< 10⁻⁷`) directly! -/
 theorem checkSincBracket48_zero_3e10_32pt {h t0 uLo uHi : ℝ}
     {sGrid : List CN48} {wLo wHi : List Nat} {rotLo rotHi : CN48}
     {corrLo corrHi errBound48 : Nat} {initNeg : Bool}
@@ -727,8 +638,6 @@ theorem checkSincBracket48_zero_3e10_32pt {h t0 uLo uHi : ℝ}
       riemannZeta (1 / 2 + Complex.I * (t : ℂ)) = 0 :=
   ⟨sinc_budget_3e10_32pt_lt, checkSincBracket48_zero hu hCertLo hCertHi hok⟩
 
-/-- **Concrete `T = 3.15 × 10¹⁰` (`ν = 70,805`) 36-Point Tier-3 Sinc Bracket Theorem**:
-    plugs `OSFFTSincNarrow.sinc_budget_3e10_36pt_lt` (`< 10⁻⁸`) directly! -/
 theorem checkSincBracket48_zero_3e10_36pt {h t0 uLo uHi : ℝ}
     {sGrid : List CN48} {wLo wHi : List Nat} {rotLo rotHi : CN48}
     {corrLo corrHi errBound48 : Nat} {initNeg : Bool}
@@ -742,8 +651,6 @@ theorem checkSincBracket48_zero_3e10_36pt {h t0 uLo uHi : ℝ}
       riemannZeta (1 / 2 + Complex.I * (t : ℂ)) = 0 :=
   ⟨sinc_budget_3e10_36pt_lt, checkSincBracket48_zero hu hCertLo hCertHi hok⟩
 
-/-- Certified `Buthe.ZeroBox` containment from a single verified `checkSincBracket48` bracket
-    aligned to rational endpoints `(pLo / den, pHi / den)`. -/
 theorem zeroBox_of_checkSincBracket48 {ν Rs den pLo pHi : ℕ} {σ h g t0 uLo uHi : ℝ}
     {sGrid : List CN48} {wLo wHi : List Nat} {rotLo rotHi : CN48}
     {corrLo corrHi errBound48 : Nat} {initNeg : Bool}
@@ -763,9 +670,6 @@ theorem zeroBox_of_checkSincBracket48 {ν Rs den pLo pHi : ℕ} {σ h g t0 uLo u
     Rat.cast_div, Rat.cast_natCast]
   exact ⟨ht1.le, ht2.le⟩
 
-/-- End-to-end lifting from per-bracket certified `checkSincBracket48` proofs to
-    `ValidWideZeroList lo hi (brackets.map (wideBoxOfRat den))` AND unconditional critical-line
-    tail certification `Buthe.CriticalLineOn hi tailHeight` via `OAIRHBridge`! -/
 theorem validWideZeroList_and_OAI_RH_of_checkSincBracket48 {lo hi tailHeight den : ℕ}
     {brackets : List (Nat × Nat)}
     (hden : 0 < den)

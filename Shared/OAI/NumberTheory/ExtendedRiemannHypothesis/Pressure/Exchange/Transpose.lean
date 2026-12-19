@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Law
 
-/-!
-# Transposing blocks of degree legs
-
-We permute freshly appended row legs with freshly appended tap legs. This
-file is concerned with degree reindexing, independent of coefficients.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -18,7 +11,6 @@ open Graded
 
 variable {X I Y J : Type}
 
-/-- Swap the freshly added rows and taps. -/
 def swap : Deg (X ⊕ Y) (I ⊕ J) ≃+ Deg (X ⊕ J) (I ⊕ Y) :=
   split.trans ((AddEquiv.prodCongr (.refl _) (.prodComm ..)).trans split.symm)
 
@@ -51,8 +43,6 @@ lemma degreeView_swap [Finite X] [Finite I] [Finite Y] [Finite J] {K L : Type}
     swap_x, swap_i, swap_y, swap_j]
   tauto
 
-/-- To show something for every degree on the mask side,
-split off fresh degrees `j` (rows) and `k` (single tap). -/
 lemma forall_maskDegree {p : Deg (X ⊕ Y) (I ⊕ Unit) → Prop}
     (h : ∀ d j k, p (split.symm (d, j, Finsupp.single () k))) : ∀ e, p e := by
   intro e

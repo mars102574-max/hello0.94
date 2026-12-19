@@ -2,22 +2,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorTree
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorProgress
 
-/-!
-# Compiling block rules with aggregates to local tests
-
-At a given connected partition, we wish to assign a header to each block
-uniquely determined by equations involving certain totals in the block. A
-vertex's contribution may depend on block names and headers at itself and
-neighbors.
-
-We compile the system into local constraints on auxiliary vertex-level
-labels. Replicate headers on blocks, and use sum certificates via the
-leaders in the induced maps of the blocks.
-
-Even absent blocks have equations in the semantics; this doesn't entail
-cost as there the aggregates are zero.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
@@ -29,7 +13,6 @@ namespace Block
 
 variable {M : ℕ} {V A : Type}
 
-/-- Restrict to one's block: ignore external edges (replace by stubs). -/
 def mask (e : Env (Fin M × A)) : Env A :=
   ⟨e.self.2, fun t => if (e.nbr t).1.1 = e.self.1 then
     ((e.nbr t).1.2, (e.nbr t).2) else (e.self.2, t)⟩
@@ -106,7 +89,6 @@ theorem total (hn : Injective n) (hp : Led G n p)
 
 end aggregate
 
-/-- A system of equations for the headers. -/
 structure System (M B : ℕ) (A St : Type) where
   weight : Env (Fin M × A) → St → ℕ
   bound : ∀ e s, weight e s ≤ B

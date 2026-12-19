@@ -10,8 +10,6 @@ open Filter OAI.NumberTheory.Transcendence.Schanuel.ThermalPrice
 
 variable {M : Type*} [CommMonoid M] {p q : M → ℝ}
 
-/-- `q` satisfies all homogeneous linear inequalities satisfied by
-all shifts of `p`. -/
 def OrbitCone (p q : M → ℝ) : Prop :=
   ∀ {I : Type} [Fintype I] (a : ℝ) (b : I → ℝ) (x : M) (y : I → M),
     (∀ t, a * p (x * t) ≤ ∑ i, b i * p (y i * t)) →
@@ -56,8 +54,6 @@ lemma refl (p : M → ℝ) : OrbitCone p p := by
   intro I _ a b x y h
   simpa using h 1
 
-/-- Multiplicative extraction from a function via its orbit cone,
-preserving growth at one target. -/
 theorem extract (hn : ∀ x, 0 ≤ p x) (hu : p 1 = 1)
     (hb : ∀ x, ∃ C, ∀ t, p (x * t) ≤ C * p t) (x : M) :
     ∃ q : M →* ℝ, OrbitCone p q ∧

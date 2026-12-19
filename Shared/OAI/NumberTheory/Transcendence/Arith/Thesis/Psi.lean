@@ -3,13 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.Global
 import OAI.NumberTheory.Transcendence.Arith.Adele.Ray
 
-/-! # Global additive character and separation
-
-We use archimedean coordinates given by ordinary field trace; they suffice to
-prove separation modulo the principal adeles and boundedness of local dual
-balls. Also prove existence of compact representatives.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -24,7 +17,6 @@ open Function
 
 namespace Thesis
 
-/-- Product of the archimedean completions. -/
 abbrev ArchPart (K : Type*) [Field K] [NumberField K] :=
   ∀ w : InfinitePlace K, (Place.inf w).Completion
 
@@ -215,7 +207,6 @@ lemma psi_of_congruent (x : Adele K) (y : K)
   intro v
   simp
 
-/-- Integral at all finite places. -/
 def FinIntegral (x : Adele K) : Prop :=
   ∀ v : FinPlace K, ‖x (.fin v)‖ ≤ 1
 
@@ -268,8 +259,6 @@ lemma compact_reps :
   · exact ⟨_,hb,rfl⟩
   · exact (Place.mem_subring_fin ..).mpr (ha.sub (finIntegral_diag b) w)
 
-/-- Criterion for being principal up to finite-place error, using integral
-frequencies only. -/
 lemma near_principal (x : Adele K)
     (h : ∀ a : 𝓞 K, psi (x * algebraMap K _ (a : K)) = 1) :
     ∃ z : K, archPart x = algebraMap K _ z ∧

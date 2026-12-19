@@ -16,7 +16,6 @@ structure Ready (H n : ℕ) (xs : List ZeroBox) : Prop where
 
 variable {H n : ℕ} {xs : List ZeroBox} {rows : Psi094.Shard.Data}
 
-/-- The cumulative count includes the 17,905 zeros below the first Direct300 window. -/
 theorem Initial.extend (h : Initial xs) (c : Direct300.Checked 16384 H 17905 n rows) :
     Ready H n (table xs rows) := by
   obtain ⟨_, sheet⟩ := c.body

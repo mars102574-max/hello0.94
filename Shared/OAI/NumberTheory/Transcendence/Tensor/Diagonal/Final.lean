@@ -4,16 +4,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Host
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.GrammarSpec
 import Mathlib.Tactic.NormNum
 
-/-!
-# Modular tensor diagonal: final step
-
-The contradiction needs no optimization of parameters: both phases work
-pointwise at every sufficiently large scale and preserve dependence on the
-entire input (compression itself may be nonconstructive). Thus after doing
-both phases we can set the input by diagonalization.
-
--/
-
 @[expose] public section
 noncomputable section
 

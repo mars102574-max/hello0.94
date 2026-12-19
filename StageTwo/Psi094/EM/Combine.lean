@@ -2,9 +2,6 @@ import Psi094.EM.Bracket
 import Psi094.Midpoint.Segment
 import Opt.MidRange1e8.Stage2PrefixEndToEnd
 
-/-! Reuse only a certified count. The new intervals do not have to be
-nested inside any of the old, coarser intervals. Every new pair of
-endpoints has an independent sign proof. -/
 namespace Psi094.EM
 open Buthe Buthe.StageTwo Buthe.Opt.OneShotZeroBracket
 open Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage2ClosedWindowDemo

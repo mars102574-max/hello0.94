@@ -9,7 +9,6 @@ set_option exponentiation.threshold 2048
 set_option maxRecDepth 65536
 set_option maxHeartbeats 0
 
-/-- Band center `c = 1150.5 = 2301 / 2`, covering `[1145.5, 1155.5]` (`maxDelta = 5`). -/
 def cn : Nat := 2301 * 2 ^ 79
 def maxDeltaQ80 : Nat := 5 * 2 ^ 80
 def cF : F128 := F128.ofQ80 cn
@@ -26,7 +25,6 @@ private def midBlockToExpr (b : MidBlock) : Expr :=
       f128ToExpr b.mu, mkNatLit b.truncRad,
       packedVecToExpr b.re, packedVecToExpr b.im]
 
-/-- Build the sieve ONCE and produce all 4 packed `MidBlock`s + `(log 467, 1/√467)`! -/
 def buildAll4 : Option (List MidBlock × F128 × F128) := do
   let t ← buildSieve cF 9 468
   let e467 ← t.get 9 467
@@ -55,7 +53,6 @@ def blocks : List MidBlock := fewband_1150_blocks%
 def log467F : F128 := fewband_1150_log467%
 def invSqrt467F : F128 := fewband_1150_invsq467%
 
-/-- Helper: certify `|Real.log n - mu| ≤ hs` for all `n ∈ [first, stop)` directly from `FreqTree`! -/
 private theorem spread_from_tree {cR muR hs : ℝ} {d first stop : Nat} {t : FreqTree}
     (ht : t.Valid cR d) (hpos : 0 < first) (hle : first < stop) (hlim : stop ≤ 2 ^ d)
     {eLo eHi : FreqEntry} (hLo : t.get d first = some eLo) (hHi : t.get d (stop - 1) = some eHi)
@@ -75,7 +72,6 @@ private theorem spread_from_tree {cR muR hs : ℝ} {d first stop : Nat} {t : Fre
     rw [Nat.cast_sub (by omega : 1 ≤ stop), Nat.cast_one] at h2
     linarith
 
-/-- Check endpoint log spread purely in `F128` (`decide` / `rfl`)! -/
 def checkSpreadTree (t : FreqTree) (d first stop : Nat) (mu hs : F128) : Bool :=
   match t.get d first, t.get d (stop - 1) with
   | some eLo, some eHi =>
@@ -153,7 +149,6 @@ private theorem beqMidBlocks_eq : ∀ {xs ys : List MidBlock}, beqMidBlocks xs y
     simp only [beqMidBlocks, Bool.and_eq_true] at h
     rw [beqMidBlock_eq h.1, beqMidBlocks_eq h.2]
 
-/-- One combined check: builds sieve + 4 blocks + verifies all 3 non-trivial spreads in ONE `rfl`! -/
 def verifyBuildAll4 : Bool :=
   match buildSieve cF 9 468 with
   | none => false
@@ -198,7 +193,6 @@ private theorem rad_bound_b3 : (387 : Nat) * DirichletInterpolation.radius (91 /
   simp only [DirichletInterpolation.radius, hfac, Q, BITS]
   norm_num
 
--- Smooth anchor `u0 = 331776 = 2^12 * 3^4`
 def logU0F : F128 := (log2F.smul 12).add (log3F.smul 4)
 
 theorem logU0F_encloses : logU0F.Encloses (Real.log (331776 : ℝ)) := by

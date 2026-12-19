@@ -9,7 +9,6 @@ set_option Elab.async false
 
 def right13Job := Eval.job Final.right13 Nodes.right13 list16384 p13
 
--- The domain is [0, cells). The final argument only controls subdivision.
 grid_proof right13Pass right13Job 129193614896 1048576
 
 theorem right13Checked :

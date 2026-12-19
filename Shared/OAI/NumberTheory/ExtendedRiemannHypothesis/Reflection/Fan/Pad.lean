@@ -3,20 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Width
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Coord
 
-/-!
-# A finite padding group for the integer split
-
-Given a value `x` of log width at most `h`, write `x = rep g + (x - rep g)` for
-each element `g` of a finite group `G`. The second piece still ranges in an
-alphabet scarcely larger (in ratio) than `G`. Meanwhile
-reducing the identity into `G` produces all two-share decompositions
-of the reduction of `x`, each once.
-
-This file isolates the lattice bounds of "An exact split in the integer lattice".
-Our `Q` is taken sufficiently large depending on the field and serving also as
-a size parameter, so we can use guards on the scale of `500 log Q` and use uniform bounds.
--/
-
 noncomputable section
 
 open NumberField Real
@@ -25,11 +11,8 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Fan
 
 @[expose] public section
 
-/-- Bounded width pad with a small-loss alphabet. -/
 structure Pad (K : Type) [Field K] (Q h : ℝ) where
-  /-- small alphabet (group) -/
   G : Type
-  /-- large alphabet -/
   H : Type
   [groupG : AddCommGroup G]
   [finiteG : Finite G]
@@ -37,7 +20,6 @@ structure Pad (K : Type) [Field K] (Q h : ℝ) where
   red : 𝓞 K →+ G
   rep : G → 𝓞 K
   red_rep (g) : red (rep g) = g
-  /-- encoding of the second piece -/
   tag : 𝓞 K → H
   tag_inj {x y : 𝓞 K} {g g' : G}
     (hx : WidthLE x h) (hy : WidthLE y h)
@@ -56,15 +38,12 @@ instance {K : Type} [Field K] {Q h : ℝ} (P : Pad K Q h) : Nonempty P.H :=
 
 end
 
-/-! ## The two alphabets -/
-
 variable (K : Type) [Field K] [NumberField K]
 
 private abbrev Idx := Module.Free.ChooseBasisIndex ℤ (𝓞 K)
 
 private abbrev coord := (RingOfIntegers.basis K).equivFun
 
-/-- Basis-coordinate reduction modulo `L`. -/
 private def reduce (L : ℕ) : 𝓞 K →+ (Idx K → ZMod L) where
   toFun x i := coord K x i
   map_zero' := by ext; simp
@@ -72,7 +51,6 @@ private def reduce (L : ℕ) : 𝓞 K →+ (Idx K → ZMod L) where
 
 variable {K}
 
-/-- Representatives with coordinates in `[0,L)` (for `L ≠ 0`). -/
 private def repr {L : ℕ} (g : Idx K → ZMod L) : 𝓞 K :=
   (coord K).symm (fun i => (g i).val)
 
@@ -94,7 +72,6 @@ private lemma repr_width (g : Idx K → ZMod L) :
     abs_of_nonneg (Nat.cast_nonneg _)]
   exact Nat.cast_le.mpr (g i).val_lt.le
 
-/-- For the second piece, simply reduce modulo a slightly larger `M`. -/
 private lemma tag_inj {h : ℝ} {M : ℕ} (hM : L + 2 * exp (h + widthCoordCost K) ≤ M)
     {x y : 𝓞 K} {g g' : Idx K → ZMod L}
     (hx : WidthLE x h) (hy : WidthLE y h)
@@ -121,10 +98,6 @@ private lemma tag_inj {h : ℝ} {M : ℕ} (hM : L + 2 * exp (h + widthCoordCost 
     rw [abs_lt]
     constructor <;> linarith
 
-/-! ## Parameters -/
-
-/-- Choose `M` to extend `L` by twice the coordinate allowance, rounded up.
-`L` is made sufficiently large for the log discrepancy to be tiny. -/
 private lemma lengths {Q C h : ℝ} (hQ : 1000 ≤ Q)
     (hC : 0 < C) (hCQ : C ≤ log Q) (hh : 0 ≤ h) :
     ∃ L M : ℕ, 0 < L ∧ 0 < M ∧ L + 2 * exp (h + C) ≤ M ∧
@@ -163,7 +136,6 @@ private lemma log_card (n : ℕ) :
     log (Nat.card (Idx K → ZMod n)) = Nat.card (Idx K) * log n := by
   rw [Nat.card_fun, Nat.card_zmod, Nat.cast_pow, log_pow]
 
-/-- Bounded-width pads exist. -/
 public theorem pads_exist :
     ∃ C : ℝ, ∀ Q ≥ C, ∀ {h}, 0 ≤ h → h ≤ Q ^ 4 → Nonempty (Pad K Q h) := by
   refine ⟨max 1000 (max (exp (widthCoordCost K)) (Nat.card (Idx K))), ?_⟩

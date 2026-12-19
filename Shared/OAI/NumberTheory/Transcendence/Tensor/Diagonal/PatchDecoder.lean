@@ -5,25 +5,13 @@ import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DiskBasic
 import Mathlib.Basic.Finite.Sum
 import Mathlib.Algebra.BigOperators.Fin
 
-/-!
-# Decoder trees
-
-We work on boundary signals of bounded size. A decoder is realized
-by a disk, using some list of the boundary inputs and computing a
-table indexed by a summary label. Here we provide the leaf and fork
-operations on decoders, and compress along cuts with sparse signed
-span.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch
 open Crossing
 
-/-- Bounded signal. -/
 abbrev Msg (w : ℕ) := Label w × Label w
 
-/-- Inputs on a list of boundary legs. -/
 abbrev Bdy (w s : ℕ) := Fin s → Msg w
 
 variable {w s : ℕ}
@@ -70,7 +58,6 @@ def legs (k : ℕ) : List (Dart Unit) := (List.ofFn port).take k
 
 variable {α : Type} [Finite α] (f : α → List Signal) (g : α → ℤ)
 
-/-- A one-vertex network. Assign each state the signal list `f`. -/
 def box : Network Unit where
   graph := ⟨id, fun _ => rfl⟩
   rule _ := {
@@ -146,7 +133,6 @@ end Node
 
 variable {d : ℕ}
 
-/-- A table with output index of bit width `d`, realized on a list of inputs. -/
 def Decoder (l : List (Fin s)) (M : Bdy w s → Label d → ℤ) : Prop :=
   ∃ (V : Type) (_ : Finite V) (A : Network V) (p : Dart V) (t : List (Dart V)),
     A.Good (p::t) ∧
@@ -258,8 +244,6 @@ theorem finish (h : Decoder (List.ofFn id) L) (g : Label d → ℤ)
 
 end Decoder
 
-/-! ## Cut compression -/
-
 def splice (l : List (Fin s)) (x y : Bdy w s) : Bdy w s :=
   fun i => if i ∈ l then x i else y i
 
@@ -275,8 +259,6 @@ lemma splice_comm {l r : List (Fin s)} (h : l.Disjoint r) (x y z : Bdy w s) :
   · simp [splice,hi,show i ∉ r from h hi]
   · simp [splice,hi]
 
-/-- At the given cut, a list of representative inputs generates every
-slice with coefficients in {-1,0,1}. -/
 def Spanned (τ : Bdy w s → ℤ) (d : ℕ) (l : List (Fin s)) : Prop :=
   ∃ rep : Label d → Bdy w s, ∀ x, ∃ c : Label d → ℤ,
     (∀ i, |c i| ≤ 1) ∧ ∀ z, τ (splice l x z) = ∑ i, τ (splice l (rep i) z) * c i
@@ -316,7 +298,6 @@ theorem Thin.fork {l r} (hL : Thin τ d l) (hR : Thin τ d r)
   rw [← splice_comm hd, splice_append, eg]
   simp only [Finset.sum_mul, mul_assoc]
 
-/-- Signed binary digits. -/
 theorem exists_digits (n : ℕ) (x : ℤ) (hx : |x| ≤ 2^n) :
     ∃ g : Fin (n+1) → ℤ, (∀ i, |g i| ≤ 1) ∧ x = ∑ i, 2^i.val * g i := by
   induction n generalizing x with
@@ -341,7 +322,6 @@ theorem Piece.small.mono {t : Piece s} {b c : ℕ} (h : t.small b) (hle : b ≤ 
 
 def Piece.term (t : Piece s) (x : Bdy w s) : ℝ := (2:ℝ)^t.e * (t.eval (encode x) : ℝ)
 
-/-- A thin table of bit height n expands in n+1 small-width pieces. -/
 theorem Thin.expand (h : Thin τ d (List.ofFn id)) (e : ℤ)
     (n : ℕ) (hb : ∀ x, |τ x| ≤ 2^n) :
     ∃ t : Fin (n+1) → Piece s, (∀ k, (t k).small (3*d + 2*w)) ∧

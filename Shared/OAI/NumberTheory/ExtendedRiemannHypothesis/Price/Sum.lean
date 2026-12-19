@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 
-/-!
-# Sum rules and labels
-
-`val_sum_le_soft` is the sum bound (r:fold). The more convenient form
-`exists_term` extracts a summand losing at most width × log-count.
-Also `val_shared` and `val_wire`, the prices of diagonal labels,
-equalities that work for thermal as well as cold prices.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -24,8 +15,6 @@ variable {S K X Y I : Type} [Field K] {W : Finset S → ℝ} {v : AbsoluteValue 
     [Finite X] [Finite Y] [Fintype I] (P : Price W v)
     {L : Layout S X} {s : Finset S}
 
-/-- Tag each summand with an explicit basis vector, distinguishable
-at every site in s. -/
 lemma direct_tags [DecidableEq Y] (hs : s.Nonempty) (hL : L.supp ⊆ s)
     {M : Layout S Y} (hM : M.supp ⊆ s)
     {f : I → Y} (hf : ∀ a ∈ s, ∀ i j, M.rel a (f i) (f j) → i = j)
@@ -40,7 +29,6 @@ lemma direct_tags [DecidableEq Y] (hs : s.Nonempty) (hL : L.supp ⊆ s)
     rw [← hx.1, ← hy.1]
     exact h.2
 
-/-- Folding: the sum bound in soft-max form. -/
 lemma val_sum_le_soft (hs : s.Nonempty) (hL : L.supp ⊆ s) (T : I → X → K) :
     P.val L (∑ i, T i) ≤ soft (W s) (fun i => P.val L (T i)) := by
   let M := Layout.shared (Subtype.val : s → S) I
@@ -56,7 +44,6 @@ lemma val_sum_le_soft (hs : s.Nonempty) (hL : L.supp ⊆ s) (T : I → X → K) 
   rw [Finset.sum_comm]
   simp
 
-/-- Price of distinguishable basis vectors summed together. -/
 lemma val_label_soft [DecidableEq X] (hs : s.Nonempty) (hL : L.supp ⊆ s)
     {f : I → X} (hf : ∀ a ∈ s, ∀ i j, L.rel a (f i) (f j) → i = j) :
     P.val L (∑ i, fun x => if x = f i then 1 else 0) =
@@ -108,7 +95,6 @@ lemma val_wire_soft [DecidableEq S] (a b : S) (X : Type) [Fintype X] :
     simp only [Finset.mem_insert, Finset.mem_singleton] at hc
     exact hc.elim h.1 h.2
 
-/-- Price of a shared label. -/
 lemma val_shared [DecidableEq S] [Nonempty I]
     (f : I → S) (X : Type) [Finite X] [Nonempty X] :
     P.val (Layout.shared f X) (shared I X K) =
@@ -149,7 +135,6 @@ lemma val_add_le (hs : s.Nonempty) (hL : L.supp ⊆ s) (T U : X → K) :
     P.val_sum_le hs hL (T := ![T,U]) (b := max (P.val L T) (P.val L U))
       (by intro i; fin_cases i <;> simp)
 
-/-- Entry upper bound extends to price with overhead width × log-dimension. -/
 lemma val_le_of_entry_le (hs : s.Nonempty) (hL : L.supp ⊆ s)
     {T : X → K} {b : WithBot ℝ} (h : ∀ x, logBot (v (T x)) ≤ b) :
     P.val L T ≤ b + ↑(W s * Real.log (Nat.card X)) := by

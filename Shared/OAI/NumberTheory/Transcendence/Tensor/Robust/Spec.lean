@@ -2,27 +2,10 @@ module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Price
 
-/-!
-# Robust label-price obstruction
-
-Shared tensor input for arithmetic transfer in the six papers.
-This interface is a qualitative (asymptotic) version of the
-modular-approximation bound for shared labels (Theorem 6.4 of
-the robust Euclidean paper), for the labels we need (wires and
-triples), with an ℓ¹ hypothesis.
-
-`TP` is our upper-bound predicate. We prove directly that
-asymptotic discounts as below are impossible, without having to
-choose one universal price function.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.Transcendence.Tensor
 
-/-- Products of wire and triple labels, with positions allowed to coincide.
-`IsTarget L Y w` records the layout, tensor and nominal price (bits × length).
-Includes the empty product. Use `reindex` to rearrange legs. -/
 inductive IsTarget : {X : Type} → Layout Plane X → (X → ℂ) → ℝ → Prop where
   | wire (a b : Plane) (A : Type) [Finite A] [Nonempty A] :
       IsTarget (Layout.wire a b A) (wire A ℂ) (dist a b * bits A)
@@ -43,15 +26,6 @@ inductive IsTarget : {X : Type} → Layout Plane X → (X → ℂ) → ℝ → P
       (hU : ∀ z, U z = T (e z)) :
       IsTarget M U w
 
-/-- No discounted approximations with small ℓ¹ error and expensive
-but highly divisible residual.
-
-The archimedean tolerance shrinks exponentially in the tensor power `n`.
-`Z` pays a denominator cost of `u` bits per copy but is cheaper by `g` per
-copy. `D` allows overhead `h` per copy, but with divisibility by `v` bits per
-copy. The hypothesis says even after paying that overhead on just enough
-copies to offset the denominators, the total price would still have a
-strict discount. -/
 class RobustPrice : Prop where
   obstruction {X : Type} [Fintype X] {L : Layout Plane X}
     {Y : X → ℂ} {w : ℝ} (hY : IsTarget L Y w)

@@ -3,8 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Local.Defs
 public import OAI.NumberTheory.Transcendence.Torsion.Tate
 
-/-! # Compatibility of the finite, adelic and p-adic cyclotomic characters -/
-
 public section
 
 namespace OAI.NumberTheory.Transcendence.Arith.Local

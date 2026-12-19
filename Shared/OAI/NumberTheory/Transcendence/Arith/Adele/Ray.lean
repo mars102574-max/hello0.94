@@ -5,16 +5,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Place.Relative
 public import OAI.NumberTheory.Transcendence.Arith.Places
 public import OAI.NumberTheory.Transcendence.Arith.SUnit
 
-/-!
-# Boxes, S-units and generation
-
-Boxes are a basis; open subgroups of the ideles have full-level tails.
-Single-place generation; generation away from any finite set, mod the diagonal.
-Finite S-ideles plus the diagonal will also generate when S is large enough;
-we define the clearing condition here and prove its existence separately by
-the finiteness of the ideal class group.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -236,8 +226,6 @@ lemma isOpen_iff_single : IsOpen (H : Set (Idele K)) ↔
       ((isOpen_box ho he).mem_nhds (box _).one_mem)
       (box_le hc (fun _ => le_rfl)))
 
-/-! ### Block coordinates -/
-
 variable {S : Set (Place K)}
 
 def block (S : Set (Place K)) : Idele K →* ((v : S) → v.val.Completionˣ) where
@@ -268,7 +256,6 @@ lemma denseRange_diag (hS : S.Finite) : DenseRange ((block S).comp diag) := by
     exact (z w).ne_zero (congrFun he w)
   exact ⟨z, hz, Units.mk0 a ha, funext fun v => Units.ext (congrFun he.symm v)⟩
 
-/-- Inclusion of a finite block. -/
 def packs (S : Set (Place K)) (hS : S.Finite) :
     ((v : S) → v.val.Completionˣ) →* Idele K where
   toFun y := ⟨fun w => if hw : w ∈ S then y ⟨w, hw⟩ else 1, by
@@ -373,9 +360,6 @@ lemma eq_top_of_uniformizers (hH : IsOpen (H : Set (Idele K))) (hd : diag.range 
     with w ⟨y, ho, hy⟩ huge
   exact single_range_le_of_ord huge ho hy
 
-/-! ### S-ideles -/
-
-/-- Units away from S (at finite places). -/
 def level (S : Set (Place K)) : Subgroup (Idele K) :=
   box fun w => if w ∈ S then ⊤ else w.subgroup
 
@@ -545,7 +529,6 @@ lemma extendFun_eq {x : Idele K} {y : level S} (hy : represents S m x y) :
   have ha' : diag a ∈ level S := ha ▸ (level S).div_mem z.2 y.2
   rw [← div_eq_one, ← map_div, show z / y = ⟨diag a, ha'⟩ from Subtype.ext ha.symm, hf]
 
-/-- Extension of an m-th power to all ideles, trivial on principal ideles. -/
 def extend (h : clearsPow S m) (f : level S →* G)
     (hf : ∀ a (ha : diag a ∈ level S), f ⟨diag a, ha⟩ = 1) :
     Idele K →* G where
@@ -588,8 +571,6 @@ lemma isOpen_ker_extend (hc : IsOpen (f.ker : Set (level S))) :
   rw [extend_apply, show f x = 1 from hx, one_pow]
 
 end Extend
-
-/-! ### Ray quotients -/
 
 variable {s : Set Nat.Primes}
 

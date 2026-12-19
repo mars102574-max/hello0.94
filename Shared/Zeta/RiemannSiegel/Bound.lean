@@ -10,35 +10,7 @@ public import Zeta.Analysis.SpecialFunctions.Gaussian
 public import Zeta.RiemannSiegel.Integral
 public import Zeta.RiemannSiegel.Phase
 
-/-!
-# The order-zero bound for the shifted Riemann–Siegel integral
-
-On the critical line `s = 1/2 + it` the contour integral `Zeta.RiemannSiegel.contourIntegral` over
-the far contour `L(a)` is *small*, of size `O(t^{-1/4})`, and it is this smallness that makes the
-Riemann–Siegel formula an approximation (`riemann_siegel.tex`, `sec:rs_bound`).
-
-The bound is `2^{5/4} a^{-1/2} e^{B²/4π}`, with `B = 2π|T - a²|/a`: along a half-integer contour the
-integrand has modulus `‖x‖^{-1/2} e^{φ(w)} / (2|sin πx|)` with `‖x‖ ≥ a/√2` and `2|sin πx| ≥ √2`,
-while the phase estimate `Zeta.RiemannSiegel.phase_le` dominates `e^{φ}` by the Gaussian
-`e^{-πw² + B|w|}`, of integral at most `2 e^{B²/4π}`.
-
-The crossing point `a` is taken at the half-integer `⌊√T⌋ + 1/2` nearest the saddle `√T` of the
-integrand, `T = t/2π`. Crossing at the saddle itself would make `B = 0`, but there the lower bound
-on `|sin πx|` degenerates; the resulting loss, a factor `e^{B²/4π} ≤ 37.12`, is exactly what the
-first-order theory recovers as the classical correction term `Ψ(p)`.
-
-## Main results
-
-* `Zeta.RiemannSiegel.norm_contourIntegrand_le`: the Gaussian majorant for the integrand;
-* `Zeta.RiemannSiegel.norm_contourIntegrand_le'`: its sharp form for `|w| ≥ 1`, which keeps both the
-  phase and the full exponential decay of the kernel's denominator;
-* `Zeta.RiemannSiegel.norm_contourIntegral_le`: `|I(1/2 + it, a)| ≤ 2^{5/4} a^{-1/2} e^{B²/4π}`;
-* `Zeta.RiemannSiegel.norm_contourIntegral_le_ninetyFive`,
-  `Zeta.RiemannSiegel.norm_contourIntegral_le_hundredFiftyOne`: the numerical forms
-  `≤ 95 T^{-1/4}` and `≤ 151 t^{-1/4}`, valid for `t ≥ 32π`.
--/
 @[expose] public section
-
 
 open Complex MeasureTheory
 
@@ -46,7 +18,6 @@ open scoped Real
 
 namespace Zeta.RiemannSiegel
 
-/-- The gap between `T` and `a²` at a crossing point `a` within `½` of the saddle `S = √T`. -/
 theorem abs_sub_sq_le {T S a : ℝ} (hTS : S ^ 2 = T) (h0 : 0 ≤ S + a) (h1 : S - 1 / 2 ≤ a)
     (h2 : a ≤ S + 1 / 2) : |T - a ^ 2| ≤ a + 1 / 4 := by
   rw [← hTS, show S ^ 2 - a ^ 2 = (S - a) * (S + a) by ring, abs_mul, abs_of_nonneg h0]
@@ -55,7 +26,6 @@ theorem abs_sub_sq_le {T S a : ℝ} (hTS : S ^ 2 = T) (h0 : 0 ≤ S + a) (h1 : S
         exact abs_le.2 ⟨by linarith, by linarith⟩
     _ ≤ a + 1 / 4 := by linarith
 
-/-- The comparison `T ≤ c⁴a²` in the `rpow` exponents of the order-zero bound. -/
 theorem rpow_neg_half_le_mul_rpow_neg_quarter {T a c : ℝ} (ha : 0 < a) (hT : 0 < T) (hc : 0 < c)
     (h : T ≤ c ^ 4 * a ^ 2) : a ^ (-(1 / 2) : ℝ) ≤ c * T ^ (-(1 / 4) : ℝ) := by
   have key : T ^ (1 / 4 : ℝ) ≤ c * a ^ (1 / 2 : ℝ) :=
@@ -67,13 +37,10 @@ theorem rpow_neg_half_le_mul_rpow_neg_quarter {T a c : ℝ} (ha : 0 < a) (hT : 0
     div_le_div_iff₀ (Real.rpow_pos_of_pos ha _) (Real.rpow_pos_of_pos hT _)]
   linarith
 
-/-- The triangle bound for a multiplicative perturbation `E - 1`. -/
 theorem norm_mul_sub_one_le (A E : ℂ) : ‖A * (E - 1)‖ ≤ ‖A * E‖ + ‖A‖ := by
   rw [mul_sub, mul_one]
   exact norm_sub_le _ _
 
-/-- The crossing point controls the contour: `|x|^{-1/2} ≤ 2^{1/4} a^{-1/2}` along `L(a)`,
-since `|x| ≥ a/√2`. -/
 private theorem norm_line_rpow_neg_half_le {a : ℝ} (ha0 : 0 < a) (w : ℝ) :
     ‖line a w‖ ^ (-(1 / 2) : ℝ) ≤ 2 ^ (1 / 4 : ℝ) * a ^ (-(1 / 2) : ℝ) := by
   have hs2 : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.2 two_pos
@@ -88,7 +55,6 @@ private theorem norm_line_rpow_neg_half_le {a : ℝ} (ha0 : 0 < a) (w : ℝ) :
   exact Real.antitoneOn_rpow_Ioi_of_exponent_nonpos (by norm_num) (Set.mem_Ioi.2 hlb)
     (Set.mem_Ioi.2 (hlb.trans_le hxlb)) hxlb
 
-/-- The Gaussian majorant for the Riemann–Siegel integrand on the critical line. -/
 theorem norm_contourIntegrand_le {t a : ℝ} {n : ℤ} (ht : 0 ≤ t) (ha : a = n + 1 / 2) (ha0 : 0 < a)
     (hT : t / (2 * π) ≤ 2 * a ^ 2) (w : ℝ) :
     ‖contourIntegrand (1 / 2 + t * I) a w‖
@@ -104,10 +70,6 @@ theorem norm_contourIntegrand_le {t a : ℝ} {n : ℤ} (ht : 0 ≤ t) (ha : a = 
   gcongr
   linarith
 
-/-- The sharp majorant for the integrand outside the unit interval: beyond `|w| = 1` the
-kernel's denominator contributes its full exponential decay `e^{π|w|}`, and the phase appears
-as is (`riemann_siegel_first.tex`, `lem:rsf_outer_sharp`). The only hypothesis on `a` is
-positivity: away from the real axis the lower bound on `|sin (πx)|` is uniform. -/
 theorem norm_contourIntegrand_le' {t a : ℝ} (ha0 : 0 < a) {w : ℝ} (hw : 1 ≤ |w|) :
     ‖contourIntegrand (1 / 2 + t * I) a w‖
       ≤ 100 / 99 * (2 ^ (1 / 4 : ℝ) * a ^ (-(1 / 2) : ℝ))
@@ -134,8 +96,6 @@ theorem norm_contourIntegrand_le' {t a : ℝ} (ha0 : 0 < a) {w : ℝ} (hw : 1 �
         mul_le_mul_of_nonneg_left (by linarith)
           (mul_nonneg (mul_nonneg (by norm_num) hK0) (by positivity))
 
-/-- The order-zero bound for the shifted Riemann–Siegel integral, in which `B = 2π|T - a²|/a`
-measures the distance, in units of the contour, from the crossing point `a` to the saddle `√T`. -/
 theorem norm_contourIntegral_le {t a : ℝ} {n : ℤ} (ht : 0 ≤ t) (ha : a = n + 1 / 2) (ha0 : 0 < a)
     (hT : t / (2 * π) ≤ 2 * a ^ 2) :
     ‖contourIntegral (1 / 2 + t * I) a‖
@@ -192,8 +152,6 @@ private theorem two_mul_pi_rpow_one_div_four_le : (2 * π : ℝ) ^ (1 / 4 : ℝ)
   exact (Real.sqrt_le_left (by norm_num)).2
     ((Real.sqrt_le_left (by norm_num)).2 (by nlinarith [Real.pi_lt_d6]))
 
-/-- The numerical form of the order-zero bound, at the half-integer crossing point nearest the
-saddle: `|I(1/2 + it, ⌊√T⌋ + 1/2)| ≤ 95 T^{-1/4}` for `t ≥ 32π`. -/
 theorem norm_contourIntegral_le_ninetyFive {t a : ℝ} {n : ℤ} (ht : 32 * π ≤ t) (ha : a = n + 1 / 2)
     (hn : (n : ℝ) ≤ Real.sqrt (t / (2 * π))) (hn' : Real.sqrt (t / (2 * π)) < n + 1) :
     ‖contourIntegral (1 / 2 + t * I) a‖ ≤ 95 * (t / (2 * π)) ^ (-(1 / 4) : ℝ) := by
@@ -210,7 +168,6 @@ theorem norm_contourIntegral_le_ninetyFive {t a : ℝ} {n : ℤ} (ht : 32 * π �
   have ha0 : (0 : ℝ) < a := by linarith
   have ha35 : (7 : ℝ) / 2 ≤ a := by linarith
   have hTle : t / (2 * π) ≤ 2 * a ^ 2 := by nlinarith
-  -- the crossing point is within `1/2` of the saddle, so `B ≤ 15π/7`
   have habs : |t / (2 * π) - a ^ 2| ≤ a + 1 / 4 := abs_sub_sq_le hSsq (by linarith) haS haS'
   have hB0 : (0 : ℝ) ≤ 2 * π * |t / (2 * π) - a ^ 2| / a := by positivity
   have hB : 2 * π * |t / (2 * π) - a ^ 2| / a ≤ 15 * π / 7 := by
@@ -221,10 +178,8 @@ theorem norm_contourIntegral_le_ninetyFive {t a : ℝ} {n : ℤ} (ht : 32 * π �
     rw [div_le_iff₀ (by positivity)]
     nlinarith [hB, hB0, Real.pi_lt_d6, mul_nonneg hpi.le
       (by linarith [Real.pi_lt_d6] : (0 : ℝ) ≤ 3.141593 - π)]
-  -- the loss from crossing at a half-integer
   have hexp : Real.exp ((2 * π * |t / (2 * π) - a ^ 2| / a) ^ 2 / (4 * π)) ≤ 37.12 :=
     (Real.exp_le_exp.2 hBsq).trans exp_three_point_six_le
-  -- `a^{-1/2} ≤ 1.07 T^{-1/4}`, since `a ≥ (7/8)√T`
   have hrpow : a ^ (-(1 / 2) : ℝ) ≤ 1.07 * (t / (2 * π)) ^ (-(1 / 4) : ℝ) :=
     rpow_neg_half_le_mul_rpow_neg_quarter ha0 (by linarith) (by norm_num) (by nlinarith)
   refine (norm_contourIntegral_le ht0 ha ha0 hTle).trans ?_
@@ -236,7 +191,6 @@ theorem norm_contourIntegral_le_ninetyFive {t a : ℝ} {n : ℤ} (ht : 32 * π �
           (Real.exp_pos _).le (by positivity)
     _ ≤ 95 * (t / (2 * π)) ^ (-(1 / 4) : ℝ) := by linarith
 
-/-- The order-zero bound in terms of `t`: `|I(1/2 + it, a)| ≤ 151 t^{-1/4}`. -/
 theorem norm_contourIntegral_le_hundredFiftyOne {t a : ℝ} {n : ℤ} (ht : 32 * π ≤ t)
     (ha : a = n + 1 / 2) (hn : (n : ℝ) ≤ Real.sqrt (t / (2 * π)))
     (hn' : Real.sqrt (t / (2 * π)) < n + 1) :

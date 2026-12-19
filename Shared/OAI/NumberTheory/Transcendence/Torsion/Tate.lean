@@ -3,8 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Torsion.ZHat
 public import OAI.NumberTheory.Transcendence.Shared.ModCyc
 
-/-! # Adelic cyclotomic character -/
-
 @[expose] public section
 noncomputable section
 
@@ -17,7 +15,6 @@ lemma mod_cycHatVal (n : ℕ) [NeZero n] (g : GQ) :
     ZHat.mod n (cycHatVal g) = modCyc n g :=
   ZHat.mod_lift _ _ ⟨n, NeZero.pos n⟩
 
-/-- Adelic cyclotomic character on the absolute Galois group of ℚ. -/
 def cycHat : GQ →* ZHatˣ :=
   MonoidHom.toHomUnits
     { toFun := cycHatVal

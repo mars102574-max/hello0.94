@@ -4,14 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.CFT.Char
 public import OAI.NumberTheory.Transcendence.Arith.Adele.Defs
 public import OAI.NumberTheory.Transcendence.Arith.Place.Relative
 
-/-!
-# Finite order Hecke characters
-
-Characters of the idele class group with open kernel (in particular finite order),
-valued in our fixed algebraic closure `qbar`.
-Euler values use uniformizers (not inverse), at ramified places set to zero.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -22,7 +14,6 @@ open scoped Classical
 
 variable (K : Type*) [Field K] [NumberField K]
 
-/-- Finite order Hecke character, in the language of ideles. -/
 structure Hecke extends Char (Idele K) where
   principal : ∀ x, toChar (Idele.diag x) = 1
 
@@ -65,7 +56,6 @@ instance : CommGroup (Hecke K) :=
   injective_toChar.commGroup toChar rfl (fun _ _ => rfl) (fun _ => rfl)
     (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
 
-/-- `toChar` as a multiplicative homomorphism. -/
 def toCharHom : Hecke K →* Char (Idele K) where
   toFun := toChar
   map_one' := rfl
@@ -84,7 +74,6 @@ def toCharHom : Hecke K →* Char (Idele K) where
 @[simp] lemma zpow_apply (n : ℤ) (x : Idele K) : (ψ ^ n) x = ψ x ^ n :=
   ψ.toChar.zpow_apply n x
 
-/-- Evaluation at an idele. -/
 def eval (x : Idele K) : Hecke K →* qbar := (Char.eval x).comp toCharHom
 
 @[simp] lemma eval_apply (x : Idele K) : eval x ψ = ψ x := rfl
@@ -92,13 +81,11 @@ def eval (x : Idele K) : Hecke K →* qbar := (Char.eval x).comp toCharHom
 @[simp] lemma prod_apply {ι : Type*} (s : Finset ι) (f : ι → Hecke K) (x : Idele K) :
     (∏ i ∈ s, f i) x = ∏ i ∈ s, f i x := map_prod (eval x) ..
 
-/-- Local character. -/
 def component (v : Place K) : Char v.Completionˣ :=
   ψ.toChar.comp (Idele.single v) (Idele.continuous_single v)
 
 lemma component_apply (v : Place K) (x) : ψ.component v x = ψ (Idele.single v x) := rfl
 
-/-- Component map. -/
 def componentHom (v : Place K) : Hecke K →* Char v.Completionˣ where
   toFun ψ := ψ.component v
   map_one' := Char.ext fun _ => rfl
@@ -119,7 +106,6 @@ variable (η : Hecke K) (v : Place K)
     (ψ ^ n).component v = ψ.component v ^ n := map_zpow (componentHom v) ..
 end
 
-/-- Value at minus one at an archimedean place. -/
 def parity (v : InfinitePlace K) : qbar := ψ.component (.inf v) (-1)
 
 lemma parity_eq_or (v : InfinitePlace K) :
@@ -129,11 +115,9 @@ lemma parity_eq_or (v : InfinitePlace K) :
 
 open Place
 
-/-- Unramified at a finite place, i.e. trivial on local units. -/
 def Unramified (v : FinPlace K) : Prop :=
   ∀ x ∈ (fin v).subgroup, ψ.component (fin v) x = 1
 
-/-- Value on uniformizer when unramified; zero otherwise. -/
 def euler (v : FinPlace K) : qbar :=
   if ψ.Unramified v then ψ.component (fin v) v.uniformizer else 0
 
@@ -186,7 +170,6 @@ lemma Unramified.euler_pow (h : ψ.Unramified v) (n : ℕ) :
 
 end
 
-/-- Action on character values. -/
 def twist (σ : GQ) : Hecke K where
   toChar := ψ.toChar.twist σ
   principal := by simp

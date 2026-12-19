@@ -1,8 +1,6 @@
 import Psi094.Orbit.Total
 import Psi094.Orbit.Samples
 
-/-! 1517 dyadic ordinates, 8192 simultaneous times, aggregate error.
-The identification with the closed zero list is separate. -/
 namespace Psi094.Orbit.Pilot
 open Data Buthe.StageTwo.Opt.OSBridge Buthe.StageTwo.Opt.OSKernel
 noncomputable section

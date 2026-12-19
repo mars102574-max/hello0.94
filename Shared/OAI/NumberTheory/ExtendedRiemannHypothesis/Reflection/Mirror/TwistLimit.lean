@@ -3,12 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.TwistCost
 import Mathlib.Analysis.Subadditive
 
-/-!
-# Twist limit
-
-Fekete's lemma and passage to the limit finish `t:twist`.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Twist
@@ -20,14 +14,12 @@ open Equiv Filter Topology OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
 
 variable {K : Type} [Field K] {S : Finset Plane} (p : Price K Plane)
 
-/-- Twist price. -/
 def twistPrice (x : Obj K (Pages S)) : ℝ :=
   -sInf ((fun n => -cost p (full (Fin n)) x / n) '' Set.Ici 1)
 
 variable [PriceCorrespondence] [Nonempty ↥S] (copy : CopyLaw)
 include copy
 
-/-- The net cost per lane tends to the twist price, and is bounded above by it. -/
 lemma twistPrice_limit (x : Obj K (Pages S)) :
     Tendsto (fun n => cost p (full (Fin n)) x / n) atTop (𝓝 (twistPrice p x)) ∧
       ∀ n, 0 < n → cost p (full (Fin n)) x / n ≤ twistPrice p x := by
@@ -81,7 +73,6 @@ lemma twistPrice_laws : CoreLaws p (twistPrice (S := S) p) := by
 variable {A : Type} [Finite A]
 
 omit copy [PriceCorrespondence] in
-/-- For a label on two pages the twist is the mirror tensor. -/
 lemma twist_mirror (a : A → Plane) (b : Plane) (hb : b ∉ S) (D : Type) [Finite D] (n : ℕ) :
     twist (full (Fin n)) (Raw.label K (double a b S) D) = (mirrorRaw K a b S D n).obj := by
   rw [twist, mirrorRaw, ← tagObj_eq_stamp]

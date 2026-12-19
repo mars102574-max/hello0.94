@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Cvx
 
-/-!
-# Simple masks and coverage
-
-The exchange argument uses simple masks, with each clause a
-single affine function. Every PL profile negative at zero can
-be **exactly** covered on its positive part by finitely many
-simple masks with smaller or equal profiles.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -19,7 +10,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Exchange
 
 open OAI.NumberTheory.Transcendence.Tensor
 
-/-- A mask with one affine function per clause. -/
 structure SimpleMask where
   Y : Type
   [fintype : Fintype Y]
@@ -33,7 +23,6 @@ namespace SimpleMask
 
 variable (F : SimpleMask)
 
-/-- The actual mask. -/
 abbrev mask : Mask where
   Y := F.Y
   I := Unit
@@ -66,8 +55,6 @@ lemma le_profile (P : Plane) (r : ℝ) :
   change (r ≤ F.mask.headProfile P ∧ ∀ y, r ≤ F.mask.sideProfile y P) ↔ _
   simp [headProfile, sideProfile]
 
-/-! ### Exact coverage -/
-
 private lemma facets (f : PL) (hf : f.Cvx) :
     ∃ s : Finset Pair, (∀ a : s, ∀ P, a.val P ≤ f P) ∧ (∀ P, ∃ a : s, a.val P = f P) := by
   obtain ⟨s, hs, rfl⟩ := hf
@@ -75,7 +62,6 @@ private lemma facets (f : PL) (hf : f.Cvx) :
   obtain ⟨a, ha, e⟩ := s.exists_mem_eq_sup' hs (fun a => a P)
   exact ⟨⟨a, ha⟩, by rw [PL.sup'_apply]; exact e.symm⟩
 
-/-- Cover `f` from below, exactly on its positive part. -/
 lemma cover (f : PL) (hf : f 0 < 0) :
     ∃ (ι : Type) (_ : Finite ι) (F : ι → SimpleMask),
       (∀ i, (F i).profile ≤ f) ∧
@@ -85,9 +71,6 @@ lemma cover (f : PL) (hf : f 0 < 0) :
   obtain ⟨s, hs, es⟩ := facets g hg
   obtain ⟨t, ht, et⟩ := facets h hh
   obtain ⟨b₀, hb₀⟩ := et 0
-  -- Each piece a-h is a minimum of facets a-b.
-  -- Use 2*(a-b₀) for the head tap. This ensures a strict intercept
-  -- gap, while remaining above a-h wherever a-h is positive.
   let F (a : s) : SimpleMask := {
     Y := t
     row b := a.val - b.val

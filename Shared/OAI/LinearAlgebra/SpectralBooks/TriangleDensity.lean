@@ -5,8 +5,6 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Calculus.Deriv.Abs
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
-/-! # Gaussian smoothing of the absolute projections in the triangle-density argument -/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -16,7 +14,6 @@ open scoped Topology ContDiff
 
 section
 
-/-- The one-variable profile used to recover the even moments of a hemisphere restriction. -/
 noncomputable def gaussianAbsProfile (a : ℝ) : ℝ :=
   ∫ x, |x + a| ∂gaussianReal 0 1
 
@@ -69,7 +66,6 @@ private theorem stdGaussian_cdf_hasDerivAt (a : ℝ) :
   exact (intervalIntegral.integral_hasDerivAt_right (hp.intervalIntegrable _ _)
     hp.aestronglyMeasurable.stronglyMeasurableAtFilter hp.continuousAt).const_add _
 
-/-- Differentiating the smoothed absolute value twice gives twice the standard Gaussian density. -/
 theorem gaussianAbsProfile_hasDerivAt_deriv (a : ℝ) :
     HasDerivAt (deriv gaussianAbsProfile) (2 * gaussianPDFReal 0 1 a) a := by
   have hdf := funext fun t => (gaussianAbsProfile_hasDerivAt t).deriv
@@ -86,7 +82,6 @@ theorem gaussianAbsProfile_smooth : ContDiff ℝ ∞ gaussianAbsProfile := by
   unfold gaussianPDFReal
   fun_prop
 
-/-- All even derivatives at the origin detect a moment, including the constant moment. -/
 theorem gaussianAbsProfile_even_deriv_ne_zero (j : ℕ) :
     iteratedDeriv (2 * j) gaussianAbsProfile 0 ≠ 0 := by
   cases j with
@@ -113,8 +108,6 @@ theorem gaussianAbsProfile_even_deriv_ne_zero (j : ℕ) :
     rw [hc]
     simp [Nat.doubleFactorial_pos _ |>.ne', (Real.sqrt_pos.mpr Real.pi_pos).ne']
 
-/-- Differentiation on compact parameter sets with an integrable signed weight.
-The bound on the derivative comes from the continuous kernel on a compact rectangle. -/
 private theorem integral_weightedKernel_hasDerivAt {X : Type*} [TopologicalSpace X]
     [CompactSpace X] [MeasurableSpace X] [OpensMeasurableSpace X]
     {μ : Measure X} {w : X → ℝ} (hw : Integrable w μ) (K K' : ℝ × X → ℝ)
@@ -143,8 +136,6 @@ private theorem integral_weightedKernel_hasDerivAt {X : Type*} [TopologicalSpace
     exact mul_le_mul_of_nonneg_left (hM ⟨(t,x), ⟨ht, mem_univ _⟩, rfl⟩) (abs_nonneg _)
   · exact ae_of_all _ fun x t _ => (hd t x).const_mul (w x)
 
-/-- The Gaussian averages used in the proof of triangle density determine every even
-moment of a bounded continuous projection. An integrable real weight allows signed measures. -/
 theorem even_moments_zero_of_gaussianAbsProfile {X : Type*} [TopologicalSpace X]
     [CompactSpace X] [MeasurableSpace X] [OpensMeasurableSpace X]
     {μ : Measure X} {w : X → ℝ} (hw : Integrable w μ) {u : X → ℝ} (hu : Continuous u)
@@ -176,8 +167,6 @@ theorem even_moments_zero_of_gaussianAbsProfile {X : Type*} [TopologicalSpace X]
 
 open scoped RealInnerProductSpace
 
-/-- A finite signed weight on unit vectors annihilating all absolute projections
-also annihilates every even power of every linear projection. -/
 theorem even_moments_zero_of_abs_projections {E X : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E]

@@ -4,14 +4,11 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensor.Tent
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Basic
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Axis
 
-/-! # Sensor as mask -/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation
 open OAI.NumberTheory.Transcendence.Tensor
 
-/-- Line as an affine facet on the plane. -/
 def Line.pair (l : Line) : Pair := ⟨l.a • axis, l.b⟩
 
 @[simp] lemma Line.pair_apply (l : Line) (P : Plane) : l.pair P = l (P 0) := by
@@ -28,8 +25,6 @@ namespace Tent
 
 variable (t : Tent)
 
-/-- Two-clause mask: increasing branch is the head clause,
-decreasing branch the unique side clause. -/
 abbrev mask : Mask where
   Y := Unit
   I := t.I

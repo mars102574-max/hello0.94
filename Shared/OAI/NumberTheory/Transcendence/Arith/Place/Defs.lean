@@ -11,24 +11,8 @@ public import Mathlib.RingTheory.Ideal.Int
 public import Mathlib.RingTheory.RamificationInertia.Inertia
 public import Mathlib.RingTheory.RamificationInertia.Ramification
 
-/-! # Places of a number field
-
-Common API for all six papers.
-
-* `Place K` consisting of either an `InfinitePlace K` or a `FinPlace K`
-  (= a height-one prime); `PPlace K p` for the latter with fixed `p`.
-* `Place.abv`, normalized so as to extend the usual absolute values on ℚ;
-  `Place.weight` the corresponding weight in the absolute height (local
-  degree over global degree).
-* `Place.Completion` wraps the completion at `abv`. Use `algebraMap` for the
-  embedding (`norm_algebraMap`).
--/
-
 @[expose] public section
 noncomputable section
-
--- APIs intended for uniform use over number fields
-
 
 open NumberField IsDedekindDomain
 open scoped Classical
@@ -37,11 +21,8 @@ namespace OAI.NumberTheory.Transcendence.Arith
 
 variable (K : Type*) [Field K] [NumberField K]
 
-/-- Finite places, represented as prime ideals. Use the abbrev to
-enable dot notation. -/
 abbrev FinPlace := HeightOneSpectrum (𝓞 K)
 
-/-- A place of a number field. -/
 inductive Place where
 | inf (v : InfinitePlace K)
 | fin (v : FinPlace K)
@@ -53,7 +34,6 @@ namespace FinPlace
 
 variable (v : FinPlace K)
 
-/-- The rational prime below a prime. -/
 def resPrime : Nat.Primes :=
   ⟨Ideal.absNorm (v.asIdeal.under ℤ), Nat.absNorm_under_prime _⟩
 
@@ -74,10 +54,8 @@ lemma under_int : v.asIdeal.under ℤ = Ideal.span {(v.resPrime.val : ℤ)} :=
 
 abbrev place : Place K := .fin v
 
-/-- Absolute ramification index. -/
 def e : ℕ := v.asIdeal.ramificationIdx ℤ
 
-/-- Absolute inertia degree. -/
 def f : ℕ := v.asIdeal.inertiaDeg ℤ
 
 def deg : ℕ := v.e * v.f
@@ -92,7 +70,6 @@ lemma f_pos : 0 < v.f := by
 
 lemma deg_pos : 0 < v.deg := Nat.mul_pos v.e_pos v.f_pos
 
-/-- The Mathlib finite place (alternative absolute value normalization). -/
 def mathlib : FinitePlace K := FinitePlace.equivHeightOneSpectrum.symm v
 
 lemma absNorm_eq : Ideal.absNorm v.asIdeal = v.resPrime.val ^ v.f :=
@@ -105,8 +82,6 @@ lemma isNonarchimedean' :
   · exact le_max_of_le_left (Real.rpow_le_rpow (v.mathlib.val.nonneg _) h (by positivity))
   · exact le_max_of_le_right (Real.rpow_le_rpow (v.mathlib.val.nonneg _) h (by positivity))
 
-/-- The absolute value extending the usual p-adic one. For Mathlib's
-normalization `v.mathlib`, take this to the power `v.deg`. -/
 def abv : AbsoluteValue K ℝ where
   toFun x := v.mathlib.val x ^ (v.deg : ℝ)⁻¹
   map_mul' x y :=
@@ -125,7 +100,6 @@ lemma isNonarchimedean : IsNonarchimedean v.abv := v.isNonarchimedean'
 lemma abv_pow_deg (x : K) : v.abv x ^ v.deg = v.mathlib x :=
   Real.rpow_inv_natCast_pow (v.mathlib.val.nonneg _) v.deg_pos.ne'
 
-/-- Restrict a finite place along a field embedding. -/
 def comap (g : K →+* L) (w : FinPlace L) : FinPlace K :=
   letI := g.toAlgebra
   HeightOneSpectrum.under _ w
@@ -148,7 +122,6 @@ omit [NumberField K] [NumberField L] in
 
 end FinPlace
 
-/-- A finite place of specified residue characteristic `p`. -/
 abbrev PPlace (K : Type*) [Field K] [NumberField K] (p : ℕ) :=
   {v : FinPlace K // v.resPrime.val = p}
 
@@ -167,7 +140,6 @@ namespace Place
 
 variable (v : Place K)
 
-/-- Normalized to extend the usual absolute values on ℚ. -/
 def abv : AbsoluteValue K ℝ := match v with
   | .inf w => w.val
   | .fin w => w.abv
@@ -176,7 +148,6 @@ def deg : ℕ := match v with
   | .inf w => w.mult
   | .fin w => w.deg
 
-/-- The place of ℚ below this place (`none` denotes infinity). -/
 def base : Option Nat.Primes := match v with
   | .inf _ => none
   | .fin w => some w.resPrime
@@ -219,7 +190,6 @@ lemma isNonarchimedean (h : ¬v.IsInf) : IsNonarchimedean v.abv := by
   | inf _ => simp at h
   | fin w => exact w.isNonarchimedean
 
-/-- Restrict along a field embedding. -/
 def comap (f : K →+* L) (w : Place L) : Place K := match w with
   | .inf z => .inf (z.comap f)
   | .fin z => .fin (z.comap f)
@@ -266,7 +236,6 @@ lemma exists_one_lt_abv : ∃ x, 1 < v.abv x := by
     · simpa using h
     · exact w.abv.pos (by exact_mod_cast h0)
 
-/-- Wrapped completion of K. -/
 structure Completion where
   toRaw : AbsoluteValue.Completion v.abv
 
@@ -276,9 +245,6 @@ def completionEquivRaw : v.Completion ≃ v.abv.Completion where
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- The cast of a rational in place completions is defined by composing
-with the map from K. This avoids a diamond for the ℚ-algebra instance in
-the special case K = ℚ. -/
 instance : NormedField v.Completion :=
   letI : NormedField v.Completion := fast_instance% v.completionEquivRaw.normedField
   let e : v.Completion ≃+* v.abv.Completion :=
@@ -354,7 +320,6 @@ lemma isometry_comp_withAbs :
     Isometry (f.comp (WithAbs.equiv v.abv).toRingHom) :=
   AddMonoidHomClass.isometry_of_norm _ (fun x => hf x.ofAbs)
 
-/-- Extend a norm-preserving embedding to completion. -/
 def extend : v.Completion →+* F :=
   (UniformSpace.Completion.extensionHom (f.comp (WithAbs.equiv v.abv).toRingHom)
     (v.isometry_comp_withAbs f hf).continuous).comp v.completionEquiv.toRingHom

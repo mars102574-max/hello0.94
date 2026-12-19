@@ -2,17 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Additive
 
-/-!
-# Integral character span
-
-A property has two-of-three if it's defined on characters, and
-any two of A,B,A⊕B imply the third. Then the property propagates
-from generators to integral character span. The `On`-style use
-case ("on odd representations...") works simply by declaring the
-property false for disallowed representations.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -50,7 +39,6 @@ lemma charSpan_le {S : AddSubgroup (G → k)} :
 omit [IsTopologicalGroup G] in
 lemma charSpan_mono (h : ∀ A, P A → Q A) : charSpan P ≤ charSpan Q :=
   charSpan_le.mpr fun A ha => mem_charSpan (h A ha)
-
 
 lemma twoOfThree_mem (S : AddSubgroup (G → k)) :
     TwoOfThree (fun A => A.character ∈ S) where

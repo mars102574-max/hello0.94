@@ -2,10 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
 
-/-!
-# Field restriction of prices
--/
-
 @[expose] public section
 noncomputable section
 
@@ -16,7 +12,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 variable {S K A X : Type} [Field K] [Field A] {W : Finset S → ℝ}
     {v : AbsoluteValue A ℝ} {w : AbsoluteValue K ℝ}
 
-/-- Restriction along any valuation-preserving field embedding. -/
 def Price.restrict (P : Price W v) (i : K →+* A)
     (h : ∀ x, v (i x) = w x) : Price W w where
   width_nonneg := P.width_nonneg
@@ -41,7 +36,6 @@ def Price.restrict (P : Price W v) (i : K →+* A)
     intro a ha j k x y e hx hy
     exact hT a ha j k x y e (by simpa using hx) (by simpa using hy)
 
-/-- Restriction of a cold price to any subfield. -/
 def ColdPrice.restrict (P : ColdPrice A) (i : K →+* A) : ColdPrice K where
   toPrice := P.toPrice.restrict i (by
     intro x

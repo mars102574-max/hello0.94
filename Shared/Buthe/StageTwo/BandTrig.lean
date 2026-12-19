@@ -8,8 +8,6 @@ private def usualScale : Nat := 1024 * 10^70
 private def halfPi : Fx :=
   ((Fx.ofEncl (dyadic usualScale) piEncl).map (Fx.divNat 2)).getD Fx.zero
 
-/- Freeze the 103 Taylor values as literals. Kernel reductions at different
-   frequencies and heights all read this table without rebuilding the series. -/
 open Lean Meta Elab Term in
 elab "band_rotation_table%" : term => do
   let w := 1024 * 10^70

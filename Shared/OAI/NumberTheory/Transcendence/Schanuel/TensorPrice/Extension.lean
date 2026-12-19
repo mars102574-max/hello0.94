@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
-/-!
-# TensorPrice: stretching sites, price extension.
-
-We can insert sites and bound the extended price by the
-average cost for two ways of moving the sites back.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -34,8 +27,6 @@ lemma AsymptoticSpan.unmap {x : Obj K S} {i : S → S'} {f : S' → S}
   rw [← map_pow] at tn
   exact tn.word_unmap hi
 
-/-- Pull a transaction back to the original sites.
-The retraction on the supply may depend on the supply word. -/
 lemma AsymptoticOrder.retract {i : S → S'}
     {A Z : Set (Obj K S)} {Y : Set (Obj K S')}
     (h : AsymptoticOrder (Obj.map i '' A) Y)
@@ -72,7 +63,6 @@ lemma AsymptoticOrder.retract {i : S → S'}
   rw [mul_pow,Set.singleton_pow, ← pow_mul, ← Set.image_pow]
   exact Set.mul_mem_mul rfl ⟨_,hj,rfl⟩
 
-/-- Round-robin balancing. -/
 lemma balance {k m : ℕ} (hk : 0 < k) (w : Fin (k*m) → ℝ) (b M : ℝ)
     (hw : ∀ i, w i ∈ Set.Icc 0 M)
     (h : ∑ i, w i ≤ m*b) :
@@ -116,19 +106,16 @@ lemma some_le_average (c : I → ℝ) :
 
 include hf ht hone
 
-/-- Core consistency proof. -/
 lemma stretch_bound (A : Menu K S) (Y : Menu K S') (b : ℝ)
     (hb : ∀ y ∈ Y, ∑ j, t j * p (Obj.map (f j) y) ≤ b)
     (h : Menu.R (Menu.map i A) Y) :
     p.pay A ≤ b := by
-  -- Pool W of retracted options
   let W := Finset.univ.sup' Finset.univ_nonempty (fun j => Menu.map (f j) Y)
   have mem (j) (y) (hy : y ∈ Y) : Obj.map (f j) y ∈ W :=
     (Menu.mem_sup' _).mpr ⟨j,Finset.mem_univ _,Menu.mem_map.mpr ⟨y,hy,rfl⟩⟩
   let M := p.pay W
   apply Tropical.le_of_amortized M
   intro k hk
-  -- Z = cheap k-bundles
   let Z : Menu K S := ⟨{x | x ∈ W^k ∧ p x ≤ k*b+M}, ((W^k).finite).subset
     (fun _ hx => hx.1), by
       obtain ⟨y,hy,z⟩ := Y.live
@@ -149,7 +136,6 @@ lemma stretch_bound (A : Menu K S) (Y : Menu K S') (b : ℝ)
   obtain ⟨w,hw,rfl⟩ := Set.mem_pow_iff_prod.mp hy
   obtain ⟨j,hj⟩ := some_le_average t ht hone (fun j => ∑ l, p (Obj.map (f j) (w l)))
   simp_rw [Finset.mul_sum] at hj
-  -- transpose averages, infer one cheap retraction for this word
   rw [Finset.sum_comm] at hj
   let x := fun l => Obj.map (f j) (w l)
   have hx (l) : x l ∈ W := mem _ _ (hw l)
@@ -159,7 +145,6 @@ lemma stretch_bound (A : Menu K S) (Y : Menu K S') (b : ℝ)
       _ = _ := by simp; ring
   obtain ⟨e,he⟩ := balance hk (fun l => p (x l)) _ M
     (fun l => ⟨p.nonneg _,p.le_pay (hx l)⟩) tot
-  -- split into cheap k-bundles
   refine ⟨j,Set.mem_pow_iff_prod.mpr ⟨fun u => ∏ l, x (e (u,l)), fun u =>
     ⟨Set.mem_pow_iff_prod.mpr ⟨_,fun _ => hx _,rfl⟩,
       (p.prod_le _ _).trans (he u)⟩,?_⟩⟩

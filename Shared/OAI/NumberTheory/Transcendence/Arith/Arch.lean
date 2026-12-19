@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Galois
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
-/-!
-# Complex conjugations
-
-We parametrize complex conjugations via all elements of GQ. Over
-totally real fields, each belongs to GK. More generally it belongs
-to GK exactly if the embedding of K is real.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -19,8 +11,6 @@ namespace OAI.NumberTheory.Transcendence.Arith
 open NumberField
 open scoped ComplexConjugate
 
-
-/-- Standard complex conjugation on the algebraic numbers. -/
 def conjQ : GQ :=
   galRes (Complex.conjAe.restrictScalars ℚ)
 
@@ -30,7 +20,6 @@ def conjQ : GQ :=
 
 @[simp] theorem conjQ_mul_self : conjQ * conjQ = 1 := by ext; simp
 
-/-- Complex conjugation with respect to g, regarded as an embedding qbar → ℂ. -/
 def archConj (g : GQ) : GQ :=
   g⁻¹ * conjQ * g
 
@@ -98,7 +87,6 @@ theorem totallyComplex_iff_archConj :
 
 variable [IsTotallyReal K]
 
-/-- Complex conjugation over K, via g. -/
 def archConjK (g : GQ) : GK K :=
   ⟨archConj g, archConj_mem_GK K g⟩
 

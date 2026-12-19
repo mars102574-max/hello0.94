@@ -1,26 +1,5 @@
 import Opt.OSFFTV5MultiW
 
-/-!
-# Pure-`Init` v5.1 Fast Phase-3 Verifier (Turns-Based `cosSin256` + 64-Slot Leaf-Vectorized Decode + Zero-`ONES2` Combine)
-
-Accelerates Stage-2 Phase-3 (`checkOSWindowWithCore`, previously `~58–68s/W` Build & LC at
-`T = 3.15 × 10^{10}`) via three orthogonal kernel optimizations:
-1. **Turns-Based Quadratic Window Phase Plan (`WindowPhaseQuadPlan`)**:
-   Pre-scales `θ(t_c ± d·h) ∓ (du/2)(d·h) - (α/2) d²` into **turns** (`2^96 = 2π` radians) ONCE per
-   window, eliminating all `3` 192-bit range-reduction multiplies and `cosSinNeg48` branches per
-   sample: mod `2π` is `&&& MASK96`, quadrant is `>>> 94`, table index is `(>>> 86) &&& 255`.
-2. **Flat Bit-Packed `256`-Entry Quarter-Circle Table (`cosSinTab256`)**:
-   Replaces the 6-level recursive `CSTree.get` walk and `r⁵` term with a single bit-shift lookup
-   (`max error ≤ 21.3 ULP` in `Q48` — `6×` tighter than `cosSinPos48`'s `128 ULP`!).
-3. **64-Slot Leaf-Vectorized Decoding (`decodeOrder64`) + Zero-`ONES2` Bias-Folded Combine**:
-   Decodes ALL `64` slots of each convolution order `r ∈ {0..6}` in ONE vector operation per leaf
-   (`7` decodes/leaf instead of `~77`, using `2^{92}` guard bias so even unused boundary padding
-   slots can NEVER borrow across `264`-bit slots!), and folds all 6 Taylor scaling biases into
-   two scalars (ZERO `ONES2` multiplies, ZERO `List`, ZERO `Nat.div`!).
-
-ZERO Mathlib imports, ZERO `sorry`, ZERO `native_decide`.
--/
-
 namespace Buthe.StageTwo.Opt.OSV5P3
 
 open Buthe.StageTwo.Opt.OSKernel
@@ -28,26 +7,23 @@ open Buthe.StageTwo.Opt.OSChunked
 open Buthe.StageTwo.Opt.OSV4
 open Buthe.StageTwo.Opt.OSV5
 
-abbrev inv3_48N : Nat := 93824992236885           -- `⌊2^48 / 3⌋`
-abbrev inv5_48N : Nat := 56294995342131           -- `⌊2^48 / 5⌋`
+abbrev inv3_48N : Nat := 93824992236885
+abbrev inv5_48N : Nat := 56294995342131
 abbrev logPi96N : Nat := Nat.sub onePlusLogPi96N (Nat.shiftLeft 1 96)
 abbrev twoPi48N : Nat := Nat.shiftRight twoPi96N 48
-abbrev MASK48 : Nat := 281474976710655            -- `2^48 - 1`
-abbrev MASK96 : Nat := 79228162514264337593543950335  -- `2^96 - 1`
+abbrev MASK48 : Nat := 281474976710655
+abbrev MASK96 : Nat := 79228162514264337593543950335
 abbrev MASK256 : Nat := Nat.sub (Nat.shiftLeft 1 256) 1
-abbrev BIAS_T : Nat := Nat.shiftLeft 1 128        -- `2^32` full turns (`≡ 0 mod 2^96`)
+abbrev BIAS_T : Nat := Nat.shiftLeft 1 128
 
--- 64-slot (`264`-bit lane) vector constants (computed ONCE at module init!):
 def ONES64_264 : Nat := Nat.div (Nat.sub (Nat.shiftLeft 1 (Nat.mul 64 KRON_SLOT)) 1) KRON_MASK264
 def MASK88_64  : Nat := Nat.mul ONES64_264 KRON_MASK88
-abbrev BIAS_Q92 : Nat := Nat.shiftLeft 1 92       -- `2^92 >> 4 * 2^84`, guarantees ZERO borrow even at padding slots!
-abbrev BIAS_80  : Nat := Nat.shiftLeft 1 80       -- `BIAS_Q92 >>> 12`
+abbrev BIAS_Q92 : Nat := Nat.shiftLeft 1 92
+abbrev BIAS_80  : Nat := Nat.shiftLeft 1 80
 def DIFF80_2    : Nat := Nat.mul ONES2 (Nat.sub BIAS_80 VB)
 def BIAS4_2     : Nat := Nat.mul ONES2 (Nat.mul 4 VB)
 abbrev FIVE_VB  : Nat := Nat.mul 5 VB
 abbrev FOUR_VB  : Nat := Nat.mul 4 VB
-
-/-! ### 1. Flat Bit-Packed `256`-Entry Quarter-Circle Table (`cosSinTab256`, `128` bits/entry) -/
 
 def cosSinTab256Chunks : List Nat := [
   0x1787586a5d5b0000feea9cff8fa3000015f6d00a9aa40000ff0e57e5ead800001466117927210000ff2f9d7971ca000012d52092ce1a0000ff4e6d680c42000011440134d70a0000ff6ac765b39e00000fb2b73cfc100000ff84ab2c738d00000e214689606c0000ff9c187c6abb00000c8fb2f886ec0000ffb10f1bcb6c00000afe006948670000ffc38ed6dc0f0000096c32baca2b0000ffd3977ff7bb000007da4dcc74740000ffe128ef8ea000000648557de8da0000ffec43042668000004b64daef8c40000fff4e5a25a8d000003243a3f9bd90000fffb10b4dc97000001921f0fe6700000fffec42c745500000000000000000001000000000000,
@@ -70,8 +46,6 @@ def cosSinTab256Chunks : List Nat := [
 
 def cosSinTab256 : Nat := packBottomUpAux 8 2048 cosSinTab256Chunks
 
-/-- Ultra-fast turns-based `cos/sin`: `turns96 ∈ [0, 2^96)` represents `[0, 2π)`!
-    ZERO `192`-bit range reduction, ZERO recursive tree lookup, `max error ≤ 22 ULP` in `Q48`! -/
 @[inline] def cosSinTurns48 (turns96 : Nat) : CN48 :=
   let quad := Nat.shiftRight turns96 94
   let idx := Nat.land (Nat.shiftRight turns96 86) 255
@@ -93,13 +67,11 @@ def cosSinTab256 : Nat := packBottomUpAux 8 2048 cosSinTab256Chunks
   | 2 => ⟨n48Neg rePos, n48Neg imPos⟩
   | _ => ⟨imPos, n48Neg rePos⟩
 
-/-! ### 2. Turns-Based Quadratic Combined Phase Plan -/
-
 structure WindowPhaseQuadPlan where
   tc96 : Nat
-  c0TBias : Nat      -- `c0T96 + BIAS_T` (`≡ θ(t_c)/(2π) mod 2^96`, guarantees zero underflow)
-  c1T96 : Nat        -- `(θ'(t_c) - halfDu) * h / (2π)` in `Q96` turns
-  c2T96 : Nat        -- `(halfAlpha - h² / (4 t_c)) / (2π)` in `Q96` turns
+  c0TBias : Nat
+  c1T96 : Nat
+  c2T96 : Nat
   phaseErr48 : Nat
 
 def buildWindowPhaseQuadPlan (cert : OSWindowCert) (tp : WindowThetaPlan)
@@ -133,7 +105,6 @@ def buildWindowPhaseQuadPlan (cert : OSWindowCert) (tp : WindowThetaPlan)
         let phaseErr48 := Nat.add tp.thetaErr48 cubicErr48
         some { tc96 := tp.tc96, c0TBias := Nat.add c0T96 BIAS_T, c1T96, c2T96, phaseErr48 }
 
-/-- Evaluate combined phase `cos/sin(Φ(m))` via ONLY `2` multiplies + turns-based `cosSinTurns48`! -/
 @[inline] def evalPhaseCosSinV5 (qp : WindowPhaseQuadPlan) (dNeg : Bool) (dAbs : Nat) : CN48 :=
   let lin := Nat.mul qp.c1T96 dAbs
   let quad := Nat.mul qp.c2T96 (Nat.mul dAbs dAbs)
@@ -142,16 +113,13 @@ def buildWindowPhaseQuadPlan (cert : OSWindowCert) (tp : WindowThetaPlan)
     else Nat.land (Nat.sub (Nat.add qp.c0TBias lin) quad) MASK96
   cosSinTurns48 turns96
 
-/-! ### 3. 64-Slot Leaf-Vectorized Decode (`decodeOrder64`) + Zero-`ONES2` Bias-Folded Combine -/
-
-/-- Pre-broadcast `64`-slot decode vectors for one convolution order (computed ONCE per window!). -/
 structure OrderDecVec where
-  sI_B92 : Nat      -- `ONES64_264 * (sI31 + BIAS_Q92)`
-  sR_vec : Nat      -- `ONES64_264 * sR31`
-  sSum_vec : Nat    -- `ONES64_264 * (sR31 + sI31)`
+  sI_B92 : Nat
+  sR_vec : Nat
+  sSum_vec : Nat
 
 structure Sums7Vec where
-  kB92_vec : Nat    -- `ONES64_264 * (kBaBc2 + BIAS_Q92)` (shared across all 7 orders!)
+  kB92_vec : Nat
   o0 : OrderDecVec
   o1 : OrderDecVec
   o2 : OrderDecVec
@@ -169,8 +137,6 @@ structure Chunks7 where
   b5 : Nat
   b6 : Nat
 
-/-- Decode ALL `64` slots of one convolution order into `cRe + (cIm <<< 128)` (`BIAS_80`-biased,
-    ZERO multiplications, ZERO cross-slot borrow even on unused padding slots!). -/
 @[inline] def decodeOrder64 (kB92_vec wRe36V wIm36V wSum36V ch : Nat) (ov : OrderDecVec) : Nat :=
   let rr := Nat.land ch MASK88_64
   let ri := Nat.land (Nat.shiftRight ch KRON_SUB) MASK88_64
@@ -183,7 +149,6 @@ structure Chunks7 where
   let cIm := Nat.land (Nat.shiftRight (Nat.sub imPos imNeg) 12) MASK88_64
   Nat.add cRe (Nat.shiftLeft cIm 128)
 
-/-- Decode all `7` orders across an entire `64`-slot leaf ONCE (7 calls instead of ~77!). -/
 @[inline] def decodeLeafChunks7 (wChunk : Nat) (ch : Chunks7) (sv : Sums7Vec) : Chunks7 :=
   let wRe36V := Nat.shiftLeft (Nat.land wChunk MASK88_64) 36
   let wIm36V := Nat.shiftLeft (Nat.land (Nat.shiftRight wChunk KRON_SUB) MASK88_64) 36
@@ -196,8 +161,6 @@ structure Chunks7 where
    decodeOrder64 sv.kB92_vec wRe36V wIm36V wSum36V ch.b5 sv.o5,
    decodeOrder64 sv.kB92_vec wRe36V wIm36V wSum36V ch.b6 sv.o6⟩
 
-/-- Unrolled 7-order Taylor combine from pre-decoded leaf chunks:
-    ZERO `ONES2` multiplies, ZERO `List`, ZERO `Nat.div`, only `6` tiny 2-lane `Nat.mul`s! -/
 @[inline] def combineDecoded7V5 (shBits : Nat) (dNeg : Bool) (zMag48 : Nat) (dec : Chunks7) : CN48 :=
   let v0 := Nat.sub (Nat.land (Nat.shiftRight dec.b0 shBits) MASK256) DIFF80_2
   let v1 := Nat.sub (Nat.land (Nat.shiftRight dec.b1 shBits) MASK256) DIFF80_2
@@ -234,8 +197,6 @@ structure Chunks7 where
     let re := Nat.sub (Nat.add (Nat.add eRe oIm) B48) (Nat.add eBias oBias)
     let im := Nat.sub (Nat.add (Nat.add eIm oBias) B48) (Nat.add eBias oRe)
     ⟨re, im⟩
-
-/-! ### 4. Fast Tree Traversal (`Chunks7` Flat Split + Per-Leaf `decodeLeafChunks7`) -/
 
 @[inline] def checkOneSampleV5 (cIdx ν : Nat) (qp : WindowPhaseQuadPlan)
     (h96 halfDu96 tNegQuarterHi48 baseErr48 errRS0_48 : Nat)
@@ -339,8 +300,6 @@ def extAndCheckTreeV5 (kM1 cIdx ν : Nat) (qp : WindowPhaseQuadPlan)
    Nat.mul ONES64_264 sR31,
    Nat.mul ONES64_264 (Nat.add sR31 sI31)⟩
 
-/-- Drop-in v5.1 Phase-3 verifier for `R = 7` taking the EXACT same `(cert, core, pb)` as
-    `checkOSWindowWithCore`! -/
 def checkOSWindowWithCoreV5 (cert : OSWindowCert) (core : BluesteinCore) (pb : PackBundle) : Bool :=
   if !(Nat.ble cert.tShift BITS80 && Nat.ble cert.duShift BITS80 &&
        Nat.beq cert.R 7 &&

@@ -6,17 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.Representation
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.MaskConvexity
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.Reveal
 
-/-!
-# Finite read theorem
-
-This concludes the form of `t:read` used here. The main remaining step
-is comparison: we use reveal bounds to control cost increments when
-enlarging all the cells in a mask (with the width bill largely canceled
-by the baseline). Together with grouping monotonicity—also allowing
-arbitrary repetition of mask entries—this gives a sharp comparison
-for any two masks.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis

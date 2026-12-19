@@ -4,13 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Fan.Tree
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Defs
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.SpectralAlgebra
 
-/-!
-# Spectral slicing
-
-Compose affine cuts on a virtual spectral algebra to decompose each element
-linearly among bins. Neither idempotence nor commutation of cuts required.
--/
-
 noncomputable section
 
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
@@ -19,7 +12,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Fan
 
 variable {n : ℕ} (f : Fan n) {k : Type} [Field k] {m : ℕ} (A : SpectralAlgebra k m)
 
-/-- Split any operator whose contribution is confined to the path so far. -/
 private lemma decompose_aux {path : Finset Plane} {d : ℕ} (h : f.Search path d)
     (a : Module.End k A)
     (ha : ∀ j x, A.spec j (a x) ⊆ A.spec j x ∩ {P | ∀ v ∈ path, 0 ≤ P.coord v}) :
@@ -63,7 +55,6 @@ private lemma decompose_aux {path : Finset Plane} {d : ℕ} (h : f.Search path d
     · intro i j x
       exact (A.spec_add j (p i x) (q i x)).trans (Set.union_subset (hp' ..) (hq' ..))
 
-/-- Decompose the identity into bin operators, compatible with every level of spectra. -/
 public theorem decompose :
     ∃ p : Bin n → Module.End k A,
       (∀ x, (∑ i, p i x) = x) ∧

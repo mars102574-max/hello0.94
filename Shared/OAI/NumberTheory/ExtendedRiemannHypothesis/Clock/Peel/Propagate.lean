@@ -5,30 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Integer.Run
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window.API
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.Certificates
 
-/-!
-# Peeling the clock correction
-
-We must verify the free knowledge required in "Peel". Computations
-here take place in the residue ring at the *full* precision of this
-requirement, not just in the residue field.
-
-We follow the cell decomposition argument, simplified by projecting
-to fast-displacement blocks in the design of the expression itself.
-This avoids any need for auxiliary splits. Indeed the expression is
-built so as to insert that projection at one of the *pads*. After the
-low residue copies, each pad is almost stationary by the clock. Thus
-the block operation (multiply by that pad, split, and keep only
-the requested output cell) allows reaching the given cell only with
-data that are already known to the required precision.
-
-This file is about free knowledge in a run over the residue ring,
-not a matrix identity. It is crucial that after building a formula
-with the projection in the first place, we no longer need to worry
-about justification of the projection in this run. The projected
-expression's identity as required for the tag test is dealt with
-elsewhere.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock
@@ -50,8 +26,6 @@ include geo wbig
 variable (disj : ∀ i j P, P ∈ inside i → P ∈ inside j → i = j)
 
 include disj in
-/-- Recovering free knowledge of an entire component.
-On its cell, subtract the other components from the total. Elsewhere use its wall. -/
 private theorem component [Fintype C] {y : E → ZMod (p.q ^ n)} {ys : C → E → ZMod (p.q ^ n)}
     (hs : IsSplit (fun i x => V.Knows p.q x (w i)) y ys) (i : C) {f : Plane → ℝ}
     (hy : V.Knows p.q y f) (hf : ∀ P ∈ inside i, h P ≤ f P) :
@@ -69,9 +43,6 @@ variable [NeZero p.q]
 variable (wpos : ∀ i P, 0 ≤ w i P)
 include wpos
 
-/-- Once the low residue copies are available, multiplying by a pad cannot
-advance an endpoint by a fast displacement in time unless that endpoint is
-already known. -/
 private theorem mul_pad {src dst : C} (fast : p.a ≤ time dst - time src)
     {x a : E → ZMod (p.q ^ n)} (hx : V.Knows p.q x (w src)) (ha : V.Knows p.q a u)
     (hrevealed : V.Knows p.q a (fun Q => p.V * Q 0)) :
@@ -95,8 +66,6 @@ variable [Fintype C] [DecidableEq C]
 
 include disj hu hr
 
-/-- Free knowledge on `h` propagates through each block operation.
-A fast pad block even *creates* such knowledge. -/
 private theorem run_free {x y : C → E → ZMod (p.q ^ n)} {e : Expr C (Letter p.B)}
     (run : Run (fun i x => V.Knows p.q x (w i)) operand e x y)
     (walls : ∀ i, V.Knows p.q (x i) (w i))
@@ -136,8 +105,6 @@ private theorem run_free {x y : C → E → ZMod (p.q ^ n)} {e : Expr C (Letter 
       · exact .inr hf
       · exact .inl (ig walls (.inr hg))
 
-/-- If all pads are revealed at the low site, the end-cell sum of the correction
-is freely readable on the positive-horizontal profile. -/
 theorem peel_trace (horiz : ∀ P : Plane, P 0 ≤ p.Z * ‖P‖)
     {e : Expr C (Letter p.B)} {anchor r : E → ZMod (p.q ^ n)}
     (force : e.Forces (fun dst src l => l.isPad ∧ p.a ≤ time dst - time src))

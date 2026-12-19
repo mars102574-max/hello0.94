@@ -2,8 +2,6 @@ import Psi094.Final.Assemble
 import Psi094.Final.Cells
 import Psi094.Final.Nodes
 
-/-! Finite obligations for the twelve fixed lattices.
-Adjacent half-open index ranges combine with Eval.SpanOK.join. -/
 namespace Psi094.Final
 open Buthe
 set_option autoImplicit false

@@ -7,18 +7,11 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Algebra.Polynomial.Laurent
 import OAI.NumberTheory.Transcendence.Shared.Compound
 
-/-! # State labels, fields, channel dimensions and the Pascal inverse
-
-Part of the shifted crossing proof.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.Transcendence.Shared.SpectralBooks
 
-section -- Fermion/Fermion
-
-/-! # The energy grading of integral fermionic states -/
+section
 
 namespace Fermion
 
@@ -26,7 +19,6 @@ open Finset
 
 abbrev State := Finset ℕ
 
-/-- Twice the fermionic energy; each occupied mode `i` costs `2*i+1`. -/
 def weight (S : State) : ℕ := ∑ i ∈ S, (2*i + 1)
 
 theorem mode_lt_weight {S : State} {i : ℕ} (hi : i ∈ S) : i < weight S := by
@@ -39,8 +31,6 @@ theorem card_le_weight (S : State) : S.card ≤ weight S := by
     Finset.sum_le_sum (s := S) (f := fun _ : ℕ ↦ 1) (g := fun j ↦ 2*j+1)
       (fun i _ ↦ by omega)
 
-/-- The finite list of all states below an integer bound on doubled energy.
-A negative bound gives the empty list. -/
 def states (B : ℤ) : Finset State := ((range B.toNat).powerset).filter (fun S ↦ (weight S : ℤ) ≤ B)
 
 @[simp] theorem mem_states {S : State} {B : ℤ} : S ∈ states B ↔ (weight S : ℤ) ≤ B := by
@@ -68,16 +58,7 @@ end Fermion
 
 end
 
-section -- Fermion/FermionFactor
-
-/-!
-# Factoring the coefficients of the integral crossing identity
-
-The two orders of the field product factor through different energy cutoffs.
-A shared index records the cardinality and doubled energy of the second block,
-the multiplier monomial, and the intermediate state. This gives an explicit
-cubic polynomial overhead.
--/
+section
 
 noncomputable section
 namespace Fermion
@@ -94,8 +75,6 @@ def multiplier (L a : ℕ) : ℤ := (-1)^a * (L.choose a : ℤ)
 abbrev PlusStates (H E : ℕ) (s : ℤ) := ↥(states (E+H+2*s))
 abbrev MinusStates (H E : ℕ) (s : ℤ) := ↥(states (E+H-2*s))
 
-/-- The integral coefficient of the field supercommutator, with both sums
-over their allowed intermediate energies. The multiplier vanishes for `a>L`. -/
 def CoefficientIdentity (C : State → State → ℤ) (Y : ModeMatrix) : Prop :=
   ∀ (H E : ℕ) (s : ℤ) (i j : Label H) (_ : i.val.card = j.val.card)
     (α β : ↥(states (E : ℤ))),
@@ -107,7 +86,6 @@ def CoefficientIdentity (C : State → State → ℤ) (Y : ModeMatrix) : Prop :=
           (-1)^(i.val.card*j.val.card) * ∑ k : MinusStates H E s,
             Y j.val (s-a) α.val k.val * Y i.val (-s-1-L+a) k.val β.val)
 
-/-- A pair of integral factorizations on the two transverse flattenings. -/
 structure Factors (I A P M : Type*) where
   plusLeft : I → A → P → ℤ
   plusRight : I → A → P → ℤ
@@ -169,8 +147,6 @@ private theorem split_entry {C : State → State → ℤ} {Y : ModeMatrix}
       exact sum_congr rfl (fun _ _ ↦ by ring)
   · simp [he, hzero i.val j.val he]
 
-/-- Multiplying in the first label removes the unimodular pairing without
-altering the size of either channel. -/
 def Factors.rowMap {I A P M : Type*} [Fintype I] (F : Factors I A P M) (B : Matrix I I ℤ) :
     Factors I A P M where
   plusLeft i α k := ∑ l, B i l * F.plusLeft l α k
@@ -184,8 +160,6 @@ theorem Factors.rowMap_entry {I A P M : Type*} [Fintype I] [Fintype P] [Fintype 
   simp only [Factors.rowMap, Factors.entry, sum_mul, mul_add, mul_sum, mul_assoc, sum_add_distrib]
   congr 1 <;> rw [sum_comm]
 
-/-- Inverting the state pairing on the first leg produces the desired tensor
-of two independent identities. Both shift signs use the same integer matrices. -/
 theorem exists_integral_factors {C : State → State → ℤ} {Y : ModeMatrix}
     (h : CoefficientIdentity C Y)
     (hzero : ∀ i j : State, i.card ≠ j.card → C i j = 0)
@@ -208,34 +182,24 @@ end
 
 end
 
-section -- Fermion/Pascal
-
-/-! # Pascal minors in the integral fermion pairing -/
+section
 
 namespace Fermion
 
 open Matrix Finset
 
-/-- Minor on increasing lists of occupied modes, extended by zero when the
-lists have different cardinalities. -/
 noncomputable def stateMinor (f : ℕ → ℕ → ℤ) (I J : Finset ℕ) : ℤ :=
   if h : J.card = I.card then
     (Matrix.of fun i j : Fin I.card ↦ f (I.orderEmbOfFin rfl i) (J.orderEmbOfFin h j)).det
   else 0
 
-/-- Exterior minor of the lower-triangular Pascal matrix. -/
 noncomputable def pascalMinor := stateMinor (fun i j ↦ (i.choose j : ℤ))
 
-/-- Sign contributed by interleaving the fermions and differentiating the
-first field of each contracted pair. -/
 def pairingSign (I : Finset ℕ) : ℤ := (-1) ^ (I.card.choose 2 + ∑ i ∈ I, i)
 
-/-- Integral coefficient of the fully contracted fermion fields. -/
 noncomputable def pairing (I J : Finset ℕ) : ℤ :=
   pairingSign I * stateMinor (fun i j ↦ ((i+j).choose i : ℤ)) I J
 
-/-- The scalar product of two truncated Pascal rows is the symmetric
-binomial coefficient of their indices. -/
 theorem pascal_gram_entry {N i j : ℕ} (hi : i < N) :
     (∑ k ∈ range N, (i.choose k : ℤ) * (j.choose k : ℤ)) = ((i + j).choose i : ℤ) := by
   have hN : (∑ k ∈ range N, i.choose k * j.choose k) =
@@ -252,16 +216,12 @@ end Fermion
 
 end
 
-section -- Fermion/PascalBinet
-
-/-! # Cauchy–Binet factorization of the fermion Gram minors -/
+section
 
 namespace Fermion
 
 open Finset Matrix
 
-
--- Reconstitute the principal-minor form of Cauchy–Binet.
 private theorem principal {k : ℕ} {m : Type} [Fintype m] [DecidableEq m]
     (A : Matrix (Fin k) m ℤ) (B : Matrix m (Fin k) ℤ) :
     Matrix.det (A * B) =
@@ -291,7 +251,6 @@ private theorem sum_powersetCard_fin_val {M : Type*} [AddCommMonoid M] (N k : �
   rw [← Nat.Iio_eq_range, ← Fin.map_valEmbedding_univ, powersetCard_map, sum_map]
   rfl
 
-/-- Sorted column indices of a subset of `Fin N` agree with the sorted natural indices. -/
 private theorem orderEmb_map_val {N k : ℕ} (S : Finset (Fin N)) (hS : S.card = k)
     (i : Fin k) :
     (S.orderEmbOfFin hS i : ℕ) =
@@ -300,8 +259,6 @@ private theorem orderEmb_map_val {N k : ℕ} (S : Finset (Fin N)) (hS : S.card =
   intro j
   exact mem_map.mpr ⟨_, S.orderEmbOfFin_mem hS j, rfl⟩
 
-/-- The fully contracted binomial minor factors through the exterior Pascal matrix.
-The cutoff can be chosen using the largest occupied mode of the left state alone. -/
 theorem pascal_gram_minor {N : ℕ} {I J : Finset ℕ} (hI : I ⊆ range N) :
     stateMinor (fun i j ↦ ((i + j).choose i : ℤ)) I J =
       ∑ S ∈ (range N).powerset, pascalMinor I S * pascalMinor J S := by
@@ -361,15 +318,12 @@ end Fermion
 
 end
 
-section -- Fermion/PascalTriangular
-
-/-! # The energy filtration of the exterior Pascal matrix -/
+section
 
 namespace Fermion
 
 open Finset Matrix
 
-/-- A principal minor is lower triangular with every diagonal entry equal to one. -/
 @[simp] theorem pascalMinor_self (I : Finset ℕ) : pascalMinor I I = 1 := by
   classical
   unfold pascalMinor stateMinor
@@ -388,8 +342,6 @@ private theorem weight_enumeration (S : Finset ℕ) {k : ℕ} (h : S.card = k) :
       rfl
     _ = _ := sum_map _ _ _
 
-/-- In any nonzero Pascal minor, either the occupation sets coincide or the
-column occupation has strictly smaller energy than the row occupation. -/
 theorem eq_or_weight_lt_of_pascalMinor_ne_zero {I J : Finset ℕ} (h : pascalMinor I J ≠ 0) :
     I = J ∨ weight J < weight I := by
   classical
@@ -424,14 +376,7 @@ end Fermion
 
 end
 
-section -- Fermion/PascalInverse
-
-/-! # Integral unimodularity of the fermion pairing
-
-Vandermonde and Cauchy--Binet identify the unsigned pairing with the Gram
-matrix of Pascal minors. Energy truncation removes only zero columns from
-each row. Equal-energy blocks of the Pascal matrix are identity matrices.
--/
+section
 
 namespace Fermion
 
@@ -499,8 +444,6 @@ private theorem gram_pairing (H : ℕ) :
       · exact he ▸ label_weight_le i
       · exact he.le.trans (label_weight_le i)
 
-/-- The finite truncated coefficient pairing admits an integral left inverse
-for all energy cutoffs, including an empty label set. -/
 theorem pairing_left_inverse (H : ℕ) :
     ∃ A : Matrix (Label H) (Label H) ℤ,
       A * (Matrix.of (fun i j : Label H ↦ pairing i.val j.val)) = 1 := by
@@ -516,28 +459,17 @@ end Fermion
 
 end
 
-section -- Fermion/WickModes
-
-/-! # Integer matrix elements of the normal-ordered fermion fields
-
-In a normal product the first differentiated field can create on the output
-state, or pass through the remaining fields and delete on the input state.
-This recurrence computes every coefficient using only finite sums of integers.
--/
+section
 
 namespace Fermion
 
 open Finset
 open scoped BigOperators
 
-/-- Sign for creation or deletion in the ordered basis of finite mode sets. -/
 def wedgeSign (r : ℕ) (S : State) : ℤ := (-1) ^ (S.filter (· < r)).card
 
-/-- Hasse coefficient of the negative Laurent monomial with exponent `-r-1`. -/
 def negativeChoose (r j : ℕ) : ℤ := (-1) ^ j * ((r+j).choose j : ℤ)
 
-/-- Coefficients of the normal product for an ordered list of Hasse derivatives.
-The row is the output state and the column is the input state. -/
 def listMode : List ℕ → ℤ → State → State → ℤ
   | [], b, α, β => if b = 0 ∧ α = β then 1 else 0
   | j :: l, b, α, β =>
@@ -546,7 +478,6 @@ def listMode : List ℕ → ℤ → State → State → ℤ
       (-1) ^ l.length * ∑ r ∈ β, negativeChoose r j * wedgeSign r β *
         listMode l (b+r+1+j) α (β.erase r)
 
-/-- The coefficient of `z^b` in the field indexed by the increasing mode list `I`. -/
 def blockMode (I : State) := listMode (I.sort (· ≤ ·))
 
 private theorem weight_erase_add {s : State} {r : ℕ} (hr : r ∈ s) :
@@ -555,8 +486,6 @@ private theorem weight_erase_add {s : State} {r : ℕ} (hr : r ∈ s) :
 
 def listWeight (l : List ℕ) := (l.map (fun r ↦ 2*r+1)).sum
 
-/-- Every nonzero term of a normal field coefficient shifts doubled energy
-by twice its Laurent exponent plus the doubled energy of its derivative list. -/
 theorem weight_eq_of_listMode_ne_zero {l : List ℕ} {b : ℤ} {α β : State}
     (h : listMode l b α β ≠ 0) : (weight α : ℤ) = weight β + 2*b + listWeight l := by
   induction l generalizing b α β with
@@ -590,24 +519,13 @@ end Fermion
 
 end
 
-section -- Fermion/FermionCutoff
-
-/-!
-# Finite truncations of the fermionic coefficient identity
-
-For each multiplier monomial the matrix product in one order uses an
-intermediate state of doubled energy at most `E+H+2s`. The reversed order
-uses at most `E+H-2s`. These estimates apply directly to the integral field
-coefficients, including cutoffs below zero.
--/
+section
 
 namespace Fermion
 
 open Finset Filter
 open scoped BigOperators
 
-/-- The entrywise field identity after a sufficiently large finite cutoff
-on occupied modes. The threshold may depend on the specific coefficients. -/
 def TruncatedIdentity : Prop :=
   ∀ (i j α β : State) (_ : i.Nonempty) (_ : i.card = j.card) (s : ℤ),
     let L := order (weight i) (weight j)
@@ -626,8 +544,6 @@ private theorem states_subset {B : ℤ} {N : ℕ} (hN : B ≤ N) :
   have hw := mem_states.mp hS
   exact mem_range.mpr ((mode_lt_weight hi).trans_le (by omega))
 
-/-- Mode cutoff and intermediate-energy cutoff give the same weighted matrix
-entry. Only modes occupied by the field inputs and outputs can contribute. -/
 theorem coefficientIdentity_of_truncated (h : TruncatedIdentity) :
     CoefficientIdentity pairing blockMode := by
   intro H E s i j hij α β
@@ -686,25 +602,15 @@ end Fermion
 
 end
 
-section -- Fermion/WickPolynomial
-
-/-! # Laurent polynomial entries of mixed normal products
-
-Evaluate the first formal variable at one and the second at the Laurent indeterminate.
-For fixed input and output states, a creation at the left can use only an output mode,
-and a deletion at the right can use only an input mode. The resulting Laurent polynomial
-does not depend on the truncation once these two states fit inside the cutoff.
--/
+section
 
 noncomputable section
 namespace Fermion
 
 open LaurentPolynomial
 
-/-- A field is labeled by the choice of variable and its divided derivative order. -/
 abbrev FieldLabel := Bool × ℕ
 
-/-- The first variable is set to one, and the second is the Laurent indeterminate. -/
 def fieldExponent (side : Bool) (d : ℤ) : ℤ := if side then d else 0
 
 def creationCoeff (f : FieldLabel) (r : ℕ) : LaurentPolynomial ℤ :=
@@ -713,7 +619,6 @@ def creationCoeff (f : FieldLabel) (r : ℕ) : LaurentPolynomial ℤ :=
 def annihilationCoeff (f : FieldLabel) (r : ℕ) : LaurentPolynomial ℤ :=
   C (negativeChoose r f.2) * T (fieldExponent f.1 (-(r : ℤ) - 1 - f.2))
 
-/-- The mixed two-block normal product between basis states, as a finite polynomial. -/
 def mixedNormal : List FieldLabel → State → State → LaurentPolynomial ℤ
   | [], α, β => if α = β then 1 else 0
   | f :: l, α, β =>
@@ -721,7 +626,6 @@ def mixedNormal : List FieldLabel → State → State → LaurentPolynomial ℤ
     (-1) ^ l.length * ∑ r ∈ β,
       annihilationCoeff f r * C (wedgeSign r β) * mixedNormal l α (β.erase r)
 
-/-- The only possible Laurent exponent of a monochromatic normal product. -/
 def modeDegree (l : List ℕ) (α β : State) : ℤ :=
   ((weight α : ℤ) - weight β - listWeight l) / 2
 
@@ -737,9 +641,7 @@ end
 
 end
 
-section -- Fermion/WickHomogeneous
-
-/-! # The degree of a monochromatic normal product -/
+section
 
 noncomputable section
 namespace Fermion
@@ -771,8 +673,6 @@ private theorem combine_modes (x s y d e : ℤ) :
   rw [T_add, map_mul, map_mul]
   ring
 
-/-- A word evaluated in one variable has a single possible monomial. Its coefficient is
-the integral field mode, even when the degree parity forces that coefficient to vanish. -/
 theorem mixedNormal_one_variable (side : Bool) (l : List ℕ) (α β : State) :
     mixedNormal (l.map (Prod.mk side)) α β =
       C (listMode l (modeDegree l α β) α β) * T (fieldExponent side (modeDegree l α β)) := by
@@ -805,16 +705,13 @@ end
 
 end
 
-section -- Fermion/FermionBalanced
-
-/-! # Energy conservation in the truncated crossing identity -/
+section
 
 namespace Fermion
 
 open Finset
 open scoped BigOperators
 
-/-- The finite supercommutator entry, including its binomial multiplier. -/
 noncomputable def truncatedRhs (i j α β : State) (s : ℤ) (N : ℕ) : ℤ :=
   let L := order (weight i) (weight j)
   ∑ a ∈ range (L+1), multiplier L a *
@@ -822,7 +719,6 @@ noncomputable def truncatedRhs (i j α β : State) (s : ℤ) (N : ℕ) : ℤ :=
       (-1)^(i.card*j.card) * ∑ k ∈ (range N).powerset,
         blockMode j (s-a) α k * blockMode i (-s-1-L+a) k β)
 
-/-- The two field weights determine the multiplier degree exactly. -/
 theorem two_mul_order_add {i j : State} (hi : i.Nonempty) (hij : i.card = j.card) :
     2 * (order (weight i) (weight j) : ℤ) + 2 = (weight i : ℤ) + weight j := by
   have hw (S : State) : weight S = 2 * ∑ k ∈ S, k + S.card := by
@@ -831,7 +727,6 @@ theorem two_mul_order_add {i j : State} (hi : i.Nonempty) (hij : i.card = j.card
   simp only [order, hw]
   omega
 
-/-- Each product order preserves total energy after extracting the two modes. -/
 theorem truncatedRhs_eq_zero_of_weight_ne {i j α β : State}
     (hi : i.Nonempty) (hij : i.card = j.card) (hαβ : weight α ≠ weight β)
     (s : ℤ) (N : ℕ) : truncatedRhs i j α β s N = 0 := by

@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Bins
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Tactic
 
-/-!
-# Geometry of the regular bins
-
-* Bin count and width bounds.
-* Open sector characterization.
-* Negative and positive input bins.
--/
-
 public section
 noncomputable section
 
@@ -93,8 +85,6 @@ private theorem inner_x : ⟪p.fan.x, P⟫ = P 0 := by
 private theorem inner_y : ⟪p.fan.y, P⟫ = P 1 := by
   simp [fan, PiLp.inner_apply, Fin.sum_univ_two]
 
-/-- For regular bins, the open sector is exactly the open interval of
-slopes in the positive-horizontal half-plane. -/
 theorem reg.sector_iff (h : i.reg) :
     P ∈ i.sector ↔ 0 < P 0 ∧ slope P ∈ Ioo i.lo i.hi := by
   obtain ⟨j, rfl⟩ := reg_iff.mp h
@@ -137,8 +127,6 @@ theorem acceptY (h : i.reg) {t : ℝ} (ht : t ∈ i.I) (ht' : 2 * p.g ≤ t) : i
 
 end Bin
 
-/-- Every bounded slope is covered by a regular bin (closed interval;
-coverage is not claimed for open sectors). -/
 theorem exists_reg_bin (p : Params q) {t : ℝ} (h : |t| ≤ p.U) :
     ∃ i : p.Bin, i.reg ∧ t ∈ i.I := by
   by_contra! hall

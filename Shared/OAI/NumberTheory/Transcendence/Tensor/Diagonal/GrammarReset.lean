@@ -4,24 +4,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.GrammarReplace
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.GrammarSpec
 public import Mathlib.Data.Int.Interval
 
-/-!
-# Resetting a grammar
-
-Introduce the quantitative invariants for a single grammar and the operation at
-the start of each round. Most information is **demoted** to numerical state. We
-retain only the "metadata" (structural parameters like temperature and additive
-statistics like exponent) on the structural layer and add the local certificates
-there. This keeps the structural layer extremely small: the *whole-part descriptions*
-for surgery are then affordable.
-
-The precise statement uses a `Kit.Refines` map from the new kit to the old one,
-so this operation is exact. On the structural level we may have introduced
-configurations with no numerical states, and for later surgery it's crucial to
-certify *even those* as good panels with small cuts.
-
-We also give initialization from a slab here.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -32,9 +14,6 @@ open Function
 
 variable {b : ℕ} {D : Type} {rate K w Z n : ℕ}
 
-/-- Per-kit invariant.
-
-In particular, a record with temperature `h` is allowed width `(h+1)*w` in bits. -/
 structure Well (U : Kit b D) (K w Z n : ℕ) : Prop where
   size {x : Fin b → Bool} (c : U.Cfg x) : c.rows.card ≤ n
   heat (r : U.R) : U.heat r ≤ K
@@ -46,12 +25,6 @@ theorem Well.card {U : Kit b D} (h : Well U K w Z n) :
   le_trans (Nat.card_le_card_of_injective (fun r => ⟨r,h.heat r⟩)
     (fun _ _ e => congrArg Subtype.val e)) (h.records K)
 
-/-- Conditions needed for a round of surgery.
-
-The basic width for clean records, `2*w`, will be the width used in the patch rule.
-For liminal alternatives (high or low exponent), new temperatures will be large
-upon replacement and we will spend several rounds cooling these back to zero
-before applying any more replacements there. -/
 structure Ready (L : CutDeck b D rate K) (w Z n : ℕ) : Prop where
   size {x : Fin b → Bool} (c : L.Cfg x) : c.rows.card ≤ n
   heat (r : L.R) : L.heat r ≤ K
@@ -61,9 +34,6 @@ structure Ready (L : CutDeck b D rate K) (w Z n : ℕ) : Prop where
   clean (r : L.R) (h : L.heat r = 0) : (L.rule r).Small (2*w)
   states (r : L.R) : Nat.card (L.rule r).state ≤ 2^((L.heat r + 1)*w)
 
-/-- Label cost ceiling for planning the reset. Here `n` controls both panel size
-and number of terminals; `e` is a separator label exponent and `d` is the
-number of charge dimensions. -/
 def overhead (K e n Z d : ℕ) : ℕ :=
   let prof := (n+1) * (2 * ((K+1) * (2*Z+1)^d))
   let label := prof * ((n+n+2)^1000 * (n+2)^e)
@@ -95,7 +65,6 @@ namespace Reset
 
 variable (p : Reset U rate K w Z n)
 
-/-- Structural data retained from the record. -/
 abbrev Profile (b : ℕ) (D : Type) (K Z : ℕ) :=
   Option (Fin b) × Bool × Fin (K+1) × (D → (Finset.Icc (-(Z:ℤ)) (Z:ℤ)))
 
@@ -307,7 +276,6 @@ theorem ready {e : ℕ} (hb : b ≤ n) (hsep : Nat.card p.sep.alphabet ≤ (n+2)
 end Reset
 end
 
-/-- Reset a well-bounded kit into a cut-ready deck. -/
 theorem reset [Finite D] [HasPanelCert] {U : Kit b D} (h : Well U K w Z n)
     (hw : 4 ≤ w) (hb : b ≤ n) {e : ℕ} (sep : SepScheme n rate K)
     (hsep : Nat.card sep.alphabet ≤ (n+2)^e)
@@ -338,9 +306,6 @@ theorem reset [Finite D] [HasPanelCert] {U : Kit b D} (h : Well U K w Z n)
   }
   exact ⟨p.deck, ⟨p.refines⟩, p.ready hb hsep hc⟩
 
-/-! ## Initialization -/
-
-/-- A sigma counting helper (e.g., full record count). -/
 theorem card_semidirect {X : Type} [Finite X] {Y : X → Type} [∀ i, Finite (Y i)]
     {m n : ℕ} (hm : Nat.card X ≤ m) (hn : ∀ i, Nat.card (Y i) ≤ n) :
     Nat.card (Sigma Y) ≤ m * n := by
@@ -533,8 +498,6 @@ def gate : CostGate Unit := ⟨fun _ => 1, fun _ => 0, ()⟩
 
 end Init
 
-/-! ## Accounting across bundles -/
-
 variable {I : Type} [Fintype I] {b : I → ℕ} {x : ∀ i, Fin (b i) → Bool}
 
 def volume {L : ∀ i, Knit (b i) D} (q : ℕ) (c : ∀ i, (L i).Cfg (x i)) : ℕ :=
@@ -558,8 +521,6 @@ theorem bill_proj (u : ∀ i, (U i).Cfg (x i)) :
     bill (fun i => (p i).cfg (u i)) = bill u := by simp [bill]
 end
 
-/-- Resource accounting invariant on a bundle. The condition `P`
-can impose a lower bound on the exponent. -/
 def Budgeted (U : ∀ i, Kit (b i) D) (G : CostGate D)
     (x : ∀ i, Fin (b i) → Bool) (j : ℤ)
     (q N : ℕ) (P : ℤ → Prop) : Prop :=
@@ -576,7 +537,6 @@ theorem Budgeted.of_proj {U L : ∀ i, Kit (b i) D}
   rw [← volume_proj p, ← bill_proj p]
   exact h _
 
-/-- The volume upper bound at a structural configuration of nonzero weight. -/
 theorem Budgeted.on_deck {L : ∀ i, Deck (b i) D}
     (h : Budgeted (fun i => (L i).full) G x j q N P) (c : ∀ i, (L i).Cfg (x i))
     (hc : G.Accept j (bill c))
@@ -617,7 +577,6 @@ theorem budgeted (h : (∑ i, b i) * n ≤ N) (hP : ∀ e, P e) :
 
 end Init
 
-/-- Count configurations under a volume cap. -/
 theorem Ready.count {L : ∀ i, CutDeck (b i) D rate K}
     (h : ∀ i, Ready (L i) w Z n)
     (hq : 0 < q) (hK : 0 < K) (hw : 0 < w) (hN : (∑ i, b i) ≤ N)
@@ -636,7 +595,6 @@ theorem Ready.count {L : ∀ i, CutDeck (b i) D rate K}
   rw [mul_comm 2 w, mul_assoc, two_mul]
   gcongr
 
-/-- The final trim to sockets that are actually used. -/
 theorem Well.tiny_trim {b : ℕ} {U : Kit b D} (h : Well U K w Z n)
     {width height : ℕ} (hr : (K+1)*w + 3 ≤ width) (hz : Z ≤ 2^height) :
     Tiny U.trim width height where

@@ -4,25 +4,12 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Apply
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Measure.Defs
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Basic
 
-/-!
-# Cheap extensions by auxiliary masks
-
-A `Bose.Path` adjoins masks one at a time, bounding their cumulative normalized
-cost by a real number. This is how we record virtual programs, cf. "From spectral
-cuts to finite certificates" and "Charging the finite places".
-
-Here we take uniform integral bounds for all `t > 0`. The normalized cost bound
-will work even if the base has been augmented by other masks in parallel.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Bose
 
 variable {R L : Type} [CommRing R]
 
-/-- Sequence of mask steps from `T` to `U`, including the old rows via `e`, with
-cumulative normalized cost ≤ `ε`. -/
 inductive Path : {X Y : Type} → (T : Bose R L X) → (U : Bose R L Y) → (e : X → Y) → (ε : ℝ) → Prop
   | refl {X} (T : Bose R L X) {ε} (h : 0 ≤ ε) : Path T T id ε
   | mask {X} {T : Bose R L X} (M : Mask) {z : Signal R L X} {g : PL} {ε}

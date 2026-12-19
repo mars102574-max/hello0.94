@@ -15,7 +15,6 @@ variable {ι : Type*} {U : Ultrafilter ι}
 
 namespace UL
 
-/-- Eventual boundedness of distances. -/
 def Near (U : Ultrafilter ι) (x y : ∀ i, X i) : Prop :=
   ∃ C : ℝ, ∀ᶠ i in (U : Filter ι), dist (x i) (y i) ≤ C
 
@@ -68,7 +67,6 @@ instance : PseudoMetricSpace (Pre U o) where
 
 end UL
 
-/-- The pointed ultralimit. -/
 def UL (U : Ultrafilter ι) (o : ∀ i, X i) := SeparationQuotient (UL.Pre U o)
 
 namespace UL
@@ -79,7 +77,6 @@ def Near.pt (h : Near U x o) : UL U o := SeparationQuotient.mk (Pre.mk x h)
 
 variable {a b : UL U o}
 
-/-- Representation relation. -/
 def Lim (x : ∀ i, X i) (a : UL U o) : Prop :=
   ∃ h : Near U x o, h.pt = a
 
@@ -124,7 +121,6 @@ theorem lim_base : Lim o (base U o) := (Near.refl _).lim_pt
 
 instance : Nonempty (UL U o) := ⟨base U o⟩
 
-/-- Countable incompleteness (not just non-principality). -/
 class Free (U : Ultrafilter ι) : Prop where
   exists_tendsto : ∃ n : ι → ℕ, Tendsto n U atTop
 

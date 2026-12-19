@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Basic
 
-/-!
-# Tiny downward perturbations
-
-One can make intercepts pairwise distinct by arbitrarily small strictly
-downward changes.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -17,14 +10,12 @@ open scoped RealInnerProductSpace
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
-
 namespace Pair
 
 open Filter Topology Function
 
 variable {ι : Type*} [Finite ι]
 
-/-- Strict downward perturbation smaller than `ε`, with all intercepts distinct. -/
 lemma exists_b_injective_approx (f : ι → Pair) {ε : ℝ} (hε : 0 < ε) :
     ∃ g : ι → Pair, Injective (fun i => (g i).b) ∧
       ∀ i P, f i P - ε < g i P ∧ g i P < f i P := by

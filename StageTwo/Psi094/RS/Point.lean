@@ -2,9 +2,6 @@ module
 
 public import Psi094.RS.Lens
 
-/-! The near estimate applies in a fixed disk of radius 3 once √T is at least 100.
-Outside the disk the broader Gaussian takes over. -/
-
 public section
 open Complex MeasureTheory
 open scoped Real
@@ -61,4 +58,3 @@ end Narrow
 
 end
 end Zeta.RiemannSiegel
-

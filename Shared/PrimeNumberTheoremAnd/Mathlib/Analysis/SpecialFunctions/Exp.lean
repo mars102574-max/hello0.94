@@ -7,22 +7,13 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
-/-!
-# Elementary exponential estimates
-
-Small real exponential inequalities used to absorb polynomial and product factors into
-finite-order growth bounds.
--/
-
 @[expose] public section
 
 namespace Real
 
-/-- The elementary inequality `x ≤ exp x`. -/
 theorem le_exp_self (x : ℝ) : x ≤ exp x :=
   le_trans (by linarith : x ≤ x + 1) (add_one_le_exp x)
 
-/-- Combine four elementary exponential majorants. -/
 lemma mul_four_le_exp_add {a b c d A B C D : ℝ}
     (hb0 : 0 ≤ b) (hc0 : 0 ≤ c) (hd0 : 0 ≤ d)
     (ha : a ≤ exp A) (hb : b ≤ exp B) (hc : c ≤ exp C) (hd : d ≤ exp D) :
@@ -38,7 +29,6 @@ lemma mul_four_le_exp_add {a b c d A B C D : ℝ}
     _ = exp (A + B + C + D) := by
         rw [← exp_add, ← exp_add, ← exp_add]
 
-/-- Once `x ≤ A` and `1 ≤ A`, the factor `2x` is dominated by `exp (2A²)`. -/
 lemma two_mul_le_exp_two_mul_sq {x A : ℝ} (hx : x ≤ A) (hA1 : 1 ≤ A) :
     x * 2 ≤ exp (2 * (A * A)) := by
   have h1 : x * 2 ≤ 2 * A := by linarith [hx]

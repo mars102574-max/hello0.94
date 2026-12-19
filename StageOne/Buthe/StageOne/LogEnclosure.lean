@@ -5,8 +5,6 @@ import Buthe.StageTwo.Exponential
 namespace Buthe.StageOne
 open Buthe.StageTwo PsiSlice
 
-/-- A closed Q48 enclosure of a real named by nested rational intervals.
-    Separated endpoints at any precision would contradict one of the inequalities. -/
 def Encloses (iv : Interval) (x : EnclosedReal) : Prop :=
   ∀ i, (iv.lo : Rat) ≤ rat (x.ball i).upper * scaleQ ∧
     rat (x.ball i).lower * scaleQ ≤ (iv.hi : Rat)

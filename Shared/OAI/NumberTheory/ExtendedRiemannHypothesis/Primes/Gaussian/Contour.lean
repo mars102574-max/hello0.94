@@ -4,18 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Gaussian.Bounds
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Gaussian.Mellin
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Rectangle
 
-/-!
-# Shift over a fixed finite rectangle
-
-Uses `Rectangle.residues`. The only global bound on the
-meromorphic input we use is on the line at 2, automatic from
-absolute convergence there. On the compact rectangle boundary a
-bound is also automatic, because we use pole-free edges.
-
-The rectangle is chosen separately (common across a finite family
-of prime weights). It does not vary with logarithmic scale `T`.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -25,9 +13,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Gaussian
 open Filter MeasureTheory Set
 open scoped Real Topology ComplexConjugate
 
-/-- The rectangle with left edge at `a`, right at 2, height from
-`-H` to `H`. `S` includes all poles there with nonzero residue; we
-also allow dummy points of zero residue. -/
 structure GoodBox (F r : ℂ → ℂ) (S : Finset ℂ) (δ c a H : ℝ) : Prop where
   left : a ∈ Icc (1 / 2) (1 / 2 + δ)
   width : a < 2
@@ -132,7 +117,6 @@ private lemma AtTwo.bound_tails (h : AtTwo F w) (hp : 0 < H) (hH : 32 ≤ c * H 
       mul_le_mul_of_nonneg_left (by simpa using pow_le_pow_left₀ hp.le hy' 2) ht.cpos.le
     simpa using ht.high (z := 2 + y * I) (by norm_num) (by simpa)
 
-/-- Finite-height contour shift. -/
 lemma GoodBox.shift (B : GoodBox F r S δ c a H) (h : AtTwo F w) :
     ∃ C : ℝ, ∀ T t : ℝ, Window δ c T t →
       ‖(∑ z ∈ S, r z * kernel (c * T) t z) -
@@ -149,8 +133,6 @@ lemma GoodBox.shift (B : GoodBox F r S δ c a H) (h : AtTwo F w) :
   rw [norm_sub_rev]
   exact hR T t ht
 
-/-- Pure Gaussian explicit formula, lower bound, allowing truncation
-to any finite prime set containing the narrow log window. -/
 lemma GoodBox.lower (B : GoodBox F r S δ c a H) (h : AtTwo F w) :
     ∃ C : ℝ, ∀ T t : ℝ, Window δ c T t → ∀ s : Finset Nat.Primes,
       (∀ p ∉ s, δ * T / 20000 ≤ |Real.log p.val - t|) →

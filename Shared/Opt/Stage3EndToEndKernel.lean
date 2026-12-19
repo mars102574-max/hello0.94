@@ -1,13 +1,6 @@
 import Opt.OSFFTKernel
 import PackedTable.W000001.P0000
 
-/-!
-# 100% Pure-`Nat` Stage 3 End-to-End Adaptive Dyadic Verifier (`Prefix1184`, `[300, 1200]`, `δ = 1/125`)
-
-Uses ONLY C++ GMP-accelerated `Nat` primitives (`Nat.add`, `Nat.sub`, `Nat.mul`, `Nat.div`,
-`Nat.shiftLeft`, `Nat.shiftRight`, `Nat.ble`) — ZERO `Int`, ZERO Mathlib, ZERO `sorry`, ZERO `native_decide`!
--/
-
 namespace Buthe.Opt.Stage3EndToEndKernel
 
 open Buthe.StageTwo.Opt.OSKernel
@@ -36,8 +29,6 @@ def LIM_Q30 : Nat := 1009317314
 @[inline] def cn48ToB30 (c : CN48) : Nat × Nat :=
   (Nat.sub (Nat.shiftRight c.re 18) B48_SHIFT18_DIFF, Nat.sub (Nat.shiftRight c.im 18) B48_SHIFT18_DIFF)
 
-/-! ### 1. High-500 Decay Tail Check (`zeros 300..799`) -/
-
 def high500SumAux : List Bracket → Nat → Option Nat
   | [], acc => some acc
   | b :: bs, acc =>
@@ -56,8 +47,6 @@ def checkHigh500 : Bool :=
   match high500SumAux high500 0 with
   | none => false
   | some s => Nat.ble s 92000000
-
-/-! ### 2. Pure-`Nat` Division-Free Coefficient Table Check (`zeros 0..299`, `Q32`, err `< 2⁻¹⁹`) -/
 
 def pi2_32 : Nat := 42389628127
 def ash32 : Nat := 339117929
@@ -186,8 +175,6 @@ def checkCoeffList : List Bracket → List (Nat × Nat) → Bool
 
 def checkCoeffTable300 : Bool := checkCoeffList active300 cTable300
 
-/-! ### 3. Pure-`Nat` Adaptive Dyadic Bisection (`1,717` leaves, depth `≤ 13`) -/
-
 def buildCPlusMinus : List Bracket → List (Nat × Nat) → List (Nat × Nat) × List (Nat × Nat)
   | [], _ => ([], [])
   | _, [] => ([], [])
@@ -304,17 +291,6 @@ def checkSlice300 (k : Nat) : Bool :=
 
 end Buthe.Opt.Stage3EndToEndKernel
 
-/-!
-## Checked batch evaluation of dyadic intervals
-
-The scalar definitions and the statements of all ten public theorems are unchanged.
-A 96-bit lane stores the contribution of one dyadic descendant. The generic proof
-below gives a one-way implication, so passing a finer cover suffices for the
-original adaptive checker. No external computation supplies the answer.
--/
-
-/-! Arithmetic of fixed-width lanes. The representation used in proofs is a
-    finite base-2^96 expansion. The executable code never enumerates its digits. -/
 namespace Buthe.Opt.Stage3EndToEndKernel.VerifiedBatch
 
 abbrev Z := Nat × Nat
@@ -384,7 +360,6 @@ theorem units_pack (n : Nat) : units n = pack n (fun _ => 1) := by
     unfold R
     omega
 
--- A constructive mask identity keeps Classical.choice out of this module.
 theorem mask_bit (n i : Nat) : Nat.testBit (2^n-1) i = decide (i < n) := by
   induction n generalizing i with
   | zero => simp
@@ -456,9 +431,6 @@ theorem cut_pack (hk : k ≤ 96) (n x : Nat) :
   simpa only [cut, Nat.land_eq, Nat.mul_eq, Nat.sub_eq, Nat.shiftLeft_eq',
     Nat.shiftLeft_eq, Nat.one_mul, units_pack, pack_mul] using aux n x
 
-/-- Verify a lane-wise subtraction before dropping 30 low bits.
-The low part plus the subtrahend must reconstruct the original word exactly.
-The no-carry bound used to isolate each lane is proved in clip_sound. -/
 def clip (n : Nat) (v : Z) : Option Nat :=
   let low := cut n 70 (Nat.sub v.1 v.2)
   if Nat.beq (Nat.add low v.2) v.1 then some (cut n 40 (Nat.shiftRight low 30))
@@ -521,8 +493,6 @@ theorem clip_sound {v : Nat → Z}
   · contradiction
 end Buthe.Opt.Stage3EndToEndKernel.VerifiedBatch
 
-/-! Simultaneous left/right rotations of every lane. A guard on each subtraction
-    checks the exact identity rebuilt from the low 70 bits of every difference. -/
 namespace Buthe.Opt.Stage3EndToEndKernel.VerifiedBatch
 open Buthe.Opt.Stage3EndToEndKernel
 set_option maxHeartbeats 2000000
@@ -547,8 +517,6 @@ theorem getZ_pack (h : ∀ i, i < n → small (f i)) (i : Nat) (hi : i < n) :
     (get_pack (f := fun j => (f j).2)
       (fun j hj => Nat.lt_trans (h j hj).2 (by decide)) i hi)
 
-/-- The two numerators and subtrahends of each biased Q30 rotation.
-The left and right results share the four products. -/
 def raw (u : Nat) (v w : Z) : Pair × Pair :=
   let c := u * 2^62
   let cc := u * 2^65 + c
@@ -654,7 +622,6 @@ theorem next_ok (hz : Good n z) (h : next n z w = some y) :
   all_goals contradiction
 end Buthe.Opt.Stage3EndToEndKernel.VerifiedBatch
 
-/-! The exact scalar dot-product sums are preserved by packing. -/
 namespace Buthe.Opt.Stage3EndToEndKernel.VerifiedBatch
 open Buthe.Opt.Stage3EndToEndKernel
 set_option maxHeartbeats 1200000
@@ -793,8 +760,6 @@ theorem dot_ok (hz : AllGood n zs) (hc : validCoeffs cs = true) (hi : i < n) :
 
 end Buthe.Opt.Stage3EndToEndKernel.VerifiedBatch
 
-/-! Verified replacement of a single dyadic slice. Only the strategy for
-    producing the two dot products and traversing the tree changes. -/
 namespace Buthe.Opt.Stage3EndToEndKernel.VerifiedBatch
 open Buthe.Opt.Stage3EndToEndKernel
 set_option maxHeartbeats 1000000
@@ -803,8 +768,6 @@ set_option maxRecDepth 4096
 def atLane (a : Pair) (j : Nat) : Pair :=
   (getZ j a.1, getZ j a.2)
 
--- The final scalar tests are definitionally the same as checkLeaf.
--- The base case of collect_sound below checks that correspondence by conversion.
 def checkValues (d aIdx : Nat) (v : Pair) : Bool :=
   let ((pP,pN),(mP,mN)) := v
   let sqL := sqLoQ30 d aIdx
@@ -829,7 +792,6 @@ def checkValues (d aIdx : Nat) (v : Pair) : Bool :=
       Nat.ble dnBase (Nat.add LIM_Q30 (Nat.div (Nat.mul 996 smNeg) 1000))
   upOk && dnOk
 
--- Map dyadic path bits to the corresponding lane in the packed word.
 def allLeaves (v : Pair) (d : Nat) : Nat → Nat → Nat → Nat → Bool
   | 0, a, j, _ => checkValues d a (atLane v j)
   | n + 1, a, j, b =>
@@ -909,7 +871,6 @@ theorem verify_sound {p m zs : List Z} {ss : List (List Z)} {k l : Nat}
     exact hh
   · contradiction
 
-/-- A successful fixed-depth packed cover certifies the original adaptive checker. -/
 theorem check_sound {k l : Nat} (h : check k l = true) : checkSlice300 k = true := by
   unfold check at h
   unfold checkSlice300
@@ -925,8 +886,6 @@ theorem coeffs300_ok : checkCoeffTable300 = true := by decide +kernel
 #print axioms high500_ok
 #print axioms coeffs300_ok
 
--- Groups of four amortize the common tables while bounding the reduction cache.
--- The last argument is a number of extra bisections from depth 3.
 private theorem batch_0_3 :
     ((VerifiedBatch.check 0 9 && VerifiedBatch.check 1 8) &&
      (VerifiedBatch.check 2 9 && VerifiedBatch.check 3 9)) = true := by decide +kernel

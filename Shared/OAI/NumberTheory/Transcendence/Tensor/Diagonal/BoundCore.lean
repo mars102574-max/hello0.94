@@ -2,10 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale
 
-/-!
-Lemmas for the `diag_bound` tactic. Internal use only.
--/
-
 public section
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.BoundCore
@@ -32,8 +28,6 @@ noncomputable section
 
 variable (s : Scale)
 
-/-- The monomial denoted by a grade. Irreducible, to prevent attempts
-to evaluate enormous powers during definitional equality checks. -/
 opaque evalBundle : {f : G → ℕ // ∀ g, f g = g.c * s.T^g.t * s.B g.b * s.N^g.n} :=
   ⟨_, fun _ => rfl⟩
 
@@ -164,7 +158,6 @@ theorem L_pow (up : Bool) (x y : ℕ) (a b : G)
   · exact Nat.le_trans (Nat.pow_le_pow_right pos h') (Nat.pow_le_pow_left h _)
   · exact Nat.le_trans (Nat.pow_le_pow_left h _) (Nat.pow_le_pow_right pos h')
 
-/-- Upper log estimate for a sum, with a common grade bound for both summands. -/
 theorem L_add (x y p : ℕ) (h : x ≤ 2^p) (h' : y ≤ 2^p) : x+y ≤ 2^(p+1) := by
   rw [Nat.pow_succ, Nat.mul_two]
   exact Nat.add_le_add h h'

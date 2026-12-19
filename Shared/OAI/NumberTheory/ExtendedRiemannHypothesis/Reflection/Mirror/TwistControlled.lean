@@ -4,15 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Twist
 public import OAI.NumberTheory.Transcendence.Tensor.Price.Sums
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.TwistTagPrice
 
-/-!
-# Controlled vector tensors and word types
-
-We view a controlled vector as a special case of a tagged tensor.
-We describe its powers (vector entries indexed by words, tag words
-copied on the controls) and select a type of tag word retaining nearly
-the full price.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Twist
@@ -22,11 +13,9 @@ open scoped Classical
 
 variable {K I X N C : Type} [Field K] (S : Finset Plane)
 
-/-- Controlled-vector tensor: payload vector at the tip, tag on controls. -/
 def cv [Finite I] [Finite X] (v : I → X → K) : Obj K Plane :=
   tagObj (ctr S) (Layout.atom tip X) v
 
-/-- Successive lanes of controlled vectors for a list `w` of tag words. -/
 def expand [Fintype N] (v : I → X → K) (w : C → N → I) : C → (N → X) → K :=
   fun c => tpi (fun n => v (w c n))
 
@@ -38,7 +27,6 @@ lemma cv_pow [Finite I] (N : Type) [Fintype N] :
   rw [← tagObj_pow]
   exact tagObj_congr (Equiv.refl _) (fun _ _ _ h n hs => congrFun (h hs) n) (fun _ _ => rfl)
 
-/-- Use the word list in a number of blocks, choosing independently in each. -/
 def blocksList (A : Type) (w : C → N → I) : (A → C) → (A × N) → I :=
   fun c an => w (c an.1) an.2
 
@@ -57,17 +45,14 @@ lemma inhabited_of_cv [Finite I] (h : cv S v ≠ 0) : Nonempty I := by
 
 variable [Finite I]
 
-/-- Type fiber. -/
 abbrev WordsOf {n : ℕ} (t : I → Fin (n+1)) :=
   {x : Fin n → I // wordType x = t}
 
-/-- The controlled-vector power restricted to one type. -/
 def cvType {n : ℕ} (t : I → Fin (n+1)) :=
   cv S (expand v (Subtype.val : WordsOf t → Fin n → I))
 
 open Filter
 
-/-- Select a high-price type. -/
 lemma cv_select (h : cv S v ≠ 0) (p : Price K Plane) {ε : ℝ} (hε : 0 < ε) :
     ∃ (n : ℕ) (_ : 0 < n) (t : I → Fin (n+1)),
       Nonempty (WordsOf t) ∧

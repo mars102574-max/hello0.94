@@ -2,8 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Adele.Norm
 
-/-! Interface for the cyclic lower norm bound. -/
-
 @[expose] public section
 namespace OAI.NumberTheory.Transcendence.Arith.CFT
 

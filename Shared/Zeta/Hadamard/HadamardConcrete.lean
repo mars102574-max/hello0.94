@@ -14,38 +14,16 @@ public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
-/-!
-# The canonical product of `ξ` and its entire zero-free quotient
-
-The canonical product `riemannXiCanonicalProduct` instantiated at the concrete multiplicity
-enumeration `riemannXiZeros` of the zeros of `ξ`, and the entire zero-free quotient `g = ξ/P`
-(`hadamard_factorization.tex`).
-
-## Main results
-
-* `riemannXiZeros` (`def:hf_prod`): the multiplicity enumeration `ρ` of the zeros of `ξ`.
-* `divisor_riemannXiCanonicalProduct_riemannXiZeros_eq`: the divisor of `P` equals that of `ξ`.
-* `differentiable_riemannXi_div_canonicalProduct` (`lem:hf_quot`): an entire, nowhere-vanishing
-  `g` with `ξ = g · P` and `g(0) = 1/2`.
-* `exists_entire_log_riemannXi_div_canonicalProduct` (`lem:hf_eq_exp`): `ξ = exp(h) · P` with `h`
-  entire.
--/
 @[expose] public section
-
 
 open Complex Filter Topology MeromorphicOn Set Function Metric
 
-
-/-- The index type enumerating the zeros of `ξ` with multiplicity: a zero `z` of `ξ`
-(i.e. `z ∈ support D`, where `D = divisor ξ`) is repeated `D z` times. -/
 abbrev RiemannXiZerosIndex : Type :=
   (z : (MeromorphicOn.divisor riemannXi ⊤).support) ×
     Fin (MeromorphicOn.divisor riemannXi ⊤ (z : ℂ)).toNat
 
-/-- The enumeration `ρ` of the zeros of `ξ` with multiplicity (`def:hf_prod`). -/
 abbrev riemannXiZeros (i : RiemannXiZerosIndex) : ℂ := (i.1 : ℂ)
 
-/-- No enumerated zero is `0`. -/
 theorem riemannXiZeros_ne_zero (i : RiemannXiZerosIndex) : riemannXiZeros i ≠ 0 := by
   intro h
   have hmem : MeromorphicOn.divisor riemannXi ⊤ (i.1 : ℂ) ≠ 0 := by
@@ -57,7 +35,6 @@ private theorem untop₀_map_natCast (x : ℕ∞) :
     (ENat.map (Nat.cast : ℕ → ℤ) x).untop₀ = (x.toNat : ℤ) := by
   induction x using ENat.recTopCoe <;> simp
 
-/-- For an entire `f`, the value of its divisor at `z` is the analytic order (as an integer). -/
 theorem divisor_eq_analyticOrderNatAt {f : ℂ → ℂ}
     (hf : AnalyticOnNhd ℂ f ⊤) (z : ℂ) :
     MeromorphicOn.divisor f ⊤ z = (analyticOrderNatAt f z : ℤ) := by
@@ -65,7 +42,6 @@ theorem divisor_eq_analyticOrderNatAt {f : ℂ → ℂ}
     (hf z (Set.mem_univ _)).meromorphicOrderAt_eq, untop₀_map_natCast]
   rfl
 
-/-- The fibre of the enumeration over a point `z` has exactly `(divisor ξ z)` elements. -/
 theorem ncard_setOf_riemannXiZeros_eq (z : ℂ) :
     {i | riemannXiZeros i = z}.ncard = (MeromorphicOn.divisor riemannXi ⊤ z).toNat := by
   by_cases hz : z ∈ (MeromorphicOn.divisor riemannXi ⊤).support
@@ -91,8 +67,6 @@ theorem ncard_setOf_riemannXiZeros_eq (z : ℂ) :
     simp only [Function.mem_support, ne_eq, not_not] at hz
     rw [hempty, Set.ncard_empty, hz, Int.toNat_zero]
 
-/-- **Divisor matching (`lem:hf_quot`).** The divisor of the canonical product `P` over the
-enumeration `riemannXiZeros` coincides with the divisor of `ξ`. -/
 theorem divisor_riemannXiCanonicalProduct_riemannXiZeros_eq :
     MeromorphicOn.divisor (riemannXiCanonicalProduct riemannXiZeros) ⊤
       = MeromorphicOn.divisor riemannXi ⊤ := by
@@ -108,8 +82,6 @@ theorem divisor_riemannXiCanonicalProduct_riemannXiZeros_eq :
     analyticOrderNatAt_riemannXiCanonicalProduct riemannXiZeros hsum riemannXiZeros_ne_zero z,
     ncard_setOf_riemannXiZeros_eq z, Int.toNat_of_nonneg hξnn]
 
-/-- **The quotient `g = ξ/P` is entire and zero-free (`lem:hf_quot`).** There is an entire function
-`g` with `g(s) ≠ 0` for all `s`, `ξ(s) = g(s) · P(s)`, and `g(0) = 1/2`. -/
 theorem differentiable_riemannXi_div_canonicalProduct :
     ∃ g : ℂ → ℂ, Differentiable ℂ g ∧ (∀ s, g s ≠ 0) ∧
       (∀ s, riemannXi s = g s * riemannXiCanonicalProduct riemannXiZeros s) ∧ g 0 = 1 / 2 := by
@@ -123,10 +95,8 @@ theorem differentiable_riemannXi_div_canonicalProduct :
   have hξmero : MeromorphicOn riemannXi ⊤ := hξanalytic.meromorphicOn
   have hP0 : P 0 = 1 := riemannXiCanonicalProduct_zero riemannXiZeros
   have hP0ne : P 0 ≠ 0 := by rw [hP0]; norm_num
-  -- The meromorphic quotient `F = ξ/P`.
   set F : ℂ → ℂ := fun s ↦ riemannXi s / P s with hF
   have hFmero : MeromorphicOn F ⊤ := hξmero.div hPmero
-  -- Orders are everywhere finite (an entire function non-vanishing somewhere on connected `ℂ`).
   have hmordne : ∀ (f : ℂ → ℂ) (x : ℂ), AnalyticOnNhd ℂ f ⊤ → f x ≠ 0 →
       ∀ z ∈ (⊤ : Set ℂ), meromorphicOrderAt f z ≠ ⊤ := fun f x hf hx z hz ↦
     meromorphicOrderAt_ne_top_of_isPreconnected hf.meromorphicOn isPreconnected_univ
@@ -139,14 +109,12 @@ theorem differentiable_riemannXi_div_canonicalProduct :
     intro z hz
     rw [meromorphicOrderAt_inv]
     simpa using hPne z hz
-  -- `divisor F = divisor ξ - divisor P = 0`.
   have hdivF : MeromorphicOn.divisor F ⊤ = 0 := by
     have hFeq : F = riemannXi * P⁻¹ := by
       funext s; simp only [hF, Pi.mul_apply, Pi.inv_apply, div_eq_mul_inv]
     rw [hFeq, MeromorphicOn.divisor_mul hξmero hPmero.inv hξne hPinvne,
       MeromorphicOn.divisor_inv, hP, divisor_riemannXiCanonicalProduct_riemannXiZeros_eq,
       add_neg_cancel]
-  -- The entire, zero-free representative `g`.
   set g := toMeromorphicNFOn F ⊤ with hg
   have hgNF : MeromorphicNFOn g ⊤ := meromorphicNFOn_toMeromorphicNFOn F ⊤
   have hdivg0 : MeromorphicOn.divisor g ⊤ = 0 :=
@@ -154,7 +122,6 @@ theorem differentiable_riemannXi_div_canonicalProduct :
   have hganalytic : AnalyticOnNhd ℂ g ⊤ :=
     hgNF.divisor_nonneg_iff_analyticOnNhd.mp (le_of_eq hdivg0.symm)
   have hgdiff : Differentiable ℂ g := fun s ↦ (hganalytic s (Set.mem_univ _)).differentiableAt
-  -- `g(0) = ξ(0)/P(0) = 1/2`.
   have hFanalytic0 : AnalyticAt ℂ F 0 := by
     rw [hF]; exact (hξanalytic 0 (Set.mem_univ _)).div (hPanalytic 0 (Set.mem_univ _)) hP0ne
   have hF0 : F 0 = 1 / 2 := by
@@ -163,7 +130,6 @@ theorem differentiable_riemannXi_div_canonicalProduct :
     have h1 := toMeromorphicNFOn_eq_toMeromorphicNFAt_on_nhds hFmero (Set.mem_univ (0 : ℂ))
     rw [toMeromorphicNFAt_eq_self.mpr hFanalytic0.meromorphicNFAt] at h1
     rw [hg, h1.eq_of_nhds, hF0]
-  -- `g` is nowhere zero (divisor `0` and not identically zero).
   have hgne : ∀ s, g s ≠ 0 := fun s ↦ by
     rw [← (hgNF (Set.mem_univ s)).meromorphicOrderAt_eq_zero_iff]
     have hne : meromorphicOrderAt g s ≠ ⊤ :=
@@ -171,7 +137,6 @@ theorem differentiable_riemannXi_div_canonicalProduct :
     have hdiv : (meromorphicOrderAt g s).untop₀ = 0 := by
       rw [← MeromorphicOn.divisor_apply hgNF.meromorphicOn (Set.mem_univ s), hdivg0]; rfl
     exact (WithTop.untop₀_eq_zero.mp hdiv).resolve_right hne
-  -- `ξ = g · P` everywhere, by the codiscrete identity theorem.
   have hFg : F =ᶠ[codiscreteWithin ⊤] g := toMeromorphicNFOn_eqOn_codiscrete hFmero
   have hPneSet : P ⁻¹' {0}ᶜ ∈ codiscreteWithin (⊤ : Set ℂ) :=
     hPanalytic.preimage_zero_mem_codiscreteWithin hP0ne (Set.mem_univ _) isConnected_univ
@@ -187,7 +152,6 @@ theorem differentiable_riemannXi_div_canonicalProduct :
     exact e1.trans e2
   have hgPanalytic : AnalyticOnNhd ℂ (fun s ↦ g s * P s) ⊤ :=
     fun z hz ↦ (hganalytic z hz).mul (hPanalytic z hz)
-  -- `𝓝[≠] 0` refines the codiscrete filter, so the codiscrete equality is frequent near `0`.
   have hle : 𝓝[≠] (0 : ℂ) ≤ codiscreteWithin (⊤ : Set ℂ) := by
     rw [Filter.codiscreteWithin]
     refine le_iSup₂_of_le (0 : ℂ) (Set.mem_univ _) (le_of_eq ?_)
@@ -197,30 +161,24 @@ theorem differentiable_riemannXi_div_canonicalProduct :
   exact ⟨g, hgdiff, hgne, fun s ↦ (hgPanalytic.eqOn_of_preconnected_of_frequently_eq hξanalytic
     isPreconnected_univ (Set.mem_univ 0) hfreq (Set.mem_univ s)).symm, hg0⟩
 
-/-- **Global holomorphic logarithm of the quotient (`lem:hf_eq_exp`).** There is an entire `h`
-with `h(0) = log(1/2)` and `ξ(s) = exp(h(s)) · P(s)` for all `s`. -/
 theorem exists_entire_log_riemannXi_div_canonicalProduct :
     ∃ h : ℂ → ℂ, Differentiable ℂ h ∧ h 0 = Complex.log (1 / 2) ∧
       (∀ s, riemannXi s = Complex.exp (h s) *
         riemannXiCanonicalProduct riemannXiZeros s) := by
   obtain ⟨g, hgdiff, hgne, hgP, hg0⟩ := differentiable_riemannXi_div_canonicalProduct
-  -- The logarithmic derivative `φ = g'/g` is entire (`deriv g` is analytic, `g` is nowhere zero).
   set φ : ℂ → ℂ := fun s ↦ deriv g s / g s with hφ
   have hgana : AnalyticOnNhd ℂ g Set.univ := hgdiff.differentiableOn.analyticOnNhd isOpen_univ
   have hderivdiff : Differentiable ℂ (deriv g) :=
     fun x ↦ (hgana.deriv x (Set.mem_univ _)).differentiableAt
   have hφdiff : Differentiable ℂ φ := hderivdiff.div hgdiff hgne
-  -- A global primitive `H` of `φ` on the simply connected `ℂ`, normalised at `H(0) = 0`.
   obtain ⟨H, hH0, hHderiv⟩ := hφdiff.isExactOn_univ.with_val_at 0 0
   have hHderiv' : ∀ x, HasDerivAt H (φ x) x := fun x ↦ hHderiv x (Set.mem_univ _)
   have hHdiff : Differentiable ℂ H := fun x ↦ (hHderiv' x).differentiableAt
-  -- `k := g · exp(-H)` has zero derivative, hence is the constant `k(0) = 1/2`.
   set k : ℂ → ℂ := fun s ↦ g s * Complex.exp (-H s) with hk
   have hkderiv : ∀ x, HasDerivAt k 0 x := by
     intro x
     have hg_deriv : HasDerivAt g (deriv g x) x := (hgdiff x).hasDerivAt
     have hexp_deriv := ((hHderiv' x).neg).cexp
-    -- The product derivative `g'·e^{-H} - g·(g'/g)·e^{-H}` cancels to `0`.
     have hval : deriv g x * Complex.exp ((-H) x) +
         g x * (Complex.exp ((-H) x) * -φ x) = 0 := by
       simp only [hφ]
@@ -232,7 +190,6 @@ theorem exists_entire_log_riemannXi_div_canonicalProduct :
     fun s ↦ is_const_of_deriv_eq_zero hkdiff (fun x ↦ (hkderiv x).deriv) s 0
   have hk0 : k 0 = 1 / 2 := by
     simp only [hk, hH0, neg_zero, Complex.exp_zero, mul_one, hg0]
-  -- Hence `g s = exp(H s + log(1/2))`, and `ξ = exp(h)·P` with `h := H + log(1/2)`.
   refine ⟨fun s ↦ H s + Complex.log (1 / 2), hHdiff.add_const _, by simp [hH0], fun s ↦ ?_⟩
   have hk_eval : g s * Complex.exp (-H s) = 1 / 2 := by
     have := hkconst s; rw [hk0] at this; simpa only [hk] using this
@@ -241,4 +198,3 @@ theorem exists_entire_log_riemannXi_div_canonicalProduct :
       Complex.exp_neg, mul_comm (g s), ← mul_assoc,
       mul_inv_cancel₀ (Complex.exp_ne_zero _), one_mul]
   rw [hgP s, hexp]
-

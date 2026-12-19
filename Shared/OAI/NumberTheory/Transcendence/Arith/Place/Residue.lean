@@ -3,8 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Place.Approx
 public import OAI.NumberTheory.Transcendence.Arith.Local.Basic
 
-/-! # Residue field of a completion -/
-
 @[expose] public section
 noncomputable section
 
@@ -19,7 +17,6 @@ namespace FinPlace
 
 variable (v : FinPlace K)
 
-/-- Map on integers. -/
 def intHom : 𝓞 K →+* integers v.place.Completion :=
   ((algebraMap K v.place.Completion).comp (algebraMap (𝓞 K) K)).codRestrict _
     (fun x => mem_integers.mpr (by
@@ -36,7 +33,6 @@ lemma denseRange_intHom : DenseRange v.intHom :=
     obtain ⟨x,hx⟩ := v.approx_integer y y.prop h
     exact ⟨_, ⟨x,rfl⟩, by rw [dist_comm, dist_eq_norm_sub]; exact hx⟩
 
-/-- Reduction to the residue field. -/
 def red : 𝓞 K →+* res v.place.Completion :=
   (residue _).comp v.intHom
 

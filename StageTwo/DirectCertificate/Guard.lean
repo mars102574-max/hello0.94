@@ -1,9 +1,6 @@
 import Psi094.Tail.Count
 import Psi094.Shard.Seal
 
-/- Extend a shard independently of any stored zero coordinates or previous shard.
-   The two buffer sheets are used only for Turing integrals.
-   They are never counted as target rows. -/
 namespace DirectCertificate
 open Buthe Buthe.StageTwo Buthe.StageTwo.Opt
 open Buthe.Opt.Stage2TopWindowGlue Psi094.Shard

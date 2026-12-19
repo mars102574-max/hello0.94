@@ -11,7 +11,6 @@ namespace OAI.NumberTheory.Transcendence.Tensor.Tropical
 
 variable {S S' S'' I X Y : Type}
 
-/-- A raw nonzero tensor. -/
 structure Raw (S : Type) where
   X : Type
   [finite : Finite X]
@@ -54,7 +53,6 @@ def isoSetoid (S : Type) : Setoid (Raw S) :=
 
 end Raw
 
-/-- Object (tensor up to layout isomorphism). -/
 def Obj (S : Type) := Quotient (Raw.isoSetoid S)
 
 def Raw.obj (r : Raw S) : Obj S := Quotient.mk _ r
@@ -69,8 +67,6 @@ lemma Obj.induct {motive : Obj S → Prop} (o : Obj S) (mk : ∀ r, motive (Raw.
 
 lemma Obj.exists_rep (o : Obj S) : ∃ r : Raw S, r.obj = o :=
   Quotient.mk_surjective o
-
-/-! ### Commutative monoid -/
 
 abbrev Raw.one (S : Type) : Raw S :=
   .of (.subsingle S Unit) (fun _ => 1) fun h => one_ne_zero (congrFun h ())
@@ -146,8 +142,6 @@ abbrev power (r : Raw S) (n : ℕ) := pi (fun _ : Fin n => r)
 @[simp] lemma power_obj (r : Raw S) (n : ℕ) : (r.power n).obj = r.obj ^ n := by
   simp only [power, pi_obj, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
-/-! ### Mapping sites -/
-
 abbrev map (f : S → S') (r : Raw S) : Raw S' :=
   .of (r.lay.map f) r.val r.ne_zero
 
@@ -195,9 +189,6 @@ lemma Obj.map_id (x : Obj S) : map id x = x := by
   obtain ⟨r, rfl⟩ := x.exists_rep
   exact congrArg Raw.obj (Raw.map_id r)
 
-/-! ### Bounds -/
-
-/-- Exponential bound notation. -/
 def B (k : ℕ) : ℝ := 2 ^ k
 
 @[simp] lemma B_zero : B 0 = 1 := pow_zero _
@@ -334,10 +325,6 @@ lemma Bounded.map (h : x.Bounded k) (f : S → S') : (map f x).Bounded k := by
 
 end Obj
 
-/-! ### Allowed objects -/
-
-/-- In modular mode, we only use objects with 0/1 entries. This lets us multiply errors
-in a modular approximation by entries of spectator objects. -/
 inductive Mode
   | strict
   | mod
@@ -391,8 +378,6 @@ lemma Allowed.map (h : x.Allowed m) (f : S → S') : (map f x).Allowed m := by
 
 end Obj
 
-/-! ### Wires -/
-
 open Classical
 
 namespace Raw
@@ -439,7 +424,6 @@ lemma edge_pow (n : ℕ) :
 
 variable [Fintype S]
 
-/-- Star of wires sharing one endpoint. -/
 abbrev star (a : S) (X : Type) [Finite X] [Nonempty X] :=
   pi (fun b => edge a b X)
 
@@ -455,10 +439,6 @@ lemma star_pow (n : ℕ) :
 
 end Raw
 
-/-! ### One bounded restriction -/
-
-/-- `Realizes r L k T`: `T` in layout `L` is realized from `r` by local restriction
-with all kernel entries bounded in norm by `2^k`. Cf. `Layout.Res`. -/
 def Realizes (r : Raw S) (L : Layout S X) (k : ℕ) (T : X → ℂ) : Prop :=
   ∃ F : r.X × X → ℂ, (r.lay.prod L).Pure F ∧
     (∀ p, ‖F p‖ ≤ B k) ∧ ∀ x, T x = ∑ᶠ i, r.val i * F (i, x)
@@ -585,7 +565,6 @@ lemma exists_of_res [Finite X] (h : r.lay.Res r.val L T) : ∃ k, Realizes r L k
   obtain ⟨k, hk⟩ := exists_forall_le_B (fun p => ‖F p‖)
   exact ⟨k, F, hp, hk, he⟩
 
-/-- Compose another pure kernel, paying for its size and the intermediate dimension. -/
 lemma post [Fintype X] (h : Realizes r L k T) {G : X × Y → ℂ}
     (gp : (L.prod M).Pure G) (gb : ∀ p, ‖G p‖ ≤ B l)
     {d : ℕ} (hc : Nat.card X ≤ 2 ^ d) :
@@ -607,21 +586,16 @@ lemma post [Fintype X] (h : Realizes r L k T) {G : X × Y → ℂ}
     simp_rw [he, Finset.sum_mul, Finset.mul_sum, mul_assoc]
     exact Finset.sum_comm
 
-/-- Multiplexing using wires. For each label i, push r forward by an i-dependent
-local map and multiply by a scalar. Add these using one restriction, consuming only
-one r (and a star of label wires). -/
 lemma mux [Fintype S] [Fintype r.X] [Fintype I] [Nonempty I] [DecidableEq X]
     (a : S) (f : I → r.X → X) (hf : ∀ i, r.lay.Local L (f i))
     (c : I → ℂ) (hc : ∀ i, ‖c i‖ ≤ B k) :
     Realizes (r.prod (Raw.star a I)) L k
       (fun x => ∑ i, ∑ u, if f i u = x then r.val u * c i else 0) := by
   let D : Layout S ((r.X × (S → I × I)) × X) := (r.lay.prod (Raw.star a I).lay).prod L
-  -- Center reads first endpoints; select only constant labels and apply the scalar.
   let weight (g : S → I) : ℂ := if ∀ b, g b = g a then c (g a) else 0
   let w (l : S → I × I) := weight (fun b => (l b).1)
   have hw : D.At a (fun p => w p.1.2) :=
     fun _ _ h => congrArg weight (funext (fun b => (h.1.2 b).1 rfl))
-  -- Each site reads its label at second endpoint and applies the local function.
   let gate (b : S) (p : ((r.X × (S → I × I)) × X)) : ℂ :=
     if L.coord b (f (p.1.2 b).2 p.1.1) = L.coord b p.2 then 1 else 0
   have hg (b : S) : D.At b (gate b) := by

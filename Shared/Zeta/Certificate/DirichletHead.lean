@@ -8,8 +8,6 @@ namespace BSN
 
 open Complex Enclosure Native
 
-/-- Evaluate the Dirichlet head of Euler–Maclaurin using one integer grid.
-    Returned enclosures cover the real part and the signed imaginary part. -/
 def dirichletHead (tn td W ν : ℕ) : Option (Encl × Encl) :=
   let tab := termTable ν W
   tab.H.bind fun H =>
@@ -50,8 +48,6 @@ theorem dirichletHead_sound {tn td W ν : ℕ} (tdpos : 0 < td) {x y : Encl}
   rw [show (sfrac false tn td : ℝ) = t from rfl, re, im]
   exact ⟨Fx.toEncl_encloses realPart, Fx.toEncl_encloses (Fx.neg_encloses sinePart)⟩
 
-/-- A native proposal of the literal fields is sufficient only when the
-    kernel itself reduces this Boolean check to true. -/
 theorem dirichletHead_checked (t : ℝ) (tn td W ν : ℕ)
     (ht : t = sfrac false tn td) (hd : Nat.ble 1 td = true) (x y : Encl)
     (checked : decide (dirichletHead tn td W ν = some (x, y)) = true) :

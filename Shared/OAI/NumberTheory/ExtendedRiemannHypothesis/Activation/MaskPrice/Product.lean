@@ -5,14 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.MaskPrice.Ch
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Reindex
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.CenteredPrice
 
-/-!
-# Additivity of mask price
-
-We take products of independent labels and independent masks. The cost
-is additive from Bose product additivity. The main step is identifying
-the systems via their universal property.
--/
-
 open OAI.NumberTheory.Transcendence.Tensor
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -57,7 +49,6 @@ private lemma press_prod [Bose.Law]
     View.prod, sup_le_iff, Sum.forall]
   exact and_and_and_comm
 
-/-- Reindex the mask family. -/
 public lemma maskPrice_equiv [Bose.Law]
     (e : α ≃ β)
     {M : α → Mask} {x : α → L → R} {N : β → Mask} {y : β → L → R}
@@ -71,7 +62,6 @@ variable [Mask.Law] [Nonempty L] [Nonempty L']
 
 include hM
 
-/-- Additivity on independent products. -/
 public lemma maskPrice_prod {N : β → Mask} (hN : ∀ j, (N j).profile 0 < 0)
     (y : β → L' → R) :
     P.maskPrice t (V.prod W) (Sum.elim M N)
@@ -86,7 +76,6 @@ public lemma maskPrice_prod {N : β → Mask} (hN : ∀ j, (N j).profile 0 < 0)
     Fintype.sum_sum_type, add_add_add_comm] at h
   exact add_right_cancel h
 
-/-- Adding independent labels. -/
 public lemma maskPrice_prod_labels :
     P.maskPrice t (V.prod W) M (fun i => x i ∘ Prod.fst) =
       P.maskPrice t V M x + P.price.center W := by
@@ -97,13 +86,11 @@ public lemma maskPrice_prod_labels :
   exact P.maskPrice_equiv ht _ (Equiv.sumEmpty α Empty).symm
     (fun _ => rfl) (fun _ => rfl)
 
-/-- Adding independent, center-only labels. -/
 public lemma maskPrice_fst :
     P.maskPrice t (V.comap (Prod.fst : L × L' → L)) M (fun i => x i ∘ Prod.fst) =
       P.maskPrice t V M x := by
   simpa [View.prod] using P.maskPrice_prod_labels ht V (⊥ : View Plane L') hM x
 
-/-- Price scales on powers. -/
 public lemma maskPrice_pow (n : ℕ) :
     P.maskPrice t (V.pow n) (fun i : Fin n × α => M i.2) (fun i l => x i.2 (l i.1)) =
       n * P.maskPrice t V M x := by

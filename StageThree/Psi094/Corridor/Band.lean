@@ -1,8 +1,5 @@
 import Psi094.Corridor.Error
 
-/-! A band has two data obligations. The certified boxes need to reach
-the chosen height, and the frozen signed sums must meet the band budget
-on every real point. The zero count is checked separately. -/
 namespace Psi094.Corridor
 open Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedWeighted
 open Psi094.Tail Psi094.Weight Psi094.Midpoint

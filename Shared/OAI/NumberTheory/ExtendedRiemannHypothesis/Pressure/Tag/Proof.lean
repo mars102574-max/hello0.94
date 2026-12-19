@@ -7,14 +7,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Maximum
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Tap
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.PhaseIntegral
 
-/-!
-# Proof of phase reduction along certificates
-
-We finish the proof of `LocalData.PhaseLaw` from the mask and
-paired-row cancellation laws, by proving the two-sided product case
-and assembling by induction on certificates.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData
 
 variable {R K L X : Type} [CommRing R] [Field K] [CharZero K] [Finite L]
@@ -41,8 +33,6 @@ private lemma paired [Finite X] {η : Signal R L X}
     D.Balanced T (w * D.phase (a + b) (x * (y * η))) := by
   obtain ⟨d, hd, ht⟩ := hη.of_const
   rw [Nat.cast_add, add_mul] at hd
-  -- Choose auxiliary pairs. At A and J we can translate u by the
-  -- scaled x, and at B we can translate v by the scaled yη.
   let A : Pair := ⟨C.site, C.b - a * D.beta⟩
   let J : Pair := ⟨0, 0 - a * D.beta⟩
   let B : Pair := ⟨0, d - b * D.beta⟩
@@ -54,7 +44,6 @@ private lemma paired [Finite X] {η : Signal R L X}
   · simpa only [A, sub_add_cancel] using hC
   · simpa only [J, sub_add_cancel] using xt
   · simpa only [B, sub_add_cancel, zero_add] using yt.mul ht
-  -- For the separated weight we test a against v and b against ηu.
   have he := PairedTranslation.embeds T A J B
   have hv : D.Test (T.paired A J B) a (.const c) v :=
     Test.mk_const (.var _) (Bose.Taps.row (T := T.paired A J B) _) (by linarith)
@@ -100,8 +89,6 @@ private lemma of_tag [PairedLaw] (hx : T.Tag p n x f) (hn : n ≤ p) : D.Valid T
 
 end Valid
 
-/-- Phase insertion for certificates, from masking and
-paired cancellation. -/
 public theorem phaseLaw_of_paired [Mask.Law] [PairedLaw] : PhaseLaw where
   phase hw _ _ _ _ _ hx hn hy hy0 gap := (Valid.of_tag hx hn).good ⟨hy0, _, hy, gap⟩ hw
 

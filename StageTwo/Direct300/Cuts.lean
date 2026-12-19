@@ -95,23 +95,18 @@ import Joins.G94
 
 namespace Direct300
 
--- S0001 through S0001
 def band11 : Schedule 16384 5766770 17905 11683488 :=
   G01.b11
 
--- S0002 through S0003
 def band12 : Schedule 5766770 16000000 11683488 35014654 :=
   G01.b12
 
--- S0004 through S0005
 def band13 : Schedule 16000000 27000000 35014654 61335722 :=
   G01.b13
 
--- S0006 through S0056
 def band15 : Schedule 27000000 250000000 61335722 656478109 :=
   G01.b15
 
--- S0057 through S0401
 def band16 : Schedule 250000000 1600000000 656478109 4674162293 :=
   (.join
     (.join G01.b16 G02.b16)
@@ -119,7 +114,6 @@ def band16 : Schedule 250000000 1600000000 656478109 4674162293 :=
       G03.b16
       (.join G04.b16 G05.b16)))
 
--- S0402 through S1193
 def band17 : Schedule 1600000000 4500000000 4674162293 13886682231 :=
   (.join
     (.join
@@ -129,7 +123,6 @@ def band17 : Schedule 1600000000 4500000000 4674162293 13886682231 :=
       (.join G09.b17 G10.b17)
       (.join G11.b17 G12.b17)))
 
--- S1194 through S4370
 def band18 : Schedule 4500000000 15500000000 13886682231 50882877185 :=
   (.join
     (.join
@@ -165,7 +158,6 @@ def band18 : Schedule 4500000000 15500000000 13886682231 50882877185 :=
             G42.b18
             (.join G43.b18 G44.b18))))))
 
--- S4371 through S9400
 def band19 : Schedule 15500000000 32200000000 50882877185 109451942696 :=
   (.join
     (.join

@@ -2,29 +2,6 @@ import Opt.OSFFTV51MultiW
 import Opt.OSFFTV5Phase3
 import Opt.OSFFTV4Bridge
 
-/-!
-# Soundness Bridge for `v5` / `v5.1` Multi-Window OS-FFT Kernel & Fast Phase-3 Verifier
-
-Proves exact equivalence and structural soundness lemmas for `OSFFTV5MultiW`, `OSFFTV51MultiW`,
-and `OSFFTV5Phase3`:
-1. **`fastSqrtNextV5_eq_some` & `fastSqrtNext_eq_some`**:
-   Unconditionally proves `fastSqrtNextV5 x prevS = some (Nat.sqrt x)` and
-   `fastSqrtNext x prevS = some (Nat.sqrt x)` for ALL `x prevS : Nat`!
-2. **Bit-for-Bit `v5.1 = v5` Equivalence (`directFreqEntryV51_16_eq`, `sieveStepsV51_16_eq`,
-   `checkSieveChunkV51_16_eq`)**:
-   Proves every `v5.1` zero-fallback 5-step Newton chunk check is **identically equal** to `v5`.
-3. **Boolean Equality → Exact Lean Equality (`eq_of_sieveStateV5_16Beq`, `eq_of_packBundleV5_16Beq`,
-   `eq_of_sieveStateV5_32Beq`)**:
-   Certifies that chunk-chain link theorems (`link_init`, `link_i_j`, `link_20_fin`) establish
-   exact `=` equality across the entire `16W` and `32W` sieve chains!
-4. **Parallel Carry/Borrow-Free Lane-Packing Soundness (`getLane_q30_range_cert`,
-   `getLane_slotPack_eq`)**:
-   Proves that the simultaneous `HI_CHECK_Q30` + `add_eq_raw` check certifies every window lane
-   `w` independently with `< 2^37` bounds and exact `ar + ai * 2^88` Kronecker slot packing!
-
-ZERO Mathlib imports, ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.StageTwo.Opt.OSV5Bridge
 
 open Buthe.StageTwo.Opt.OSKernel
@@ -34,8 +11,6 @@ open Buthe.StageTwo.Opt.OSV4
 open Buthe.StageTwo.Opt.OSV4Bridge
 open Buthe.StageTwo.Opt.OSV5
 open Buthe.StageTwo.Opt.OSV51
-
-/-! ### 1. Unconditional `fastSqrtNextV5` = `some (Nat.sqrt x)` & `v5.1 = v5` Equivalence -/
 
 private theorem eq_sqrt_of_isSqrtBracket {x s : Nat} (h : isSqrtBracket x s = true) :
     s = Nat.sqrt x := by
@@ -177,8 +152,6 @@ theorem checkSieveChunkV51_16_eq (tc0Num wStepNum tShift beta96 : Nat) (step2Neg
   rw [sieveStepsV51_16_eq]
   cases sieveStepsV5_16 tc0Num wStepNum tShift beta96 step2Neg du96 maxGap96 invHalfDu48 count stIn prevSqrtHint <;> rfl
 
-/-! ### 2. Boolean Equality → Exact Lean Equality (`B = 8`, `B = 16`, `B = 32`) -/
-
 theorem eq_of_binAccV5Beq {a b : BinAccV5} (h : binAccV5Beq a b = true) : a = b := by
   cases a; cases b; unfold binAccV5Beq at h
   simp only [Bool.and_eq_true] at h
@@ -268,11 +241,6 @@ theorem checkSieveFinishV5_16_sound {beta96 : Nat} {step2Neg : CN48} {stIn : Sie
   | none => rw [hf] at h; cases h
   | some pb => rw [hf] at h; exact congrArg some (eq_of_packBundleV5_16Beq h)
 
-/-! ### 3. Carry/Borrow-Free Parallel Lane Packing Soundness (`ar + ai * 2^88` in `128`-bit lanes) -/
-
-/-- Exact lane-wise Kronecker slot packing: when every lane of `arVec` and `aiVec` is `< 2^37`,
-    `arVec + (aiVec <<< 88)` packs `getLane j arVec + getLane j aiVec * 2^88` independently
-    into EVERY `128`-bit lane with ZERO cross-lane carry (`< 2^125 < 2^128`)! -/
 theorem getLane_slotPack_eq {arVec aiVec : Nat}
     (hr : ∀ j, getLane j arVec < 2 ^ 37)
     (hi : ∀ j, getLane j aiVec < 2 ^ 37) :

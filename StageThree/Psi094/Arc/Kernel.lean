@@ -1,7 +1,5 @@
 import Psi094.Profile.Data
 
-/-! The pole sweep for 22 ≤ log x ≤ 44. Each tile contains 4096 sample
-positions. Overlaps preserve the eight-point stencil on the edges. -/
 namespace Psi094.Arc
 open Buthe.StageTwo.Opt.OSKernel
 open Psi094.Bezier (dot matrix D scale)

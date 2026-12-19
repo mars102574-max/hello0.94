@@ -6,28 +6,12 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.MaskCost
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Width
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.Representation
 
-/-!
-# Exact identities for fresh reads
-
-A read received by a fresh label gives independent diagonals. So:
-
-* Baseline plus normalized fresh cost equals an explicit sum (total diagonal value).
-* Reading `t` in the context `fresh + read s` (same value) costs exactly
-  the fresh cost of `t` minus that of `s ++ t`.
-
-For the second identity, the raw final tensor is precisely the baseline tensor
-of the concatenated mask, after negating the second tuple of shares. This will
-serve both in proving the baseline formula itself and in the knowledge maximum rule.
--/
-
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
 open OAI.NumberTheory.Transcendence.Tensor
-
-/-! ## Single share = copies -/
 
 lemma Shares.part_unit {E G : Type} [AddCommGroup G]
     {x : E → G} (a : Shares Unit x) (i : Unit) :
@@ -64,13 +48,10 @@ lemma maskCost_single (V : View Plane E) (x : E → G) (s : Finset Plane) :
 
 end Price
 
-/-! ## Values -/
-
 namespace Read
 
 open Profile
 
-/-- Monetary value of a profile with alphabet `G`. -/
 def value (G : Type) (f : Profile) : ℝ := Real.log (Nat.card G) * f.mass
 
 lemma value_add (G : Type) (f g : Profile) :
@@ -88,7 +69,6 @@ lemma value_span (G : Type) (s : Finset Plane) :
 
 variable {ι κ : Type}
 
-/-- Sum of the diagonal values in the mask. -/
 def total (G : Type) (s : ι → Finset Plane) : ℝ := ∑ᶠ i, value G (span (s i))
 
 lemma total_sumElim [Finite ι] [Finite κ]
@@ -100,13 +80,10 @@ lemma total_sumElim [Finite ι] [Finite κ]
 
 end Read
 
-/-! ## Concatenation trick -/
-
 section
 
 variable {ι κ G : Type} [Fintype ι] [Fintype κ] [AddCommGroup G]
 
-/-- Two tuples with common sum → zero-sum tuple. -/
 private def concat
     (a : Shares κ (Shares.base : Shares ι (id : G → G) → G)) :
     Shares (ι ⊕ κ) (fun _ : Unit => (0 : G)) where
@@ -149,9 +126,6 @@ private lemma center_read_read_fresh (s : ι → Finset Plane) (t : κ → Finse
   intro r hr a b
   simp [hr, concat]
 
-/-! ## Fresh reads -/
-
-/-- Normalized cost of reading a fresh label: `G` held only at the origin. -/
 def freshCost (s : ι → Finset Plane) : ℝ := p.maskCost ⊥ (id : G → G) s
 
 omit [AddCommGroup G] in
@@ -183,7 +157,6 @@ lemma maskCost_fresh (s : ι → Finset Plane) (t : κ → Finset Plane) :
       freshCost_eq, freshCost_eq, total_sumElim]
   abel
 
-/-- A diagonal is the same as a fresh single-share read. -/
 lemma maskCost_copies (x : Finset Plane) (t : κ → Finset Plane) :
     p.maskCost (View.copies x (id : G → G)) id t =
       p.freshCost G t - p.freshCost G (Sum.elim (fun _ : Unit => x) t) := by

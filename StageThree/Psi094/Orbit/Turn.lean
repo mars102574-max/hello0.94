@@ -1,8 +1,5 @@
 import Psi094.Orbit.Trim
 
-/-! Exact one-step filter on radix blocks. Since the entire numerator
-is linear in the two input arrays, neither summand has to fit a slot.
-The only range checks are on their difference at each index. -/
 namespace Psi094.Orbit
 open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge
 set_option autoImplicit false

@@ -3,19 +3,11 @@ module
 public import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Kernel
 public import Mathlib.Data.List.InsertIdx
 
-/-! # Identity and coefficient extraction
-
-Part of the shifted crossing proof.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.Transcendence.Shared.SpectralBooks
 
-
-section -- Fermion/WickNormalMatrix
-
-/-! # Stabilization of normal products on finite Fock spaces -/
+section
 
 noncomputable section
 namespace Fermion
@@ -28,9 +20,6 @@ private theorem sum_fock_modes {N : ℕ} (S : FockState N) (g : ℕ → LaurentP
   congr 1
   exact Finset.filter_mem_eq_inter.trans (inter_eq_right.mpr (mem_powerset.mp S.property))
 
-/-- Every finite normal-product matrix element agrees with its unrestricted Laurent polynomial.
-This holds for every cutoff containing its input and output, including residual words in
-the two expansion orders. -/
 theorem normal_matrix_apply (N : ℕ) (l : List FieldLabel) (α β : FockState N) :
     normal (LaurentPolynomial ℤ)
       (creationField N) (annihilationField N)
@@ -55,17 +44,13 @@ theorem normal_matrix_apply (N : ℕ) (l : List FieldLabel) (α β : FockState N
       intro r _
       simp [mul_left_comm, mul_comm]
 
-/-- The increasing word of divided derivatives for a single block at one variable. -/
 def fieldWord (side : Bool) (I : State) : List FieldLabel :=
   (I.sort (· ≤ ·)).map (Prod.mk side)
 
-/-- The matrix of a normal block in the cutoff Fock space. -/
 def fieldMatrix (N : ℕ) (side : Bool) (I : State) :
     Matrix (FockState N) (FockState N) (LaurentPolynomial ℤ) :=
   normal (LaurentPolynomial ℤ) (creationField N) (annihilationField N) (fieldWord side I)
 
-/-- The cutoff matrix of a pure block has exactly the mode coefficient in its possible
-degree. On setting the first variable to one this becomes a constant Laurent polynomial. -/
 theorem fieldMatrix_apply (N : ℕ) (side : Bool) (I : State) (α β : FockState N) :
     fieldMatrix N side I α β =
       C (blockMode I (modeDegree (I.sort (· ≤ ·)) α.val β.val) α.val β.val) *
@@ -79,19 +64,11 @@ end
 
 end
 
-section -- Fermion/WickCommutator
-
-/-! # The finite supercommutator as a single sum over matchings
-
-Reversing the second Wick expansion matches its terms with those of the first.
-The unmatched normal matrix entry is common to both terms, leaving the difference
-of their scalar kernel products.
--/
+section
 
 noncomputable section
 namespace Fermion
 
-/-- An entry of the supercommutator is the sum of its signed matching contributions. -/
 theorem supercommutator_apply_eq_sum (N : ℕ) (l r : List FieldLabel) (α β : FockState N) :
     let n := normal (LaurentPolynomial ℤ) (creationField N) (annihilationField N)
     (n l * n r - (-1 : LaurentPolynomial ℤ) ^ (l.length * r.length) • (n r * n l)) α β =
@@ -113,8 +90,6 @@ theorem supercommutator_apply_eq_sum (N : ℕ) (l r : List FieldLabel) (α β : 
   change _ * n p.residual α β - _ * n p.residual α β = _
   rw [← sub_mul, show n p.residual α β = mixedNormal p.residual α.val β.val from normal_matrix_apply ..]
 
-/-- The entrywise matching expansion for the forward block at one and the second
-block at the Laurent indeterminate. -/
 theorem fieldMatrix_commutator_apply (N : ℕ) (i j : State) (α β : FockState N) :
     (fieldMatrix N false i * fieldMatrix N true j) α β -
         (-1 : LaurentPolynomial ℤ) ^ (i.card * j.card) *
@@ -133,14 +108,7 @@ end
 
 end
 
-section -- Fermion/WickDeterminant
-
-/-! # The full contractions in the fermionic crossing identity
-
-In a complete matching the first field must be contracted. Removing this
-field and its partner is precisely the minor occurring in Laplace expansion.
-The signs from moving past fields of the left block total a triangular number.
--/
+section
 
 namespace Fermion
 
@@ -148,7 +116,6 @@ open scoped BigOperators
 
 variable {α k : Type*} [CommRing k]
 
-/-- Scalar contribution of the Wick matchings with no unmatched fields. -/
 def fullContractions (κ : α → α → k) (l r : List α) : k :=
   ∑ p : Matching l r, if p.residual.isEmpty then p.weight κ else 0
 
@@ -191,8 +158,6 @@ private theorem fullContractions_step (κ : α → α → k) {n : ℕ}
     eraseIdx_ofFn r s]
   rfl
 
-/-- Complete matchings contribute the determinant of the matrix of pairings,
-with one sign for each interchange in interleaving the two blocks. -/
 theorem fullContractions_eq_det (κ : α → α → k) (n : ℕ) (l r : Fin n → α) :
     fullContractions κ (List.ofFn l) (List.ofFn r) =
       (-1 : k) ^ n.choose 2 * (Matrix.of (fun i j ↦ κ (l i) (r j))).det := by
@@ -218,8 +183,6 @@ private theorem sorted_ofFn (S : Finset ℕ) {n : ℕ} (h : S.card = n) :
   · intro i hi hi'
     simp [Finset.orderEmbOfFin_apply]
 
-/-- For two equal-cardinality occupation states, the scalar from the full
-contractions is the manuscript's signed integral Pascal minor. -/
 theorem fullContractions_kernelNumerator (I J : Finset ℕ) (h : J.card = I.card) :
     fullContractions kernelNumerator (I.sort (· ≤ ·)) (J.sort (· ≤ ·)) = pairing I J := by
   rw [sorted_ofFn I rfl, sorted_ofFn J h, fullContractions_eq_det]
@@ -239,14 +202,10 @@ end Fermion
 
 end
 
-section -- Fermion/WickPairing
-
-/-! # Full contractions of the two tagged field blocks -/
+section
 
 namespace Fermion
 
-/-- Independently relabeling the two words pulls the scalar kernel back
-along the two relabelings. -/
 theorem fullContractions_map {α β R : Type*} [CommRing R] (κ : β → β → R)
     (f g : α → β) (l r : List α) :
     fullContractions κ (l.map f) (r.map g) =
@@ -263,8 +222,6 @@ theorem fullContractions_map {α β R : Type*} [CommRing R] (κ : β → β → 
     simp only [List.length_map, List.getElem_map, List.eraseIdx_map, ih]
     rfl
 
-/-- The field's Boolean tag selects its formal variable. The numerator of
-a contracted pair depends only on the two derivative orders. -/
 theorem fullContractions_tagged_kernelNumerator (I J : Finset ℕ) (h : J.card = I.card)
     (first second : Bool) :
     fullContractions (fun f g : Bool × ℕ ↦ kernelNumerator f.2 g.2)
@@ -277,16 +234,13 @@ end Fermion
 
 end
 
-section -- Fermion/WickSum
-
-/-! # Summation of the cleared matching coefficients -/
+section
 
 namespace Fermion
 
 open Filter LaurentPolynomial
 open scoped BigOperators
 
-/-- The energy of the tagged, sorted list agrees with the state's energy. -/
 theorem wordWeight_fieldWord (i : State) (b : Bool) :
     wordWeight Prod.snd (fieldWord b i) = weight i := by
   simp only [wordWeight, fieldWord, List.map_map]
@@ -294,8 +248,6 @@ theorem wordWeight_fieldWord (i : State) (b : Bool) :
   rw [Finset.sort_eq]
   rfl
 
-/-- Sum the stabilized matching coefficients. There are finitely many matchings,
-and the completely contracted ones sum to the Pascal determinant. -/
 theorem eventually_cleared_wick_sum (i j α β : State) (hij : i.card = j.card)
     (s : ℤ) (L : ℕ)
     (hterm : ∀ p : Matching (fieldWord false i) (fieldWord true j),
@@ -319,16 +271,12 @@ end Fermion
 
 end
 
-section -- Fermion/FermionLaurent
-
-/-! # The equal-energy Laurent coefficient of the finite fermionic supercommutator -/
+section
 
 namespace Fermion
 
 open Filter LaurentPolynomial
 
-/-- The two truncated product expansions at a fixed equal-energy pair of
-states. The states are held fixed while the occupied-mode cutoff goes to infinity. -/
 def LaurentCrossingIdentity : Prop :=
   ∀ (i j a b : State), i.Nonempty → i.card = j.card → weight a = weight b → ∀ s : ℤ,
     ∀ᶠ N : ℕ in atTop, ∀ (α β : FockState N), α.val = a → β.val = b →
@@ -342,14 +290,7 @@ end Fermion
 
 end
 
-section -- Fermion/WickIdentity
-
-/-! # The integral shifted coefficient identity
-
-At a fixed Laurent coefficient, all non-full matchings have their poles
-cleared. The surviving full matchings contribute the signed Pascal determinant
-times the identity in the input and output states.
--/
+section
 
 namespace Fermion
 
@@ -380,17 +321,13 @@ end Fermion
 
 end
 
-section -- Fermion/FermionProduct
-
-/-! # Extracting a pair of homogeneous field modes at a fixed energy -/
+section
 
 noncomputable section
 namespace Fermion
 
 open LaurentPolynomial
 
-/-- If one Laurent variable is specialized to one, the missing exponent can
-still be recovered from the total coupled degree of the two homogeneous modes. -/
 private lemma coeff_pair (f g : ℤ → ℤ) (d e B w : ℤ)
     (hf : ∀ b, f b ≠ 0 → d = b) (hg : ∀ b, g b ≠ 0 → e = b)
     (hs : f d ≠ 0 → g e ≠ 0 → d + e = B) :
@@ -419,9 +356,6 @@ private lemma coeff_pair (f g : ℤ → ℤ) (d e B w : ℤ)
       exact he (hg _ hn)
     simp [hgw]
 
-/-- One block uses the constant field, the other uses the Laurent variable.
-In either multiplication order, equal total energy shift fixes the other
-exponent once the Laurent degree is prescribed. -/
 theorem coeff_field_pair {N : ℕ} (i j : State) (α β γ δ : FockState N) (L : ℕ) (w : ℤ)
     (hw : (weight α.val : ℤ) - weight β.val + (weight γ.val - weight δ.val) = 0)
     (hL : 2*(L : ℤ)+2 = (weight i : ℤ)+weight j) :
@@ -446,9 +380,7 @@ end
 
 end
 
-section -- Fermion/FermionExtract
-
-/-! # Extracting the two shifted integer matrix products -/
+section
 
 noncomputable section
 namespace Fermion
@@ -500,9 +432,6 @@ private theorem eventually_fits (a : State) : ∀ᶠ N : ℕ in atTop, a ∈ (ra
   filter_upwards [eventually_ge_atTop (weight a)] with N hN
   exact mem_powerset.mpr fun i hi ↦ mem_range.mpr ((mode_lt_weight hi).trans_le hN)
 
-/-- The Laurent coefficient identity at equal weights implies the literal
-two-mode coefficient identity at all weights. Different weights give zero
-by homogeneity in each multiplication order. -/
 theorem truncatedIdentity_of_laurent (h : LaurentCrossingIdentity) : TruncatedIdentity := by
   intro i j a b hi hij s
   change ∀ᶠ N : ℕ in atTop, pairing i j * (if a = b then 1 else 0) = truncatedRhs i j a b s N

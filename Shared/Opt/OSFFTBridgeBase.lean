@@ -1,11 +1,5 @@
 import Opt.OSFFTBridgeTrig
 
-/-! # Pure-`Nat` OS-FFT Kernel Bridge — Log, Arctan, and Riemann–Siegel Correction Proofs
-
-Continues `Opt/OSFFTBridgeTrig.lean` with unconditional Mathlib soundness proofs for
-`log1pInv96`, `log1pSigned96`, `arctan96Once`, and `correctionN48`.
--/
-
 namespace Buthe.StageTwo.Opt.OSBridge
 
 open Complex Finset Native Enclosure Zeta.RiemannSiegel
@@ -483,7 +477,7 @@ private theorem log1pSignedErr96_ge_pow3 {x96 xMax96 : Nat} (hx : x96 ≤ xMax96
       _ ≤ xR ^ 3 * (3 * (1 - xR)) := mul_le_mul_of_nonneg_left (by linarith only [h1m]) (pow_nonneg hx0 3)
   unfold log1pSignedErr96; dsimp only
   split_ifs with hm72 hm82 hm87 hm90
-  · -- `xMax96 ≤ 2^72`: compare `xR^3 + 4/Q96R` with `(x3 + 16)/Q96R`
+  ·
     set x2 := Nat.shiftRight (Nat.mul xMax96 xMax96) 96
     set x3 := Nat.shiftRight (Nat.mul x2 xMax96) 96
     set xmR : ℝ := (xMax96 : ℝ) / Q96R
@@ -708,7 +702,6 @@ theorem log1pSigned96_spec {xNeg : Bool} {x96 xMax96 : Nat}
   unfold log1pSigned96; dsimp only
   by_cases h72 : Nat.ble x96 (Nat.shiftLeft 1 72) = true
   · simp only [h72, ite_true]
-    -- Branch 1 (`x96 ≤ 2^72`): 2-term unrolled
     have hx72 : x96 ≤ 2 ^ 72 := by simpa [nat_shiftLeft_mul] using Nat.le_of_ble_eq_true h72
     set halfX2 := Nat.shiftRight (Nat.mul x96 x96) 97
     have hhalfErr : |(halfX2 : ℝ) / Q96R - xR ^ 2 / 2| ≤ 1 / Q96R := by
@@ -750,7 +743,6 @@ theorem log1pSigned96_spec {xNeg : Bool} {x96 xMax96 : Nat}
   · simp only [h72, Bool.false_eq_true, ite_false]
     by_cases h82 : Nat.ble x96 (Nat.shiftLeft 1 82) = true
     · simp only [h82, ite_true]
-      -- Branch 2 (`2^72 < x96 ≤ 2^82`): 3-term unrolled
       have hx82 : x96 ≤ 2 ^ 82 := by simpa [nat_shiftLeft_mul] using Nat.le_of_ble_eq_true h82
       have hgt72 : 2 ^ 72 < xMax96 := by
         have : ¬ (x96 ≤ 2 ^ 72) := fun h => h72 (by simpa [nat_shiftLeft_mul] using Nat.ble_eq.mpr h)
@@ -845,7 +837,6 @@ theorem log1pSigned96_spec {xNeg : Bool} {x96 xMax96 : Nat}
     · simp only [h82, Bool.false_eq_true, ite_false]
       by_cases h87 : Nat.ble x96 (Nat.shiftLeft 1 87) = true
       · simp only [h87, ite_true]
-        -- Branch 3 (`2^82 < x96 ≤ 2^87`): 5-term unrolled
         have hx87 : x96 ≤ 2 ^ 87 := by simpa [nat_shiftLeft_mul] using Nat.le_of_ble_eq_true h87
         have hgt82 : 2 ^ 82 < xMax96 := by
           have : ¬ (x96 ≤ 2 ^ 82) := fun h => h82 (by simpa [nat_shiftLeft_mul] using Nat.ble_eq.mpr h)
@@ -998,7 +989,6 @@ theorem log1pSigned96_spec {xNeg : Bool} {x96 xMax96 : Nat}
             (-1 : ℝ) ^ 4 * sR ^ 5 / (4 + 1 : ℝ)) (Real.log (1 + sR))
         linarith only [htri, hpoly, htay, hge, Q96R_pos]
       · simp only [h87, Bool.false_eq_true, ite_false]
-        -- Branch 4 & 5 (`2^87 < x96 ≤ 2^94`): `log1mPosAux` / `log1pPosAux` with 10 or 24 steps
         have hgt87 : 2 ^ 87 < xMax96 := by
           have : ¬ (x96 ≤ 2 ^ 87) := fun h => h87 (by simpa [nat_shiftLeft_mul] using Nat.ble_eq.mpr h)
           omega

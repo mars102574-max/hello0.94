@@ -3,17 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Blocks
 public import Mathlib.Algebra.Group.Pointwise.Set.BigOperators
 
-/-!
-# Direct sum law and the tensor semiring
-
-The set of all restrictions to a test layout sends direct sums to
-Minkowski sums. It detects equality in the semiring. With multiplexing
-(`Separation`), we'll implement the direct sums this way.
-
-Compare OAI/LinearAlgebra/SpectralBooks (`TensorSemiring`,
-`SiteTensor` etc.); we don't import that development.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -91,7 +80,6 @@ lemma nonneg (x : TensorClass K S) : 0 ≤ x := by
   obtain ⟨x,rfl⟩ := tensorClass_onto x
   exact tensorClass_le.mpr (.zero _)
 
-/-- All restrictions to layout M. -/
 def down [Finite Y] (M : Layout S Y) (x : TensorClass K S) : Set (Y → K) :=
   {u | tensorClass (Raw.of M u).obj ≤ x}
 

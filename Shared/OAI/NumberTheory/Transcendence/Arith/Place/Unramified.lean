@@ -7,8 +7,6 @@ public import OAI.NumberTheory.Transcendence.Arith.RingOfIntegers
 public import OAI.NumberTheory.Transcendence.Arith.Place.LocalGlobal
 public import Mathlib.RingTheory.Frobenius
 
-/-! # Cyclicity of unramified decomposition groups -/
-
 @[expose] public section
 noncomputable section
 

@@ -1,8 +1,6 @@
 import Psi094.Corridor.Static
 import Psi094.Midpoint.EndToEnd
 
-/-! A bound on the explicit formula residual for all x above 2^32.
-The constant includes the extra second order term in shifts. -/
 namespace Psi094.Corridor
 open Buthe Buthe.Opt.Stage3BandlimitedMain Buthe.Opt.Stage3BandlimitedCert
 open Buthe.Opt.Stage3BandlimitedEndToEnd

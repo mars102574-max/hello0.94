@@ -5,19 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Twist
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Routing
 import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
-/-!
-# Twist cost at finite lanes
-
-`cost p π` on a nonzero two-page tensor: price after twisting by the
-given list `π`, net of an independent diagonal on the controls with
-dimension equal to the list length. Here we prove the key inequalities
-for `t:twist`:
-
-* list comparison and subadditivity (both from the single argument
-  `cost_pair` grouping by relative permutation);
-* superadditivity in lane count.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Twist
@@ -30,8 +17,6 @@ open Equiv OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
 variable {K N I : Type} [Field K] {S : Finset Plane} [Fintype N] [Finite I]
 variable (p : Price K Plane) (π : I → Perm N)
 
-/-- Cost of list twist, net of independent permutation label.
-At zero we set this to zero. -/
 def cost (x : Obj K (Pages S)) : ℝ :=
   if x = 0 then 0 else p (twist π (Quotient.out x)) - wid p S * bits I
 
@@ -124,9 +109,6 @@ end LaneChange
 variable [PriceCorrespondence] (copy : CopyLaw)
 include copy
 
-/-- Subadditivity with possibly shorter list (or repetitions) in the first factor.
-Groups of pairs with the same relative permutation are isomorphic to the list twist
-of the product. Apply the price lower bound on such a tagged family. -/
 lemma cost_pair (x y : Obj K (Pages S)) :
     cost p π (x * y) ≤ cost p π x + cost p (full N) y := by
   obtain rfl | hx := eq_or_ne x 0

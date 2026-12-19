@@ -1,9 +1,6 @@
 import Psi094.Midpoint.Segment
 import Opt.Stage3BandlimitedWeighted
 
-/-! Exact accounting for varying row widths within one window. The Lipschitz
-constant is taken at its left endpoint, but the widths are summed before any
-rounding. A short window therefore incurs no fixed Q30 cost. -/
 namespace Psi094.Stream
 open Buthe Buthe.StageTwo Buthe.Opt.OneShotZeroBracket
 open Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedWeighted

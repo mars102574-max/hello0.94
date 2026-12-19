@@ -13,14 +13,11 @@ open scoped Classical BigOperators
 
 abbrev Vec := EuclideanSpace ℝ (Fin 2)
 
-/-- Half-open grid. -/
 def grid (ι : Type) [Fintype ι] (n : ℕ) : Finset (ι → ℕ) :=
   Fintype.piFinset fun _ => range n
 
-/-- Closed grid. -/
 def box (ι : Type) [Fintype ι] (n : ℕ) : Finset (ι → ℕ) := grid ι (n+1)
 
-/-- Unit direction, with arbitrary step length. -/
 def step {ι : Type} (i : ι) (k : ℕ) : ι → ℕ := fun j => if j = i then k else 0
 
 variable {ι : Type}
@@ -118,7 +115,6 @@ section Positions
 
 variable (v : ι → Vec)
 
-/-- Position for a grid with `n` steps per axis. -/
 def pos (n : ℕ) (x : ι → ℕ) : Vec := ∑ i, ((x i : ℝ) / n) • v i
 
 def extent : ℝ := ∑ i, ‖v i‖
@@ -168,7 +164,6 @@ section Cells
 
 variable {b : ℕ}
 
-/-- Cell index with bin length `b`. -/
 def cell (b : ℕ) (x : ι → ℕ) : ι → ℕ := fun i => x i / b
 
 lemma cell_box (hb : 0 < b) (hx : x ∈ box ι (n*b)) : cell b x ∈ box ι n :=
@@ -212,9 +207,6 @@ lemma cell_dist (hb : 0 < b) (v : ι → Vec) (n : ℕ) (x : ι → ℕ) :
 
 end Cells
 
-/-! ### Parameters for the two meshes -/
-
-/-- A dyadic length. -/
 structure Batch where
   n : ℕ
   pow : ∃ k : ℕ, n = 2^k
@@ -222,19 +214,14 @@ structure Batch where
 
 variable (r b : Batch)
 
-/-- Reciprocal length. -/
 def Batch.h : ℝ := (r.n:ℝ)⁻¹
 
-/-- Side in cells for the anchor grid (we allow an extra cell). -/
 def Batch.side : ℕ := r.n*r.n
 
-/-- Side in steps for the tile grid. A cell has `b.n` steps per side. -/
 def N : ℕ := r.side * b.n
 
-/-- Smoothing length (for the lower bound). -/
 def L : ℕ := r.n * b.n
 
-/-- Trimmed side, after removing a strip to allow smoothing. -/
 def core : ℕ := N r b - L r b
 
 lemma Batch.pos : 0 < r.n := by have := r.two_le; omega
@@ -315,11 +302,6 @@ lemma Batch.tendsto_h : Tendsto (fun k => (of k).h) atTop (𝓝 0) := by
   exact tendsto_natCast_atTop_atTop.comp (tendsto_atTop_mono (f := id)
     (fun k => le_trans (Nat.le_succ _) Nat.lt_two_pow_self.le) tendsto_id)
 
-/-! ### Sites
-
-The boundary (anchors plus remote test points) depends only on `r` and
-will be fixed before `b` gets large. -/
-
 abbrev BP (ι : Type) [Fintype ι] (n : ℕ) := ↥(box ι n)
 
 def boxZero : BP ι n := ⟨0, zero_box _⟩
@@ -347,7 +329,6 @@ def anchor (x : ι → ℕ) : Boundary ι r := .inl (clip _ x)
 
 def far (i : ι) : Boundary ι r := .inr (some i)
 
-/-- Reference placement. -/
 def refPos (v : ι → Vec) : Boundary ι r → Vec
   | .inl x => pos v r.side x.val
   | .inr (some i) => (r.n:ℝ) • v i
@@ -364,7 +345,6 @@ lemma ref_unit (r) (v : ι → Vec) :
   rw [ref_anchor _ (zero_box ..)]
   simp [pos, refPos]
 
-/-- Legs of the corner label. -/
 def pins (c : Cell ι r) (z : Corner ι) : Boundary ι r :=
   anchor r (c.val + z.val)
 
@@ -385,12 +365,10 @@ lemma ref_pins (v : ι → Vec) (c : Cell ι r) (z : Corner ι) :
 abbrev Posts (b : Batch) (c : Cell ι r) :=
   Corner ι ⊕ {x : Hidden ι r b // cell b.n x.val = c.val}
 
-/-- Legs of a full scaffold label. -/
 def span (b) (c : Cell ι r) : Posts b c → Sites ι r b
   | .inl z => .inl (pins c z)
   | .inr x => .inr x.val
 
-/-- The grid stencil. -/
 def place (x : Tile ι r b) (i : ι) : Hidden ι r b :=
   ⟨x.val + step i 1, grid_unit_step x.property i⟩
 

@@ -4,11 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.CFT.Spec
 public import OAI.NumberTheory.Transcendence.Arith.CFT.Odd
 public import OAI.NumberTheory.Transcendence.Arith.CFT.GalLocalLemmas
 
-/-!
-# Matching local values
-
--/
-
 @[expose] public section
 noncomputable section
 

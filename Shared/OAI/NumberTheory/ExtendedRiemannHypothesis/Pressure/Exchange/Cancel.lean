@@ -4,10 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Exchange.Defs
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Law
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.TapPL
 
-/-!
-# Mask cancellation in thermal comparisons
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData
@@ -15,7 +11,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData
 variable {R K L X : Type} [CommRing R] [Field K] {p : ℕ} [Finite L] [Finite X]
     {D : LocalData R K p} {T : Bose R L X} [Mask.Law]
 
-/-- Cancel a mask below an existing read. -/
 lemma mask_cancel {M : Mask} {η : Signal R L X} {h : PL}
     (ht : T.Read η h) (hM : ∀ P, M.profile P < h P) {w : BoseWeight K L X}
     (hb : D.Balanced (T.mask M η) (BoseWeight.rename Sum.inl w)) :

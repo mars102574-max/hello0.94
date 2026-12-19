@@ -4,13 +4,6 @@ public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Tensor
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Limit
 
-/-!
-# Pointwise topology for flexible prices
-
-Here the field and absolute value are fixed. The object `TensorPrice.Raw` is
-used just as an index set of placed tensors.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.FlexPrice
@@ -18,7 +11,6 @@ open OAI.NumberTheory.Transcendence Tensor Schanuel.TensorPrice Set Topology
 
 variable {S K X : Type} [Field K] {v : AbsoluteValue K ℝ}
 
-/-- A flexible price viewed as a function on placed tensors. -/
 def pointwise (P : FlexPrice S v) (T : Raw K S) : WithBot ℝ := P.val T.lay T.val
 
 instance : TopologicalSpace (FlexPrice S v) :=
@@ -68,7 +60,6 @@ lemma isClosedEmbedding_pointwise :
       (fun L T => y (.of L T))
       (fun L T => tendsto_pi_nhds.mp t (.of L T)), rfl⟩
 
-/-- A closed set of flexible prices that is bounded above at each tensor is compact. -/
 lemma isCompact_of_bddAbove {C : Set (FlexPrice S v)} (hc : IsClosed C)
     (h : ∀ {X : Type} [Finite X] (L : Layout S X) (T : X → K),
       ∃ z, ∀ p ∈ C, p.val L T ≤ z) :

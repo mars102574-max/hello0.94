@@ -7,24 +7,11 @@ module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 
-/-!
-# Iterated derivatives along an explicit chain of derivatives
-
-Peeling one `iteratedDeriv` off a function whose derivative is known in closed form.
-
-## Main results
-
-* `iteratedDeriv_succ_of_hasDerivAt`: if `g` is the derivative of `f` at every point, then
-  `iteratedDeriv (n + 1) f = iteratedDeriv n g`.
--/
 @[expose] public section
-
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f g : 𝕜 → F}
 
-/-- **Peeling one derivative off an iterated derivative**, given the derivative `g` of `f` in
-closed form. -/
 theorem iteratedDeriv_succ_of_hasDerivAt (h : ∀ x, HasDerivAt f (g x) x) (n : ℕ) :
     iteratedDeriv (n + 1) f = iteratedDeriv n g := by
   rw [iteratedDeriv_succ', funext fun x ↦ (h x).deriv]

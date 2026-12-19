@@ -1,34 +1,6 @@
 import Opt.Stage3ContourBounds
 import Zeta.Analysis.Complex.ArgumentPrinciple
 
-/-!
-# Stage 3 Full-RH Hann (`cos²`) Explicit Formula & `Buthe.PsiBoundOn` Master Theorem
-
-Completes the fully verified Stage 3 analytic engine driven by **OpenAI Family 384**
-(`OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis`) and ANY certified Stage-2
-zero isolation list (`Buthe.ValidZeroList 0 H boxes`):
-
-1. **Exact Smoothed Explicit Formula (`explicit_formula_hann_OAI_RH`)**:
-   Applies `OAI.NumberTheory.ExtendedRiemannHypothesis.Rectangle.residues` on
-   `[-3/2, 2] × [-H_k, H_k]` and takes `k → ∞` using `Stage3Perron.psiSmooth_eq_vertical_integral`
-   and `Stage3ContourBounds`, proving for all `0 < δ ≤ 1/10` and `t : ℝ`:
-   $$\left\|\psi_\delta(t) - e^t \widehat{K}_\delta(1) +
-     \sum'_{i : \mathrm{RiemannXiZerosIndex}} \frac{e^{\rho_i t}\,\widehat{K}_\delta(\rho_i)}{\rho_i}\right\|
-     \;\le\; 2 + e^{-\frac{3}{2} t}\, C_{\mathrm{left}}(\delta).$$
-2. **Explicit Full-RH Tail Bound Above `H ≥ 530` (`norm_hann_zero_tail_le`)**:
-   Under Family 384 (`∀ i, (ρᵢ).re = 1/2`), partitions `|Im ρᵢ| > H` into unit shells and
-   applies discrete Abel summation with `riemannZeta_N_le_explicit` to bound the tail sum by
-   `exp(t / 2) * hannTailConst δ H` (`≈ 0.056 √x` at `H = 1184, δ = 0.0080`).
-3. **Exact Identification with `Buthe.ValidZeroList 0 H boxes` (`hann_finite_sum_eq_boxes`)**:
-   Matches every zero `|Im ρᵢ| ≤ H` (with multiplicity and conjugate pairing) to `boxes`, and
-   bounds the midpoint substitution error for `b.upper - b.lower ≤ 2⁻⁶⁴`.
-4. **Master Stage-3 Theorem (`psiBoundOn_of_validZeroList_OAI_RH`)**:
-   Combines `Stage3Perron.psiSmooth_sandwich`, `explicit_formula_hann_OAI_RH`,
-   `norm_hann_zero_tail_le`, and `hann_finite_sum_eq_boxes` to prove **`Buthe.PsiBoundOn lo hi`**!
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.Opt.Stage3ExplicitFormula
 
 open Complex Real MeasureTheory Filter Set Topology ArithmeticFunction Buthe
@@ -38,9 +10,6 @@ open scoped Real
 
 noncomputable section
 
-/-! ### 1. Zero-Sum Term and Absolute Summability -/
-
-/-- The contribution of a nontrivial zero `ρ` to the Hann-smoothed explicit formula. -/
 def hannZeroTerm (δ t : ℝ) (ρ : ℂ) : ℂ :=
   Complex.exp (ρ * (t : ℂ)) * hannHat δ ρ / ρ
 
@@ -49,7 +18,6 @@ lemma hannZeroTerm_conj (δ t : ℝ) (ρ : ℂ) :
   unfold hannZeroTerm hannHat
   rw [map_div₀, map_mul, ← Complex.exp_conj, map_mul, Complex.conj_ofReal]
   congr 2
-  -- Show `hannHat δ (conj ρ) = conj (hannHat δ ρ)` via `ContinuousLinearMap.intervalIntegral_comp_comm`
   have h1 : (starRingEnd ℂ) (∫ v in (-δ)..δ, ((1 + Real.cos (Real.pi * v / δ)) / (2 * δ) : ℂ) *
       Complex.exp (ρ * (v : ℂ))) =
       ∫ v in (-δ)..δ, (starRingEnd ℂ) (((1 + Real.cos (Real.pi * v / δ)) / (2 * δ) : ℂ) *
@@ -67,7 +35,6 @@ lemma hannZeroTerm_conj (δ t : ℝ) (ρ : ℂ) :
     rw [heq, Complex.conj_ofReal]
   rw [hreal]
 
-/-- Pointwise bound on `‖hannZeroTerm δ t (riemannXiZeros i)‖` for `|(ρᵢ).im| > H` (under RH). -/
 lemma norm_hannZeroTerm_le_of_gt {δ t H : ℝ} (hδ : 0 < δ) (hH_pos : 0 < H)
     (hκ : Real.pi ^ 2 + δ ^ 2 / 4 < (δ * H) ^ 2)
     {i : RiemannXiZerosIndex} (hi : H < |(riemannXiZeros i).im|) :
@@ -126,7 +93,6 @@ lemma norm_hannZeroTerm_le_of_gt {δ t H : ℝ} (hδ : 0 < δ) (hH_pos : 0 < H)
   refine hmul.trans_eq ?_
   field_simp [hδ.ne', hγ_pos.ne', hκ_pos.ne']
 
-/-- `hannZeroTerm δ t (riemannXiZeros i)` is absolutely summable over all nontrivial zeros. -/
 theorem summable_norm_hannZeroTerm {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
     Summable (fun i : RiemannXiZerosIndex => ‖hannZeroTerm δ t (riemannXiZeros i)‖) := by
   set H0 : ℝ := 2 * (Real.pi / δ + 1)
@@ -179,9 +145,6 @@ theorem summable_hannZeroTerm {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
     Summable (fun i : RiemannXiZerosIndex => hannZeroTerm δ t (riemannXiZeros i)) :=
   (summable_norm_hannZeroTerm hδ t).of_norm
 
-/-! ### 2. Residues and Rectangle Shift (`explicit_formula_hann_OAI_RH`) -/
-
-/-- Near any point `z₀` in `0 < Re s`, `logDeriv ζ(s) = logDeriv ξ(s) - 1/s - 1/(s-1) - logDeriv Γ_ℝ(s)`. -/
 private lemma logDeriv_riemannZeta_eq_xi_sub {z₀ : ℂ} (hre0 : 0 < z₀.re) :
     ∀ᶠ s in 𝓝[≠] z₀,
       riemannXi s ≠ 0 → s ≠ 1 →
@@ -216,7 +179,6 @@ private lemma logDeriv_riemannZeta_eq_xi_sub {z₀ : ℂ} (hre0 : 0 < z₀.re) :
       s hAne hΓ hdA hdΓ, hA]
   ring
 
-/-- Simple pole residue of `(-logDeriv ζ(s)) * exp(s t) * hannHat δ s / s` at `s = 1` is `exp(t) * hannHat δ 1`. -/
 private lemma residue_at_one {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
     Tendsto (fun s : ℂ =>
         ((-logDeriv riemannZeta s) * Complex.exp (s * (t : ℂ)) * hannHat δ s / s) * (s - 1))
@@ -262,7 +224,6 @@ private lemma residue_at_one {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
   filter_upwards with s
   ring
 
-/-- Simple pole residue of `(-logDeriv ζ(s)) * exp(s t) * hannHat δ s / s` at `s = 0` is `-logDeriv ζ(0)`. -/
 private lemma residue_at_zero {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
     Tendsto (fun s : ℂ =>
         ((-logDeriv riemannZeta s) * Complex.exp (s * (t : ℂ)) * hannHat δ s / s) * (s - 0))
@@ -284,7 +245,6 @@ private lemma residue_at_zero {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
   filter_upwards [self_mem_nhdsWithin] with s (hs : s ≠ 0)
   rw [sub_zero, div_mul_cancel₀ _ hs]
 
-/-- Simple pole residue at a nontrivial zero `ρ` of `ξ` is `-m_ρ * hannZeroTerm δ t ρ`. -/
 private lemma residue_at_zero_rho {δ : ℝ} (hδ : 0 < δ) (t : ℝ) {ρ : ℂ} (hρ : riemannXi ρ = 0) :
     Tendsto (fun s : ℂ =>
         ((-logDeriv riemannZeta s) * Complex.exp (s * (t : ℂ)) * hannHat δ s / s) * (s - ρ))
@@ -353,7 +313,6 @@ private lemma residue_at_zero_rho {δ : ℝ} (hδ : 0 < δ) (t : ℝ) {ρ : ℂ}
   filter_upwards with s
   ring
 
-/-- Non-vanishing of `riemannZeta` on the real segment `[-3/2, 0)`. -/
 private lemma riemannZeta_ne_zero_of_re_mem_neg_three_halves_zero {z : ℂ}
     (hre1 : -(3 / 2 : ℝ) ≤ z.re) (hre2 : z.re < 0) (him : z.im = 0) :
     riemannZeta z ≠ 0 := by
@@ -388,9 +347,6 @@ private lemma riemannZeta_ne_zero_of_re_mem_neg_three_halves_zero {z : ℂ}
     omega
 
 set_option maxHeartbeats 800000 in
-/-- **Full-RH Hann (`cos²`) Smoothed Explicit Formula**:
-    for all `0 < δ ≤ 1/10` and `t : ℝ`,
-    `‖ψ_δ(t) - exp(t) * hannHat δ 1 + ∑' i, hannZeroTerm δ t (ρᵢ)‖ ≤ 2 + exp(-3t/2) * leftEdgeConst δ`. -/
 theorem explicit_formula_hann_OAI_RH {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ ≤ 1 / 10) (t : ℝ) :
     ‖(psiSmooth δ t : ℂ) - Complex.exp (t : ℂ) * hannHat δ 1 +
         ∑' i : RiemannXiZerosIndex, hannZeroTerm δ t (riemannXiZeros i)‖ ≤
@@ -399,7 +355,6 @@ theorem explicit_formula_hann_OAI_RH {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ ≤ 
   let f : ℂ → ℂ := fun s =>
     (-logDeriv riemannZeta s) * Complex.exp (s * (t : ℂ)) * hannHat δ s / s
   obtain ⟨H, hH_Icc, hH_ne, hTop, hBot⟩ := exists_good_heights_horizontal_tendsto_zero hδ t
-  -- Residue identity on `[-3/2, 2] × [-H k, H k]` for every `k ≥ 20`
   have hRect : ∀ k : ℕ, 20 ≤ k →
       Rectangle.boundaryIntegral f (-(3 / 2 : ℝ)) 2 (-(H k)) (H k) =
         Complex.exp (t : ℂ) * hannHat δ 1 - logDeriv riemannZeta 0 -
@@ -411,7 +366,6 @@ theorem explicit_formula_hann_OAI_RH {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ ≤ 
     have hHk_pos : 0 < H k := by
       have : (20 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk20
       linarith
-    -- Finite set of distinct `ξ`-zeros inside `(-3/2, 2) × (-H k, H k)`
     set I_k : Finset RiemannXiZerosIndex :=
       (finite_setOf_norm_riemannXiZeros_le (H k + 1)).toFinset.filter
         (fun i => |(riemannXiZeros i).im| < H k)
@@ -455,7 +409,6 @@ theorem explicit_formula_hann_OAI_RH {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ ≤ 
       have := ((hmem_Zk 1).mp h).1; rw [riemannXi_one] at this; norm_num at this
     have h0_not_Zk : (0 : ℂ) ∉ Z_k := fun h => by
       have := ((hmem_Zk 0).mp h).1; rw [riemannXi_zero] at this; norm_num at this
-    -- Pole residue function `r`
     let r : ℂ → ℂ := fun p =>
       if p = 1 then Complex.exp (t : ℂ) * hannHat δ 1
       else if p = 0 then -logDeriv riemannZeta 0
@@ -528,12 +481,10 @@ theorem explicit_formula_hann_OAI_RH {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ ≤ 
           have hp0 : p ≠ 0 := fun h => h0_not_Zk (h ▸ hpZ)
           simpa [r, f, hp1, hp0] using residue_at_zero_rho hδ t ((hmem_Zk p).mp hpZ).1)
     rw [hRes]
-    -- Expand `∑ p ∈ insert 1 (insert 0 Z_k), r p`
     have h1_not_ins : (1 : ℂ) ∉ insert (0 : ℂ) Z_k := by
       simp [h1_not_Zk]
     rw [Finset.sum_insert h1_not_ins, Finset.sum_insert h0_not_Zk]
     simp only [r, ↓reduceIte, show (0 : ℂ) ≠ 1 by norm_num]
-    -- Regroup `∑ p ∈ Z_k` into `∑ i ∈ I_k` via fiber cardinality `ncard_setOf_riemannXiZeros_eq`!
     have hZ_sum : ∑ p ∈ Z_k,
           (if p = 1 then Complex.exp (t : ℂ) * hannHat δ 1
            else if p = 0 then -logDeriv riemannZeta 0
@@ -565,8 +516,6 @@ theorem explicit_formula_hann_OAI_RH {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ ≤ 
           rw [heq]; exact ((hmem_Zk p).mp hp).2
       exact_mod_cast hcard_eq.symm
     rw [hZ_sum]; ring
-  -- Now take `k → ∞`!
-  -- 1. Right vertical edge `verticalEdge f 2 (-H k) (H k) → (psiSmooth δ t : ℂ)`
   have hRight_int : Integrable (fun y : ℝ => f (Rectangle.xy 2 y)) := by
     have hL_bound : ∀ y : ℝ, ‖-logDeriv riemannZeta (2 + (y : ℂ) * I)‖ ≤
         ∑' n : ℕ, ‖LSeries.term (fun k => (Λ k : ℂ)) 2 n‖ := by
@@ -630,7 +579,6 @@ theorem explicit_formula_hann_OAI_RH {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ ≤ 
     rw [psiSmooth_eq_vertical_integral hδ t]
     have ht := (intervalIntegral_tendsto_integral hRight_int hH_bot hH_top).div_const (2 * (Real.pi : ℂ))
     simpa only [Rectangle.verticalEdge, Rectangle.xy, Complex.ofReal_ofNat] using ht
-  -- 2. Left vertical edge `verticalEdge f (-3/2) (-H k) (H k) → L_val`
   have ⟨hLeft_int, hLeft_norm⟩ := integrable_and_norm_left_edge_le hδ hδ_le t
   set L_val : ℂ := (∫ y : ℝ, f (Rectangle.xy (-(3 / 2 : ℝ)) y)) / (2 * (Real.pi : ℂ))
   have hLeft_int' : Integrable (fun y : ℝ => f (Rectangle.xy (-(3 / 2 : ℝ)) y)) := by
@@ -638,7 +586,6 @@ theorem explicit_formula_hann_OAI_RH {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ ≤ 
   have hLimLeft : Tendsto (fun k => Rectangle.verticalEdge f (-(3 / 2 : ℝ)) (-(H k)) (H k)) atTop
       (𝓝 L_val) := by
     exact (intervalIntegral_tendsto_integral hLeft_int' hH_bot hH_top).div_const (2 * (Real.pi : ℂ))
-  -- 3. Finite zero sum `∑ i ∈ I_k → ∑' i`
   have hLimZeros : Tendsto (fun k : ℕ =>
       ∑ i ∈ (finite_setOf_norm_riemannXiZeros_le (H k + 1)).toFinset.filter
         (fun i => |(riemannXiZeros i).im| < H k),
@@ -647,7 +594,6 @@ theorem explicit_formula_hann_OAI_RH {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ ≤ 
     have hhas := (summable_hannZeroTerm hδ t).hasSum
     rw [HasSum] at hhas
     refine hhas.comp (Filter.tendsto_atTop_atTop.mpr fun F => ?_)
-    -- Choose `K_F` so `H k > ∑ i ∈ F, |(ρᵢ).im| ≥ |(ρᵢ).im|` for all `i ∈ F` and `k ≥ K_F`
     set M_F : ℝ := ∑ i ∈ F, |(riemannXiZeros i).im|
     refine ⟨max 20 (Nat.ceil M_F + 1), fun k hk => ?_⟩
     have hk20 : 20 ≤ k := le_trans (le_max_left _ _) hk
@@ -666,7 +612,6 @@ theorem explicit_formula_hann_OAI_RH {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ ≤ 
       _ = 1 / 2 + |(riemannXiZeros i).im| := by
           rw [riemannXiZeros_re_eq_half i, abs_of_pos (by norm_num)]
       _ ≤ H k + 1 := by linarith
-  -- 4. Combine limits of LHS and RHS of `hRect`!
   have hLimLHS : Tendsto (fun k => Rectangle.boundaryIntegral f (-(3 / 2 : ℝ)) 2 (-(H k)) (H k))
       atTop (𝓝 ((psiSmooth δ t : ℂ) - L_val)) := by
     have h := (hLimRight.sub hLimLeft).add (hBot.sub hTop)
@@ -695,9 +640,6 @@ theorem explicit_formula_hann_OAI_RH {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ ≤ 
     _ ≤ 2 + Real.exp (-(3 / 2 : ℝ) * t) * leftEdgeConst δ :=
         add_le_add norm_logDeriv_riemannZeta_zero_le hLnorm'
 
-/-! ### 3. Explicit Full-RH Tail Bound Above `H ≥ 530` (`norm_hann_zero_tail_le`) -/
-
-/-- The count of `RiemannXiZerosIndex` in `0 < Im ρ < T` equals `riemannZeta.N T`. -/
 private lemma ncard_riemannXiZeros_Ioo_eq_N {T : ℝ} (hT : 0 < T) :
     ({i : RiemannXiZerosIndex | 0 < (riemannXiZeros i).im ∧ (riemannXiZeros i).im < T}.ncard : ℝ) =
       riemannZeta.N T := by
@@ -753,14 +695,12 @@ private lemma ncard_riemannXiZeros_Ioo_eq_N {T : ℝ} (hT : 0 < T) :
     (Set.equivOfEq hB_eq).tsum_eq
       (fun ρ => (((meromorphicOrderAt riemannXi (ρ : ℂ)).untopD 0 : ℤ) : ℝ))
   rw [hts]
-  -- Convert `∑' ρ : (Z_T : Set ℂ)` into `∑ z ∈ Z_T`
   rw [tsum_fintype]
   have hsum_coe : (∑ ρ : (Z_T : Set ℂ),
       (((meromorphicOrderAt riemannXi (ρ : ℂ)).untopD 0 : ℤ) : ℝ)) =
       ∑ z ∈ Z_T, (((meromorphicOrderAt riemannXi z).untopD 0 : ℤ) : ℝ) := by
     exact Finset.sum_coe_sort Z_T (fun z => (((meromorphicOrderAt riemannXi z).untopD 0 : ℤ) : ℝ))
   rw [hsum_coe]
-  -- Count `I_T.card` fiberwise over `Z_T`
   have hcard : (I_T.card : ℝ) = ∑ z ∈ Z_T, ((I_T.filter (fun i => riemannXiZeros i = z)).card : ℝ) := by
     have h1 : I_T.card = ∑ z ∈ Z_T, (I_T.filter (fun i => riemannXiZeros i = z)).card := by
       rw [Finset.card_eq_sum_ones,
@@ -893,26 +833,20 @@ private lemma abel_sum_range (C w : ℕ → ℝ) (hC0 : C 0 = 0) (M : ℕ) :
     rw [Finset.sum_range_succ, Finset.sum_range_succ, ih]
     ring
 
-/-- Explicit upper bound on `∑'_{Im ρ > H} 1 / (Im ρ)^4` for `H ≥ 530`. -/
 def invFourthTailBound (H : ℝ) : ℝ :=
   let L := Real.log ((H + 3) / (2 * Real.pi))
   (4 / 3 : ℝ) * (L / (2 * Real.pi)) * (1 + 3 / H) / (H - 1) ^ 3 +
     2 * (1 / (2 * Real.pi * (H + 3))) * (1 + 3 / H) / (H - 1) ^ 2 +
     7 / (H - 1) ^ 4
 
-/-- Explicit Full-RH tail constant `hannTailConst δ H` (`≈ 0.0378` at `δ = 0.008, H = 1184`). -/
 def hannTailConst (δ H : ℝ) : ℝ :=
   2 * (Real.pi ^ 2 * Real.exp (δ / 2) /
     ((1 - (Real.pi ^ 2 + δ ^ 2 / 4) / (δ * H) ^ 2) * δ ^ 3)) *
     invFourthTailBound H
 
-/-- Tighter upper bound on `∑'_{Im ρ > H} 1 / (Im ρ)^4` when `q` positive zeros (counted with
-    multiplicity) are certified in `(0, H]`, subtracting the exact telescoping boundary term
-    `q / H ^ 4` from discrete Abel summation (`3.04×` tighter at `H = 3.15 × 10^{10}`). -/
 def invFourthTailBoundSub (H q : ℝ) : ℝ :=
   invFourthTailBound H - q / H ^ 4
 
-/-- Tighter Full-RH tail constant `hannTailConstSub δ H q` using `invFourthTailBoundSub H q`. -/
 def hannTailConstSub (δ H q : ℝ) : ℝ :=
   2 * (Real.pi ^ 2 * Real.exp (δ / 2) /
     ((1 - (Real.pi ^ 2 + δ ^ 2 / 4) / (δ * H) ^ 2) * δ ^ 3)) *
@@ -932,7 +866,6 @@ private lemma sum_pos_inv_fourth_le_sub {H : ℝ} (hH : 530 ≤ H)
     rw [one_le_div (by positivity)]
     nlinarith [Real.pi_lt_four]
   set M_F : ℕ := Nat.ceil (∑ i ∈ F, (riemannXiZeros i).im) + 2
-  -- Prove `∑ i ∈ F, 1/(Im ρᵢ)^4 ≤ (F.card + Q.card)/(H + M)^4 + invFourthTailBoundSub H Q.card`
   have hStep : ∀ M : ℕ, M_F ≤ M →
       ∑ i ∈ F, (1 : ℝ) / (riemannXiZeros i).im ^ 4 ≤
         ((F.card : ℝ) + (Q.card : ℝ)) / (H + (M : ℝ)) ^ 4 + invFourthTailBoundSub H (Q.card : ℝ) := by
@@ -979,7 +912,6 @@ private lemma sum_pos_inv_fourth_le_sub {H : ℝ} (hH : 530 ≤ H)
           omega
         exact ⟨m, hm_lt_M, hiF, by dsimp only [d] at hm_lt_d; linarith, by dsimp only [d] at hd_le; linarith⟩
       · rintro ⟨_, _, hiF, _, _⟩; exact hiF
-    -- Bound the sum by unit shells
     have hShell_le : ∑ i ∈ F, (1 : ℝ) / (riemannXiZeros i).im ^ 4 ≤
         ∑ m ∈ Finset.range M, ((S m).card : ℝ) * w m := by
       conv_lhs => rw [hUnion]
@@ -992,7 +924,6 @@ private lemma sum_pos_inv_fourth_le_sub {H : ℝ} (hH : 530 ≤ H)
             have hHm_pos : 0 < H + (m : ℝ) := by linarith [Nat.cast_nonneg (α := ℝ) m]
             exact one_div_le_one_div_of_le (pow_pos hHm_pos 4) (pow_le_pow_left₀ hHm_pos.le h1.le 4)
         _ = ((S m).card : ℝ) * w m := by rw [Finset.sum_const, nsmul_eq_mul]
-    -- Express `((S m).card : ℝ) = C (m + 1) - C m`
     have hC0 : C 0 = 0 := by
       dsimp only [C]
       have hemp : F.filter (fun i => (riemannXiZeros i).im ≤ H + (0 : ℕ)) = ∅ := by
@@ -1035,7 +966,6 @@ private lemma sum_pos_inv_fourth_le_sub {H : ℝ} (hH : 530 ≤ H)
         rw [← Finset.card_union_of_disjoint hdisj, hun]
       have hcast : (A.card : ℝ) + ((S m).card : ℝ) = (B.card : ℝ) := by exact_mod_cast hcard_eq
       dsimp only [C]; linarith
-    -- Apply discrete summation by parts and keep the exact telescoping `-Q.card * (w 0 - w M)`!
     have hAbel : ∑ m ∈ Finset.range M, ((S m).card : ℝ) * w m =
         ((F.card : ℝ) + (Q.card : ℝ)) / (H + (M : ℝ)) ^ 4 - (Q.card : ℝ) / H ^ 4 +
           ∑ m ∈ Finset.range M, (C (m + 1) + (Q.card : ℝ)) * (w m - w (m + 1)) := by
@@ -1052,7 +982,6 @@ private lemma sum_pos_inv_fourth_le_sub {H : ℝ} (hH : 530 ≤ H)
         simp [w]
       rw [h1, abel_sum_range C w hC0 M, hCM, hSplit, hTele]
       dsimp only [w]; ring
-    -- Bound each `C (m + 1) + Q.card` by `N(H + m + 2)` and `w m - w (m + 1)` by `4 / (H + m)^5`
     have hTail_sum : ∑ m ∈ Finset.range M, (C (m + 1) + (Q.card : ℝ)) * (w m - w (m + 1)) ≤
         invFourthTailBound H := by
       have hpt : ∀ m : ℕ, (C (m + 1) + (Q.card : ℝ)) * (w m - w (m + 1)) ≤
@@ -1064,7 +993,6 @@ private lemma sum_pos_inv_fourth_le_sub {H : ℝ} (hH : 530 ≤ H)
         have ha_ge : H ≤ a := by dsimp only [a]; linarith [Nat.cast_nonneg (α := ℝ) m]
         have ha_pos : 0 < a := by linarith
         have ha1_pos : 0 < a + 1 := by linarith
-        -- 1. `0 ≤ w m - w (m + 1) ≤ 4 / a^5`
         have hw_nn : 0 ≤ w m - w (m + 1) := by
           dsimp only [w]
           have hle : H + (m : ℝ) ≤ H + ((m + 1 : ℕ) : ℝ) := by push_cast; linarith
@@ -1080,7 +1008,6 @@ private lemma sum_pos_inv_fourth_le_sub {H : ℝ} (hH : 530 ≤ H)
               10 * a ^ 3 + 20 * a ^ 2 + 15 * a + 4 := by ring
           have hpos : 0 ≤ (10 * a ^ 3 + 20 * a ^ 2 + 15 * a + 4) * a ^ 4 := by positivity
           nlinarith only [hdiff, hpos]
-        -- 2. `C (m + 1) + Q.card ≤ riemannZeta.N (a + 2)` (disjoint union inside `(0, a + 2)`)
         have hC_le_N : C (m + 1) + (Q.card : ℝ) ≤ riemannZeta.N (a + 2) := by
           rw [← ncard_riemannXiZeros_Ioo_eq_N (by linarith : 0 < a + 2)]
           dsimp only [C]
@@ -1112,7 +1039,6 @@ private lemma sum_pos_inv_fourth_le_sub {H : ℝ} (hH : 530 ≤ H)
           have hle_nat := Set.ncard_le_ncard hsub hU_fin
           rw [Set.ncard_coe_finset, Finset.card_union_of_disjoint hdisjBQ] at hle_nat
           exact_mod_cast hle_nat
-        -- 3. `N (a + 2) ≤ (L/(2π))*(1 + 3/H)*a + (1/(2π(H+3)))*(1 + 3/H)*a^2 + 7`
         have hN_le : riemannZeta.N (a + 2) ≤
             (L / (2 * Real.pi)) * (1 + 3 / H) * a +
               (1 / (2 * Real.pi * (H + 3))) * (1 + 3 / H) * a ^ 2 + 7 := by
@@ -1149,7 +1075,6 @@ private lemma sum_pos_inv_fourth_le_sub {H : ℝ} (hH : 530 ≤ H)
               _ = (L / (2 * Real.pi)) * (1 + 3 / H) * a +
                     (1 / (2 * Real.pi * (H + 3))) * (1 + 3 / H) * a ^ 2 := by ring
           linarith
-        -- 4. Multiply `C (m + 1) + Q.card` by `w m - w (m + 1) ≤ 4 / a^5`
         have hC_bound : C (m + 1) + (Q.card : ℝ) ≤
             (L / (2 * Real.pi)) * (1 + 3 / H) * a +
               (1 / (2 * Real.pi * (H + 3))) * (1 + 3 / H) * a ^ 2 + 7 := hC_le_N.trans hN_le
@@ -1187,7 +1112,6 @@ private lemma sum_pos_inv_fourth_le_sub {H : ℝ} (hH : 530 ≤ H)
             ring
     unfold invFourthTailBoundSub
     linarith [hShell_le, hAbel, hTail_sum]
-  -- Take `M → ∞`: `(F.card + Q.card) / (H + M)^4 → 0`!
   have hLim : Tendsto
       (fun M : ℕ => ((F.card : ℝ) + (Q.card : ℝ)) / (H + (M : ℝ)) ^ 4 + invFourthTailBoundSub H (Q.card : ℝ))
       atTop (𝓝 (0 + invFourthTailBoundSub H (Q.card : ℝ))) := by
@@ -1209,7 +1133,6 @@ private lemma sum_pos_inv_fourth_le {H : ℝ} (hH : 530 ≤ H)
     ∑ i ∈ F, (1 : ℝ) / (riemannXiZeros i).im ^ 4 ≤ invFourthTailBound H := by
   simpa [invFourthTailBoundSub] using sum_pos_inv_fourth_le_sub hH ∅ (by simp) F hF
 
-/-- Finset of all `ξ`-zeros (with multiplicity) having `|Im ρ| ≤ H`. -/
 def zerosUpTo (H : ℝ) : Finset RiemannXiZerosIndex :=
   (finite_setOf_norm_riemannXiZeros_le (H + 1)).toFinset.filter
     (fun i => |(riemannXiZeros i).im| ≤ H)
@@ -1225,8 +1148,6 @@ lemma mem_zerosUpTo {H : ℝ} (i : RiemannXiZerosIndex) :
         rw [riemannXiZeros_re_eq_half i, abs_of_pos (by norm_num)]
     _ ≤ H + 1 := by linarith
 
-/-- Tighter Full-RH tail bound above `H ≥ 530` given a finite set `Q` of positive `ξ`-zeros
-    in `(0, H]`, subtracting `Q.card / H ^ 4` via exact Abel telescoping. -/
 theorem norm_hann_zero_tail_le_sub {δ t H : ℝ} (hδ : 0 < δ) (hH : 530 ≤ H)
     (hκ : Real.pi ^ 2 + δ ^ 2 / 4 < (δ * H) ^ 2)
     (Q : Finset RiemannXiZerosIndex)
@@ -1317,8 +1238,6 @@ theorem norm_hann_zero_tail_le_sub {δ t H : ℝ} (hδ : 0 < δ) (hH : 530 ≤ H
     unfold hannTailConstSub; dsimp only [A]; ring
   linarith
 
-/-- Explicit Full-RH tail bound above `H ≥ 530`:
-    `‖∑'_{i ∉ zerosUpTo H} hannZeroTerm δ t (ρᵢ)‖ ≤ exp(t / 2) * hannTailConst δ H`. -/
 theorem norm_hann_zero_tail_le {δ t H : ℝ} (hδ : 0 < δ) (hH : 530 ≤ H)
     (hκ : Real.pi ^ 2 + δ ^ 2 / 4 < (δ * H) ^ 2) :
     ‖∑' i : {i : RiemannXiZerosIndex // i ∉ zerosUpTo H},
@@ -1327,42 +1246,29 @@ theorem norm_hann_zero_tail_le {δ t H : ℝ} (hδ : 0 < δ) (hH : 530 ≤ H)
   simpa [hannTailConst, hannTailConstSub, invFourthTailBoundSub] using
     norm_hann_zero_tail_le_sub (t := t) hδ hH hκ ∅ (by simp)
 
-/-! ### 4. Identification with `Buthe.ValidZeroList 0 H boxes` & Master Stage-3 Theorem -/
-
-/-- Rational midpoint of a `Buthe.ZeroBox`, cast to `ℝ`. -/
 def boxMid (b : Buthe.ZeroBox) : ℝ := (((b.lower + b.upper) / 2 : ℚ) : ℝ)
 
-/-- Normalized (`exp(t/2)` factored out) single-zero contribution at ordinate `γ` on `Re = 1/2`. -/
 def hannBoxTerm (δ t γ : ℝ) : ℝ :=
   (Complex.exp (((γ * t : ℝ) : ℂ) * I) *
     hannHat δ ((1 / 2 : ℂ) + (γ : ℂ) * I) / ((1 / 2 : ℂ) + (γ : ℂ) * I)).re
 
-/-- Normalized finite zero sum over certified `boxes` evaluated at rational midpoints `boxMid b`. -/
 def hannBoxSum (δ t : ℝ) (boxes : List Buthe.ZeroBox) : ℝ :=
   2 * (boxes.map fun b => (b.multiplicity : ℝ) * hannBoxTerm δ t (boxMid b)).sum
 
-/-- Explicit midpoint substitution error bound for boxes of width `≤ 2⁻⁶⁴`. -/
 def hannMidErrConst (δ : ℝ) (boxes : List Buthe.ZeroBox) (Tmax : ℝ) : ℝ :=
   2 * (boxes.map fun b => (b.multiplicity : ℝ)).sum *
     Real.exp (δ / 2) * (2 * (Tmax + δ) + 4) * (1 / (2 : ℝ) ^ 65)
 
-/-- Half-width `(b.upper - b.lower) / 2` of a `Buthe.ZeroBox`, cast to `ℝ`. -/
 def boxHalfWidth (b : Buthe.ZeroBox) : ℝ := ((b.upper : ℝ) - (b.lower : ℝ)) / 2
 
-/-- Guaranteed positive lower bound `max (1/2) b.lower` on `‖1/2 + iγ‖` for all `γ ≥ b.lower`. -/
 def boxLowerNorm (b : Buthe.ZeroBox) : ℝ := max (1 / 2 : ℝ) (b.lower : ℝ)
 
-/-- Weighted midpoint substitution error bound using `‖ρ‖ ≥ boxLowerNorm b` and actual box
-    half-widths `boxHalfWidth b`, avoiding both the uniform `1/2` denominator and the `2⁻⁶⁴` cap. -/
 def hannMidErrConstWeighted (δ : ℝ) (boxes : List Buthe.ZeroBox) (Tmax : ℝ) : ℝ :=
   2 * Real.exp (δ / 2) *
     (boxes.map fun b =>
       (b.multiplicity : ℝ) * boxHalfWidth b *
         ((Tmax + δ) / boxLowerNorm b + 1 / boxLowerNorm b ^ 2)).sum
 
-/-- Wide-box analogue of `Buthe.ValidZeroList` dropping the `≤ 2⁻⁶⁴` width cap, so high zeros
-    isolated to width `2 r_j` can enter the weighted midpoint error bound directly without `2⁻⁶⁴`
-    bisection refinement. -/
 def ValidWideZeroList (lo hi : ℕ) (boxes : List Buthe.ZeroBox) : Prop :=
   Buthe.CriticalLineOn lo hi ∧
   boxes.Pairwise (fun a b => a.upper < b.lower) ∧
@@ -1425,8 +1331,6 @@ private lemma norm_exp_I_mul_sub_le (a b : ℝ) :
     _ ≤ 2 * |θ / 2| := mul_le_mul_of_nonneg_left Real.abs_sin_le_abs (by norm_num)
     _ = |θ| := by rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]; ring
 
-/-- Weighted Lipschitz continuity of `hannZeroTerm δ t (1/2 + i y)` with respect to ordinate `y`
-    when both points satisfy `0 < g ≤ ‖1/2 + i y‖`. -/
 lemma norm_hannZeroTerm_sub_le_of_lower {δ : ℝ} (hδ : 0 < δ) (t g y₁ y₂ : ℝ)
     (hg : 0 < g)
     (hρ₁_ge : g ≤ ‖(1 / 2 : ℂ) + (y₁ : ℂ) * I‖)
@@ -1443,7 +1347,6 @@ lemma norm_hannZeroTerm_sub_le_of_lower {δ : ℝ} (hδ : 0 < δ) (t g y₁ y₂
   have hdiff_ρ : ‖ρ₂ - ρ₁‖ = |y₁ - y₂| := by
     have hsub : ρ₂ - ρ₁ = ((y₂ - y₁ : ℝ) : ℂ) * I := by dsimp only [ρ₁, ρ₂]; push_cast; ring
     rw [hsub, norm_mul, Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs, abs_sub_comm]
-  -- Bound `‖N₂‖ ≤ exp((t + δ) / 2)`
   have hN₂ : ‖N₂‖ ≤ Real.exp (t / 2) * Real.exp (δ / 2) := by
     dsimp only [N₂]
     rw [norm_mul, Complex.norm_exp]
@@ -1453,7 +1356,6 @@ lemma norm_hannZeroTerm_sub_le_of_lower {δ : ℝ} (hδ : 0 < δ) (t g y₁ y₂
     have hre2 : ρ₂.re = 1 / 2 := by simp [ρ₂]
     rw [hre2, abs_of_pos (by norm_num), show δ * (1 / 2 : ℝ) = δ / 2 by ring] at hhat
     exact mul_le_mul_of_nonneg_left hhat (Real.exp_nonneg _)
-  -- Bound `‖N₁ - N₂‖ ≤ exp(t/2) * exp(δ/2) * (|t| + δ) * |y₁ - y₂|` via integral representation
   have hN_diff : ‖N₁ - N₂‖ ≤ Real.exp (t / 2) * Real.exp (δ / 2) * (|t| + δ) * |y₁ - y₂| := by
     have hN_int : ∀ ρ : ℂ, Complex.exp (ρ * (t : ℂ)) * hannHat δ ρ =
         ∫ v in (-δ)..δ, ((1 + Real.cos (Real.pi * v / δ)) / (2 * δ) : ℂ) *
@@ -1530,7 +1432,6 @@ lemma norm_hannZeroTerm_sub_le_of_lower {δ : ℝ} (hδ : 0 < δ) (t g y₁ y₂
         _ = M := by dsimp only [M]; ring
     refine hMaj.trans_eq ?_
     rw [intervalIntegral.integral_mul_const, integral_hannKernel hδ, one_mul]
-  -- Combine `N₁/ρ₁ - N₂/ρ₂ = (N₁ - N₂)/ρ₁ + N₂*(ρ₂ - ρ₁)/(ρ₁*ρ₂)`
   change ‖N₁ / ρ₁ - N₂ / ρ₂‖ ≤ _
   have hsplit : N₁ / ρ₁ - N₂ / ρ₂ = (N₁ - N₂) / ρ₁ + N₂ * (ρ₂ - ρ₁) / (ρ₁ * ρ₂) := by
     field_simp [hρ₁_ne, hρ₂_ne]; ring
@@ -1553,7 +1454,6 @@ lemma norm_hannZeroTerm_sub_le_of_lower {δ : ℝ} (hδ : 0 < δ) (t g y₁ y₂
     _ = Real.exp (t / 2) * Real.exp (δ / 2) * ((|t| + δ) / g + 1 / g ^ 2) * |y₁ - y₂| := by
         ring
 
-/-- Weighted Lipschitz bound when `0 < g ≤ |y₁|` and `g ≤ |y₂|`. -/
 lemma norm_hannZeroTerm_sub_le_weighted {δ : ℝ} (hδ : 0 < δ) (t g y₁ y₂ : ℝ)
     (hg : 0 < g) (hy₁ : g ≤ |y₁|) (hy₂ : g ≤ |y₂|) :
     ‖hannZeroTerm δ t ((1 / 2 : ℂ) + (y₁ : ℂ) * I) -
@@ -1571,7 +1471,6 @@ lemma norm_hannZeroTerm_sub_le_weighted {δ : ℝ} (hδ : 0 < δ) (t g y₁ y₂
       add_zero, zero_add] at h
     exact hy₂.trans h
 
-/-- Lipschitz continuity of `hannZeroTerm δ t (1/2 + i y)` with respect to ordinate `y`. -/
 lemma norm_hannZeroTerm_sub_le {δ : ℝ} (hδ : 0 < δ) (t y₁ y₂ : ℝ) :
     ‖hannZeroTerm δ t ((1 / 2 : ℂ) + (y₁ : ℂ) * I) -
       hannZeroTerm δ t ((1 / 2 : ℂ) + (y₂ : ℂ) * I)‖ ≤
@@ -1587,7 +1486,6 @@ lemma norm_hannZeroTerm_sub_le {δ : ℝ} (hδ : 0 < δ) (t y₁ y₂ : ℝ) :
   have hb := norm_hannZeroTerm_sub_le_of_lower hδ t (1 / 2) y₁ y₂ (by norm_num) h1 h2
   refine hb.trans_eq ?_; ring
 
-/-- Exact Lipschitz bound on `hannBoxSum δ t boxes` with respect to `t` (for grid verification). -/
 theorem abs_hannBoxSum_sub_le (δ t₁ t₂ : ℝ) (boxes : List Buthe.ZeroBox) :
     |hannBoxSum δ t₁ boxes - hannBoxSum δ t₂ boxes| ≤
       (2 * (boxes.map fun b =>
@@ -1666,8 +1564,6 @@ private lemma pairwise_rel_or_symm {α : Type*} {R : α → α → Prop} {l : Li
       · exact Or.inr (hp.1 a ha')
       · exact ih hp.2 ha' hb'
 
-/-- Match the finite low-height sum `∑_{i ∈ zerosUpTo H} hannZeroTerm δ t (ρᵢ)` against
-    `Real.exp (t / 2) * hannBoxSum δ t boxes` up to the `2⁻⁶⁵` midpoint error. -/
 theorem hann_finite_sum_sub_boxes_le {δ : ℝ} (hδ : 0 < δ) {t Tmax : ℝ} (ht : |t| ≤ Tmax)
     {H : ℕ} {boxes : List Buthe.ZeroBox} (hval : Buthe.ValidZeroList 0 H boxes) :
     |(∑ i ∈ zerosUpTo (H : ℝ), hannZeroTerm δ t (riemannXiZeros i)).re -
@@ -1675,14 +1571,12 @@ theorem hann_finite_sum_sub_boxes_le {δ : ℝ} (hδ : 0 < δ) {t Tmax : ℝ} (h
       Real.exp (t / 2) * hannMidErrConst δ boxes Tmax := by
   classical
   obtain ⟨hcrit, hpair, hbox, hcov⟩ := hval
-  -- 1. `boxes.Nodup`
   have hnodup : boxes.Nodup := by
     rw [List.nodup_iff_pairwise_ne]
     exact hpair.imp_of_mem fun {a b} ha _ hlt heq => by
       subst heq
       have := (hbox a ha).1
       linarith
-  -- 2. Split `zerosUpTo H` into `I_pos` (`Im > 0`) and `I_neg` (`Im < 0`) via conjugation
   set I_pos := (zerosUpTo (H : ℝ)).filter (fun i => 0 < (riemannXiZeros i).im)
   set I_neg := (zerosUpTo (H : ℝ)).filter (fun i => (riemannXiZeros i).im < 0)
   have hdisj : Disjoint I_pos I_neg := by
@@ -1726,7 +1620,6 @@ theorem hann_finite_sum_sub_boxes_le {δ : ℝ} (hδ : 0 < δ) {t Tmax : ℝ} (h
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [he i, hannZeroTerm_conj, Complex.conj_re]
     rw [hconj]; ring
-  -- 3. Group `I_pos` fiberwise over `Z_pos := I_pos.image riemannXiZeros`
   set Z_pos : Finset ℂ := I_pos.image riemannXiZeros
   have hmem_Ipos : ∀ i, i ∈ I_pos ↔ 0 < (riemannXiZeros i).im ∧ (riemannXiZeros i).im ≤ (H : ℝ) := by
     intro i
@@ -1787,7 +1680,6 @@ theorem hann_finite_sum_sub_boxes_le {δ : ℝ} (hδ : 0 < δ) {t Tmax : ℝ} (h
         refine ⟨?_, heq⟩
         rw [heq]; exact ⟨by simpa using hband.2.2.1, hband.2.2.2.1⟩
     exact_mod_cast hcard_z
-  -- 4. Biject `boxes.toFinset` onto `Z_pos` via the unique zero `zOfBox b` inside each box
   let zOfBox : (b : Buthe.ZeroBox) → b ∈ boxes.toFinset → ℂ :=
     fun b hb => Classical.choose (hbox b (List.mem_toFinset.mp hb)).2.2.2.1
   have hzOfBox_spec : ∀ b (hb : b ∈ boxes.toFinset),
@@ -1840,7 +1732,6 @@ theorem hann_finite_sum_sub_boxes_le {δ : ℝ} (hδ : 0 < δ) {t Tmax : ℝ} (h
       exact ((Classical.choose_spec (hbox b hb_mem).2.2.2.1).2 z ⟨hband, hb_cont⟩).symm
     · intro b _
       rw [hzOfBox_mult b.1 b.2]
-  -- 5. Rewrite `hannBoxSum` over `boxes.toFinset.attach` and apply `norm_hannZeroTerm_sub_le`
   have hBoxSum_eq : Real.exp (t / 2) * hannBoxSum δ t boxes =
       2 * ∑ b ∈ boxes.toFinset.attach,
         (b.1.multiplicity : ℝ) * (hannZeroTerm δ t ((1 / 2 : ℂ) + (boxMid b.1 : ℂ) * I)).re := by
@@ -1904,10 +1795,6 @@ theorem hann_finite_sum_sub_boxes_le {δ : ℝ} (hδ : 0 < δ) {t Tmax : ℝ} (h
         rw [← Finset.sum_mul, ← hMultSum]
         unfold hannMidErrConst; ring
 
-/-- **Master Stage-3 Full-RH Theorem**:
-    Given OpenAI Family 384 (via `Stage3ContourBounds`) and ANY certified Stage-2 zero isolation
-    list `Buthe.ValidZeroList 0 H boxes` (`H ≥ 530`), reduces `Buthe.PsiBoundOn lo hi` to a pure
-    finite inequality on the midpoint sum `hannBoxSum δ (log x ± δ) boxes`! -/
 theorem psiBoundOn_of_validZeroList_OAI_RH
     {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ ≤ 1 / 10)
     {H : ℕ} (hH : 530 ≤ (H : ℝ)) (hκ : Real.pi ^ 2 + δ ^ 2 / 4 < (δ * (H : ℝ)) ^ 2)
@@ -1934,7 +1821,6 @@ theorem psiBoundOn_of_validZeroList_OAI_RH
   set t : ℝ := Real.log x
   set Tmax : ℝ := max |Real.log (lo : ℝ) - δ| |Real.log (hi : ℝ) + δ|
   set tailE : ℝ := hannTailConst δ H + hannMidErrConst δ boxes Tmax
-  -- Helper: smoothed explicit formula error at any `u` with `|u| ≤ Tmax`
   have hEF_real : ∀ u : ℝ, |u| ≤ Tmax →
       |psiSmooth δ u - Real.exp u * (hannHat δ 1).re + Real.exp (u / 2) * hannBoxSum δ u boxes| ≤
         2 + Real.exp (-(3 / 2 : ℝ) * u) * leftEdgeConst δ + Real.exp (u / 2) * tailE := by
@@ -1991,7 +1877,6 @@ theorem psiBoundOn_of_validZeroList_OAI_RH
         Real.exp (u / 2) * hannTailConst δ H + Real.exp (u / 2) * hannMidErrConst δ boxes Tmax := by
       dsimp only [tailE]; ring
     linarith
-  -- Bounds `|t + δ| ≤ Tmax` and `|t - δ| ≤ Tmax`
   have ht_lo : Real.log (lo : ℝ) ≤ t := Real.log_le_log (by linarith) hlo_x.le
   have ht_hi : t ≤ Real.log (hi : ℝ) := Real.log_le_log hx_pos hx_hi
   have htp_le : |t + δ| ≤ Tmax := by
@@ -2008,7 +1893,6 @@ theorem psiBoundOn_of_validZeroList_OAI_RH
     constructor
     · linarith [neg_abs_le (Real.log (lo : ℝ) - δ), le_max_left |Real.log (lo : ℝ) - δ| |Real.log (hi : ℝ) + δ|]
     · linarith [le_abs_self (Real.log (hi : ℝ) + δ), le_max_right |Real.log (lo : ℝ) - δ| |Real.log (hi : ℝ) + δ|]
-  -- Useful exponential identities for `t = log x`
   have hexp_t : Real.exp t = x := Real.exp_log hx_pos
   have hexp_half : Real.exp (t / 2) = Real.sqrt x := by
     rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hx_pos]; congr 1; dsimp only [t]; ring
@@ -2032,7 +1916,6 @@ theorem psiBoundOn_of_validZeroList_OAI_RH
       Real.sqrt x * (Real.exp ((3 / 2 : ℝ) * δ) / x ^ 2) := by
     rw [show -(3 / 2 : ℝ) * (t - δ) = -(3 / 2 : ℝ) * t + (3 / 2 : ℝ) * δ by ring,
       Real.exp_add, hexp_32]; ring
-  -- Combine `psiSmooth_sandwich`, `hEF_real` at `t ± δ`, and `hBound`!
   obtain ⟨hSandLo, hSandHi⟩ := psiSmooth_sandwich hδ hx1
   obtain ⟨hUp, hDn⟩ := hBound x hlo_x hx_hi
   have hEFp := (abs_le.mp (hEF_real (t + δ) htp_le)).2
@@ -2042,7 +1925,7 @@ theorem psiBoundOn_of_validZeroList_OAI_RH
   have hsq_sq : Real.sqrt x * Real.sqrt x = x := Real.mul_self_sqrt hx_pos.le
   rw [abs_le]
   constructor
-  · -- Lower bound: `-(47/50) * √x ≤ ψ(x) - x`
+  ·
     have hdn_mul := mul_le_mul_of_nonneg_left hDn hsq_pos.le
     have hmul_lhs : Real.sqrt x * (Real.sqrt x * (1 - Real.exp (-δ) * (hannHat δ 1).re) +
           Real.exp (-(δ / 2)) * hannBoxSum δ (t - δ) boxes +
@@ -2065,7 +1948,7 @@ theorem psiBoundOn_of_validZeroList_OAI_RH
         _ = _ := by rw [hsq_sq, h2]; ring
     rw [hmul_lhs] at hdn_mul
     linarith [hSandLo, hEFm, hdn_mul]
-  · -- Upper bound: `ψ(x) - x ≤ (47/50) * √x`
+  ·
     have hup_mul := mul_le_mul_of_nonneg_left hUp hsq_pos.le
     have hmul_lhs : Real.sqrt x * (Real.sqrt x * (Real.exp δ * (hannHat δ 1).re - 1) -
           Real.exp (δ / 2) * hannBoxSum δ (t + δ) boxes +
@@ -2089,10 +1972,6 @@ theorem psiBoundOn_of_validZeroList_OAI_RH
     rw [hmul_lhs] at hup_mul
     linarith [hSandHi, hEFp, hup_mul]
 
-/-! ### 5. Exact Abel `q / H^4` Tail Subtraction & Weighted `1 / g_j` Midpoint Master Theorem -/
-
-/-- Any certified `ValidWideZeroList 0 H boxes` accounts for all positive `ξ`-zeros in `(0, H]`
-    counted with multiplicity, so the cardinality of `I_pos` equals `∑ b.multiplicity`. -/
 theorem card_pos_zerosUpTo_of_validWideZeroList {H : ℕ} {boxes : List Buthe.ZeroBox}
     (hval : ValidWideZeroList 0 H boxes) :
     ((zerosUpTo (H : ℝ)).filter (fun i => 0 < (riemannXiZeros i).im)).card =
@@ -2207,9 +2086,6 @@ theorem card_pos_zerosUpTo_of_validWideZeroList {H : ℕ} {boxes : List Buthe.Ze
   rw [hFiber, hBij, Finset.sum_attach (s := boxes.toFinset) (f := fun b => b.multiplicity),
     ← List.sum_toFinset _ hnodup]
 
-/-- Tighter Full-RH tail bound automatically subtracting `q / H ^ 4` where
-    `q = (boxes.map fun b => b.multiplicity).sum`, requiring zero extra hypotheses beyond
-    `ValidWideZeroList 0 H boxes` (`3.04×` tighter at `H = 3.15 × 10^{10}`). -/
 theorem norm_hann_zero_tail_le_of_validWideZeroList {δ t : ℝ} (hδ : 0 < δ)
     {H : ℕ} (hH : 530 ≤ (H : ℝ)) (hκ : Real.pi ^ 2 + δ ^ 2 / 4 < (δ * (H : ℝ)) ^ 2)
     {boxes : List Buthe.ZeroBox} (hval : ValidWideZeroList 0 H boxes) :
@@ -2230,7 +2106,6 @@ theorem norm_hann_zero_tail_le_of_validWideZeroList {δ t : ℝ} (hδ : 0 < δ)
     simp [Function.comp_def]
   rwa [hcard] at hsub
 
-/-- Specialization of `norm_hann_zero_tail_le_of_validWideZeroList` to `Buthe.ValidZeroList`. -/
 theorem norm_hann_zero_tail_le_of_validZeroList {δ t : ℝ} (hδ : 0 < δ)
     {H : ℕ} (hH : 530 ≤ (H : ℝ)) (hκ : Real.pi ^ 2 + δ ^ 2 / 4 < (δ * (H : ℝ)) ^ 2)
     {boxes : List Buthe.ZeroBox} (hval : Buthe.ValidZeroList 0 H boxes) :
@@ -2239,8 +2114,6 @@ theorem norm_hann_zero_tail_le_of_validZeroList {δ t : ℝ} (hδ : 0 < δ)
       Real.exp (t / 2) * hannTailConstSub δ H (boxes.map fun b => (b.multiplicity : ℝ)).sum :=
   norm_hann_zero_tail_le_of_validWideZeroList hδ hH hκ (ValidWideZeroList.of_validZeroList hval)
 
-/-- Weighted midpoint substitution error bound for arbitrary-width boxes (`ValidWideZeroList`),
-    bounding each box `b` by `m_b * r_b * ((Tmax + δ) / g_b + 1 / g_b^2)`. -/
 theorem hann_finite_sum_sub_boxes_weighted_le {δ : ℝ} (hδ : 0 < δ) {t Tmax : ℝ} (ht : |t| ≤ Tmax)
     {H : ℕ} {boxes : List Buthe.ZeroBox} (hval : ValidWideZeroList 0 H boxes) :
     |(∑ i ∈ zerosUpTo (H : ℝ), hannZeroTerm δ t (riemannXiZeros i)).re -
@@ -2509,11 +2382,6 @@ theorem hann_finite_sum_sub_boxes_weighted_le {δ : ℝ} (hδ : 0 < δ) {t Tmax 
         rw [← Finset.mul_sum, ← hWeightedSum]
         unfold hannMidErrConstWeighted; ring
 
-/-- **Tight Master Stage-3 Full-RH Theorem (Wide Boxes + Exact Abel `q / H^4` Subtraction)**:
-    Combines OpenAI Family 384 (via `Stage3ContourBounds`) with ANY wide-box isolation list
-    `ValidWideZeroList 0 H boxes` (`H ≥ 530`), replacing `hannTailConst` by the `3.04×` tighter
-    `hannTailConstSub δ H (∑ m_j)` and `hannMidErrConst` by the per-box `1 / g_j`-weighted
-    `hannMidErrConstWeighted δ boxes Tmax`. -/
 theorem psiBoundOn_of_validWideZeroList_OAI_RH_tight
     {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ ≤ 1 / 10)
     {H : ℕ} (hH : 530 ≤ (H : ℝ)) (hκ : Real.pi ^ 2 + δ ^ 2 / 4 < (δ * (H : ℝ)) ^ 2)
@@ -2692,7 +2560,6 @@ theorem psiBoundOn_of_validWideZeroList_OAI_RH_tight
     rw [hmul_lhs] at hup_mul
     linarith [hSandHi, hEFp, hup_mul]
 
-/-- Specialization of `psiBoundOn_of_validWideZeroList_OAI_RH_tight` to `Buthe.ValidZeroList`. -/
 theorem psiBoundOn_of_validZeroList_OAI_RH_tight
     {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ ≤ 1 / 10)
     {H : ℕ} (hH : 530 ≤ (H : ℝ)) (hκ : Real.pi ^ 2 + δ ^ 2 / 4 < (δ * (H : ℝ)) ^ 2)

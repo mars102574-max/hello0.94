@@ -5,16 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Probes.Batch
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.Holds
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Defs
 
-/-!
-# Probe costs and depth
-
-Internal axiomatic interface for Theorem `t:prules` (1), (2).
-We include the convexity bound for probing a vector at varying common
-scales in addition to a fixed probe list. This suffices here.
-
-See `API` for the full interface including `t:prules` (3), (4).
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Probes
@@ -24,25 +14,16 @@ open scoped RealInnerProductSpace
 
 variable {E : Type}
 
-/-- Costs of probe requests and resulting state of knowledge.
-This interface specifies the rules for this calculus, but not yet
-its relation to finite reads and actual tensor prices. -/
 structure Tariff (q : ℕ) (T : View Plane E) where
-  /-- State of knowledge after a batch of probes. -/
   depth : Batch q E → Depth q E
   request {X : Batch q E} {x} {f : PL} : (x, f) ∈ X → (depth X).Has ((depth X).ι x) f
   holds (X) {V x} : T.center.Holds V x →
     (depth X).Has ((depth X).ι x) (fun P ↦ ⟪V, P⟫)
-  /-- On extending a batch, knowledge of genuine signals persists. (The
-  extended algebras themselves need not be mapped into one another.) -/
   persist {X Y x g} (h : X ⊆ Y) :
     (depth X).Has ((depth X).ι x) g → (depth Y).Has ((depth Y).ι x) g
-  /-- Normalized cost of probing this batch (undefined/default outside
-  `Good`, i.e., finite batches of valid probes). -/
   cost : Batch q E → ℝ
   empty : cost ∅ = 0
   mono {X Y} : Good Y → X ⊆ Y → cost X ≤ cost Y
-  /-- Depth obviates payment for that portion of a new probe. -/
   inc {X x f} {g : Plane → ℝ} : Good X → IsProbe f →
     Measurable g → (∀ P, 0 ≤ g P) →
     (depth X).Has ((depth X).ι x) g →
@@ -57,7 +38,6 @@ variable {q : ℕ} {T : View Plane E} (D : Tariff q T)
 theorem nonneg {X} (hX : Good X) : 0 ≤ D.cost X :=
   D.empty ▸ D.mono hX (Set.empty_subset X)
 
-/-- Increment when adding many probes at the same profile `f`. -/
 theorem inc_band {X f} {g : Plane → ℝ}
     (hX : Good X) (hf : IsProbe f)
     {i : Type} [Finite i] (x : E → i → ZMod q)

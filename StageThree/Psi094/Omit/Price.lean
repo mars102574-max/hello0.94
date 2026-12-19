@@ -1,8 +1,6 @@
 import Psi094.Midpoint.Lip
 import Psi094.Continuous.Bound
 
-/-! A price for each omitted occurrence and a separate price proportional
-to the sum of individual interval widths. Both signs use the same budget. -/
 namespace Psi094.Omit
 open Complex Buthe Buthe.Opt.Stage3BandlimitedMain Buthe.Opt.Stage3BandlimitedFormula
 open Buthe.Opt.Stage3BandlimitedWeighted Buthe.Opt.Stage3ExplicitFormula

@@ -5,13 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.PriceImage
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Normalization
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.PriceLaws
 
-/-!
-# From finite prices to all placements
-
-In particular, for ordinary prices, we can work directly in the
-TensorPrice API by first extending the field beyond number fields.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -24,7 +17,6 @@ open scoped Classical
 
 variable {K F S T : Type} [Field K] [Field F]
 
-/-- A lift through a field extension. -/
 def PriceLift (σ : K →+* F) (p : Obj K S → ℝ) (q : Price F S) : Prop :=
   ∀ x, q (Obj.base σ x) = p x
 
@@ -38,7 +30,6 @@ lemma PriceLift.width {σ : K →+* F} {p : Obj K S → ℝ} {q : Price F S} (h 
     q.width f = p (Raw.label K f (Fin 2)).obj := by
   rw [← h,← Raw.base_obj,Raw.base_label]; rfl
 
-/-- Finite to global (adapted from `TensorPrice.extend_field`). -/
 lemma lift_global (σ : K →+* F) (p : Obj K S → ℝ)
     (h : ∀ s : Finset S, ∃ q,
       PriceLift σ (fun x => p (Obj.map (Subtype.val : s → S) x)) q) :

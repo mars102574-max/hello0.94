@@ -8,15 +8,6 @@ module
 public import PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.DivisorConvergence
 public import PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.DivisorFiber
 
-
-/-!
-# Fiber/complement splitting for divisor-indexed partial products
-
-This file defines finitary “partial products” of Weierstrass factors indexed by the divisor, and
-develops the corresponding fiber/complement splitting. It also defines the complement canonical
-product (replacing fiber factors by `1`) and proves its convergence/holomorphy properties.
--/
-
 @[expose] public section
 
 open Filter Function Complex Finset Topology
@@ -25,14 +16,6 @@ open Set
 
 namespace Complex.Hadamard
 
-/-!
-## Complement factors
-
-For a fixed point `z₀`, the complement factor agrees with the usual Weierstrass factor away from
-the fiber over `z₀`, and is `1` on that fiber.
--/
-
-/-- The factor used in complement products. -/
 noncomputable def divisorComplementFactor
     (m : ℕ) (f : ℂ → ℂ) (z₀ : ℂ)
     (p : divisorZeroIndex₀ f (Set.univ : Set ℂ)) (z : ℂ) : ℂ := by
@@ -75,13 +58,6 @@ lemma divisorComplementFactor_def
       exact h ((mem_divisorZeroIndex₀_fiberFinset f z₀ p).1 hmem)
     simp [divisorComplementFactor_eq_weierstrassFactor_of_not_mem, hp, h]
 
-/-!
-## Partial products as a named function
-
-These finite products are the approximants to the divisor-indexed canonical product.
--/
-
-/-- Finite partial product of Weierstrass factors indexed by a finset of divisor indices. -/
 noncomputable def divisorPartialProduct (m : ℕ) (f : ℂ → ℂ)
     (s : Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ))) (z : ℂ) : ℂ :=
   ∏ p ∈ s, weierstrassFactor m (z / divisorZeroIndex₀_val p)
@@ -115,13 +91,6 @@ theorem analyticAt_divisorPartialProduct (m : ℕ) (f : ℂ → ℂ)
     AnalyticAt ℂ (divisorPartialProduct m f s) z₀ :=
   (differentiable_divisorPartialProduct m f s).analyticAt z₀
 
-/-!
-## Splitting finite partial products into fiber vs complement
-
-This is the finitary “fiber × complement” split.
--/
-
-/-- The partial product over indices *not* in the fiber over `z₀`. -/
 noncomputable def divisorComplementPartialProduct
     (m : ℕ) (f : ℂ → ℂ) (z₀ : ℂ)
     (s : Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ))) (z : ℂ) : ℂ :=
@@ -164,28 +133,9 @@ theorem differentiable_divisorComplementPartialProduct
     simpa using (Differentiable.fun_finsetProd (𝕜 := ℂ) (f := Φ) (u := s) hΦ)
   simpa [hEq] using this
 
-/-!
-## Complement canonical product (fiber factors removed)
-
-For a fixed point `z₀`, one often wants to split the infinite product into a finite “fiber part”
-(`val = z₀`, accounting for the multiplicity) and an infinite “complement part” (all other indices).
-
-The complement product is written as a total product by inserting the neutral element `1` on the
-fiber indices.
--/
-
-/-- The infinite product over indices *not* in the fiber over `z₀` (the “complement” canonical
-product). -/
 noncomputable def divisorComplementCanonicalProduct
     (m : ℕ) (f : ℂ → ℂ) (z₀ : ℂ) (z : ℂ) : ℂ :=
   ∏' p : divisorZeroIndex₀ f (Set.univ : Set ℂ), divisorComplementFactor m f z₀ p z
-
-/-!
-## Convergence/holomorphy of the complement canonical product
-
-This is the same M-test argument as for `divisorCanonicalProduct`, but with finitely many factors
-replaced by `1`. We keep the same summability hypothesis.
--/
 
 theorem hasProdUniformlyOn_divisorComplementCanonicalProduct_univ
     (m : ℕ) (f : ℂ → ℂ) (z₀ : ℂ) {K : Set ℂ} (hK : IsCompact K)
@@ -383,7 +333,7 @@ lemma divisorPartialProduct_eq_fiber_mul_complement_of_subset
     divisorPartialProduct m f s z =
       divisorPartialProduct m f (divisorZeroIndex₀_fiberFinset (f := f) z₀) z *
         divisorComplementPartialProduct m f z₀ s z := by
-  classical -- needed
+  classical
   let fiber : Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ)) :=
     divisorZeroIndex₀_fiberFinset (f := f) z₀
   let P : divisorZeroIndex₀ f (Set.univ : Set ℂ) → Prop := fun p => p ∈ fiber

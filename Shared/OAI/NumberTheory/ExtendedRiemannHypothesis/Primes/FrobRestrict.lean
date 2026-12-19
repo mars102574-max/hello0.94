@@ -6,13 +6,6 @@ public import Mathlib.RingTheory.Frobenius
 import Mathlib.LinearAlgebra.FreeModule.IdealQuotient
 import Mathlib.NumberTheory.NumberField.Discriminant.Different
 
-/-!
-# Frobenius and restriction
-
-If `v` is unramified, its Frobenius fixes an embedded subfield iff
-the restricted place has absolute inertia degree one.
--/
-
 open Filter NumberField OAI.NumberTheory.Transcendence.Arith
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes
@@ -22,7 +15,6 @@ variable {k K : Type*} [Field k] [NumberField k] [Field K] [NumberField K]
 variable (K) in
 public lemma eventually_unramified :
     ∀ᶠ p : Nat.Primes in cofinite, ∀ v ∈ pPlaces K p.val, v.e = 1 := by
-  -- Cf. OAI.NumberTheory.Transcendence.Arith.Local.Frob (`eventually_inertia_le`).
   have ht : Tendsto (fun p : Nat.Primes => p.val) cofinite atTop := by
     rw [← Nat.cofinite_eq_atTop]
     exact Subtype.val_injective.tendsto_cofinite

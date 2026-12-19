@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Press
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Local
 
-/-!
-# Local comparison and paired rows
-
-We need pressure comparison only up to o(1), uniformly over admissible
-pairs of prices. This file also states the paired-rows cancellation law
-(`PairedLaw`). Paired rows are used in the two-sided product rule of the
-certificate argument.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -19,9 +10,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
 variable {R L X : Type} [CommRing R]
 
-/-- Add rows `u,v` (indexed by false and true respectively) at pairs
-`A,B`, and a tap of `u` at `J`. We'll also multiply the weight by
-a pairing phase: see `LocalData.pairedWeight`. -/
 def Bose.paired (T : Bose R L X) (A J B : Pair) : Bose R L (X ⊕ Bool) :=
   (T.addRows (fun i => cond i B A)).addTap J (Signal.var (.inr false))
 
@@ -31,19 +19,14 @@ open Filter
 
 variable {K : Type} [Field K] {p : ℕ}
 
-/-- Comparison of the left side (thermal pricing) with the right
-side (cold pricing), up to an error o(1) as t → ∞ uniformly in
-admissible prices. -/
 def Rel (D : LocalData R K p) (f g : Pricing R K → ℝ → EReal) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∀ᶠ t in atTop,
     ∀ P H, D.Admissible t P H → f P t ≤ g H t + ε
 
-/-- Pressure comparison on an individual system and weight. -/
 def Balanced [Finite X] [Finite L] (D : LocalData R K p)
     (T : Bose R L X) (w : BoseWeight K L X) : Prop :=
   D.Rel (fun P t => T.press P t w) (fun H t => T.press H t w)
 
-/-- Pair with weight e(-uv). -/
 def pairedWeight [Finite X] [CharZero K] (D : LocalData R K p)
     (w : BoseWeight K L X) : BoseWeight K L (X ⊕ Bool) :=
   BoseWeight.rename Sum.inl w *
@@ -55,10 +38,6 @@ end OAI.NumberTheory.ExtendedRiemannHypothesis
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData
 
-/-- Cancellation law for paired rows. The needed specialization of ERH
-"Paired rows", stated directly in the direction needed for pressure
-comparison: an auxiliary pair may be adjoined during such comparisons.
--/
 class PairedLaw : Prop where
   cancel {R K L X : Type} [CommRing R] [Field K] [CharZero K]
     [Finite X] [Finite L] {p : ℕ} [Fact p.Prime]

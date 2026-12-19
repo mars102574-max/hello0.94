@@ -1,7 +1,5 @@
 import Opt.MidRange1e8.SieveKernel
 
-/-! A common progression per prime, independent of the segment. Trim only
-    after merging. All computation is by kernel reduction. -/
 namespace Psi094.Billion
 open Buthe.Opt.Stage3MidRangeKernel Buthe.Opt.MidRange1e8.SieveKernel
 

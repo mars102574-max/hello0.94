@@ -11,50 +11,23 @@ public import Mathlib.Analysis.SumIntegralComparisons
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 
-/-!
-# Upper bound on `I(t)`
-
-The convexity-free upper bound `I(t) ≤ a₁ + b₁ log t` on the log-modulus line integral
-`I(t) = ∫_{1/2}^∞ log|ζ(σ + it)| dσ`, together with the pointwise growth bounds for `ζ` that
-drive it.
-
-## Main results
-
-* `Real.sum_range_rpow_neg_le` (`lem:lb_sum_rpow`): `∑_{n=0}^N n^{-σ} ≤ N^{1-σ}/(1-σ) + 1` for
-  `0 < σ < 1`.
-* `norm_riemannZeta_le_of_mem_strip` (`lem:lb_zeta_strip`),
-  `exists_norm_riemannZeta_le_const_mul_log` (`lem:lb_zeta_near_one`): pointwise bounds on
-  `|ζ(σ + it)|` in the strip and near `σ = 1`.
-* `logNormZetaIntegral_le` (`lem:lb_I_upper`): the bound with `a₁` existential.
-* `logNormZetaIntegral_le_nine`, `logNormZetaIntegral_le_five`: the explicit forms
-  `I(t) ≤ 9 + (3/16) log t` and `I(t) ≤ 5 + (1/8) log t`, for `t ≥ 168π` off the zeros.
--/
 @[expose] public section
-
 
 open Complex Filter Topology MeasureTheory Set
 
-/-- Partial-sum bound for the Dirichlet series (`lem:lb_sum_rpow`). For `0 < σ < 1` and
-`N ≥ 1`, `∑_{n=0}^N n^{-σ} ≤ N^{1-σ}/(1-σ) + 1`. The `Finset.range (N+1)` phrasing (whose `n = 0`
-term vanishes) interfaces directly with the `riemannZeta0` partial sum. -/
 theorem Real.sum_range_rpow_neg_le {σ : ℝ} (hσ0 : 0 < σ) (hσ1 : σ < 1) {N : ℕ} (hN : 1 ≤ N) :
     ∑ n ∈ Finset.range (N + 1), (n : ℝ) ^ (-σ) ≤ (N : ℝ) ^ (1 - σ) / (1 - σ) + 1 := by
   have h1mσ : 0 < 1 - σ := by linarith
-  -- the sum/integral comparison via antitonicity of `x ↦ x^{-σ}` on `[1, N]`
   have hcmp := (Real.antitoneOn_rpow_neg_Icc (a := 1) (b := 1 + (↑(N - 1) : ℝ)) hσ0.le
     one_pos).sum_le_integral
-  -- `1 + ↑(N-1) = ↑N`
   have hcast : (1 : ℝ) + (↑(N - 1) : ℝ) = (N : ℝ) := by
     rw [Nat.cast_sub hN]; push_cast; ring
   rw [hcast] at hcmp
-  -- evaluate the integral
   have hint : ∫ x in (1 : ℝ)..(N : ℝ), x ^ (-σ) = ((N : ℝ) ^ (1 - σ) - 1) / (1 - σ) := by
     rw [integral_rpow (Or.inl (by linarith : (-1 : ℝ) < -σ)), Real.one_rpow,
       show -σ + 1 = 1 - σ by ring]
   rw [hint] at hcmp
-  -- peel `n = 0` from the outer sum
   rw [Finset.sum_range_succ', Nat.cast_zero, Real.zero_rpow (neg_ne_zero.mpr hσ0.ne'), add_zero]
-  -- the inner sum over `range N`: peel `n = 1`, reindex the rest to `range (N-1)`
   have inner : ∑ i ∈ Finset.range N, ((↑(i + 1) : ℝ)) ^ (-σ)
       = (∑ i ∈ Finset.range (N - 1), ((1 : ℝ) + ↑(i + 1)) ^ (-σ)) + 1 := by
     conv_lhs => rw [show N = (N - 1) + 1 by lia]
@@ -68,19 +41,14 @@ theorem Real.sum_range_rpow_neg_le {σ : ℝ} (hσ0 : 0 < σ) (hσ1 : σ < 1) {N
       ≤ ((N : ℝ) ^ (1 - σ) - 1) / (1 - σ) + 1 := by linarith [hcmp]
     _ ≤ (N : ℝ) ^ (1 - σ) / (1 - σ) + 1 := by gcongr; linarith
 
-/-- The point `σ + it` avoids the pole `s = 1` of `ζ` whenever `t ≠ 0`. -/
 private theorem add_mul_I_ne_one {σ t : ℝ} (ht : t ≠ 0) : (σ : ℂ) + (t : ℂ) * I ≠ 1 :=
   fun h ↦ ht (by simpa using congrArg Complex.im h)
 
-/-- Positivity of `|t|` together with the floor comparisons `0 < ⌊|t|⌋₊` and `(⌊|t|⌋₊ : ℝ) ≤ |t|`,
-for `3 < |t|`. -/
 private theorem abs_floor_bundle {t : ℝ} (ht : 3 < |t|) :
     0 < |t| ∧ 0 < ⌊|t|⌋₊ ∧ (⌊|t|⌋₊ : ℝ) ≤ |t| :=
   have htpos : (0 : ℝ) < |t| := by linarith
   ⟨htpos, Nat.floor_pos.mpr (by linarith), Nat.floor_le htpos.le⟩
 
-/-- Term 1 of the Euler–Maclaurin bound for `ζ`: the Dirichlet partial sum `∑_{n ≤ N} n^{-s}`
-at `N = ⌊|t|⌋₊`, `s = σ + it`, has modulus `≤ |t|^{1-σ}/(1-σ) + |t|^{1-σ}`. -/
 private theorem norm_sum_one_div_cpow_le {σ t : ℝ} (hσ : σ ∈ Ioo (1 / 2 : ℝ) 1) (ht : 3 < |t|) :
     ‖∑ n ∈ Finset.range (⌊|t|⌋₊ + 1), 1 / (n : ℂ) ^ ((σ : ℂ) + (t : ℂ) * I)‖
       ≤ |t| ^ (1 - σ) / (1 - σ) + |t| ^ (1 - σ) := by
@@ -104,8 +72,6 @@ private theorem norm_sum_one_div_cpow_le {σ t : ℝ} (hσ : σ ∈ Ioo (1 / 2 :
     simpa using Real.rpow_le_rpow_of_exponent_le (by linarith : (1 : ℝ) ≤ |t|) h1mσ.le
   linarith
 
-/-- Term 2 of the Euler–Maclaurin bound for `ζ`: the boundary term `-N^{1-s}/(1-s)`
-(`N = ⌊|t|⌋₊`, `s = σ + it`) has modulus `≤ 2|t|^{1-σ}`. -/
 private theorem norm_neg_cpow_one_sub_div_le {σ t : ℝ} (hσ : σ ∈ Ioo (1 / 2 : ℝ) 1)
     (ht : 3 < |t|) :
     ‖-(⌊|t|⌋₊ : ℂ) ^ (1 - ((σ : ℂ) + (t : ℂ) * I)) / (1 - ((σ : ℂ) + (t : ℂ) * I))‖
@@ -116,8 +82,6 @@ private theorem norm_neg_cpow_one_sub_div_le {σ t : ℝ} (hσ : σ ∈ Ioo (1 /
   exact (UpperBnd_aux6 ht ⟨hσ.1, by linarith [hσ.2]⟩ (add_mul_I_ne_one (abs_pos.mp htpos))
     Npos N_le_t).1
 
-/-- Term 3 of the Euler–Maclaurin bound for `ζ`: the boundary term `-N^{-s}/2`
-(`N = ⌊|t|⌋₊`, `s = σ + it`) has modulus `≤ |t|^{1-σ}`. -/
 private theorem norm_neg_cpow_neg_div_two_le {σ t : ℝ} (hσ : σ ∈ Ioo (1 / 2 : ℝ) 1)
     (ht : 3 < |t|) :
     ‖-(⌊|t|⌋₊ : ℂ) ^ (-((σ : ℂ) + (t : ℂ) * I)) / 2‖ ≤ |t| ^ (1 - σ) := by
@@ -127,9 +91,6 @@ private theorem norm_neg_cpow_neg_div_two_le {σ t : ℝ} (hσ : σ ∈ Ioo (1 /
   exact (UpperBnd_aux6 ht ⟨hσ.1, by linarith [hσ.2]⟩ (add_mul_I_ne_one (abs_pos.mp htpos))
     Npos N_le_t).2.1
 
-/-- Term 4 of the Euler–Maclaurin bound for `ζ`: the tail integral
-`s · ∫_N^∞ (⌊x⌋ + ½ - x) x^{-(s+1)} dx` (`N = ⌊|t|⌋₊`, `s = σ + it`) has modulus
-`≤ 16|t|^{1-σ}`. -/
 private theorem norm_riemannZeta0_tail_le {σ t : ℝ} (hσ : σ ∈ Ioo (1 / 2 : ℝ) 1) (ht : 3 < |t|) :
     ‖((σ : ℂ) + (t : ℂ) * I) * ∫ x in Ioi (⌊|t|⌋₊ : ℝ),
         (⌊x⌋ + 1 / 2 - x) / (x : ℂ) ^ (((σ : ℂ) + (t : ℂ) * I) + 1)‖ ≤ 16 * |t| ^ (1 - σ) := by
@@ -145,10 +106,6 @@ private theorem norm_riemannZeta0_tail_le {σ t : ℝ} (hσ : σ ∈ Ioo (1 / 2 
     (by positivity)).trans (le_of_eq ?_)
   rw [show |t| ^ (1 - σ) = |t| * |t| ^ (-σ) from hpow.symm]; ring
 
-/-- Convexity-free strip bound for `ζ` (`lem:lb_zeta_strip`). For `1/2 < σ < 1` and `3 < |t|`,
-`‖ζ(σ + it)‖ ≤ 11/(1-σ) · |t|^{1-σ}`. The blueprint states the sharper constant `7`; the constant
-enters only the additive constant `a₁` of `lem:lb_I_upper`, and the coefficient `b₁` is
-independent of it. -/
 theorem norm_riemannZeta_le_of_mem_strip {σ t : ℝ} (hσ : σ ∈ Ioo (1 / 2 : ℝ) 1) (ht : 3 < |t|) :
     ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖ ≤ 11 / (1 - σ) * |t| ^ (1 - σ) := by
   rw [mul_comm Complex.I (t : ℂ)]
@@ -158,7 +115,6 @@ theorem norm_riemannZeta_le_of_mem_strip {σ t : ℝ} (hσ : σ ∈ Ioo (1 / 2 :
   have hre : 0 < ((σ : ℂ) + (t : ℂ) * I).re := by
     rw [show ((σ : ℂ) + (t : ℂ) * I).re = σ by simp]; exact σpos
   have hL : (0 : ℝ) < |t| ^ (1 - σ) := Real.rpow_pos_of_pos htpos _
-  -- Assemble the four Euler–Maclaurin terms via the `riemannZeta0` representation.
   rw [← Zeta0EqZeta Npos hre (add_mul_I_ne_one (abs_pos.mp htpos))]
   refine le_trans (norm_add₄_le ..) ?_
   refine le_trans (add_le_add (add_le_add (add_le_add (norm_sum_one_div_cpow_le hσ ht)
@@ -173,8 +129,6 @@ theorem norm_riemannZeta_le_of_mem_strip {σ t : ℝ} (hσ : σ ∈ Ioo (1 / 2 :
       = (1 / (1 - σ) + 20) * |t| ^ (1 - σ) := by ring
     _ ≤ 11 / (1 - σ) * |t| ^ (1 - σ) := mul_le_mul_of_nonneg_right hscalar hL.le
 
-/-- Bound near `σ = 1` (`lem:lb_zeta_near_one`). There is a constant `C > 0` with
-`|ζ(σ + it)| ≤ C·log|t|` for all `σ ∈ [1,2]` and `|t| > 3`. -/
 theorem exists_norm_riemannZeta_le_const_mul_log :
     ∃ C : ℝ, 0 < C ∧ ∀ σ t : ℝ, σ ∈ Icc (1 : ℝ) 2 → 3 < |t| →
       ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖ ≤ C * Real.log |t| := by
@@ -188,8 +142,6 @@ theorem exists_norm_riemannZeta_le_const_mul_log :
   have h := hbound σ t ht hmem
   rwa [mul_comm Complex.I (t : ℂ)]
 
-/-- Explicit form of the bound near `σ = 1`. For `σ ∈ [1, 2]` and `|t| > 3`,
-`|ζ(σ + it)| ≤ C₁·log|t|` with `C₁ = e^{1/2}·(5 + 8·2) = 21·e^{1/2}`. -/
 theorem norm_riemannZeta_le_const_mul_log {σ t : ℝ} (hσ : σ ∈ Icc (1 : ℝ) 2) (ht : 3 < |t|) :
     ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖ ≤ Real.exp (1 / 2) * (5 + 8 * 2) * Real.log |t| := by
   obtain ⟨σ_ge, σ_le⟩ := hσ
@@ -204,21 +156,16 @@ theorem norm_riemannZeta_le_const_mul_log {σ t : ℝ} (hσ : σ ∈ Icc (1 : �
   have h := ZetaUpperBnd' (A := 1 / 2) ⟨by norm_num, le_rfl⟩ ht ⟨σ_ge', σ_le⟩
   simpa using h
 
-/-- `σ ↦ log(1 - σ)` is interval-integrable on `[1/2, 1]` (reflection of `log` about `σ = 1`). -/
 private theorem intervalIntegrable_log_one_sub :
     IntervalIntegrable (fun σ : ℝ ↦ Real.log (1 - σ)) volume (1 / 2) 1 := by
   have h := (intervalIntegral.intervalIntegrable_log' (a := (1 / 2 : ℝ)) (b := 0)).comp_sub_left 1
   norm_num at h; exact h
 
-/-- `σ ↦ log(σ - 1)` is interval-integrable on `[1, 2]` (shift of `log` by `1`). -/
 private theorem intervalIntegrable_log_sub_one :
     IntervalIntegrable (fun σ : ℝ ↦ Real.log (σ - 1)) volume 1 2 := by
   have h := (intervalIntegral.intervalIntegrable_log' (a := (0 : ℝ)) (b := 1)).comp_sub_right 1
   norm_num at h; exact h
 
-/-- The exact value of the strip-majorant integral over `[1/2, 1]`:
-`∫_{1/2}^{1} (log 11 + (1-σ)L - log(1-σ)) dσ = ½log 11 + L/8 + (½log 2 + ½)`. The `L/8` term is
-the sole source of the leading `⅛ log t` of `lem:lb_I_upper`. -/
 private theorem integral_strip_majorant (L : ℝ) :
     ∫ σ in (1 / 2 : ℝ)..1, (Real.log 11 + (1 - σ) * L - Real.log (1 - σ))
       = 1 / 2 * Real.log 11 + L / 8 + (1 / 2 * Real.log 2 + 1 / 2) := by
@@ -243,9 +190,6 @@ private theorem integral_strip_majorant (L : ℝ) :
   simp only [smul_eq_mul]
   ring
 
-/-- Elementary strip bound for `ζ` on `σ > 1` (`lem:ls_upper_elem`). For real `σ > 1` and any
-`t`, `‖ζ(σ + it)‖ ≤ σ/(σ - 1)`. This `t`-independent majorant gives the `I(t)` coefficient `1/8`
-in `logNormZetaIntegral_le_five`. -/
 theorem norm_riemannZeta_le_div_sub_one {σ t : ℝ} (hσ : 1 < σ) :
     ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖ ≤ σ / (σ - 1) := by
   have hσ1 : (0 : ℝ) < σ - 1 := by linarith
@@ -260,8 +204,6 @@ theorem norm_riemannZeta_le_div_sub_one {σ t : ℝ} (hσ : 1 < σ) :
   refine (by linarith [htail, hsum] : ‖riemannZeta s‖ ≤ 1 + 1 / (σ - 1)).trans (le_of_eq ?_)
   rw [eq_div_iff hσ1.ne']; field_simp; ring
 
-/-- The `[1, 2]` majorant integral of the elementary strip bound:
-`∫_1^2 (log σ - log(σ - 1)) dσ = 2 log 2`. -/
 private theorem integral_log_sub_log_sub_one :
     ∫ σ in (1 : ℝ)..2, (Real.log σ - Real.log (σ - 1)) = 2 * Real.log 2 := by
   have iiA : IntervalIntegrable (fun σ : ℝ ↦ Real.log σ) volume 1 2 :=
@@ -274,16 +216,12 @@ private theorem integral_log_sub_log_sub_one :
     norm_num [integral_log, Real.log_one]
   rw [hA, hB]; ring
 
-/-- Integrability of the `I(t)` integrand on any subset of the ray `(1/2, ∞)`, off the zeros of
-`ζ`. -/
 private theorem integrableOn_log_norm_riemannZeta_subset {t : ℝ} {S : Set ℝ} (ht : t ≠ 0)
     (hzero : ∀ σ : ℝ, (1 / 2 : ℝ) ≤ σ → riemannZeta ((σ : ℂ) + Complex.I * t) ≠ 0)
     (hS : S ⊆ Ioi (1 / 2 : ℝ)) :
     IntegrableOn (fun σ : ℝ ↦ Real.log ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖) S :=
   (integrableOn_log_norm_riemannZeta_Ioi ht hzero).mono_set hS
 
-/-- Four-way split of `I(t)` over the ranges `(1/2, 1]`, `(1, 2]`, `(2, 4]`, `(4, ∞)`, for
-`t ≠ 0` off the zeros of `ζ` on the ray `{σ + it : σ ≥ 1/2}`. -/
 private theorem logNormZetaIntegral_eq_add {t : ℝ} (ht : t ≠ 0)
     (hzero : ∀ σ : ℝ, (1 / 2 : ℝ) ≤ σ → riemannZeta ((σ : ℂ) + Complex.I * t) ≠ 0) :
     logNormZetaIntegral t
@@ -308,9 +246,6 @@ private theorem logNormZetaIntegral_eq_add {t : ℝ} (ht : t ≠ 0)
     setIntegral_union (Ioc_disjoint_Ioi le_rfl) measurableSet_Ioi ig_c ig_d]
   ring
 
-/-- Range `(1/2, 1]` bound. For `3 < t` off the zeros of `ζ`,
-`∫_{(1/2,1]} log‖ζ(σ + it)‖ dσ ≤ ½log11 + (log t)/8 + (½log2 + ½)`. This block is the source of
-the leading `⅛ log t` of the upper bound on `I(t)`. -/
 private theorem integral_log_norm_riemannZeta_Ioc_half_one_le {t : ℝ} (ht : 3 < t)
     (hzero : ∀ σ : ℝ, (1 / 2 : ℝ) ≤ σ → riemannZeta ((σ : ℂ) + Complex.I * t) ≠ 0) :
     (∫ σ in Ioc (1 / 2 : ℝ) 1, Real.log ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖)
@@ -350,8 +285,6 @@ private theorem integral_log_norm_riemannZeta_Ioc_half_one_le {t : ℝ} (ht : 3 
     _ = 1 / 2 * Real.log 11 + Real.log t / 8 + (1 / 2 * Real.log 2 + 1 / 2) :=
         integral_strip_majorant _
 
-/-- Range `(2, 4]` bound. For `t ≠ 0` off the zeros of `ζ`, the `t`-independent
-`∫_{(2,4]} log‖ζ(σ + it)‖ dσ ≤ 2·log(π²/6)`. -/
 private theorem integral_log_norm_riemannZeta_Ioc_two_four_le {t : ℝ} (ht : t ≠ 0)
     (hzero : ∀ σ : ℝ, (1 / 2 : ℝ) ≤ σ → riemannZeta ((σ : ℂ) + Complex.I * t) ≠ 0) :
     (∫ σ in Ioc (2 : ℝ) 4, Real.log ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖)
@@ -380,8 +313,6 @@ private theorem integral_log_norm_riemannZeta_Ioc_two_four_le {t : ℝ} (ht : t 
         rw [← intervalIntegral.integral_of_le (by norm_num : (2 : ℝ) ≤ 4),
           intervalIntegral.integral_const]; norm_num
 
-/-- Range `(4, ∞)` bound. For `t ≠ 0` off the zeros of `ζ`, `∫_{(4,∞)} log‖ζ(σ + it)‖ dσ` is
-bounded by the convergent `∫_{(4,∞)} 8(π²/6 - 1)·exp(-(log 2)·σ) dσ`. -/
 private theorem integral_log_norm_riemannZeta_Ioi_four_le {t : ℝ} (ht : t ≠ 0)
     (hzero : ∀ σ : ℝ, (1 / 2 : ℝ) ≤ σ → riemannZeta ((σ : ℂ) + Complex.I * t) ≠ 0) :
     (∫ σ in Ioi (4 : ℝ), Real.log ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖)
@@ -399,9 +330,6 @@ private theorem integral_log_norm_riemannZeta_Ioi_four_le {t : ℝ} (ht : t ≠ 
     _ ≤ 8 * (Real.pi ^ 2 / 6 - 1) * Real.exp (-(Real.log 2 * σ)) :=
         abs_log_norm_riemannZeta_le_exp (le_of_lt hσmem)
 
-/-- Parametric upper bound on `I`, abstract middle block (`lem:lb_I_upper`). Given any bound
-`∫_{(1,2]} log‖ζ(σ + it)‖ dσ ≤ M₂ + β₂·log t` on the middle strip, the upper bound on `I(t)` has
-leading coefficient `⅛ + β₂`. -/
 theorem logNormZetaIntegral_le_of_middle {M₂ β₂ : ℝ} {t : ℝ} (ht : 168 * Real.pi ≤ t)
     (hzero : ∀ σ : ℝ, (1 / 2 : ℝ) ≤ σ → riemannZeta ((σ : ℂ) + Complex.I * t) ≠ 0)
     (hmid : (∫ σ in Ioc (1 : ℝ) 2, Real.log ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖)
@@ -418,8 +346,6 @@ theorem logNormZetaIntegral_le_of_middle {M₂ β₂ : ℝ} {t : ℝ} (ht : 168 
     integral_log_norm_riemannZeta_Ioc_two_four_le htpos.ne' hzero,
     integral_log_norm_riemannZeta_Ioi_four_le htpos.ne' hzero]
 
-/-- Absorption of the `log log t` term. For `1 < t`,
-`log(log t) ≤ (1/16)·log t + (4log2 - 1)`. -/
 private theorem log_log_le_div_sixteen_add {t : ℝ} (ht : 1 < t) :
     Real.log (Real.log t) ≤ 1 / 16 * Real.log t + (4 * Real.log 2 - 1) := by
   have hlogt : 0 < Real.log t := Real.log_pos ht
@@ -430,8 +356,6 @@ private theorem log_log_le_div_sixteen_add {t : ℝ} (ht : 1 < t) :
   push_cast at h16
   linarith
 
-/-- Parametric upper bound on `I` via the `hC₁`-route (`lem:lb_I_upper`). From any bound
-`‖ζ(σ + it)‖ ≤ C₁·log|t|` on `[1, 2]`, with leading coefficient `b₁ = ⅛ + 1/16 = 3/16`. -/
 theorem logNormZetaIntegral_le_of_bound {C₁ : ℝ} (hC₁0 : 0 < C₁)
     (hC₁ : ∀ σ t : ℝ, σ ∈ Icc (1 : ℝ) 2 → 3 < |t| →
       ‖riemannZeta ((σ : ℂ) + Complex.I * t)‖ ≤ C₁ * Real.log |t|)
@@ -473,8 +397,6 @@ theorem logNormZetaIntegral_le_of_bound {C₁ : ℝ} (hC₁0 : 0 < C₁)
           linarith [log_log_le_div_sixteen_add htgt1]
   linarith [logNormZetaIntegral_le_of_middle ht hzero hmid]
 
-/-- Elementary upper bound on `I` (`lem:ls_upper_elem`). The middle block of the elementary strip
-bound is `t`-independent, so the leading coefficient is `b₁ = 1/8`. -/
 theorem logNormZetaIntegral_le_elem {t : ℝ} (ht : 168 * Real.pi ≤ t)
     (hzero : ∀ σ : ℝ, (1 / 2 : ℝ) ≤ σ → riemannZeta ((σ : ℂ) + Complex.I * t) ≠ 0) :
     logNormZetaIntegral t ≤
@@ -507,7 +429,6 @@ theorem logNormZetaIntegral_le_elem {t : ℝ} (ht : 168 * Real.pi ≤ t)
       _ = 2 * Real.log 2 + 0 * Real.log t := by ring
   linarith [logNormZetaIntegral_le_of_middle ht hzero hmid]
 
-/-- The evaluated exponential tail `∫_4^∞ 8(π²/6-1)e^{-(log 2)σ} dσ = (π²/6-1)/(2 log 2)`. -/
 private theorem integral_exp_tail_eq :
     (∫ σ in Ioi (4 : ℝ), 8 * (Real.pi ^ 2 / 6 - 1) * Real.exp (-(Real.log 2 * σ)))
       = (Real.pi ^ 2 / 6 - 1) / (2 * Real.log 2) := by
@@ -525,11 +446,9 @@ private theorem integral_exp_tail_eq :
     norm_num
   rw [hexp]; field_simp; ring
 
-/-- Crude numeric bound `π² < 9.8697`. -/
 private theorem pi_sq_lt_d4 : Real.pi ^ 2 < 9.8697 := by
   nlinarith [Real.pi_lt_d6, Real.pi_pos]
 
-/-- `log 11 ≤ 3 log 2 + 3/8`. -/
 private theorem log_eleven_le : Real.log 11 ≤ 3 * Real.log 2 + 3 / 8 := by
   have he : Real.log 11 = Real.log (2 ^ 3) + Real.log (11 / 8) := by
     rw [← Real.log_mul (by positivity) (by norm_num)]; norm_num
@@ -537,7 +456,6 @@ private theorem log_eleven_le : Real.log 11 ≤ 3 * Real.log 2 + 3 / 8 := by
   have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 11 / 8 by norm_num)
   push_cast; linarith
 
-/-- `log(π²/6) < 1/2`, i.e. `π²/6 < e^{1/2}`. -/
 private theorem log_pi_sq_div_six_lt : Real.log (Real.pi ^ 2 / 6) < 1 / 2 := by
   rw [Real.log_lt_iff_lt_exp (by positivity)]
   have hsq : (Real.pi ^ 2 / 6) ^ 2 < Real.exp (1 / 2) ^ 2 := by
@@ -545,14 +463,11 @@ private theorem log_pi_sq_div_six_lt : Real.log (Real.pi ^ 2 / 6) < 1 / 2 := by
     rw [h1]; nlinarith [pi_sq_lt_d4, Real.exp_one_gt_d9]
   exact lt_of_pow_lt_pow_left₀ 2 (Real.exp_pos _).le hsq
 
-/-- The evaluated exponential tail `(π²/6-1)/(2 log 2) < 1/2`. -/
 private theorem exp_tail_lt_half : (Real.pi ^ 2 / 6 - 1) / (2 * Real.log 2) < 1 / 2 := by
   have hl2 : (0 : ℝ) < Real.log 2 := Real.log_pos one_lt_two
   rw [div_lt_iff₀ (by positivity)]
   nlinarith [pi_sq_lt_d4, Real.log_two_gt_d9]
 
-/-- Explicit elementary upper bound on `I`: `I(t) ≤ 5 + (1/8)·log t` for `t ≥ 168π` off the
-zeros. The true additive constant of `logNormZetaIntegral_le_elem` is `≈ 4.89`. -/
 theorem logNormZetaIntegral_le_five {t : ℝ} (ht : 168 * Real.pi ≤ t)
     (hzero : ∀ σ : ℝ, (1 / 2 : ℝ) ≤ σ → riemannZeta ((σ : ℂ) + Complex.I * t) ≠ 0) :
     logNormZetaIntegral t ≤ 5 + 1 / 8 * Real.log t := by
@@ -560,7 +475,6 @@ theorem logNormZetaIntegral_le_five {t : ℝ} (ht : 168 * Real.pi ≤ t)
   rw [integral_exp_tail_eq]
   linarith [log_eleven_le, log_pi_sq_div_six_lt, exp_tail_lt_half, Real.log_two_lt_d9]
 
-/-- Upper bound on `I` (`lem:lb_I_upper`), with the additive constant `a₁` existential. -/
 theorem logNormZetaIntegral_le :
     ∃ a₁ : ℝ, ∀ t : ℝ, 168 * Real.pi ≤ t →
       (∀ σ : ℝ, (1 / 2 : ℝ) ≤ σ → riemannZeta ((σ : ℂ) + Complex.I * t) ≠ 0) →
@@ -568,14 +482,11 @@ theorem logNormZetaIntegral_le :
   obtain ⟨C₁, hC₁0, hC₁⟩ := exists_norm_riemannZeta_le_const_mul_log
   exact ⟨_, fun t ht hzero ↦ logNormZetaIntegral_le_of_bound hC₁0 hC₁ ht hzero⟩
 
-/-- Explicit upper bound on `I`: `I(t) ≤ 9 + (3/16)·log t` for all `t ≥ 168π` off the zeros.
-At the pinned constant `C₁ = 21·e^{1/2}` the true additive constant is `≈ 8.83`. -/
 theorem logNormZetaIntegral_le_nine {t : ℝ} (ht : 168 * Real.pi ≤ t)
     (hzero : ∀ σ : ℝ, (1 / 2 : ℝ) ≤ σ → riemannZeta ((σ : ℂ) + Complex.I * t) ≠ 0) :
     logNormZetaIntegral t ≤ 9 + 3 / 16 * Real.log t := by
   refine (logNormZetaIntegral_le_of_bound (C₁ := Real.exp (1 / 2) * (5 + 8 * 2)) (by positivity)
     (fun σ t hσ ht ↦ norm_riemannZeta_le_const_mul_log hσ ht) ht hzero).trans ?_
-  -- `log C₁ = 1/2 + log 21`
   have hlogC : Real.log (Real.exp (1 / 2) * (5 + 8 * 2)) = 1 / 2 + Real.log 21 := by
     rw [show (5 + 8 * 2 : ℝ) = 21 by norm_num,
       Real.log_mul (Real.exp_ne_zero _) (by norm_num), Real.log_exp]
@@ -586,6 +497,4 @@ theorem logNormZetaIntegral_le_nine {t : ℝ} (ht : 168 * Real.pi ≤ t)
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 21 / 16 by norm_num)
     push_cast; linarith
   rw [integral_exp_tail_eq, hlogC]
-  -- numeric: `a₁(21·e^{1/2}) ≤ 9`
   linarith [log_eleven_le, h21, log_pi_sq_div_six_lt, exp_tail_lt_half, Real.log_two_lt_d9]
-

@@ -10,17 +10,6 @@ public import Mathlib.Analysis.Calculus.LogDerivUniformlyOn
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.WeierstrassFactor
 
-/-!
-# Canonical products
-
-This file defines canonical products attached to a sequence `a : ℕ → ℂ`:
-
-`canonicalProduct m a z := ∏' n, weierstrassFactor m (z / a n)`.
-
-The convergence results specialize the locally uniform product API for scaled Weierstrass factors
-developed in `Mathlib.Analysis.Complex.WeierstrassFactor`.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -29,7 +18,6 @@ open Filter Topology
 
 namespace Complex
 
-/-- The canonical product `∏' n, E_m(z / a_n)` for a sequence `a`. -/
 def canonicalProduct (m : ℕ) (a : ℕ → ℂ) (z : ℂ) : ℂ :=
   ∏' n : ℕ, weierstrassFactor m (z / a n)
 
@@ -37,8 +25,6 @@ def canonicalProduct (m : ℕ) (a : ℕ → ℂ) (z : ℂ) : ℂ :=
     canonicalProduct m a z = ∏' n : ℕ, weierstrassFactor m (z / a n) :=
   rfl
 
-/-- The canonical product converges locally uniformly on `ℂ` under the standard summability
-hypothesis. -/
 theorem hasProdLocallyUniformlyOn_canonicalProduct {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0) :
     HasProdLocallyUniformlyOn (fun n z ↦ weierstrassFactor m (z / a n))
@@ -47,8 +33,6 @@ theorem hasProdLocallyUniformlyOn_canonicalProduct {m : ℕ} {a : ℕ → ℂ}
     hasProdLocallyUniformlyOn_weierstrassFactor_div_of_summable_inv_pow
       (m := m) (a := a) h_sum h_nonzero
 
-/-- The canonical product is locally uniformly multipliable on `ℂ` under the standard
-summability hypothesis. -/
 theorem multipliableLocallyUniformlyOn_canonicalProduct {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0) :
     MultipliableLocallyUniformlyOn (fun n z ↦ weierstrassFactor m (z / a n))
@@ -56,8 +40,6 @@ theorem multipliableLocallyUniformlyOn_canonicalProduct {m : ℕ} {a : ℕ → �
   simpa using
     (hasProdLocallyUniformlyOn_canonicalProduct h_sum h_nonzero).multipliableLocallyUniformlyOn
 
-/-- The canonical product converges uniformly on compact sets under the standard summability
-hypothesis. -/
 theorem hasProdUniformlyOn_canonicalProduct_compact {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0)
     {K : Set ℂ} (hK : IsCompact K) :
@@ -68,7 +50,6 @@ theorem hasProdUniformlyOn_canonicalProduct_compact {m : ℕ} {a : ℕ → ℂ}
     (hasProdLocallyUniformlyOn_canonicalProduct h_sum h_nonzero).mono (by simp : K ⊆ Set.univ)
   exact hloc.hasProdUniformlyOn_of_isCompact hK
 
-/-- Uniform convergence on compact sets for the canonical product. -/
 theorem canonicalProduct_converges_uniformOn_compact {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0) :
     ∀ K : Set ℂ, IsCompact K →
@@ -78,7 +59,6 @@ theorem canonicalProduct_converges_uniformOn_compact {m : ℕ} {a : ℕ → ℂ}
   exact (hasProdUniformlyOn_iff_tendstoUniformlyOn.1
     (hasProdUniformlyOn_canonicalProduct_compact h_sum h_nonzero hK))
 
-/-- The canonical product is holomorphic on `ℂ` under the standard summability hypothesis. -/
 theorem differentiable_canonicalProduct {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0) :
     Differentiable ℂ (canonicalProduct m a) := by
@@ -97,15 +77,12 @@ theorem differentiable_canonicalProduct {m : ℕ} {a : ℕ → ℂ}
       (Differentiable.fun_finsetProd (u := Finset.range N) fun i hi ↦ hfactor i)
   exact differentiableOn_univ.mp <| hloc.differentiableOn hpartial isOpen_univ
 
-/-- The canonical product is analytic on `ℂ` under the standard summability hypothesis. -/
 theorem analyticOnNhd_canonicalProduct {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0) :
     AnalyticOnNhd ℂ (canonicalProduct m a) Set.univ := by
   exact DifferentiableOn.analyticOnNhd
     (differentiableOn_univ.mpr (differentiable_canonicalProduct h_sum h_nonzero)) isOpen_univ
 
-/-- Genus-one Weierstrass factors contribute the usual `1 / (z - a) + 1 / a` term to
-the logarithmic derivative. -/
 theorem logDeriv_weierstrassFactor_one_div {a z : ℂ} (ha : a ≠ 0) (hz : z ≠ a) :
     logDeriv (fun w : ℂ => weierstrassFactor 1 (w / a)) z =
       1 / (z - a) + 1 / a := by
@@ -143,7 +120,6 @@ theorem logDeriv_weierstrassFactor_one_div {a z : ℂ} (ha : a ≠ 0) (hz : z �
     field_simp [exp_ne_zero (z / a)]
   rw [hleft, hright]
 
-/-- The canonical product vanishes at each prescribed zero `a n`. -/
 @[simp]
 theorem canonicalProduct_apply_eq_zero {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0) (n : ℕ) :
@@ -163,7 +139,6 @@ theorem canonicalProduct_apply_eq_zero {m : ℕ} {a : ℕ → ℂ}
     simp [f, h_nonzero n, weierstrassFactor_at_one]
   exact tendsto_nhds_unique_of_eventuallyEq htend tendsto_const_nhds hzero
 
-/-- The canonical product vanishes at every point in `Set.range a`. -/
 theorem canonicalProduct_eq_zero_of_mem_range {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0)
     {z : ℂ} (hz : z ∈ Set.range a) :
@@ -171,7 +146,6 @@ theorem canonicalProduct_eq_zero_of_mem_range {m : ℕ} {a : ℕ → ℂ}
   rcases hz with ⟨n, rfl⟩
   exact canonicalProduct_apply_eq_zero h_sum h_nonzero n
 
-/-- Away from the prescribed zero set `Set.range a`, the canonical product is nonzero. -/
 theorem canonicalProduct_ne_zero {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0)
     {z : ℂ} (hz : z ∉ Set.range a) :
@@ -215,7 +189,6 @@ private theorem tendsto_deriv_canonicalPartialProduct {m : ℕ} {a : ℕ → ℂ
   simpa [canonicalProduct] using!
     (hloc.deriv hpartial isOpen_univ).tendsto_at (by simp)
 
-/-- The zero set of the canonical product is exactly `Set.range a`. -/
 theorem canonicalProduct_eq_zero_iff {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0)
     {z : ℂ} :
@@ -226,7 +199,6 @@ theorem canonicalProduct_eq_zero_iff {m : ℕ} {a : ℕ → ℂ}
     exact (canonicalProduct_ne_zero h_sum h_nonzero hzrange) hz0
   · exact canonicalProduct_eq_zero_of_mem_range h_sum h_nonzero
 
-/-- Away from `Set.range a`, the canonical product is nonzero, expressed as an iff. -/
 theorem canonicalProduct_ne_zero_iff {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0)
     {z : ℂ} :
@@ -234,8 +206,6 @@ theorem canonicalProduct_ne_zero_iff {m : ℕ} {a : ℕ → ℂ}
   rw [not_iff_not]
   exact canonicalProduct_eq_zero_iff h_sum h_nonzero
 
-/-- The logarithmic derivative of a genus-one sequence-indexed canonical product is the expected
-sum of the logarithmic derivatives of the Weierstrass factors, away from the prescribed zero set. -/
 theorem logDeriv_canonicalProduct_one_eq_tsum {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (2 : ℕ))) (h_nonzero : ∀ n, a n ≠ 0)
     {z : ℂ} (hz : z ∉ Set.range a)

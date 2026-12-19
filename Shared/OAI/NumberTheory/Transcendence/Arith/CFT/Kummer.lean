@@ -8,20 +8,6 @@ import OAI.NumberTheory.Transcendence.Arith.Place.RelativeLemmas
 import OAI.NumberTheory.Transcendence.Arith.Local.Adic
 import Mathlib.GroupTheory.FiniteAbelian.Basic
 
-/-!
-# Kummer tests
-
-The characters of GK furnished by nth roots, assuming μ_n is already
-in K. We give the elementary unramifiedness test (also stated for
-individual roots, not assuming that containment). From reciprocity,
-nth powers are detected by their images at finite places, since the
-associated Kummer character otherwise matches the trivial Hecke character.
-
-Then we prove an enlargement lemma: finite sets of primes S can be
-chosen so the S-units mod n embed in the S-local multiplicative groups
-mod n. Here S denotes rational primes and we use all places above.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -29,11 +15,8 @@ namespace OAI.NumberTheory.Transcendence.Arith.CFT.Kummer
 
 open Local Place Filter Topology
 
-
 variable {K : IntermediateField ℚ ℂ} [NumberField K] {p n : ℕ}
   [Fact p.Prime] (ι : qbar →+* Qpbar p)
-
-/-! ## Local inertia -/
 
 def localMap (K : IntermediateField ℚ ℂ) [NumberField K] (ι : qbar →+* Qpbar p) :
     (fin (finPlace K ι)).Completion →+* Qpbar p :=
@@ -89,8 +72,6 @@ lemma inertia_fix (hn : ¬p ∣ n) (t : Kˣ)
   apply ι.injective
   rw [resQ_apply]
   exact (div_left_inj' ((map_ne_zero (localMap K ι)).mpr y.ne_zero)).mp h
-
-/-! ## Kummer symbol -/
 
 variable [NeZero n]
 
@@ -243,8 +224,6 @@ lemma pow_of_local (t : Kˣ)
     rfl
   exact (symbol_eq_one hζ t).mp (h.unique_left Match.one)
 
-/-! ## S-unit detection -/
-
 variable {s : Set Nat.Primes}
 
 omit [Reciprocity] in
@@ -292,7 +271,6 @@ lemma finite_detect (hs : s.Finite) :
 
 open Idele
 
-/-- Injectivity of S-localization on classes modulo nth powers. -/
 def Detects (K : IntermediateField ℚ ℂ) [NumberField K] (n : ℕ)
     (s : Set Nat.Primes) : Prop :=
   ∀ a : SUnits K s, (∃ y, y^n = block (places K s) (diag a)) → ∃ y, y^n = a
@@ -305,7 +283,6 @@ theorem exists_detects (hs : s.Finite) (hc : Clears K s) :
   have ht : (places K t).Finite := places_finite (hs.union hu)
   refine ⟨t, hs.union hu, Set.subset_union_left, ?_⟩
   rintro a ⟨x,hx⟩
-  -- Use a packed nth root. Modulo old level it is diagonal.
   let z := packs (places K t) ht x
   obtain ⟨y,hy,b,hb⟩ := hc.factor z
   have ha := (diag_mem_restricted t _).mpr a.property

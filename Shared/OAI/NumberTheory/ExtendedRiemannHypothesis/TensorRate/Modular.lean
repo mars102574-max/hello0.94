@@ -2,12 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Semiring
 
-/-!
-# Modular spectral points
-
-Compare singleton tensors using the asymptotic preorder.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -20,24 +14,18 @@ open scoped Classical
 
 variable {K S : Type} [Field K]
 
-/-- Preorder. For finite nonempty S. -/
 def BelowMod (x y : Obj K S) : Prop := AsymptoticOrder {x} {y}
 
 def Point.Modular (φ : Point K S) : Prop :=
   ∀ x y : Obj K S, BelowMod x y → φ x ≤ φ y
 
-/-- Scaled functional on finite sites, in the modular sense. -/
 def ModScale (p : Obj K S → ℝ) : Prop :=
   (∀ x, p x = 0) ∨
   ∃ φ : Point K S, φ.Modular ∧ ∃ a : ℝ, 0 < a ∧ ∀ x, p x = a * Real.logb 2 (φ x)
 
-/-- Rates are modular if every finite subsystem is. -/
 def IsModRates (p : Obj K S → ℝ) : Prop :=
   ∀ s : Finset S, ModScale (fun x => p (Obj.map (Subtype.val : s → S) x))
 
-/-- Common spectral comparison. Also records compatibility
-of the preorder, rational-to-K comparison and extension,
-and system identification. -/
 class ModularLaws : Prop where
   order (K S : Type) [Field K] [Finite S] [Nonempty S]
     [CommSemiring (TensorClass K S)] (_ : TensorClassOps K S) :

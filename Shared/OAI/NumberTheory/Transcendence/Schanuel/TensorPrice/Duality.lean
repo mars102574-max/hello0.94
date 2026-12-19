@@ -2,10 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Basic
 
-/-!
-# Dual bounds for words of tensors
--/
-
 @[expose] public section
 noncomputable section
 
@@ -201,8 +197,6 @@ lemma DualBound.map (h : DualBound A c b x) (f : S → S') :
 
 end DualBound
 
-/-! ### Alphabet combinatorics -/
-
 section
 
 variable {A B : Alpha K S} {x y : Obj K S} {m n : ℕ}
@@ -256,7 +250,6 @@ lemma word_prod {J : Type*} (s : Finset J) (l : J → ℕ) (w : J → Obj K S)
     simp only [Finset.forall_mem_insert] at h
     exact word_mul h.1 (ih h.2)
 
-/-- The positive part as generators for the word monoid. -/
 def Alpha.generators (A : Alpha K S) : Set (Multiplicative ℕ × Obj K S) :=
   (fun p => (Multiplicative.ofAdd p.1,p.2)) '' (A ∩ {p | 0 < p.1})
 
@@ -324,11 +317,8 @@ lemma Packets.mono {U V : Set (Obj K S)} (h : U ⊆ V) : Packets U ⊆ Packets V
 
 end
 
-/-! ### Product of tickets -/
-
 section
 
-/-- Our weight bound. For the zero object any weight works. -/
 def Raw.Light (r : Raw K S) (c : ℝ) : Prop :=
   ∃ d : K, d ≠ 0 ∧ ∀ i, ShortEntry (c - bits r.X) (d * r.val i)
 
@@ -470,14 +460,9 @@ lemma words_light {A : Alpha K S} (h : A.Finite) :
 
 end
 
-/-! ### Exact-cost tickets -/
-
-/-- DualBound at length m from a fixed finite subalphabet, passing at
-every precision (for instance via an exact linear span). -/
 def Single (A : Alpha K S) (m : ℕ) (x : Obj K S) (p : ℝ) : Prop :=
   ∃ D : Alpha K S, D.Finite ∧ D ⊆ A ∧ ∀ c, DualBound (Words D m) c p x
 
-/-- Exact fallback. -/
 def Complete (A : Alpha K S) : Prop :=
   ∀ m, 0 < m → ∀ x, ∃ p, 0 ≤ p ∧ Single A m x p
 
@@ -584,8 +569,6 @@ lemma Live.complete {V : Set (Obj K S)} (h : Live V) :
   exact ⟨1,one_ne_zero,x^m,Set.pow_mem_pow hx,
     Obj.Res.pure (pow_ne_zero _ z)
       (Layout.pure_eq (M := L) L.local_id (fun _ _ _ _ => L.refl _ _))⟩
-
-/-! ### Descending support on positive words -/
 
 lemma Obj.leftInverse_map {f : S → S'} {g : S' → S}
     (h : Function.LeftInverse g f) :

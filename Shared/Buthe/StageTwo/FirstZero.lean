@@ -5,7 +5,6 @@ namespace Buthe.StageTwo.FirstZero
 
 open Buthe.HardyZero ThetaEvaluation
 
-/-- The open Q80 bracket selected for the first positive zero candidate. -/
 def lower : ℚ := (EMLeaf.firstLeft : ℚ) / 2^80
 def upper : ℚ := (EMLeaf.firstRight : ℚ) / 2^80
 
@@ -48,8 +47,6 @@ theorem signs : hardyZ (lower : ℝ) < 0 ∧ 0 < hardyZ (upper : ℝ) := by
   · change 0 < (completedRiemannZeta (line (upper : ℝ))).re / _
     exact div_pos (by linarith [(abs_le.mp errorR).1]) (den _)
 
-/-- There is a classical zeta zero on the critical line inside the two
-    specified Q80 endpoints. The same complex point satisfies both bounds. -/
 theorem exists_zero_in_bracket :
     ∃ z : ℂ, z.re = 1/2 ∧ (lower : ℝ) < z.im ∧ z.im < (upper : ℝ) ∧ riemannZeta z = 0 := by
   have ordered : lower < upper := by decide +kernel

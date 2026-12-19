@@ -2,22 +2,13 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Basic
 
-/-!
-# Finite nonempty extrema over a type
-
-Tiny wrapper around `Finset.sup'`, independent of a `Fintype` instance. Used
-for finite nonempty envelopes/clauses of piecewise affine profiles. API as
-for `iSup` / `iInf`, but the codomain need only be a semilattice.
--/
-
 public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
 variable {α ι : Type*}
 
-/-- Supremum over a finite nonempty type. -/
-@[to_dual /-- Infimum over a finite nonempty type. -/]
+@[to_dual]
 def finSup [SemilatticeSup α] [Finite ι] [Nonempty ι] (f : ι → α) : α :=
   letI := Fintype.ofFinite ι
   Finset.univ.sup' Finset.univ_nonempty f

@@ -3,63 +3,10 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Scl.Generate
 public import OAI.NumberTheory.Transcendence.Arith.Scl.Search
 
-/-!
-# Cut generation for `scl`
-
-Consider the linear relaxation, which has logarithm variables as well
-as the original ones, with some interactions (e.g., for an input
-inequality we might have the corresponding log inequality; also, products
-lead to linear relations among logs).
-
-Imagine that our problem is unsatisfiable *because* of some dominance
-situation: a quantity wins by order of magnitude (as seen looking at logs),
-but it's required to be no more than some combination of losers. If the LP
-has a feasible assignment, look for cuts to move it towards recognizing
-such a conflict.
-
-Basic rule, for positive p:
-`0 < x → p*x ≤ y → L x + L p ≤ L y`
-and variants for strict inequalities and signs. Choices of p (the "grid"):
-powers of two, and coefficients from the diagram (helps with precision,
-especially near equality).
-
-Where the cuts come from:
-
-* Take a known linear constraint. Consider each losing-side vs winning-side
-  comparison that it suggests (using the model to handle signs), say
-  `a x ≤ ∑ bᵢ yᵢ` with all positive. Allocate the budget a among
-  the payers: try to choose pᵢ on the grid with
-  `∑ bᵢ pᵢ ≤ a` such that
-  `L yᵢ < L x + L pᵢ` in the model for all i.
-  In a genuine solution that would give a contradiction by strict
-  monotonicity of log (`yᵢ < pᵢ x`). In the model, at least one
-  pair must violate a log comparison rule. Add candidate cuts for such
-  comparisons.
-* We don't do this exactly as described. E.g., allowing non-strict
-  comparison, missing logs, setting some budget aside in case of sign
-  changes. We try a uniform allocation first and favor cuts for clear-cut
-  dominance situations.
-* Cancellation is important. E.g., maybe one doesn't see the dominance
-  situation until some other, even larger, terms cancel out. Consider
-  not just raw constraints: work in sparse normal form modulo equalities
-  (`Span`); also do some sparse Fourier–Motzkin.
-* Earlier (`eager`) we also try deriving some log inequalities without
-  waiting for a conflict: synchronize intervals (comparing to the unit);
-  and look for simple situations involving sums where one can lift a
-  comparison losing (say) a factor of two. Useful because in a nested
-  situation, such liftings themselves lead to interesting linear constraints
-  and we might want to take logs yet again.
-* Other ideas include global search for severe discrepancies, and cuts from
-  linear algebra on families of products (`Project`).
-
-All heuristic, no expectation of completeness.
--/
-
 public meta section
 namespace OAI.NumberTheory.Transcendence.Arith.Scl.Log
 open Lean Search
 
-/-- A signed quantity and index of its logarithm. -/
 structure End where
   x : Nat
   l : Nat
@@ -147,7 +94,6 @@ def grid (s : State) : Grid := Id.run do
   if extra.isEmpty then return ds
   return (ds ++ extra).mergeSort fun x y => x.m * y.n ≤ y.m * x.n
 
-/-- First index returning true if ordered; otherwise some transition. -/
 @[specialize] partial def search (g : Grid) (f : Price → Bool) (a b : Nat) : Nat :=
   if a >= b then a
   else
@@ -190,7 +136,6 @@ def offer (s : State) (p : Params) (x y : End) (k : Price)
   let rule := k.rule s x y strict
   acc.push ⟨{rule with rank := p.rank + 1}, score, true⟩
 
-/-- Check for disagreement between k x ≤ y and its log lift. -/
 def pair (s : State) (p : Params) (x y : End) (k : Price)
     (score : Nat) (acc : Array Cut) : Array Cut :=
   if x.x == y.x then acc else
@@ -226,7 +171,7 @@ where
     let (x, c) := term
     if c == 0 then hs else
     let (xs, ys) := hs
-    let u := sign s x (c < 0) -- makes contribution nonnegative
+    let u := sign s x (c < 0)
     let v := sign s x (c > 0)
     let m := xs.may + (if u == 0 then 1 else 0)
     let n := ys.may + (if v == 0 then 1 else 0)
@@ -240,10 +185,6 @@ where
     else
       (xs, ⟨⟨s.aliases.root[x]!, a < 0, c.natAbs, u⟩ :: ys.terms, n⟩)
 
-/-- Allocate coefficient budget a between the terms. If the predicted
-upper bounds on y_i/x, rounded up to grid points q_i, satisfy
-sum c_i q_i ≤ a, this row is potentially in tropical conflict.
-Distribute the remaining budget to get easier comparisons. -/
 structure Plan where
   pay : List (End × Price × Nat) := []
   slack : Nat
@@ -279,7 +220,6 @@ def precise (s : State) (p : Params) (x : End) (a : Nat) (ys : List Term)
         let j := lastLE g (q.m * d + q.n * r.slack) (q.n * d)
         pair s p x v g[j]! score acc) acc
 
-/-- First try a uniform allocation on a dyadic grid. -/
 def octave (a b : Nat) : Int :=
   let k := (a.log2 : Int) - b.log2
   let l := if a <<< (-k).toNat < b <<< k.toNat then k - 1 else k
@@ -325,8 +265,6 @@ def visit (s : State) (p : Params) (f : Form) (eq : Bool) (acc : Array Cut) : Ar
   let acc := scan s p xs ys acc
   if eq then scan s p ys xs acc else acc
 
-/-- Clip a threshold into [-64,64]; strictly if clipped downward.
-The orientation is Lx ≥ k (or -Lx ≥ k). -/
 def threshold (k : Int) (strict : Bool) : Option (Int × Bool) :=
   if k < -64 then none else if k > 64 then some (64, true) else some (k, strict)
 
@@ -341,7 +279,6 @@ def fromX (s : State) (x : End) (upper : Bool) : Option (Int × Bool) := do
   let v := b <<< k.toNat
   if u < v then threshold (k - 1) true else threshold k (e.strict || u != v)
 
-/-- Rough bound on ±Lx / L2.-/
 def fromL (s : State) (x : End) (upper : Bool) : Option (Int × Bool) := do
   let e ← s.bounds.lower x.l upper
   let neg := decide (e.num ≥ 0)
@@ -363,7 +300,6 @@ def sync (s : State) (x u : End) (upper : Bool) : State :=
   | .eq => s
   | .gt =>
     let (k, strong) := tx.get!
-    -- a ≤ 2^-k b
     let rule := compareRule s.g s.v a b k.toNat (-k).toNat strong
     (s.infer {rule with rank := 10} none).2
   | .lt =>
@@ -398,8 +334,6 @@ def endNonunit? (s : State) (x : Nat) (neg : Bool) : Option End :=
   if x == s.g.one || x == s.g.logTwo then none
   else (s.g.log[x]!).map fun l => ⟨x, l, neg⟩
 
-/-- p (maybe flipped) says x ≤ y + z. Peel a comparison by
-dropping z (if nonpositive) or absorbing into y at cost 2. -/
 def peel (s : State) (p : Fact) (negEq : Bool) (x : End) (y z : Signed) : State := Id.run do
   let some y := endNonunit? s y.x y.neg | return s
   if x.x == y.x || sign s y.x (!y.neg) != 0 then return s
@@ -450,12 +384,6 @@ def eager (delta new : Nat) (s : State) : State := Id.run do
     s := peelFact s (bs ^^^ (bs - 1)).log2
     bs := bs &&& (bs - 1)
   return s
-
-/- Fourier–Motzkin, for cut generation. Look for interesting pairs
-which occur together *after cancellation* across inequalities.
-To choose eliminands we prioritize predicted-large variables,
-and variables whose logarithm is unavailable.
--/
 
 namespace Elim
 
@@ -550,10 +478,6 @@ end Elim
 
 abbrev More := State → Span.NF → Array Elim.Row → Array Cut → Array Cut
 
-/-- Global fallback looking for severe discrepancies even on pairs
-that do not occur together locally (e.g. they ought to be compared
-after some cancellation involving a sum of logs).
-Scan sorted by log to avoid a quadratic cost. -/
 partial def severe (s : State) (mode : Mode) (acc : Array Cut) : Array Cut := Id.run do
   let mut ends := #[]
   for i in [:s.g.log.size] do
@@ -595,7 +519,6 @@ def cuts (more : More) (s : State) (phase : Nat) (acc : Array Cut) : MetaM (Arra
     acc := severe s mode acc
     for x in [:nf.size] do
       let f := [(x, -1), (s.g.one, 1)]
-      -- choose sign so on opposing sides
       let f := if s.lp.t.rows[x]!.value < 0 then [(x, 1), (s.g.one, 1)] else f
       acc := visit s ⟨mode, 2, 0, false⟩ f false acc
   return acc
@@ -604,19 +527,6 @@ def plugin (more : More) : Search.Plugin := ⟨eager, cuts more⟩
 
 end OAI.NumberTheory.Transcendence.Arith.Scl.Log
 end
-
-/-!
-# Perspective cuts
-
-Suppose diagram terms include x and d*x, for a family of x's and
-a common d > 0. These two lists should be on the same ray, so any
-linear comparison between the x's should hold also between the d*x's
-and conversely.
-
-We generate candidates from known linear constraints. To increase
-coverage, use linear algebra to test if their normalized forms (mod
-known equalities) live in the relevant span.
--/
 
 namespace OAI.NumberTheory.Transcendence.Arith.Scl.Project
 
@@ -648,8 +558,6 @@ structure Family where
   entries : Array Entry
   deriving Inhabited
 
-/-- Enumerate splits into keys for the multiplier and the term
-it multiplies. -/
 def splits : Key → List (Key × Key)
   | [] => [([], [])]
   | i :: is =>
@@ -690,8 +598,6 @@ def side (d : Expr) (f : Family) (w : Form) (neg : Bool) : Half :=
     else ⟨.add acc.xs x, .add acc.ys y, Thunk.mk fun _ => acc.pf.get.add d h.get⟩)
     {pf := Thunk.mk fun _ => Hom.zero d}
 
-/-- `srcX` means w.X (else w.Y) should be nonnegative, or positive
-if `strict`. Check the other list violates the corresponding bound. -/
 def offer (s : State) (f : Family) (neg srcX : Bool)
     (w : Form) (strict : Bool) (score : Nat) (acc : Array Cut) : Array Cut :=
   if w.length < 2 then acc else
@@ -699,7 +605,6 @@ def offer (s : State) (f : Family) (neg srcX : Bool)
     let e := f.entries[i]!
     ((if srcX then e.y else e.x), if neg then -c else c)
   if s.lp.t.holds target strict then acc else
-  -- If srcY, violation gives ±w.X < 0, so use ∓w.X > 0.
   let flip := !srcX && !neg
   let d := s.v[f.d]!
   let l := side d f w (!flip)
@@ -728,9 +633,6 @@ structure Pivot where
 
 def move (k : Nat) (f : Form) : Form := f.map fun (i, c) => (i + k, c)
 
-/-- Echelon reduction with row indices offset by k. In slots 0..k-1
-we track the combination of generators. On success returns either
-a new pivot (higher slots remain) or coordinates. -/
 partial def project (k : Nat) (basis : Std.HashMap Nat Pivot) (f : Form) (steps : Nat := 24) :
     Option (Pivot ⊕ Form) :=
   if steps == 0 || f.length > 12 || f.any (fun p => p.2.natAbs.log2 > 1024) then none else
@@ -760,7 +662,6 @@ def scan (s : State) (nf : Span.NF) (rows : Array (List Log.Elim.Row))
       basis := basis.insert p.x p
       heads := p.x :: heads
     | some (.inr w) =>
-      -- linear relation, check both directions
       acc := offer s f neg srcX w false (score + 20) acc
       acc := offer s f neg srcX (scale (-1) w) false (score + 20) acc
     | none => pure ()

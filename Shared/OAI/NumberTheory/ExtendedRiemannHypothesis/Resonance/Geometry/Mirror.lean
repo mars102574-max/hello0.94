@@ -4,10 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Defs
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Data
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Tactic
 
-/-!
-# Mirror sites in the pulse
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Params
@@ -15,7 +11,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Params
 open scoped Classical
 open Reflection.Mirror
 
-/-- Pulse input and controller sites are admissible for the mirror estimate. -/
 theorem mirrorData {q : ℕ} (p : Params q) :
     MirrorData p.T p.K0sites p.Kinsites p.Ssites where
   one_le := by pulse_bound p

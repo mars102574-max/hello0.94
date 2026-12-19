@@ -7,27 +7,12 @@ import OAI.NumberTheory.Transcendence.Arith.Local.GlobalPlace
 import OAI.NumberTheory.Transcendence.Arith.Local.PointedFrob
 import OAI.NumberTheory.Transcendence.Arith.Local.CpEmb
 
-/-! # Summary: place and Galois conventions
-
-Corroboration results to help check the finite place conventions in
-particular in paper 1. Includes:
-* GK/localGal are the actual absolute Galois groups
-  of the subfield of ℂ / the completion formed via ι;
-* every finite place (prime; normalization compatible with ℚₚ)
-  arises; equality = SamePlace; similarly for places (normalized
-  valuations) of the algebraic closure; extensions of embeddings,
-  change of embeddings;
-* decomposition, inertia, Frobenius (geometric; all lifts);
-* residue cardinality, degree, unramifiedness.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Arith.Local
 
 open IntermediateField
 
-/-- Claims for each embedding. -/
 structure PlaceIdentification (K : IntermediateField ℚ ℂ) [NumberField K]
     {p : ℕ} [Fact p.Prime] (ι : qbar →+* Qpbar p) : Prop where
   place : (finPlace K ι).resPrime.val = p
@@ -58,7 +43,6 @@ structure PlaceIdentification (K : IntermediateField ℚ ℂ) [NumberField K]
   frobenius_coset (σ : GK K) : IsGeoFrobK K ι σ →
     ∀ τ, IsGeoFrobK K ι τ ↔ σ⁻¹ * τ ∈ inertiaAt K ι
 
-/-- Claims at each rational prime. -/
 structure PlaceCoverageAt (p : ℕ) [Fact p.Prime] : Prop where
   closure (w : AbsoluteValue qbar ℝ) :
     (IsNonarchimedean w ∧ w p = (p : ℝ)⁻¹) ↔
@@ -83,12 +67,8 @@ structure PlaceCoverage : Prop where
     ∃ e : GK K ≃ₜ* Gal(qbar/K), ∀ g x, e g x = (g : GQ) x
   place (p : ℕ) [Fact p.Prime] : PlaceCoverageAt p
 
--- In particular `decompAt` above is by definition the range of resK,
--- and inertiaAt is the image of local inertia.
-
 variable (K : IntermediateField ℚ ℂ) {p : ℕ} [Fact p.Prime] (ι : qbar →+* Qpbar p)
 
-/-- Krull topology upgrade of a Galois group isomorphism given by identity. -/
 private theorem gal {A B C : Type*} [Field A] [Field B] [Field C]
     [Algebra A C] [Algebra B C]
     [Algebra.IsAlgebraic A C] [Algebra.IsAlgebraic B C] [IsAlgClosed C]

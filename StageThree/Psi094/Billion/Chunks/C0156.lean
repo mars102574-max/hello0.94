@@ -9,7 +9,6 @@ set_option maxRecDepth 262144
 
 open Psi094.Billion.Data
 
-/-- Exact kernel check on (427819008, 429916160]. -/
 theorem ok :
     checkFast (trim 429916160 ps) 1632 8
       470393609063834419570 470394190736568431252 21851925211622 21851929326904 p0156

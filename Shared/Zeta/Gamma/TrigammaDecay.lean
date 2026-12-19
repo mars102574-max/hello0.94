@@ -13,21 +13,7 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Basic.Complex.BigOperators
 
-/-!
-# Decay of the trigamma function along the shift
-
-Decay of `ψ' = deriv Complex.digamma` along the integer shift, and the consequences for `Im ψ'`
-and for `Re ψ` on the vertical line `¼ + iT/2` (`gram_averaging.tex`).
-
-## Main results
-
-* `Complex.norm_digamma_le`: `‖ψ(z)‖ ≤ log‖z‖ + (π + 3)` for `Re z > 0`, `‖z‖ ≥ 1`.
-* `Complex.tendsto_deriv_digamma_add_nat`: `ψ'(s + n) → 0` as `n → ∞`, for `Re s > 0`.
-* `Complex.im_deriv_digamma_nonpos`: `Im ψ'(s) ≤ 0` in the upper right quadrant.
-* `Complex.monotoneOn_re_digamma_quarter_vertical`: `T ↦ Re ψ(¼ + iT/2)` is monotone on `[0, ∞)`.
--/
 @[expose] public section
-
 
 open Complex Filter
 open scoped Topology Nat Real
@@ -35,21 +21,16 @@ open scoped Topology Nat Real
 namespace Complex
 open Complex.Stirling
 
-/-- **Logarithmic bound on the digamma function.** For `Re z > 0` and `‖z‖ ≥ 1`,
-`‖ψ(z)‖ ≤ log‖z‖ + (π + 3)`. -/
 theorem norm_digamma_le {z : ℂ} (hz : 0 < z.re) (h1 : 1 ≤ ‖z‖) :
     ‖Complex.digamma z‖ ≤ Real.log ‖z‖ + (Real.pi + 3) := by
   have hlogpos : 0 ≤ Real.log ‖z‖ := Real.log_nonneg h1
-  -- principal term
   have hLog : ‖Complex.log z‖ ≤ Real.log ‖z‖ + Real.pi := by
     refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
     rw [Complex.log_re, Complex.log_im, abs_of_nonneg hlogpos]
     linarith [Complex.abs_arg_le_pi z]
-  -- `(2z)⁻¹`
   have hinv : ‖(2 * z)⁻¹‖ ≤ 1 := by
     rw [norm_inv, norm_mul, Complex.norm_ofNat]
     exact inv_le_one_of_one_le₀ (by nlinarith [h1])
-  -- the (single-term) Bernoulli sum
   have hsum : ‖∑ k ∈ Finset.Icc 1 1, (bernoulli (2 * k) : ℂ) / (2 * k) * z ^ (-(2 * k : ℤ))‖
       ≤ 1 := by
     rw [Finset.Icc_self, Finset.sum_singleton, norm_mul]
@@ -58,7 +39,6 @@ theorem norm_digamma_le {z : ℂ} (hz : 0 < z.re) (h1 : 1 ≤ ‖z‖) :
     have hz2 : ‖z ^ (-(2 * (1 : ℕ) : ℤ))‖ ≤ 1 := by
       rw [norm_zpow]; exact zpow_le_one_of_nonpos₀ h1 (by norm_num)
     exact (mul_le_of_le_one_left (norm_nonneg _) hb).trans hz2
-  -- remainder `R^ψ_3`
   have hrem : ‖digammaRemainderIoi z (2 * 1 + 1)‖ ≤ 1 := by
     have hb := norm_digammaRemainderIoi_le' z hz (2 * 1 + 1) (by norm_num)
     have hzp : ‖z‖ ^ (-(2 * 1 + 1 : ℤ)) ≤ 1 := zpow_le_one_of_nonpos₀ h1 (by norm_num)
@@ -67,26 +47,21 @@ theorem norm_digamma_le {z : ℂ} (hz : 0 < z.re) (h1 : 1 ≤ ‖z‖) :
         show (3 ! : ℝ) = 6 from by norm_num, div_le_one (by positivity)]
       nlinarith [Real.pi_gt_three]
     exact hb.trans ((mul_le_of_le_one_left (zpow_nonneg (norm_nonneg _) _) hcoef).trans hzp)
-  -- assemble via the triangle inequality (shapes inferred from the goal)
   rw [digamma_eq_log_sub z hz 1]
   refine (norm_sub_le _ _).trans ?_
   refine (add_le_add (norm_sub_le _ _) le_rfl).trans ?_
   refine (add_le_add (add_le_add (norm_sub_le _ _) le_rfl) le_rfl).trans ?_
   linarith [hLog, hinv, hsum, hrem]
 
-/-- A point within distance `r` of `c` has real part at least `Re c − r`. -/
 private lemma re_sub_dist_le_re {c z : ℂ} {r : ℝ} (h : dist z c ≤ r) : c.re - r ≤ z.re := by
   have hab := Complex.abs_re_le_norm (c - z)
   rw [Complex.sub_re, show ‖c - z‖ = dist z c by rw [Complex.dist_eq, norm_sub_rev]] at hab
   linarith [(le_abs_self (c.re - z.re)).trans hab]
 
-/-- **Decay of the trigamma function along the shift.** For fixed `s` with `Re s > 0`,
-`ψ'(s + n) → 0` as `n → ∞`. -/
 theorem tendsto_deriv_digamma_add_nat {s : ℂ} (hs : 0 < s.re) :
     Tendsto (fun n : ℕ ↦ deriv Complex.digamma (s + n)) atTop (𝓝 0) := by
   set L : ℝ := Real.pi + 3 with hL
   set K : ℝ := Real.log (2 * (‖s‖ + 1)) + L with hK
-  -- the majorant `e n = (2 log n + 2K)/n → 0`
   have he : Tendsto (fun n : ℕ ↦ (2 * Real.log ↑n + 2 * K) / ↑n) atTop (𝓝 0) := by
     have h1 : Tendsto (fun n : ℕ ↦ 2 * Real.log ↑n / ↑n) atTop (𝓝 0) := by
       have h0 := (Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp
@@ -97,7 +72,6 @@ theorem tendsto_deriv_digamma_add_nat {s : ℂ} (hs : 0 < s.re) :
       tendsto_const_div_atTop_nhds_zero_nat (2 * K)
     simpa [add_div] using h1.add h2
   refine squeeze_zero_norm' ?_ he
-  -- `n` large enough that `↑n ≥ 1` and `Re(s+n) ≥ 2` (so the disc radius `R ≥ 1`)
   filter_upwards [eventually_ge_atTop (max 1 ⌈2 - s.re⌉₊)] with n hn
   have hn1 : 1 ≤ (n : ℝ) := by exact_mod_cast le_trans (le_max_left _ _) hn
   have hnpos : 0 < (n : ℝ) := by linarith
@@ -110,7 +84,6 @@ theorem tendsto_deriv_digamma_add_nat {s : ℂ} (hs : 0 < s.re) :
   set R : ℝ := c.re / 2 with hR
   have hRpos : 0 < R := by rw [hR]; linarith
   have hR1 : 1 ≤ R := by rw [hR]; linarith
-  -- Cauchy estimate (points at distance `≤ R` from `c` have `Re ≥ Re c − R = R`)
   have hbound : ‖deriv Complex.digamma c‖ ≤ (Real.log (2 * (‖s‖ + ↑n)) + L) / R := by
     apply Complex.norm_deriv_le_of_forall_mem_sphere_norm_le hRpos
     · apply DifferentiableOn.diffContOnCl
@@ -133,7 +106,6 @@ theorem tendsto_deriv_digamma_add_nat {s : ℂ} (hs : 0 < s.re) :
         linarith
       calc ‖Complex.digamma z‖ ≤ Real.log ‖z‖ + L := norm_digamma_le (by linarith [hzre]) hznorm1
         _ ≤ Real.log (2 * (‖s‖ + ↑n)) + L := by gcongr
-  -- chain the Cauchy bound to `e n`
   refine hbound.trans ?_
   have hnum : Real.log (2 * (‖s‖ + ↑n)) + L ≤ Real.log ↑n + K := by
     have hmul : (2 : ℝ) * (‖s‖ + ↑n) ≤ 2 * (‖s‖ + 1) * ↑n := by nlinarith [norm_nonneg s, hn1]
@@ -151,8 +123,6 @@ theorem tendsto_deriv_digamma_add_nat {s : ℂ} (hs : 0 < s.re) :
     _ = (Real.log (2 * (‖s‖ + ↑n)) + L) * 2 / ↑n := by rw [div_div_eq_mul_div]
     _ ≤ (2 * Real.log ↑n + 2 * K) / ↑n := by gcongr; linarith [hnum]
 
-/-- **Non-positivity of `Im ψ'` in the upper half-plane.** For `Re s > 0` and `0 ≤ Im s`,
-`Im ψ'(s) ≤ 0`, where `ψ' = deriv Complex.digamma`. -/
 theorem im_deriv_digamma_nonpos {s : ℂ} (hs : 0 < s.re) (him : 0 ≤ s.im) :
     (deriv Complex.digamma s).im ≤ 0 := by
   have htel : ∀ n : ℕ, deriv Complex.digamma s
@@ -181,8 +151,6 @@ theorem im_deriv_digamma_nonpos {s : ℂ} (hs : 0 < s.re) (him : 0 ≤ s.im) :
       (Complex.continuous_im.tendsto 0).comp (tendsto_deriv_digamma_add_nat hs)
   exact ge_of_tendsto' hlim hle
 
-/-- **Monotonicity of `Re ψ` on the vertical line `¼ + iT/2`.** The map `T ↦ Re ψ(¼ + iT/2)` is
-monotone increasing on `[0, ∞)`. -/
 theorem monotoneOn_re_digamma_quarter_vertical :
     MonotoneOn (fun T : ℝ ↦ (Complex.digamma (1 / 4 + Complex.I * ((T : ℂ) / 2))).re)
       (Set.Ici 0) := by

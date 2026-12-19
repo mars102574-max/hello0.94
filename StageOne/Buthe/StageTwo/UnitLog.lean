@@ -22,8 +22,6 @@ private theorem term_le {z : PosRat} (small : z ≤ third) (k : Nat) :
       exact Nat.le_refl _
     exact PosRat.le_trans (ratio_step z k) (PosRat.le_trans (PosRat.mul_mono ih ratio) shrink)
 
-/-- Convergence of the logarithm's positive odd series on [0,1/3],
-    proved by a directed remainder 2^-k for every suffix. -/
 def majorant (z : PosRat) (small : z ≤ (⟨1,3,by decide⟩ : PosRat)) : Geometric.Remainder (term z) where
   bound := dyadic
   next := fun k => by
@@ -40,14 +38,10 @@ def majorant (z : PosRat) (small : z ≤ (⟨1,3,by decide⟩ : PosRat)) : Geome
     rw [Nat.one_mul,Nat.one_mul]
     exact Nat.le_of_lt Nat.lt_two_pow_self
 
-/-- The real log series in the coordinate z=(y-1)/(y+1).
-    The two equal copies supply the factor 2 without a separate real product. -/
 def value (z : PosRat) (small : z ≤ (⟨1,3,by decide⟩ : PosRat)) : EnclosedReal :=
   let halfLog := (majorant z small).limit
   halfLog.add halfLog
 
-/-- For 1 ≤ y ≤ 2 the numerator and denominator of z are natural numbers.
-    The unsimplified representation keeps the identity with the input visible. -/
 def argument (y : PosRat) (_one : y.den ≤ y.num) : PosRat :=
   ⟨y.num-y.den, y.num+y.den, Nat.add_pos_right _ y.positive⟩
 
@@ -77,13 +71,9 @@ theorem argument_small (y : PosRat) (one : y.den ≤ y.num) (two : y.num ≤ y.d
   rw [Nat.one_mul, ←eq, Nat.mul_succ, Nat.mul_two]
   exact Nat.add_le_add (Nat.add_le_add (Nat.le_refl _) lim) lim
 
-/-- A convergent real logarithm on [1,2], defined by its positive series.
-    Its use as ζ input also requires the analytic identities for this log. -/
 def onUnitInterval (y : PosRat) (one : y.den ≤ y.num) (two : y.num ≤ y.den+y.den) : EnclosedReal :=
   value (argument y one) (argument_small y one two)
 
-/-- Every finite suffix beginning after z^11/11 obeys the original fixed
-    error budget, now transferred to a bound on the actual logarithm series. -/
 theorem halfLog_upper (z : PosRat) (small : z ≤ (⟨1,3,by decide⟩ : PosRat)) :
     (majorant z small).limit.AtMost ((approx z 6).add ⟨3,2*(13*3^13),by decide⟩) := by
   apply Geometric.Remainder.limit_upper (majorant z small) 6

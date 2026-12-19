@@ -2,19 +2,6 @@ import Opt.OSFFTBridgeBase
 import Buthe.StageTwo.ZetaWindow
 import Buthe.StageTwo.Multiplicity
 
-/-! # Unconditional Soundness Bridge for the Pure-`Init` Pure-`Nat` 1-Mul Kronecker OS-FFT Kernel
-
-Proves that `checkOSWindow cert = true` (from `Opt/OSFFTKernel.lean`, pure `Init` with `[propext]` only)
-unconditionally implies:
-1. Alternating strict signs of `Zeta.hardyZ` at every certified grid sample `gridPoint cert m`, hence
-   a verified critical-line zero `riemannZeta (1/2 + I * t) = 0` inside EVERY adjacent sample pair.
-2. Combined with Turing prefix count bounds (`ZetaWindow.count lo hi ≤ cert.sampleIdxs.length - 1`),
-   full `Buthe.CriticalLineOn lo hi` (and simplicity of every zero in `(lo, hi]`), plus seamless
-   adjacent-window gluing `criticalLineOn_append`.
-
-ZERO `sorry`, ZERO `native_decide`, pure standard axioms `[propext, Classical.choice, Quot.sound]`.
--/
-
 namespace Buthe.StageTwo.Opt.OSBridge
 
 open Complex Finset Native Enclosure Zeta.RiemannSiegel
@@ -23,8 +10,6 @@ open Buthe.StageTwo Buthe.StageTwo.Opt Buthe.StageTwo.Opt.OSKernel
 set_option exponentiation.threshold 2048
 set_option maxRecDepth 262144
 set_option maxHeartbeats 0
-
-/-! ### 1. Grid Geometry, `OSWindowCert.Valid`, `expI`, and Core Analytic Bounds -/
 
 theorem abs_nat_div_sub_le (a d : Nat) (hd : 0 < d) :
     |((a / d : Nat) : ℝ) - (a : ℝ) / (d : ℝ)| ≤ 1 := by
@@ -50,8 +35,6 @@ structure _root_.Buthe.StageTwo.Opt.OSKernel.ThetaAnchor80.Valid (a : ThetaAncho
   hAnchor : ∃ u0Val : ℝ, 0 < u0Val ∧ a.u0.Encloses u0Val ∧ a.logU0.Encloses (Real.log u0Val)
   hLogRad : a.logU0.r < 2 ^ 80
 
-/-- Minimal validity predicate for an `OSWindowCert`: ONLY the mathematical anchor `(u0, logU0)`
-    (every numerical guard, Taylor radius, RS bound, and error budget is checked inside `checkOSWindow`). -/
 def _root_.Buthe.StageTwo.Opt.OSKernel.OSWindowCert.Valid (cert : OSWindowCert) : Prop :=
   cert.anchor.Valid
 
@@ -100,7 +83,6 @@ theorem halfDu_exact_shift (duNum duShift : Nat) (hsh : duShift ≤ 80) :
   have h2 : (2 : ℝ) ^ (95 - duShift) ≠ 0 := by positivity
   field_simp [h1, h2]
 
-/-- Complex unit phase `e^{i θ}` for `θ : ℝ`. -/
 noncomputable def expI (θ : ℝ) : ℂ := Complex.exp (Complex.I * (θ : ℂ))
 
 theorem expI_re (θ : ℝ) : (expI θ).re = Real.cos θ := by
@@ -191,8 +173,6 @@ theorem norm_CN48_mul_sub_le_wide {a b : CN48}
   have hpos : (0 : ℝ) ≤ 4 / Q48R := by positivity
   nlinarith only [hsq, norm_nonneg (cn48Val (a.mul b) - cn48Val a * cn48Val b), hpos]
 
-/-- Exact constant-1 imaginary exponential Taylor remainder:
-    `‖e^{-i y} - ∑_{r < R} (-i y)^r / r!‖ ≤ |y|^R / R!` for ALL `y : ℝ` and ALL `R : ℕ`! -/
 theorem exp_neg_I_taylor_bound (R : Nat) (y : ℝ) :
     ‖Complex.exp (-Complex.I * (y : ℂ)) -
       ∑ r ∈ range R, (-Complex.I * (y : ℂ)) ^ r / (Nat.factorial r : ℂ)‖ ≤
@@ -265,7 +245,6 @@ theorem exp_neg_I_taylor_bound (R : Nat) (y : ℝ) :
           · rw [Set.uIoc_of_ge ht] at hx
             rw [abs_of_nonpos hx.2, abs_of_nonpos ht]; linarith [hx.1]
         exact div_le_div_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) hxle k) (by positivity)
-    -- Use the sharper integral `∫_0^{|t|} u^k / k! du = |t|^{k+1} / (k+1)!`
     have hint : ∀ (a : ℝ), 0 ≤ a →
         ‖∫ x in (0 : ℝ)..a, -Complex.I * E k x‖ ≤ a ^ (k + 1) / (Nat.factorial (k + 1) : ℝ) := by
       intro a ha
@@ -350,7 +329,6 @@ theorem zPow48Hi_ge (z48 : Nat) (R : Nat) :
     have hrec := ih acc' (a * z) z hz0 hzle (mul_nonneg ha0 hz0) hstep
     simpa [pow_succ', mul_assoc] using hrec
 
-/-- Dirichlet term `n^{-1/2 - i t} = (1 / √n) * e^{-i t log n}` for `n ≥ 1`. -/
 noncomputable def dirTerm (t : ℝ) (n : Nat) : ℂ :=
   ((1 / Real.sqrt n : ℝ) : ℂ) * expI (-t * Real.log n)
 
@@ -396,9 +374,6 @@ theorem headSumC_eq_sum_dirTerm (t : ℝ) (ν : Nat) :
   rw [hIco]
   refine Finset.sum_congr rfl fun n hn => cpow_neg_half_add_I_mul_eq_dirTerm t (Finset.mem_Icc.mp hn).1
 
-/-! ### 2. Unified 64-Step Chirp Drift Bound & `buildBluesteinCore` Soundness -/
-
-/-- Unified 64-step quadratic chirp recurrence error bound (covers BOTH `+` `convChirp` AND `-` `preChirp`!). -/
 theorem chirp_recurrence_step {z w step2 : CN48} {θz θw θ2 ez ew e2 : ℝ}
     (hez : 0 ≤ ez) (hew : 0 ≤ ew) (he2 : 0 ≤ e2)
     (hezSmall : ez ≤ 1 / 1000000) (hewSmall : ew ≤ 100000 / Q48R) (he2Small : e2 ≤ 100000 / Q48R)
@@ -446,7 +421,6 @@ theorem chirp_recurrence_step {z w step2 : CN48} {θz θw θ2 ez ew e2 : ℝ}
   · rw [expI_add]
     exact (norm_sub_le_norm_sub_add_norm_sub _ (cn48Val w * cn48Val step2) _).trans (by linarith)
 
-/-- `encodeChirpSlot` extracts a `264`-bit slot with `Q30` rounding error `≤ 1.42 / Q30R`. -/
 private theorem encodeChirpSlot_spec {z : CN48} {slot : Nat} (h : encodeChirpSlot z = some slot) :
     ∃ cr ci : Nat,
       cr ≤ KRON_BC2 ∧ ci ≤ KRON_BC2 ∧
@@ -792,8 +766,6 @@ private theorem buildBluesteinCore_body {K M cIdx beta96 L offset fuelPack : Nat
     subst core
     exact ⟨chunks, rfl, rfl, rfl, rfl, rfl, rfl, rfl, nat_mul_eq _ _⟩
 
-/-- Soundness of `buildBluesteinCore`: exact 264-bit Kronecker encoding of `e^{+i β (j - offset)^2}`
-    and `wConv = onesK * pConv` with complex error `≤ 4.05 / Q30R`. -/
 theorem buildBluesteinCore_spec {alpha96 K M cIdx : Nat} {core : BluesteinCore}
     (h : buildBluesteinCore alpha96 K M cIdx = some core) :
     1 ≤ K ∧ K ≤ 65536 ∧ 1 ≤ M ∧ M ≤ 65536 ∧ cIdx < M ∧ alpha96 ≤ 2 ^ 100 ∧
@@ -878,8 +850,6 @@ theorem buildBluesteinCore_spec {alpha96 K M cIdx : Nat} {core : BluesteinCore}
         dsimp only [offset]; rw [Nat.zero_add, nat_sub_eq, nat_add_eq, Int.cast_sub]
       rw [harg] at h1
       exact h1
-
-/-! ### 3. `FreqTree4`, Multiplicative Sieve (`nextFreqEntry`), Binning & Kronecker Convolution -/
 
 def _root_.Buthe.StageTwo.Opt.OSKernel.FreqTree4.Full : Nat → FreqTree4 → Prop
   | 0, .leaf _ => True
@@ -979,7 +949,6 @@ theorem FreqTree4.get_set_ne : ∀ d (t : FreqTree4) i j e,
   | 0, .node _ _ _ _, _, _, _, h, _, _, _ => h.elim
   | _ + 1, .leaf _, _, _, _, h, _, _, _ => h.elim
 
-/-- Accuracy invariant for one `FreqEntry` at frequency `n ≥ 1`. -/
 def _root_.Buthe.StageTwo.Opt.OSKernel.FreqEntry.Valid (tcR : ℝ) (n : Nat) (e : OSKernel.FreqEntry) : Prop :=
   1 ≤ n ∧
   |((e.lg : ℝ) / Q96R) - Real.log n| ≤ 64 * ((n - 1 : Nat) : ℝ) / Q96R ∧
@@ -1184,7 +1153,6 @@ theorem evalDirectRot_spec {tcNum tShift n lg96 : Nat} {tcR errLg : ℝ}
     rw [← add_div]; exact div_le_div_of_nonneg_right (by linarith) Q48R_pos.le
   linarith
 
-/-- Helper: composite step `n = p * m` (`2 ≤ p ≤ 31`) is strictly contractive (`1/√2 < 0.708`)! -/
 private theorem freqEntry_mul_step {tcR : ℝ} {p m lgP : Nat} {rp : CN48} {em : OSKernel.FreqEntry}
     (hp : 2 ≤ p) (htc0 : 0 ≤ tcR) (htcLe : tcR ≤ 40000000001) (hmLe : m ≤ 80000)
     (hlgP : |((lgP : ℝ) / Q96R) - Real.log p| ≤ 1 / Q96R)
@@ -1406,7 +1374,6 @@ theorem nextFreqEntry_spec {tcNum tShift d n prevLg : Nat} {tcR : ℝ}
   · rw [if_pos h31] at h
     exact hcomp 31 log31_96 _ (by decide) (by decide) (Nat.eq_of_beq_eq_true h31) hvc.log31 (hsp 31 log31_96 (by decide) (by decide) hvc.log31) h
   · rw [if_neg h31] at h
-    -- Large prime (or product of primes `≥ 37`): `n ≥ 37`!
     simp only [Option.some.injEq] at h; subst e
     have hnGe37 : 37 ≤ n := by
       have hne1 : n ≠ 1 := fun hc => h1 (Nat.beq_eq.mpr hc)
@@ -1505,8 +1472,6 @@ theorem nextFreqEntry_spec {tcNum tShift d n prevLg : Nat} {tcR : ℝ}
       rw [h2]; exact mul_le_mul_of_nonneg_right h1 Q96R_pos.le
     exact add_le_add hA hB
 
-/-! ### 3b. `BinAcc8`, `PackBundle`, `sieveBinPackAux`, `finalizeOrder`, `extractCombineOrders` -/
-
 def _root_.Buthe.StageTwo.Opt.OSKernel.BinAcc8.getR (b : BinAcc8) : Nat → CN48
   | 0 => ⟨b.r0, b.i0⟩
   | 1 => ⟨b.r1, b.i1⟩
@@ -1533,7 +1498,6 @@ theorem BinAcc8.getR_zero (r : Nat) : BinAcc8.zero.getR r = CN48.zero := by
   match r with
   | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | _ + 8 => rfl
 
-/-- Exact complex target summed in bin `k` for Taylor order `r`. -/
 noncomputable def binTarget (tcR halfDuR ukR : ℝ) (ns : Finset Nat) (r : Nat) : ℂ :=
   ∑ n ∈ ns, dirTerm tcR n * (((Real.log n - ukR) / halfDuR : ℝ) : ℂ) ^ r
 
@@ -1748,7 +1712,6 @@ theorem binAcc8_addTerm_good {tcR halfDuR ukR xR : ℝ} {R n x48 : Nat}
     · exact ⟨hn1, by rw [← hxEq]; linarith⟩
     · exact hb.1 m hmem
   refine ⟨hns', hsum', ?_⟩
-  -- Match `BinAcc8.addTerm`'s exact linear component chain (no exponential `.re`/`.im` doubling!)
   set a0r := rot.re; set a0i := rot.im
   set a1r := n48Mul a0r x48; set a1i := n48Mul a0i x48
   set a2r := n48Mul a1r x48; set a2i := n48Mul a1i x48
@@ -1879,6 +1842,5 @@ theorem binAcc8_addTerm_good {tcR halfDuR ukR xR : ℝ} {R n x48 : Nat}
   | 6 => exact haddOne 6 ⟨a6r, a6i⟩ hr (ha6.trans (hle920 6 (by decide)))
   | 7 => exact haddOne 7 ⟨a7r, a7i⟩ hr (ha7.trans (hle920 7 (by decide)))
   | r' + 8 => exact absurd (Nat.lt_of_lt_of_le hr hR) (Nat.not_lt.mpr (Nat.le_add_left 8 r'))
-
 
 end Buthe.StageTwo.Opt.OSBridge

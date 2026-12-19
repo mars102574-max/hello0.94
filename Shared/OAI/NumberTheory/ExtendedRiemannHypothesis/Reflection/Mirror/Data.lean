@@ -2,12 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Price
 
-/-!
-# Mirror geometry
-
-Geometric data of ERH manuscript Theorem `t:mirrorbound`.
--/
-
 @[expose] public section
 
 noncomputable section
@@ -17,10 +11,6 @@ open scoped RealInnerProductSpace
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror
 
-/-- Holding sets `K₀ ⊆ K₁` and controls `S`, with mirror cutoff `T`.
-We express support inequalities by elementary inner products, using finiteness of the sets.
-`zero_cone` together with `origin` means `K₀` has support zero in this cone.
-`same_support` with `subset` means the holding sets have equal support in that cone. -/
 structure MirrorData (T : ℝ) (K₀ K₁ S : Finset Plane) : Prop where
   one_le : 1 ≤ T
   origin : 0 ∈ K₀

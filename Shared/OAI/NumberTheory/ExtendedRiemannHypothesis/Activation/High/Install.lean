@@ -3,17 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Batch
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.Cover
 
-/-!
-# Installing a schedule
-
-Given output signals and a shape template (assigning a tent to each batch),
-extend a sensor family by the sensors from the schedule. For each block
-we append one new sensor per batch per signal.
-
-This file also contains cost-normalization arithmetic: a bound for the cost of
-adding a block, expressed using the block length and ratio of scale bounds.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -24,28 +13,23 @@ open Real
 variable {n : ℕ} {R L : Type}
 variable (shape : Batch → Tent) (z : Fin n → L → R)
 
-/-- The new sensors for a block. -/
 def fresh (block : Block) : Sensors R L where
   I := Fin block.length × Fin n
   tent i := shape (block.get i.1)
   z i := z i.2
 
-/-- All sensors present after the given installation history.
-Includes the initial family. -/
 def install (S : Sensors R L) : Hist → Sensors R L
   | [] => S
   | block :: hist => install S hist ++ fresh shape z block
 
 variable {S : Sensors R L}
 
-/-- Any initial sensor remains installed. -/
 lemma install_has_old (hist : Hist) {w : L → R} {t : Tent} (h : S.Has w t) :
     (install shape z S hist).Has w t := by
   induction hist with
   | nil => exact h
   | cons _ _ ih => exact ih.inl _
 
-/-- Every batch gives an installed sensor for every output. -/
 lemma install_has (S : Sensors R L) (j : Fin n) {b : Batch} {hist : Hist}
     (hb : b ∈ hist.flatten) :
     (install shape z S hist).Has (z j) (shape b) := by
@@ -61,7 +45,6 @@ lemma install_has (S : Sensors R L) (j : Fin n) {b : Batch} {hist : Hist}
 
 variable {r : Radius} {hist : Hist}
 
-/-- Translate coverage of batches into coverage by sensors. -/
 lemma Covers.install_covers {ell : ℕ} {v D : ℝ} (hc : Covers r hist ell)
     (hsmall : ∀ b, (shape b).Small D)
     (hcore : ∀ b, ∀ x ∈ b.core r, v * x ≤ (shape b).W x)
@@ -89,9 +72,6 @@ private lemma sum_inv_left (r : Radius) (hlo : 0 < lo)
       rw [Finset.sum_const, Finset.card_univ, card, nsmul_eq_mul, Nat.cast_mul]
       ring
 
-/-- Normalize the cost bound from a single application of the gain theorem.
-The new-sensor part is scale invariant once the ratio of scales is fixed.
-The old-budget part is multiplied by an upper bound on the new scales. -/
 lemma normalize_bound (r : Radius) {before after U gain : ℝ} (hU : 0 ≤ U)
     (hg : 2 ≤ gain) (hn : 0 < n) (hlo : 0 < lo) (hhi : 0 < hi)
     (hb : ∀ b ∈ block, lo ≤ b.scale)

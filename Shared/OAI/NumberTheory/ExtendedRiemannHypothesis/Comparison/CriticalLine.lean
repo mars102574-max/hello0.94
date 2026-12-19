@@ -3,18 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Target
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Statement
 
-/-!
-# Critical line by the finite comparison
-
-The deduction of Theorem 1.1 given:
-
-* `Primes.PrimeTarget` and `HasDigitPrimes` — prime inputs;
-* `ArithmeticBound` — upper bound on normalized excess price;
-* `GainLowerBound` — geometric construction giving a lower bound on the same quantity.
-
-Cf. the end of the chapter "The finite comparison".
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
 open Filter

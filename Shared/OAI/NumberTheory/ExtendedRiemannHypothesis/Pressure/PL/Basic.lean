@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Pair
 
-/-!
-# Piecewise affine functions
-
-`PL` functions on the momentum plane are by definition built from affine pairs by finite
-lattice operations. Here we develop the basic pointwise vector lattice API on `PL`.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -17,7 +10,6 @@ open scoped RealInnerProductSpace
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
-/-- Generated from affine functions by max and min. -/
 inductive IsPL : (Plane → ℝ) → Prop
   | pair (p : Pair) : IsPL p
   | sup {f g} : IsPL f → IsPL g → IsPL (f ⊔ g)
@@ -80,7 +72,6 @@ lemma exists_lipschitz (hf : IsPL f) : ∃ K, LipschitzWith K f := by
 
 end IsPL
 
-/-- The vector lattice of piecewise affine functions on the momentum plane. -/
 structure PL where
   toFun : Plane → ℝ
   prop : IsPL toFun
@@ -89,7 +80,6 @@ instance : FunLike PL Plane ℝ where
   coe := PL.toFun
   coe_injective := by rintro ⟨_, _⟩ ⟨_, _⟩ rfl; rfl
 
-/-- A pair as a PL function. -/
 def Pair.pl (p : Pair) : PL := ⟨p, .pair p⟩
 
 @[simp] lemma Pair.pl_apply (p : Pair) (P : Plane) : p.pl P = p P := rfl
@@ -151,13 +141,11 @@ instance : IsOrderedModule ℝ PL where
   smul_le_smul_of_nonneg_left _ ha _ _ h P := mul_le_mul_of_nonneg_left (h P) ha
   smul_le_smul_of_nonneg_right _ hf _ _ h P := mul_le_mul_of_nonneg_right h (hf P)
 
-/-- Linear evaluation. -/
 def evalLinear (P : Plane) : PL →ₗ[ℝ] ℝ where
   toFun f := f P
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- Evaluation as a lattice homomorphism. -/
 def evalLat (P : Plane) : LatticeHom PL ℝ where
   toFun f := f P
   map_sup' _ _ := rfl
@@ -180,7 +168,6 @@ variable {ι : Type*}
 
 end
 
-/-- Constant profile. -/
 def const (c : ℝ) : PL := ⟨fun _ => c, by
   convert IsPL.pair ⟨0, c⟩ using 1
   ext; simp⟩
@@ -195,7 +182,6 @@ lemma continuous : Continuous f := f.exists_lipschitz.choose_spec.continuous
 instance : ContinuousMapClass PL Plane ℝ where
   map_continuous := continuous
 
-/-- Lattice induction for PL functions. -/
 @[elab_as_elim]
 lemma induction {motive : PL → Prop} (f : PL)
     (pair : ∀ p : Pair, motive p.pl)
@@ -207,7 +193,6 @@ lemma induction {motive : PL → Prop} (f : PL)
   | sup _ _ h k => exact sup _ _ h k
   | inf _ _ h k => exact inf _ _ h k
 
-/-- Precompose by a scalar map. -/
 def preScale (f : PL) (t : ℝ) : PL := ⟨fun P => f (t • P), by
   induction f using PL.induction with
   | pair p =>
@@ -218,7 +203,6 @@ def preScale (f : PL) (t : ℝ) : PL := ⟨fun P => f (t • P), by
 
 @[simp] lemma preScale_apply : f.preScale c P = f (c • P) := rfl
 
-/-- Change displayed to physical profile at scale `t > 0`. -/
 def rescale (f : PL) (t : ℝ) : PL := t⁻¹ • f.preScale t
 
 @[simp] lemma rescale_apply : f.rescale c P = f (c • P) / c :=
@@ -235,21 +219,17 @@ lemma rescale_mono (hc : 0 ≤ c) : Monotone (fun f : PL => f.rescale c) := by
   simp only [rescale_apply]
   exact div_le_div_of_nonneg_right (h _) hc
 
-/-- Convex PL: represented by a finite maximum of pairs. -/
 def Cvx (f : PL) : Prop :=
   ∃ (s : Finset Pair) (hs : s.Nonempty), f = s.sup' hs Pair.pl
 
-/-- Homogeneous of degree 1 under scaling by nonnegative reals. -/
 def Homog (f : PL) : Prop :=
   ∀ (a : ℝ), 0 ≤ a → ∀ P, f (a • P) = a * f P
 
-/-- Infimal convolution `f * g` bounded below at zero. -/
 def FiniteConv (f g : PL) : Prop :=
   ∃ M, ∀ P, M ≤ f P + g (-P)
 
 instance : Inhabited PL := ⟨0⟩
 
-/-- Infimal convolution (to be used only when `FiniteConv` holds). -/
 def «conv» (f g : PL) : PL :=
   Classical.epsilon fun h =>
     (∀ P Q, h (P + Q) ≤ f P + g Q) ∧

@@ -6,24 +6,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Basic
 
 import OAI.NumberTheory.Transcendence.Arith.Scl
 
-/-!
-# Sizing calculations for upgrading high digits
-
-For fixed exponent `C`, the seeds have some polynomial bounds (with respect to `m`, or
-even its log). Also we want a polynomial bound (possibly larger exponent `D`) on
-various quantities in the final digit. Here we introduce a parameter `B`, used as the
-slack parameter in the jobs. We can take it to be a sufficiently high power of log m.
-In particular:
-
-* m^C ≤ exp B, and the jobs can afford a total birth error within the high-precision
-  budget.
-* q-adic depth `r` * slots (both determined by B and other parameters) fits in j.
-* Using a correction small on the scale of a job (`Job.widthGoal`), then scaling,
-  yields a log width less than the digit-index scale by a margin of many log B and even of B.
-
-Many growth estimates use the `scl` tactic.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Upgrade
@@ -32,10 +14,8 @@ open NumberField Primes Real
 
 variable {K : Type} [Field K] [NumberField K] {sa : ScaleParams}
 
-/-- An exponent for the resulting digit. -/
 def D (C : ℕ) : ℕ := 100 * (C + 1)
 
-/-- Choice of slack parameter and numerical hypotheses. -/
 structure Size (Q : DigitPrime K) (s : Scale Q.q sa) (C : ℕ) where
   B : ℕ
   q_large : 1000000 ≤ Q.q
@@ -84,7 +64,6 @@ section
 
 variable {M : ℝ} (lo : 1000 * (Q.q : ℝ) ≤ M) (hi : M ≤ (s.m : ℝ) ^ C)
 
-/-- Instantiate clock parameters for any seed scale `M` within bounds. -/
 def params : Params where
   q := Q.q
   m := s.m
@@ -99,7 +78,6 @@ def params : Params where
 
 local notation "p" => sz.params lo hi
 
-/-- All denominators can be cleared by β at the digit index. -/
 lemma depth_le (d : Digit s) (hd : ¬ d.low) :
     (p).r * (p).d ≤ d.j := by
   have hj : s.N ≤ 2 * d.j := le_of_not_gt hd
@@ -117,7 +95,6 @@ lemma total_error (d : Digit s) (n nw nb : ℕ)
   scl (deepen := 2) only [sz.q_large, sz.q_le, sz.poly_le, sz.m_le, hw, hb,
     d.R_upper, d.R_pos]
 
-/-- Width after summing over bits and scaling (exp B allowance for the number of bits). -/
 lemma width_packet (j : ℕ) :
     j * Q.c - (p).d * ((p).r * Q.c) + ((p).d + 1) * Q.C +
       ((((p).B : ℝ) ^ 2 + Job.widthGoal p ((p).r * Q.c)) + (p).B) ≤

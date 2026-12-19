@@ -29,8 +29,6 @@ def checkGridStencilOSFFTAux (cert : OSWindowCert) (lc lr : Nat) (core : Blueste
     checkOneGridSampleOSFFT cert lc lr core bigs sums kBaBc2 halfDu96 h96 halfAlpha96 rawErr48 epsGrid48 mCur s &&
     checkGridStencilOSFFTAux cert lc lr core bigs sums kBaBc2 halfDu96 h96 halfAlpha96 rawErr48 epsGrid48 (mCur + 1) ss
 
-/-- Certify a batch of OS-FFT grid stencils `(mStart, sGrid)` against `centeredMainPoly cert.ν`,
-    running `collectConvOrders40` ONCE across all stencils! -/
 def checkGridStencilsOSFFT (cert : OSWindowCert) (core : BluesteinCore) (pb : PackBundle40)
     (lc lr : Nat) (epsGrid48 : Nat) (stencils : List (Nat × List CN48)) : Bool :=
   if !(Nat.ble 1 cert.R && Nat.ble cert.R 8 &&
@@ -78,6 +76,5 @@ def checkGridStencilsOSFFT (cert : OSWindowCert) (core : BluesteinCore) (pb : Pa
         stencils.all fun st =>
           checkGridStencilOSFFTAux cert lc lr core bigs sums kBaBc2 halfDu96 h96 halfAlpha96
             rawErr48 epsGrid48 st.1 st.2
-
 
 end Psi094.Rotate

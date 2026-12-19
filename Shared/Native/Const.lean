@@ -10,12 +10,6 @@ public import Native.Encl
 public import Enclosure.BinarySplit.Tactic.Pi
 public import Enclosure.BinarySplit.Tactic.Log2
 
-/-!
-# Native constants: `π` and `log 2`
-
-Enclosures of `π` and `log 2` to `1/10⁵⁰`, with the fields of the kernel-checked constants
-`BSN.pi_near_50` and `BSN.log2_near_50`.
--/
 @[expose] public section
 
 namespace Native

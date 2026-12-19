@@ -1,9 +1,6 @@
 import Direct300.Kernel.Emit
 import Direct300.Kernel.Choose
 
-/-! Compile a slice in its schedule namespace. Numeric arguments supply only
-the requested bounds. The kernel proves the signed brackets, checks both
-Turing integrals, and matches the result against the imported schedule. -/
 namespace Direct300.Kernel
 open Lean Elab Command
 set_option autoImplicit false
@@ -65,7 +62,6 @@ def emitSlice (s : Slice) : CommandElabM Unit := do
 elab "direct300_slice " a:num b:num l:num r:num : command => do
   emitSlice ⟨a.getNat,b.getNat,l.getNat,r.getNat,r.getNat-l.getNat⟩
 
-/-- Finish an independently compiled body and two separately compiled guards. -/
 elab "direct300_finish" : command => finishSlice
 
 end Direct300.Kernel

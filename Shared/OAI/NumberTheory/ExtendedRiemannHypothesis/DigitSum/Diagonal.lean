@@ -8,21 +8,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.SpectralAl
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Residue
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Width
 
-/-!
-# Initializing with output labels
-
-We set the outputs `y` by concatenating two blocks: the first `m` digits
-and a box of `extra m` further digits. The alphabet is the product of the
-two blocks (over all lanes), and we hold the pair at each anchor.
-
-For the hypothetical read appearing in the ledger, initially we just read
-the first block. The price can be evaluated directly on this diagonal,
-with the extra block as an independent factor. We keep all the final
-copies present (in the manuscript's assembly estimate, one keeps just
-the extra block). As `y` is a faithful encoding, this just means holding
-the two blocks at the final site as well.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum
 
 open NumberField Primes Real
@@ -34,7 +19,6 @@ section label
 
 variable (m n : ℕ)
 
-/-- Two blocks of fresh digits. -/
 private abbrev Label : Type :=
   (Fin n → ZMod (Q.q ^ m)) × (Fin n → ZMod (Q.q ^ extra m))
 
@@ -69,7 +53,6 @@ private lemma output_width (i : Fin n) (t : Label Q m n) :
 
 variable (n)
 
-/-- Diagonal product, with a given set of holdings. -/
 private def diagonal (a : Finset Plane) : View Plane (Label Q m n) :=
   (View.copies a id).prod (View.copies a id)
 
@@ -113,7 +96,6 @@ private lemma span_mass (a : Finset Plane) :
 variable {Q} {sa : ScaleParams} {s : Scale Q.q sa}
 variable {H : ColdPrice K} {J : ColdPrice (ZMod Q.q)} {D n : ℕ} {r : ReadFrame}
 
-/-- Initialize with two blocks, held on the same set of anchors. -/
 public lemma attainable_initial [FiniteRead] (fit : Fits Q D s) (hr : r.Good) :
     Attainable Q s H J D r n s.m := by
   refine ⟨Label Q s.m n, inferInstance, inferInstance, Empty, inferInstance,
@@ -132,15 +114,12 @@ public lemma attainable_initial [FiniteRead] (fit : Fits Q D s) (hr : r.Good) :
     all_goals exact fun i => i.elim
   rw [final_diagonal, price_diagonal, price_diagonal, price_read, span_mass, charge,
     Fintype.sum_empty, sub_zero]
-  -- Initial block: the gain from holding at the final site, plus
-  -- the cost of reading afterwards, together collect at least one aperture.
   have block :
       apertureMass ≤
         (r.F ⊔ Profile.span (insert finalSite r.anchors)).mass - (Cell.hull r.anchors).width := by
     rw [← span_mass]
     exact hr.integral.trans <| sub_le_sub (Profile.mass_mono
       (sup_le_sup le_rfl (Profile.span_mono (Finset.subset_insert _ _)))) le_rfl
-  -- Extra digits: only the holding gain.
   have extraBlock :
       (Cell.hull r.anchors).width + apertureMass / 100 ≤
         (Cell.hull (insert finalSite r.anchors)).width := by

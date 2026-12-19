@@ -2,8 +2,6 @@ import Psi094.Weight.Remainder
 import Psi094.Weight.Lipschitz
 import Psi094.Weight.Quant
 
-/-! Move the smooth factor off the critical line to the real interval
-[0,1], with an explicit uniform bound including both endpoints. -/
 namespace Psi094.Weight
 open Complex
 noncomputable section

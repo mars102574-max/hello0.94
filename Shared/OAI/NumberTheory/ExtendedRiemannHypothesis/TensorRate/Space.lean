@@ -3,12 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Modular
 public import OAI.NumberTheory.Transcendence.Schanuel.CAT.Basic
 
-/-!
-# Spatial geometry
-
-For ordinary prices; and modularity persisting where applicable.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -33,9 +27,6 @@ def SpatialExtension : Prop :=
       q.d = dist ∧ (∀ a b, dist (e a) (e b) = p.d a b) ∧
       (∀ x, q (Obj.map e x) = p x) ∧ (IsModRates p → IsModRates q)
 
-/-- CAT among geodesic spectral spaces. Even one metric-between
-point for any two endpoints and parameter suffices; also the
-CAT inequality holds on any configuration. -/
 class SpatialCAT : Prop where
   space {K S : Type} [Field K] [MetricSpace S] (p : Rates K S) (_ : p.d = dist)
     (_ : ∀ (a b : S) (t : ℝ), t ∈ Set.Icc (0:ℝ) 1 →
@@ -48,8 +39,6 @@ class SpatialCAT : Prop where
 
 open Filter Topology
 
-/-- Admissible sequences for metric pointed ultralimit.
-(Compare Schanuel.CAT.UL.) -/
 abbrev NearCenter {I : Type} (u : Ultrafilter I) {S : I → Type} [∀ i, MetricSpace (S i)]
     (o : ∀ i, S i) : Type :=
   {f : ∀ i, S i // ∃ C, ∀ᶠ i in (u : Filter I), dist (f i) (o i) ≤ C}

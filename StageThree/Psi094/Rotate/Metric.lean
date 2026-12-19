@@ -2,8 +2,6 @@ import Psi094.Rotate.Kernel
 import Opt.OSFFTBridgeTrig
 import Opt.OSFFTBridgeCore
 
-/-! A comparison using only unsigned integers covers the raw-to-rotated
-error. There is no division for either coordinate inside the evaluator. -/
 namespace Psi094.Rotate
 open Complex Buthe.StageTwo.Opt.OSBridge Buthe.StageTwo.Opt.OSKernel
 noncomputable section

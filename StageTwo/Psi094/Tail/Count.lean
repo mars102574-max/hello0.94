@@ -1,9 +1,6 @@
 import Psi094.Tail.Base
 import Opt.Stage2TopWindowGlue
 
-/-! Prefix counts at a chosen height using one empty Turing step on each
-    side. No individual zero witnesses, initial counts or zero files enter
-    the soundness proof. Indices account for analytic multiplicity. -/
 namespace Psi094.Tail
 open Complex Buthe Buthe.StageTwo Buthe.StageTwo.Opt Buthe.StageTwo.FastStage2
 open Buthe.Opt.Stage3ContourBounds Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.OAIRHBridge

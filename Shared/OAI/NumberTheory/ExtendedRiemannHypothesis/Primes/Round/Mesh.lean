@@ -4,14 +4,6 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Finset.Prod
 import Mathlib.Order.Fin.Basic
 
-/-!
-A fine mesh on a logarithmic circle, used to realize approximate periodic partitions. In
-preparation for trimming every lifted cell, we choose the cuts so as to disperse the boundary
-losses for any translation of a given separated sample (here, shifted logarithms of primes).
-This is a slight variant of the randomized cut perturbation in the manuscript. Only the lifts
-of the cells have to be "random," and we can realize the bounds via exponential moments.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round
 
 open Finset
@@ -20,7 +12,6 @@ noncomputable section
 
 @[expose] public section
 
-/-- A near-uniform mesh on `[0, B]`. -/
 structure Mesh (B : ℝ) (N : ℕ) where
   period_pos : 0 < B
   size_pos : 0 < N
@@ -76,11 +67,9 @@ theorem right_eq_left (i : Fin N) (k : ℤ) :
     simp [left, right, h, g.last, g.zero]
     ring
 
-/-- Every real number lies in some lifted cell. -/
 theorem cover (x : ℝ) : ∃ i k, g.left i k ≤ x ∧ x ≤ g.right i k := by
   obtain ⟨k, hk, -⟩ := existsUnique_sub_zsmul_mem_Ico g.period_pos x 0
   rw [zero_add, zsmul_eq_mul] at hk
-  -- Find first right endpoint after x.
   have H : ∃ n, x - k * B < g.cut n := ⟨N, by rw [g.last]; exact hk.2⟩
   have hright := Nat.find_spec H
   have hle : Nat.find H ≤ N := Nat.find_min' H (show x - k * B < g.cut N by
@@ -123,7 +112,6 @@ private theorem avoid {ι : Type*} (I : Finset ι) (f : ι → ℝ) (a : ℝ) {r
 
 variable {B : ℝ} {N : ℕ}
 
-/-- All but the last cell have the same width `d`. -/
 private theorem fixedWidthMesh (hB : 0 < B) (hN : 0 < N) (d : ℝ)
     (hd : B / N / 2 ≤ d) (hdef : B - B / N ≤ N * d) (hd' : d ≤ B / N) :
     ∃ g : Mesh B N, ∀ i : Fin N, g.cut i = i.val * d := by
@@ -150,17 +138,11 @@ private theorem fixedWidthMesh (hB : 0 < B) (hN : 0 < N) (d : ℝ)
       rw [he]
       constructor <;> linarith
 
-/-- Every translate has at most one sample within `3 * δ` of a left endpoint in a
-fixed period. -/
 @[expose] public def Mesh.Disperses {ι : Type*} (g : Mesh B N)
     (P : Finset ι) (x : ι → ℝ) (δ : ℝ) : Prop :=
   ∀ (t : ℝ) (k : ℤ), ∀ p ∈ P, ∀ q ∈ P, ∀ i j,
     |x p + t - g.left i k| ≤ 3 * δ → |x q + t - g.left j k| ≤ 3 * δ → p = q
 
-/-- Disperse trim losses deterministically. Choose a common step `d` avoiding
-`n * d ≈ x p - x q` for `0 < n < N`. Then on the copy of the mesh in any fixed
-period, two near hits on distinct left endpoints are impossible for any translate.
-Two near hits on the same endpoint are excluded by sample spacing alone. -/
 public theorem exists_dispersing_mesh {ι : Type*} (hB : 0 < B) (hN : 0 < N)
     (P : Finset ι) (x : ι → ℝ) {δ : ℝ} (hδ : 0 < δ)
     (hspace : ∀ p ∈ P, ∀ q ∈ P, p ≠ q → 6 * δ < |x p - x q|)

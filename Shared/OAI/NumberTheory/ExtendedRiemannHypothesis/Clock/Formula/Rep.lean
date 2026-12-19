@@ -4,33 +4,11 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Formula.Expr
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Params
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window.API
 
-/-!
-# Representability calculus for the correction formula
-
-We shall use Newton doubling to compute window coefficients by small formulas.
-Here `Rep n c x` means representability by a formula meeting a certain budget.
-Values `x` are matrices depending on letter inputs; the formula must work uniformly
-over any ring in `Type` and any assignment of letter matrices with the given cell indices.
-
-The budget includes a proxy `n` for number of rounds and charges `c` including degree `d`.
-In the application `n` will be polylogarithmic in the multiplicity `m`. We arrange that
-
-* one round can pay for any of: a sum (in positive degree; #terms within a fixed
-  quasi-polynomial bound), an integer coefficient (of a size according to degree),
-  or masking (in positive degree);
-* **products are free** — charges add, but it costs no extra rounds.
-
-Key to this last property is that both our bounds are extensive in the degree.
-For `v = D^n` where `D` is that quasi-polynomial bound, we require
-`leaves ≤ v*d` and `mass ≤ v^d`.
--/
-
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Formula
 
-/-- An instance of the formula construction. -/
 structure Setup extends Params where
   C : Type
   [finite : Fintype C]
@@ -41,9 +19,6 @@ structure Setup extends Params where
 
 attribute [instance] Setup.finite Setup.dec
 
-/-- Base of the quasi-polynomial bounds. Covers `100`, the number of blocks,
-and `(2k+1)^(number of letters)` for the number of submultisets that can
-participate in a single convolution coefficient. -/
 def Setup.base (p : Setup) : ℕ :=
   max (max 100 (Fintype.card p.C ^ 2)) ((2 * p.k + 1) ^ (2 * p.B + 4))
 
@@ -57,7 +32,6 @@ lemma Setup.base_pos (p : Setup) : 0 < p.base := by
 lemma Setup.blocks_le_base (p : Setup) : Fintype.card p.C ^ 2 ≤ p.base :=
   le_trans (le_max_right ..) (le_max_left ..)
 
-/-- An assignment of letter matrices. -/
 structure Input (p : Setup) where
   R : Type
   [ring : Ring R]
@@ -65,15 +39,11 @@ structure Input (p : Setup) where
 
 attribute [instance] Input.ring
 
-/-- Families of matrices on inputs. -/
 abbrev Val (p : Setup) := ∀ τ : Input p, Matrix p.C p.C τ.R
 
-/-- Certification predicate for blocks. -/
 def Mark {p : Setup} (i j : p.C) (l : Letter p.B) : Prop :=
   l.isPad ∧ p.a ≤ p.t i - p.t j
 
-/-- Charges that add under multiplication. The last component indicates
-a force *requirement*, the others are for sizes. -/
 @[ext]
 structure Charge where
   deg : ℕ
@@ -109,8 +79,6 @@ end Charge
 
 variable {p : Setup}
 
-/-- Certificate of representability, using an arbitrary capacity `v`
-for convenience with adding formulas. -/
 structure Cert (v : ℕ) (c : Charge) (x : Val p) (f : Expr p.C (Letter p.B)) : Prop where
   deg : f.deg (fun _ => 1) ≤ c.deg
   cost : f.deg Letter.cost ≤ c.low
@@ -120,7 +88,6 @@ structure Cert (v : ℕ) (c : Charge) (x : Val p) (f : Expr p.C (Letter p.B)) : 
   mass : f.mass ≤ v ^ c.deg
   eq (τ : Input p) : f.eval τ.T = x τ
 
-/-- Representability in `n` rounds. -/
 def Rep (n : ℕ) (c : Charge) (x : Val p) : Prop :=
   ∃ f, Cert (p.base ^ n) c x f
 
@@ -176,7 +143,6 @@ private lemma add_cert {v w : ℕ} {f g : Expr p.C (Letter p.B)}
   mass := (add_le_add hf.mass hg.mass).trans (pow_add_pow_le (Nat.zero_le _) (Nat.zero_le _) hc.ne')
   eq τ := by rw [Pi.add_apply, Expr.eval, hf.eq, hg.eq]
 
-/-- One round can pay for a sum in positive degree. -/
 lemma sum {ι : Type*} {s : Finset ι} {u : ι → Val p}
     (hc : 0 < c.deg) (hs : s.card ≤ p.base)
     (hu : ∀ i ∈ s, Rep n c (u i)) :
@@ -209,7 +175,6 @@ lemma add (hc : 0 < c.deg) (hx : Rep n c x) (hy : Rep n c y) :
 
 open Expr
 
-/-- Products are free; both budgets scale by degree as required. -/
 lemma mul (hx : Rep n c x) (hy : Rep n d y) :
     Rep n (c + d) (x * y) := by
   obtain ⟨f, hf⟩ := hx
@@ -253,7 +218,6 @@ lemma neg (hx : Rep n c x) : Rep n c (-x) := by
     by_cases h : i = j <;> simp [h]
   simpa using h.mul hx
 
-/-- Pay a round for an integer coefficient, with allowance according to degree. -/
 lemma zsmul (hx : Rep n c x) (z : ℤ) (hz : z.natAbs ≤ p.base ^ c.deg) :
     Rep (n + 1) c (z • x) := by
   let a : Expr p.C (Letter p.B) := .diag z (fun _ => true)
@@ -301,8 +265,6 @@ private lemma mask_of_blocks (hc : 0 < c.deg)
   · simp only [hp, ↓reduceIte, Matrix.single_zero]
     exact zero
 
-/-- Arbitrary masking at a cost of one round. Sum only the selected blocks;
-first project input then project output by diagonal selectors. -/
 lemma masked (hx : Rep n c x) (hc : 0 < c.deg) (P : p.C → p.C → Prop) :
     Rep (n + 1) c (fun τ => mask P (x τ)) := by
   have e (i : p.C) : Rep (p := p) n 0 (fun _ => Matrix.single i i 1) := by
@@ -334,8 +296,6 @@ private lemma block (i j : p.C) (l : Letter p.B) (P : Prop) (h : P → Mark i j 
 lemma letter (l : Letter p.B) : Rep (p := p) 1 ⟨1, l.cost, l.scaled, False⟩ (fun τ => τ.T l) :=
   of_blocks Nat.zero_lt_one fun i j => block i j l False False.elim
 
-/-- Crucial starting point for Peel: retain just pad blocks with displacement at least `a`.
-This is when we gain a forcing witness. -/
 lemma masked_pad (j : Fin p.B) :
     Rep (p := p) 1 ⟨1, 0, 1, True⟩
       (fun τ => mask (fun i j => p.a ≤ p.t i - p.t j) (τ.T (.pad j))) :=

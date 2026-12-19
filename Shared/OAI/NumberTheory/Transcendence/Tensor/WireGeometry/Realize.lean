@@ -3,13 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Defs
 public import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Sector
 
-/-! # Realization in geodesic metric spaces
-
-A compactness argument. Every finite seed metric in the family embeds into
-a Busemann convex geodesic metric space with all finite configurations in
-the family. This lets us access the sector geometry of the release.
--/
-
 namespace OAI.NumberTheory.Transcendence.Tensor.WireGeometry
 
 open Set OAI.NumberTheory.Transcendence.Shared.SpectralBooks
@@ -27,7 +20,6 @@ public theorem Distance.of_pull_eq {d : Distance J} {e : Distance I} {f : I → 
 public theorem Distance.continuous_pull (f : I → J) :
     Continuous (fun d : Distance J => d.pull f) := by unfold pull; fun_prop
 
-/-- All finite samples belong to F. -/
 @[expose] public def Local (F : Family) (d : Distance I) : Prop :=
   ∀ {J : Type} [Fintype J] [Nonempty J] (p : J → I), F.good (d.pull p)
 
@@ -50,8 +42,6 @@ theorem local_closed : IsClosed {d : Distance I | Local F d} := by
   simp only [Local, Set.ofPred_forall]
   exact isClosed_iInter fun J => isClosed_iInter fun _ => isClosed_iInter fun _ =>
     isClosed_iInter fun p => (F.closed J).preimage (Distance.continuous_pull p)
-
-/-! ## Compactness -/
 
 inductive Term (I : Type) where
 | leaf (i : I)
@@ -143,9 +133,6 @@ theorem satisfy_all {d : Distance I} (hd : F.good d) :
     exact fun x y => ⟨(F.laws he).nonneg _ _, hM ..⟩
   exact ⟨e, he, he', mem_iInter.mp hreq⟩
 
-/-! ## Passing to a metric space -/
-
-/-- In a Busemann space with fractions, they trace out geodesics. -/
 theorem geodesic_of_fraction {X : Type} [MetricSpace X] (hb : SectorBusemann X)
     (h : ∀ x y : X, ∀ t ∈ Icc (0 : ℝ) 1, ∃ z, SectorFraction x y z t) :
     IsGeodesic X := by

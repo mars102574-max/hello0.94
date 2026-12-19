@@ -5,27 +5,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLArithmetic
 public import Mathlib.Data.Prod.Lex
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Bound
 
-/-!
-# Distributed cargo check
-
-Each site fields a block of letters: signed amounts addressed to named
-addresses. A global condition ("fit") asks, for each address, that the
-total addressed to it is at most its threshold (0 or 1).
-
-Certificate: traces. Sort all letters by address. For each segment of
-equal-address letters, take the running sum (the certificate includes
-these accumulator values). Shift a copy of this array by one to enable
-local checking of
-
-* correspondence with the sorted array;
-* accumulator recurrence, including resets;
-* bound at each segment end.
-
-We prove this works with unique witnesses, a small enough certificate,
-and a cheap local predicate. Later this will check global additive conditions
-in the signed count computed by our host.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Host
@@ -35,10 +14,8 @@ set_option exponentiation.threshold 6000
 open Codec
 variable (s : Scale)
 
-/-- Bit length for amounts and labels. -/
 def span := s.B (10^610)
 
-/-- Log letters per site. -/
 def ch := (peak-gap/20) * s.T
 
 theorem pow_ch : 2 ^ ch s = s.B (peak-gap/20) := (s.B_eq _).symm
@@ -46,12 +23,9 @@ theorem pow_ch : 2 ^ ch s = s.B (peak-gap/20) := (s.B_eq _).symm
 abbrev Label := Fin (span s) → Bool
 abbrev labelCodec : Codec (Label s) := word _
 
-/-- Address used to model a soup coordinate; includes threshold. -/
 abbrev Box := Bool × Label s
 abbrev boxCodec : Codec (Box s) := bool.prod (labelCodec s)
 
-/-- Address space; besides boxes, three specials (cardinality
-and two directions of exponent) and a space for permission requests. -/
 abbrev Addr := Box s ⊕ (Fin 3 ⊕ s.pid)
 abbrev addrCodec : Codec (Addr s) := (boxCodec s).sum ((fin 3).sum s.pidCodec)
 
@@ -90,7 +64,6 @@ def charge (l : Letter s) (d : Addr s) : ℤ :=
 theorem charge_self (l : Letter s) : charge l l.addr = l.amt.val := by simp [charge, postAt_apply]
 theorem charge_eq_zero (l : Letter s) {d} (h : d ≠ l.addr) : charge l d = 0 := ite_eq_right h
 
-/-- Our global condition on a collection of letter blocks. -/
 def Fits (x : s.pid → Block (ch s) (Letter s)) : Prop :=
   ∀ d, ∑ p, ∑ i, charge (x p i) d ≤ limit d
 
@@ -118,7 +91,6 @@ end Letter
 
 instance (s : Scale) : Finite (Letter s) := (letterCodec s).finite_dom
 
-
 @[to_additive]
 theorem prod_flatten {α M : Type} [CommMonoid M] {h : ℕ} (x : s.pid → Block h α) (f : α → M) :
     ∏ i, f (flatten s h x i) = ∏ p, ∏ i, f (x p i) := by
@@ -135,13 +107,11 @@ abbrev accCodec (s : Scale) : Codec (Acc s) := signed _
 abbrev Bundle (s : Scale) := Letter s × Acc s
 abbrev bundleCodec (s : Scale) : Codec (Bundle s) := (letterCodec s).prod (accCodec s)
 
-/-- New segment? -/
 def Cut (i : Pos (b s)) (l m : Letter s) : Prop :=
   i.val = 0 ∨ l.addr ≠ m.addr
 
 open Classical
 
-/-- The accumulator recurrence plus the test at segment end. -/
 def Step (i : Pos (b s)) (curr before : Bundle s) : Prop :=
   curr.2.val = curr.1.amt.val + (if Cut i curr.1 before.1 then 0 else before.2.val) ∧
     (Cut i curr.1 before.1 → before.2.val ≤ limit before.1.addr)
@@ -149,7 +119,6 @@ def Step (i : Pos (b s)) (curr before : Bundle s) : Prop :=
 section Running
 variable (a : Block (b s) (Letter s))
 
-/-- Correct accumulator value on a sorted array. -/
 def running (i : Pos (b s)) : Acc s :=
   ⟨∑ j, if j ≤ i then charge (a j) (a i).addr else 0, by
     apply (Int.natAbs_sum_le ..).trans
@@ -270,8 +239,6 @@ theorem steps_iff (ha : Monotone a) (z : Block (b s) (Acc s)) :
 
 end Running
 
-/-! ## Certificate -/
-
 abbrev sortNet (s : Scale) := sorter (s.L + ch s) (Letter s)
 abbrev shiftNet (s : Scale) := shift (s.L + ch s) (Bundle s)
 
@@ -351,8 +318,6 @@ theorem check_iff (v : s.pid → Cert s) :
 
 end
 end Cargo
-
-/-! ## Complexity -/
 
 theorem fast_word_fin (w n : ℕ) : (word (Fin n)).Fast w n := by
   simpa only [Nat.card_fin] using fast_word (Fin n) (w := w)

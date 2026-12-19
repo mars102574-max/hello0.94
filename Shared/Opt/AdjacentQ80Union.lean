@@ -11,21 +11,8 @@ set_option exponentiation.threshold 2048
 set_option maxRecDepth 1000000
 set_option maxHeartbeats 0
 
-/-! # End-to-End Two Adjacent Complete Q80 Windows: `[1146, 1155] ∪ [1155, 1165] = [1146, 1165]`
-
-Independently certifies two adjacent complete windows meeting at the exact integer seam `1155`:
-- **Window 1** `[1146, 1155]`: 8 Q80 zeros (rows `768..775`, exact same 8 zeros as v4 `PackedW000001R00000769`),
-  certified via `FewBand1150` (4-block mid-log EM) + `FastRS` reflected Turing prefix bounds (`768 ≤ N(1146)`, `count 0 1155 ≤ 776`).
-- **Window 2** `[1155, 1165]`: 8 Q80 zeros (rows `776..783`),
-  certified via `FewBand1160` (4-block mid-log EM) + `FastRS` reflected Turing prefix bounds (`776 ≤ N(1155)`, `count 0 1165 ≤ 784`).
-- **Union**: joined cleanly via `ZetaWindow.Certified.append` -> `Buthe.ValidZeroList 1146 1165`
-  (16 simple critical-line zeros, disjoint Q80 brackets of width `2^{-80} ≤ 2^{-64}`, complete coverage of `(1146, 1165]`).
--/
-
 def boxes1 : List Bracket := (PackedTable.W000001.P0000.boxes.drop 768).take 8
 def boxes2 : List Bracket := (PackedTable.W000001.P0000.boxes.drop 776).take 8
-
-/-! ### 1. Zero Existence & Bracket Geometry on Both Adjacent Windows -/
 
 theorem found1 : ∀ b ∈ boxes1, HasZero b :=
   checkPageFast_sound FewBand1150.band_valid (by decide +kernel)
@@ -42,9 +29,6 @@ private theorem geom2 : checkBrackets (1155 * 2 ^ 80) (1165 * 2 ^ 80) boxes2 = t
 private theorem len1 : boxes1.length = 8 := by decide
 private theorem len2 : boxes2.length = 8 := by decide
 
-/-! ### 2. Independent Reflected `FastRS` Turing Prefix Bounds at `1146`, `1155`, `1165` -/
-
--- Shared smooth anchor `u0 = 331776 = 2^12 * 3^4`, valid across `[1116, 1194]` (`|u - u0|/u0 ≤ 0.075 < 1/8`).
 def anchor : ThetaAnchor where
   u0 := F128.ofInt 331776
   invU0 := F128.ofRat false 1 331776
@@ -231,8 +215,6 @@ theorem prefix_upper_1165 : ZetaWindow.count 0 1165 ≤ 784 := by
     have hb := checkTuringUpper_sound anchor_valid (buildSieve_valid F128.zero_encloses ht) h
     exact_mod_cast (ZetaWindow.count_prefix_le_N (show (1165 : ℝ) < (1165100 : ℝ) / 1000 by norm_num)).trans hb
 
-/-! ### 3. Independent Window Certificates & Clean Adjacent Union `[1146, 1165]` -/
-
 theorem window1_certified : ZetaWindow.Certified 1146 1155 (boxes1.map simpleBox) := by
   apply ZetaWindow.certified (left := 1146 * 2 ^ 80) (right := 1155 * 2 ^ 80) (by norm_num)
   · simp [ZetaWindow.q80]; norm_num
@@ -251,12 +233,10 @@ theorem window2_certified : ZetaWindow.Certified 1155 1165 (boxes2.map simpleBox
   · rw [len2]
     exact ZetaWindow.window_bound (by norm_num) (by norm_num) prefix_lower_1155 prefix_upper_1165
 
-/-- Seamless union of the two independently certified adjacent windows `[1146, 1155]` and `[1155, 1165]`. -/
 theorem union_certified :
     ZetaWindow.Certified 1146 1165 (boxes1.map simpleBox ++ boxes2.map simpleBox) :=
   window1_certified.append window2_certified
 
-/-- Complete `Buthe.Spec.ValidZeroList 1146 1165` (16 simple critical-line zeros, Q80 width `≤ 2^{-64}`)! -/
 theorem valid_zero_list_1146_1165 :
     Buthe.ValidZeroList 1146 1165 (boxes1.map simpleBox ++ boxes2.map simpleBox) :=
   union_certified.valid_zero_list

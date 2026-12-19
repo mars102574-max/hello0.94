@@ -4,31 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Restrictions
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Cost
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
 
-/-!
-# Pricing views
-
-Restriction, reindexing, products, expansion, and basic values.
-
-The restrictions here use kernels pure over a subring.
-For a mixed classical/tensor system one may append outputs of a
-pure kernel into layout-indexed labels; see `Price.cost_append`,
-`Price.cost_kernel`. One may group arbitrarily many assignments
-via a local function and add their coefficients; see
-`Price.cost_push`. The case of perfect local coding in both
-directions becomes simply `Price.cost_comap`. These operations
-combine to avoid explicit manipulations with layouts and local
-linear maps.
-
-For converting to/from the bare `Price` API:
-* Represent a layout-based tensor as a view: `Price.cost_view`.
-* Represent a view on any layout via padding: `Price.cost_realize`.
-* Collapse or change sites and pad at once: `Price.cost_map`.
-* The latter also gives a fixed tensor to vary with site placement.
-
-All apply directly to thermal or cold prices; many also work
-for prices on abstract sites.
--/
-
 @[expose] public section
 
 open OAI.NumberTheory.Transcendence.Tensor
@@ -60,8 +35,6 @@ namespace Price
 open View
 
 variable (p : Price W v)
-
-/-! ## Basic reindexing -/
 
 section
 variable [Finite X] [Finite Y] {V : View S X} {V' : View S Y}
@@ -112,8 +85,6 @@ theorem cost_center_comap [Zero S] (V : View S X) (f : Y → X) (T : X → K) :
 
 end
 
-/-! ## Realizations and placement -/
-
 section
 variable [Finite X] [Finite Y]
 
@@ -137,8 +108,6 @@ theorem cost_map_eq_bot {I : Type} (V : View I X) (q : I → S) (T : X → K) :
   rw [cost_map, p.val_eq_bot]
 
 end
-
-/-! ## Kernels -/
 
 theorem cost_mul [Finite X] {R : Subring K} (hR : ∀ a ∈ R, v a ≤ 1)
     {V : View S X} (T : X → K) {m : X → R} (hm : V.Pure m) :
@@ -168,8 +137,6 @@ theorem cost_kernel [Finite X] [Fintype Y] [Finite Z]
     (h : ∀ x z, U (x, z) = ∑ y, T (x, y) * k (x, y, z)) :
     p.cost (V.prod L.view) U ≤ p.cost (V.prod V') T :=
   p.cost_le_of_ires hR (ires_kernel hk h)
-
-/-! ## Basic values -/
 
 section
 variable [Finite X] {V : View S X}
@@ -211,8 +178,6 @@ theorem cost_nonneg (p : Price W (trivAV K)) (V : View S X) {T : X → K}
   p.val_nonneg V.layout h
 
 end
-
-/-! ## Products -/
 
 theorem cost_tmul [Finite X] [Finite Y] (V : View S X) (V' : View S Y)
     (T : X → K) (U : Y → K) :

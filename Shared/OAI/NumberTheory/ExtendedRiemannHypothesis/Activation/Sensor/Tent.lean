@@ -4,28 +4,12 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Topology.Order.Lattice
 import Mathlib.Tactic.Linarith
 
-/-!
-# Horizontal sensor profiles
-
-Chapter "Activation" defines two-clause *sensors*: the increasing branch is
-tapped on the input minus a fresh row, and the decreasing branch on that row.
-This file is the geometry/data for sensors. Both branches are finite maxima of
-lines; often, outside the gain lemma, each is just one line.
-
-We permit sensors with nonpositive peak and decreasing branch with nonpositive
-intercept. Only essential strict conditions at horizontal coordinate 0: first
-branch negative and strictly below second branch, and a unique prescribed
-top line for the decreasing branch at 0. These conditions are preserved by
-lowering both branches uniformly, even by amounts larger than the peak.
--/
-
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation
 open Filter Topology
 
-/-- Horizontal slope (= site x-coordinate) and intercept. -/
 @[ext]
 structure Line where
   a : ℝ
@@ -59,8 +43,6 @@ theorem anti {l : Line} (h : l.a ≤ 0) : Antitone l :=
 
 end Line
 
-/-- Two clauses. The decreasing clause consists of a distinguished
-line (`row`, dominant at zero) and the `side` lines. -/
 structure Tent where
   I : Type
   J : Type
@@ -83,17 +65,14 @@ namespace Tent
 
 variable (t : Tent) {x y : ℝ}
 
-/-- Increasing branch -/
 def f (x : ℝ) : ℝ := Finset.univ.sup' Finset.univ_nonempty (t.head · x)
 
 def branch : Option t.J → Line
   | none => t.row
   | some j => t.side j
 
-/-- Decreasing branch -/
 def g (x : ℝ) : ℝ := Finset.univ.sup' Finset.univ_nonempty (t.branch · x)
 
-/-- Mask/read profile -/
 def W (x : ℝ) : ℝ := min (t.f x) (t.g x)
 
 theorem head_le (x : ℝ) (i : t.I) : t.head i x ≤ t.f x :=
@@ -139,7 +118,6 @@ theorem f_lt_row : t.f 0 < t.row.b := t.f_lt.mpr fun i ↦ by simpa using t.head
 
 @[simp] theorem W_zero : t.W 0 = t.f 0 := min_eq_left (by simpa using t.f_lt_row.le)
 
-/-- A horizontal cutoff used in the archimedean penalty estimate. -/
 def ValidCut (d : ℝ) : Prop := 0 < d ∧ t.f d ≤ 0 ∧ t.f d ≤ t.g d
 
 theorem exists_validCut : ∃ d, t.ValidCut d := by
@@ -153,7 +131,6 @@ theorem exists_validCut : ∃ d, t.ValidCut d := by
     exact ⟨hd, h.1.le, h.2.le⟩
   exact h.exists
 
-/-- Global upper bound for the tent. -/
 theorem W_le (x : ℝ) : t.W x ≤ t.row.b := by
   rcases le_total x 0 with h | h
   · exact (min_le_left _ _).trans ((t.f_mono h).trans t.f_lt_row.le)
@@ -163,7 +140,6 @@ theorem ValidCut.nonpos {t : Tent} {d : ℝ} (h : t.ValidCut d) (hx : x ≤ d) :
     t.W x ≤ 0 :=
   (min_le_left _ _).trans ((t.f_mono hx).trans h.2.1)
 
-/-- Two straight lines supplied as the increasing and decreasing branches. -/
 def straight (u v : Line) (hu : 0 < u.a) (hv : v.a < 0)
     (hneg : u.b < 0) (hlt : u.b < v.b) : Tent where
   I := Unit
@@ -186,9 +162,6 @@ def straight (u v : Line) (hu : 0 < u.a) (hv : v.a < 0)
     (straight u v hu hv hn hl).g x = v x :=
   le_antisymm ((g_le _).mpr ⟨le_rfl, fun i ↦ Empty.elim i⟩) (row_le (straight u v hu hv hn hl) _)
 
-/-- Lower all intercepts by `r`, the increasing branch by an additional `p`
-and the non-row taps in the decreasing branch by an additional `q`.
-Negative inputs are clipped to zero separately. -/
 def damp (r p q : ℝ) : Tent where
   I := t.I
   J := t.J
@@ -207,7 +180,6 @@ def damp (r p q : ℝ) : Tent where
     simp only [Line.lower_b]
     linarith only [(t.side_lt j), le_max_right q 0]
 
-/-- Lower all intercepts by `r`, clipped below at zero. -/
 def lower (r : ℝ) : Tent where
   I := t.I
   J := t.J
@@ -238,8 +210,6 @@ def lower (r : ℝ) : Tent where
 
 end Tent
 
-/-- A finite family of sensors, the masks `tent` applied to the respective
-signals `z` on labels `L`. -/
 structure Sensors (R L : Type) where
   I : Type
   [fin : Fintype I]
@@ -261,7 +231,6 @@ def append : Sensors R L where
 
 instance : Append (Sensors R L) := ⟨append⟩
 
-/-- Lower sensors individually, with negative inputs clipped to zero. -/
 def lower (r : S.I → ℝ) : Sensors R L where
   I := S.I
   tent i := (S.tent i).lower (r i)
@@ -269,7 +238,6 @@ def lower (r : S.I → ℝ) : Sensors R L where
 
 @[simp] theorem lower_zero : S.lower (fun _ => 0) = S := by simp [lower]
 
-/-- See `Tent.damp`. -/
 def damp (r p q : S.I → ℝ) : Sensors R L where
   I := S.I
   tent i := (S.tent i).damp (r i) (p i) (q i)
@@ -280,7 +248,6 @@ def map (f : R → R') : Sensors R' L where
   tent := S.tent
   z i := f ∘ S.z i
 
-/-- Family contains this sensor. -/
 def Has (z : L → R) (t : Tent) : Prop := ∃ i, S.z i = z ∧ S.tent i = t
 
 @[simp] theorem has (i : S.I) : S.Has (S.z i) (S.tent i) := ⟨i, rfl, rfl⟩

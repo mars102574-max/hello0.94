@@ -3,17 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchSpec
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DiskBasic
 
-/-!
-# Grafting open networks
-
-For building the tree-shaped pieces we use basic operations on open
-networks, with lists for the ordered boundaries.
-
-Here we give the grafting operation on the underlying maps, and
-verify the disk and connectivity properties; we also define open
-evaluation and show the evaluation formula for grafting.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch
@@ -48,8 +37,6 @@ structure Good (A : Network V) (l : List (Dart V)) : Prop where
   stub (d) (hd : d ∈ l) : A.graph.flip d = d
   disk : A.graph.Disk l
   preconn : A.graph.Preconn
-
-/-! ## Grafting -/
 
 abbrev left : Dart V → Dart (V ⊕ W) := onDart Sum.inl
 abbrev right : Dart W → Dart (V ⊕ W) := onDart Sum.inr
@@ -295,8 +282,6 @@ theorem eval_graft [Finite V] [Finite W] {I : Type} [Fintype I]
     exact hj (inj ((List.cons.inj h.boundary).1.symm.trans hi.symm))
 
 end Joint
-
-/-! ## Becoming a piece -/
 
 variable (A : Network V)
 

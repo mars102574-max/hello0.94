@@ -3,11 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.Artin.EulerInduction
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Complex
 
-/-!
-# Denominators of Euler factors
-
--/
-
 @[expose] public section
 noncomputable section
 

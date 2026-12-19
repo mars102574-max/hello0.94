@@ -2,10 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Copy.Estimates
 
-/-!
-# Restriction and transport of coordinate legs
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -18,8 +14,6 @@ open scoped Classical
 variable {K S T I X Y Z : Type} [Field K]
 
 namespace Copy
-
-/-! ## Working with Raw and Obj -/
 
 section
 variable [Finite X] [Finite Y] {L : Layout S X} {M : Layout S Y}
@@ -49,7 +43,6 @@ lemma res_sum [Fintype Z] {N : Layout S Z}
 
 end
 
-/-- Moving all coordinates. -/
 lemma dep_relay [Finite X] [Fintype I] {Y : I → Type} [∀ i, Finite (Y i)] (t : X → K)
     (L M : Layout S X)
     (c : ∀ i, X → Y i) (a b : I → S)

@@ -3,15 +3,6 @@ public import OAI.NumberTheory.Transcendence.PadicLogarithms.Log.Def
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecificLimits.Normed
 
-/-!
-# The local logarithm via a limit of powers
-
-On the open unit disc around 1 the logarithm series equals the limit
-of (x^(p^n) - 1) / p^n as n tends to infinity. We prove this directly
-by the binomial formula and dominated convergence. This also makes
-the homomorphism property transparent.
--/
-
 noncomputable section
 namespace PadicComplex
 
@@ -117,7 +108,6 @@ private lemma limit_series {x : K} (h : ‖x‖ < 1) :
       norm_term_le p (IsUltrametricDist.norm_natCast_le_one _ _) x k)).congr ?_
   intro n
   rw [tsum_choose (pow_pos hp.out.pos n), Nat.cast_pow]
-/-- The logarithm series, used for arguments close to 1. -/
 public def localLog {L : Type*} [NormedField L] (x : L) : L :=
   ∑' k : ℕ, (-1)^k * (x-1)^(k+1) / ((k : L)+1)
 

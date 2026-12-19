@@ -3,18 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Raw
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Ulim
 
-/-!
-# Compactness argument for transfer from virtual spectral algebras
-
-If the requested tag in Theorem r:interface can't be certified, after *any* inexpensive
-program there is a failure. We will realize finite stages of an algebra by such programs,
-then obtain a genuine virtual spectral algebra with a failing tag as their limit.
-
-This file proves the passage to the limit. It is independent of programs, prices and tags
-on Bose systems. It's a variant of §"A limiting algebra of counterexamples" in which
-we develop finite pools of elements stage by stage, rather than working with term syntax.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Transfer
@@ -24,41 +12,24 @@ open OAI.NumberTheory.Transcendence.Tensor (Plane)
 
 variable {R k L : Type} [CommRing R] [Field k] {π : R →+* k} {m : ℕ}
 
-/-- Which failure to arrange, subject to which closed constraints. -/
 structure Problem (R L : Type) where
   D : Set Momentum
   closed : IsClosed D
   z : L → R
   n : ℕ
-  /-- Constraint on `Q` in the spectrum (at given label and tag), as a function of the
-  momentum `P` of the failure. -/
   constraint : (L → R) → ℕ → Momentum → Momentum → Prop
   closed_constraint (f : L → R) (i : ℕ) :
     IsClosed {p : Momentum × Momentum | constraint f i p.1 p.2}
 
-/-- A cut with positive threshold. -/
 structure Cut where
   u : Plane
   b : ℝ
   pos : 0 < b
 
-/-- Neither point is strictly right of a cut for which the other is strictly left. -/
 def Close (C : Finset Cut) (X Y : Momentum) : Prop :=
   ∀ c ∈ C, (X.coord c.u ≤ c.b ∧ Y.coord c.u ≤ c.b) ∨
     (c.b ≤ X.coord c.u ∧ c.b ≤ Y.coord c.u)
 
-/-- A stage of the compactness argument.
-
-For each specified arrangement of cuts, we want spectra and an increasing sequence of
-"pools" of elements, eventually containing any given labels. Below a given depth, each pool
-must support the following operations:
-
-* Sum, negation, product, giving elements in the next pool.
-* For each cut, splitting with spectra confined to the open sides, giving elements in the
-  next pool.
-
-We also require the product axiom to hold approximately on these pools.
--/
 structure Stage (π : R →+* k) (m : ℕ) (p : Problem R L)
     (d : ℕ) (C : Finset Cut) (F : Finset (L → R)) where
   B : Type
@@ -87,7 +58,6 @@ structure Stage (π : R →+* k) (m : ℕ) (p : Problem R L)
 
 attribute [instance] Stage.ring
 
-/-- A net of stages, growing to cover all finite requirements. -/
 structure Net (π : R →+* k) (m : ℕ) (p : Problem R L) where
   I : Type
   U : Ultrafilter I
@@ -103,8 +73,6 @@ structure Net (π : R →+* k) (m : ℕ) (p : Problem R L) where
 
 variable {p : Problem R L}
 
-/-- Increase the thresholds by a positive infinitesimal (so that no finite stage
-needs a cut through zero). -/
 private lemma exists_net
     (h : ∀ d C F, C.Nonempty → Nonempty (Stage π m p d C F)) : Nonempty (Net π m p) := by
   classical
@@ -136,7 +104,6 @@ namespace Net
 
 variable (N : Net π m p)
 
-/-- Representative sequences of bounded complexity. -/
 def Bounded (x : ∀ i, (N.st i).B) : Prop :=
   ∃ j, ∀ᶠ i in N.U, x i ∈ (N.st i).pool j
 
@@ -152,7 +119,6 @@ lemma both {x y : ∀ i, (N.st i).B} (hx : N.Bounded x) (hy : N.Bounded y) :
   filter_upwards [ha, hb, N.large (max a b)] with i hx hy hd
   exact ⟨hd, (N.st i).mono (le_max_left ..) hx, (N.st i).mono (le_max_right ..) hy⟩
 
-/-- Boundedness is stable under ring operations by design of the pools. -/
 def ring : Subring (∀ i, (N.st i).B) where
   carrier := {x | N.Bounded x}
   zero_mem' := by simpa using! N.bounded_label 0
@@ -181,15 +147,10 @@ def spectra : Spectra π L m N.ring where
   spec_scalar j c x := ulim.mono (.of_forall fun i => (N.st i).s.spec_scalar j c (x.val i))
   spec_kernel h := ulim.empty (.of_forall fun i => (N.st i).s.spec_kernel h)
 
-/-! ### Obtaining spectral splittings -/
-
-/-- Strict separation of spectra at almost all finite stages. -/
 private def Sides (c : N.I → Cut) (x y : N.ring) : Prop :=
   ∀ᶠ i in N.U, (N.st i).s.spec m (x.val i) ⊆ {X | X.coord (c i).u < (c i).b} ∧
     (N.st i).s.spec m (y.val i) ⊆ {X | (c i).b < X.coord (c i).u}
 
-/-- Find splittings of sequence elements from the stage splittings; the summands can be
-taken with bounded complexity. -/
 private lemma sides_total (c : N.I → Cut) (hc : ∀ᶠ i in N.U, c i ∈ N.C i)
     (x : N.ring) : ∃ y z, N.Sides c y z ∧ y + z = x := by
   classical
@@ -263,11 +224,8 @@ lemma split (u : Plane) (b : ℝ) (hb : 0 ≤ b) :
       rw [← hu (f t)]
       exact le_of_lt (hi.2 ht)
 
-/-! ### Obtaining the product rule -/
-
 variable {J : Type} {V : Ultrafilter J} {f : J → N.I}
 
-/-- Cut cells shrink in the limit. -/
 lemma eq_of_close {x y : J → Momentum} {X Y : Momentum} (hf : Tendsto f V N.U)
     (tx : Tendsto x V (𝓝 X)) (ty : Tendsto y V (𝓝 Y))
     (h : ∀ᶠ t in V, Close (N.C (f t)) (x t) (y t)) : X = Y := by
@@ -302,7 +260,6 @@ private lemma limit (V : Ultrafilter J) (x : J → Momentum) :
     ∃ X, Tendsto x V (𝓝 X) :=
   ⟨_, (V.map x).le_nhds_lim⟩
 
-/-- Pass the approximate product axiom to an exact one. -/
 lemma product : N.spectra.Product := by
   intro i x y P hp
   obtain ⟨J, V, f, R, hf, tR, hr⟩ := N.witness hp
@@ -346,9 +303,6 @@ lemma product : N.spectra.Product := by
 
 end Net
 
-/-- If finite pools can be constructed at arbitrarily large finite depth for arbitrary
-finite sets of cuts and labels, we obtain an actual virtual spectral algebra over the
-residue field witnessing the failure, with all initial spectral constraints. -/
 theorem compactness
     (hπ : Function.Surjective π)
     (h : ∀ d C F, C.Nonempty → Nonempty (Stage π m p d C F)) :

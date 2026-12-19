@@ -9,20 +9,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.LinearCombination
 
-/-!
-# A curved PL profile
-
-We approximate the quadratic `(1 - 3 q η)t + η t²` on `[1,q]` using a finite
-maximum of its tangents, as a variant of chord interpolation in t:sat.
-This gives the same curvature gap (tangent-line version of t:chordgap).
--/
-
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Params
 
 variable {q : ℕ} (p : Params q)
 
--- A fine sampling mesh; no need for explicit spacing.
 private theorem exists_samples : ∃ s : Finset ℝ,
     (∀ a ∈ s, a ∈ Set.Icc 1 (q : ℝ)) ∧
     (∀ t ∈ Set.Icc 1 (q : ℝ), ∃ a ∈ s, |t - a| < p.w0 / 2) := by
@@ -52,10 +43,8 @@ private def intercept (a : ℝ) := -(p.eta * a ^ 2)
 
 private def line (a t : ℝ) := p.slopeAt a * t + p.intercept a
 
-/-- Convex depth-conditioning profile (finite maximum of tangents). -/
 public def psi (t : ℝ) := p.samples.sup' p.samples_nonempty (fun a => p.line a t)
 
-/-- Representation used to lift `psi` to PL functions. -/
 public theorem psi_isMax :
     ∃ (s : Finset ℝ) (h : s.Nonempty) (a b : ℝ → ℝ),
       ∀ t, p.psi t = s.sup' h (fun i => a i * t + b i) :=
@@ -147,7 +136,6 @@ public theorem psi_lipschitz : LipschitzWith 1 p.psi := by
       _ = _ := one_mul _
   exact abs_le.mpr ⟨by linarith [aux y x, abs_sub_comm x y], aux x y⟩
 
--- Curvature gap. The nearest sample improves the value by more than ζ.
 private theorem zeta_budget :
     p.zeta ≤ p.eta * (p.w0 ^ 2 - (p.w0 / 2) ^ 2) := by
   have hB := p.B_pos

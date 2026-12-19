@@ -5,14 +5,6 @@ public import OAI.NumberTheory.Transcendence.Arith.CFT.GalLocalLemmas
 public import OAI.NumberTheory.Transcendence.Arith.Place.RelativeLemmas
 import OAI.NumberTheory.Transcendence.Arith.CFT.Twisting
 
-/-!
-# Twists locally unramified with prescribed value
-
-Variant of `CFT.Twisting` test construction, generalized from
-character values to arbitrary roots of unity; reuses order argument.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -52,7 +44,6 @@ private lemma power_test {q d : ℕ} (hq : 1 < q) (hd : 0 < d)
   have h2 := Nat.le_of_dvd (Nat.sub_pos_of_lt h1) ((he _).mp h)
   have h3 : q^m < q^d := pow_lt_pow_right₀ hq hm
   omega
-
 
 theorem exists_atPrime (z : qbar) (hz : IsOfFinOrder z) :
     ∃ χ : GalChar K, χ.atPrime v = z ∧

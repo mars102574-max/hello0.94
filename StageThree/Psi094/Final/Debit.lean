@@ -1,8 +1,6 @@
 import Opt.Stage3BandlimitedWeighted
 import Psi094.Weight.Freeze
 
-/-! Upper bounds on the error of the Q80 boxes in the proof.
-All charges use the proved interval endpoints. -/
 namespace Psi094.Final
 open Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedWeighted
 set_option autoImplicit false
@@ -15,7 +13,6 @@ def slope (H : ℕ) (b : ZeroBox) : ℚ :=
 
 def tickScale : ℕ := 2^192
 
-/-- Round each charge upwards before summing. Only integers cross a slice boundary. -/
 def ticks (H : ℕ) (b : ZeroBox) : ℕ :=
   ⌈((b.multiplicity:ℚ) * (b.upper - b.lower) * slope H b) * tickScale⌉₊
 

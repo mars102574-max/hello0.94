@@ -5,38 +5,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Robust.TargetPrice
 public import OAI.NumberTheory.Transcendence.Tensor.Robust.Grid
 public import OAI.NumberTheory.Transcendence.Tensor.Robust.AmplifyPrice
 
-/-!
-# Robust label pricing
-
-We finish the proof by pricing the triangular grid protocol.
-
-## Roadmap
-
-* `Spec`: theorem interface `RobustPrice`, for targets built from
-  wire and triangle labels.
-* `BlockSpec`: the upstream wire obstruction we use. This rules
-  out modular approximation at unbounded precision (with arbitrarily
-  small entropy) and with a saving in price.
-* `AmplifierSpec`: the geometric interface. We use R times as
-  many tiles as output copies; each tile is scaled down by R. We want
-  to pass any price saving on tiles to the outputs, and meanwhile
-  amplify both error exponents.
-* `Table`, `TablePush`, `AmplifyPrice`: the error and price analysis.
-  The row/column estimates let us use linear charges for the two
-  exponents. This reduces the problem entirely to the geometric interface.
-* `Labels`: packs single-label grid constructions into full amplifiers.
-* `Grid`: triangular grid routing by discrete integration (and
-  reference for the inspiration).
-* Here: an R-by-R grid transmits along R wires in each of four families.
-  The grid lies in a bounded patch; the output wires are much longer,
-  extending out far in both directions. We pay for connector wires
-  between grid and outside endpoints, and for the protocol's auxiliary
-  triangles. Per output copy, the connectors save twice the triangle
-  cost and the auxiliaries cost once the triangle cost, up to errors.
-  Hence the output wire price allows paying for everything including
-  the tile (up to an arbitrarily small error).
--/
-
 @[expose] public section
 noncomputable section
 
@@ -44,8 +12,6 @@ namespace OAI.NumberTheory.Transcendence.Tensor
 namespace Robust.Label
 
 open Grid
-
-/-! ## Lattice geometry -/
 
 variable (t : Label) {R : ℕ}
 
@@ -133,8 +99,6 @@ theorem track_le {C : ℝ} (ho : ‖o‖ ≤ C) (hR : 0 < R) (p : Line R)
     (add_le_add (t.norm_offset_le hR h₁ h₂) ho)) ?_
   rw [norm_smul, Real.norm_of_nonneg (by positivity)]
   exact mul_le_of_le_one_left (norm_nonneg _) (inv_le_one_of_one_le₀ (by exact_mod_cast hR))
-
-/-! ## Pricing the protocol -/
 
 def wires (f : Side → Plane) : Wires Plane where
   E := Tag
@@ -243,7 +207,6 @@ theorem pays_connect (p : Line R) :
   · exact Pays.eq (fun _ _ h => (h.1.2 p.1 p.2).1 rfl) (t.at_signal o f p 0)
   · exact Pays.eq (fun _ _ h => (h.1.2 p.1 p.2).2 rfl) (t.at_signal o f p (Fin.last _))
 
-/-- Auxiliary triangle budget, including halo. -/
 def auxCost (R : ℕ) : ℝ := ((R : ℝ) + 1)^2 * ((R : ℝ)⁻¹ * t.cost)
 
 theorem pays_all_down :
@@ -291,11 +254,6 @@ theorem extract [NeZero R] {δ : ℝ}
     (fun _ => ⟨rfl, rfl⟩)
     (fun _ _ => id)
 
-/-! ## The wire length estimate -/
-
-/-- With endpoints far away in direction ±d, the connectors
-save the length traversed along d up to an arbitrarily small
-error, uniformly on bounded patches. -/
 theorem extend_far (d : Plane) (B : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ p : Plane, ∀ (x y : Plane) (s : ℝ),
       ‖x‖ ≤ B → ‖y‖ ≤ B → y - x = s • d →
@@ -367,8 +325,6 @@ theorem connector_budget {ε : ℝ}
     sum_run, he, ← hw, cost]
   exact le_of_eq (by ring)
 
-/-! ## Finishing -/
-
 open Filter
 
 theorem aux_budget {δ : ℝ} (hδ : 0 < δ) :
@@ -411,7 +367,6 @@ end Robust.Label
 
 open Robust
 
-/-- Amplification with separation in each support coset. -/
 theorem Robust.Book.amplifies (b : Book) :
     Amplifies b.layout b.tensor b.Similar b.cost :=
   b.amplifies_of_hasGrid Label.hasGrid
@@ -419,7 +374,6 @@ theorem Robust.Book.amplifies (b : Book) :
 theorem hasAmplifiers : HasAmplifiers :=
   Book.sufficient Book.amplifies
 
-/-- The robust label obstruction follows from the block wire obstruction. -/
 theorem RobustPrice.assemblyStep [BlockObstruction] : RobustPrice := by
   exact Robust.robustPrice hasAmplifiers IsTarget.tp
 

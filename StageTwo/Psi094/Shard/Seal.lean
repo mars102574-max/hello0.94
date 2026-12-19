@@ -1,9 +1,6 @@
 import Psi094.Shard.Sheet
 import Psi094.EM.Combine
 
-/-! From a list of disjoint brackets and two endpoint inequalities to the
-complete set of zeros on (a,b], including the count with multiplicity.
-No bound on the largest row width is assumed. -/
 namespace Psi094.Shard
 open Buthe Buthe.StageTwo Buthe.Opt.OneShotZeroBracket
 open Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage2ClosedWindowDemo

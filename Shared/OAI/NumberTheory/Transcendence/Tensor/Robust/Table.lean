@@ -2,25 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Robust.BlockSpec
 
-/-!
-# Two-error bookkeeping: tables with split budgets
-
-A table giving an exact tensor expansion carries two filtrations,
-on rows and columns respectively:
-
-* The row sums can have a small archimedean norm (we do **not**
-  need this entry-by-entry in the row).
-* Every entry can have a divisibility guarantee.
-
-In powers we first discard rows of large archimedean exponent (small
-in the whole row), then entries of large divisibility exponent. To
-make this useful we want all the remaining entries cheap, which is
-most cleanly maintained using a price bound affine in the two exponents.
-
-`Table.discount` turns such estimates for a single block into a
-`BlockDiscount`.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -28,9 +9,6 @@ namespace OAI.NumberTheory.Transcendence.Tensor.Robust
 
 variable {ι : Type}
 
-/-! ## Divisibility with signed exponents -/
-
-/-- An element of `2 ^ d * ℤ`. -/
 def DivBy (z : ℂ) (d : ℤ) : Prop :=
   ∃ c : ℤ, z = (2 : ℂ) ^ d * c
 
@@ -90,10 +68,6 @@ theorem prod {s : Finset ι} {f : ι → ℂ} {g : ι → ℤ}
 
 end DivBy
 
-/-! ## Table powers -/
-
-/-- A table of tensors with row exponents (archimedean estimates
-for row sums) and column exponents (divisibility in the column). -/
 structure Table (I J X : Type) where
   z : I → J → X → ℂ
   a : I → ℝ
@@ -149,9 +123,6 @@ end
 
 variable [Fintype I] [Fintype J]
 
-/-- Two-stage trimming. Keep the rectangle of rows with exponent at
-most precision + row-count budget, columns with exponent at most
-precision. -/
 theorem trim (T : Table I J X) (hA : T.Arch) (hD : T.Divisible)
     (p : ℕ) (b : ℝ) (hb : (Fintype.card I : ℝ) ≤ (2 : ℝ) ^ b) :
     ∃ s : Finset (I × J), (∀ t ∈ s, T.a t.1 ≤ (p : ℝ) + b ∧ T.d t.2 ≤ p) ∧
@@ -173,8 +144,6 @@ theorem trim (T : Table I J X) (hA : T.Arch) (hD : T.Divisible)
   obtain ⟨c, hc⟩ := hdiv
   rw [zpow_natCast] at hc
   refine ⟨c, ?_⟩
-  -- Subtracting the rectangle and the expensive columns
-  -- leaves precisely the rows with high archimedean exponent.
   rw [← hc, Finset.sum_product, sub_sub, ← Finset.sum_add_distrib]
   simp_rw [Finset.sum_add_sum_compl]
   change ‖(∑ i, T.row i x) - ∑ i ∈ R, T.row i x‖ ≤ _
@@ -205,8 +174,6 @@ namespace Table
 
 variable {I J X : Type}
 
-/-- An affine price on a table: base price plus two charges
-proportional to exponents. -/
 def price (T : Table I J X) (c α β : ℝ) (i : I) (j : J) : ℝ :=
   c + α * T.a i + β * T.d j
 
@@ -234,9 +201,6 @@ private theorem card_rows_power [Nonempty J] (r : ℝ)
 variable {H : Type} [Fintype H] [Nonempty H]
 variable [Nonempty I] [Nonempty J]
 
-/-- Sufficient estimates to turn a table expansion into
-a block discount. The price inequality is tested just once,
-by substituting precision (and row entropy) as exponents. -/
 theorem discount {W : Wires Plane} {δ η c α β : ℝ} {p : ℕ}
     (T : Table I J (H → W.Index))
     (htotal : ∀ x, T.total x = ∏ h, W.tensor ℂ (x h))
@@ -261,7 +225,6 @@ theorem discount {W : Wires Plane} {δ η c α β : ℝ} {p : ℕ}
   let P := T.power (Fin k)
   obtain ⟨s, hs, hx⟩ := P.trim hA.power (hD.power _)
     (p * k * N) (η * N * k) (card_rows_power _ hcard k)
-  -- Zip row-column pairs into the alphabet I × J.
   let e := (Equiv.arrowProdEquivProdArrow (Fin k) (fun _ => I) (fun _ => J)).symm
   refine ⟨s.map e.toEmbedding, ?_, ?_⟩
   · intro f hf

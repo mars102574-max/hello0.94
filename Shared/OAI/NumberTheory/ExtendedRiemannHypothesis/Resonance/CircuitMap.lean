@@ -2,15 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.CircuitOps
 
-/-!
-# Changing signal ring
-
-A ring homomorphism can be applied pointwise to a pulse certificate.
-Simultaneously we allow passing to a more informative view. This is
-used when passing from an integer pulse to the leading signals in a
-residue field after low residue copies.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -22,7 +13,6 @@ variable {q n : ℕ} {p : Params q} {E : Type} {V : View Plane E} {R : Type}
 variable [CommRing R] {S : Type} [CommRing S] {V' : View Plane E}
 variable (φ : R →+* S) (hv : V.center ≤ V'.center)
 
-/-- Setup after applying a ring map in a more informative view. -/
 def Setup.map (s : Setup p V n R) : Setup p V' n S where
   walls := s.walls
   ctrl := s.ctrl
@@ -30,13 +20,11 @@ def Setup.map (s : Setup p V n R) : Setup p V' n S where
   hctrl := s.hctrl.mono hv
   hY := (s.hY.sigMap φ).mono_view hv
 
-/-- Pointwise image of a branch. -/
 def Branch.map (g : Branch p n E R) : Branch p n E S where
   x i := sigMap φ (g.x i)
   y j := sigMap φ (g.y j)
   w i j l := sigMap φ (g.w i j l)
 
-/-- Pointwise image of a fork. -/
 def Fork.map (f : Fork p n E R) : Fork p n E S where
   fst := f.fst.map φ
   snd := f.snd.map φ
@@ -87,7 +75,6 @@ theorem Fork.Final.map (hf : f.Final s) : (f.map φ).Final (s.map φ hv) := by
   obtain ⟨_, _, _, hr, hf⟩ := hf
   exact ⟨_, _, _, hr.map φ hv, hf.map φ hv⟩
 
-/-- Applying a ring map to a pulse. -/
 theorem Pulse.map {o : Sig n E R} (ho : Pulse s o) :
     Pulse (s.map φ hv) (sigMap φ o) := by
   obtain ⟨f, hf, rfl⟩ := ho

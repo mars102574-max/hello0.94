@@ -4,15 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensor.Defs
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sample
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Arch.Bose
 
-/-!
-# Product formula with sensor penalties
-
-We apply the weighted ℓ¹ version of the archimedean sector estimate
-to the simple affine taps of sensors. The result compares pressures
-with the appropriate penalties on intercepts. For raw pressures;
-normalization will require separate control of changes of dummies.
--/
-
 public section
 noncomputable section
 
@@ -55,7 +46,7 @@ private theorem budget_ok (hd : ∀ i, 0 < δ i)
   change Taps S at j
   rcases j with j | ⟨i, f | ⟨y, g⟩⟩
   · exact j.elim
-  · -- Head tap
+  ·
     let row (y : (S.masks i).Y) : Rows S := .inr ⟨i, y⟩
     change l1 (normIntegral v) (radius ∘ rowBudget S h R)
       ((Signal.rename (Sum.inl : Empty → Rows S) (Signal.C (S.z i)) -
@@ -63,7 +54,7 @@ private theorem budget_ok (hd : ∀ i, 0 < δ i)
     rw [Signal.rename_C]
     rw [Fintype.sum_unique]
     exact head_budget v _ (row default) _ _ rfl _ (hz i l v)
-  · -- Side tap
+  ·
     change l1 (normIntegral v) (radius ∘ rowBudget S h R) (X (Sum.inr ⟨i, y⟩)) <
       exp (h i + R i + δ i)
     rw [l1_X, map_one, one_mul]
@@ -104,14 +95,6 @@ private theorem damp_bose (hb : ∀ i, 0 ≤ h i + R i) (hd : ∀ i, 0 < δ i)
 
 variable [NumberField K] [Finite L]
 
-/-- Archimedean product formula bound for sensors, in terms of real values of the raw
-pressures (including dummies). The constant is uniform in finite set,
-scale, and shift parameter.
-
-Here `h i` is a log-width bound, `R i` controls the common shift
-versus the extra cost on the head (we can take that cost exactly
-`exp (-R i)`), and `δ i` is a side error which can be taken arbitrarily
-small (before passing to large display scale `t`). -/
 theorem pf_sensor (hb : ∀ i, 0 ≤ h i + R i) (hd : ∀ i, 0 < δ i)
     (hz : ∀ i l (v : InfinitePlace K), v (S.z i l) ≤ exp (h i))
     {H : ColdPrice A} {ι : K →+* A} (pf : H.ProductFormulaAt ι) :

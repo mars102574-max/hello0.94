@@ -81,7 +81,6 @@ lemma dominate {S : Finset Plane} (hS : Controls S) (a : Plane) (ha : 0 < a 1) :
   rw [inner_plane, inner_plane]
   linear_combination h + u 1 * hS.lower x hx
 
-/-- Cone increment equality on the pair `a,b`. -/
 lemma cone_increment {S : Finset Plane} (hS : Controls S) (a : Plane) (ha : 0 < a 1) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ δ : ℝ, 0 < δ → ∀ s : ℝ, |s| = 1 →
       let b := a + δ • !₂[2 * s, 0]

@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Composition
 public import OAI.NumberTheory.Transcendence.Tensor.Tropical.Separation
 
-/-!
-# TensorPrice: the menu semiring.
-
-`Menu` is a bundled finite live set
-of objects (zeros harmless; live = at least one nonzero).
-We connect to the earlier tropical duality.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -111,7 +103,6 @@ lemma single_mul (hx : x ≠ 0) (hy : y ≠ 0) :
     single (x*y) (mul_ne_zero hx hy) = single x hx * single y hy :=
   SetLike.coe_injective Set.singleton_mul_singleton.symm
 
-/-- Site map, acting on menus. -/
 def map (f : S → S') : Menu K S →* Menu K S' where
   toFun m := ⟨_, m.finite.image _, m.live.map f⟩
   map_one' := SetLike.coe_injective (by
@@ -133,7 +124,6 @@ lemma map_single (f : S → S') (hx : x ≠ 0) :
     map f (single x hx) = single (Obj.map f x) (by simpa using hx) :=
   SetLike.coe_injective Set.image_singleton
 
-/-- Bundled-menu transactions. -/
 def R (m n : Menu K S) := AsymptoticOrder (m : Set (Obj K S)) n
 
 lemma compatible : Tropical.Compatible (R (K := K) (S := S)) where
@@ -149,7 +139,6 @@ end Menu
 
 namespace Price
 
-/-- Cost of a menu: maximum of the costs. -/
 def pay (p : Price K S) (m : Menu K S) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun x : m => p x)
 
@@ -213,7 +202,6 @@ lemma pay_mono : Monotone p.pay :=
   · exact le_max_of_le_left (p.le_pay h)
   · exact le_max_of_le_right (p.le_pay h)
 
-/-- Prices induce tropical prices. -/
 lemma tropical : Tropical.IsPrice Menu.R p.pay := ⟨p.pay_tx, p.pay_mul, p.pay_sup⟩
 
 @[simp] lemma pay_one : p.pay 1 = 0 := p.tropical.one
@@ -255,12 +243,6 @@ lemma ext_pay {p q : Price K S} (e : ∀ m, p.pay m = q.pay m) : p = q := by
 
 end Price
 
-/-! ### Unbundling tropical prices
-
-A nonzero singleton sub-menu achieves the menu price: throw
-away zero, then induct on the remaining possibilities.
--/
-
 namespace Menu
 variable {v : Menu K S → ℝ} (hv : Tropical.IsPrice R v)
 include hv
@@ -293,7 +275,6 @@ lemma achieve (m : Menu K S) :
 
 end Menu
 
-/-- Every tropical price is given by a price. -/
 lemma Price.of_tropical {v : Menu K S → ℝ} (hv : Tropical.IsPrice Menu.R v) :
     ∃ p : Price K S, v = p.pay := by
   let f := fun x : Obj K S => if h : x ≠ 0 then v (Menu.single x h) else 0
@@ -344,7 +325,6 @@ lemma Menu.compare_of_unit {g : Obj K S} (hg : g ≠ 0)
     obtain ⟨p,rfl⟩ := Price.of_tropical hv
     exact h p) d
 
-/-- High-level API when the power order unit is available (finite sites). -/
 lemma Menu.tx_iff [Laws] [Finite S] [Nonempty S] (m n : Menu K S) :
     AsymptoticOrder (m : Set (Obj K S)) n ↔ ∀ p : Price K S, p.pay m ≤ p.pay n :=
   ⟨fun h p => p.pay_tx h, fun h =>
@@ -366,8 +346,6 @@ lemma Menu.mem_sup' {J : Type*} {s : Finset J} (hs : s.Nonempty)
   · rintro ⟨i,hi,hx⟩
     exact (Menu.le_iff.mp (Finset.le_sup' f hi)) hx
 
-/-- Site motion for a menu. Absolute value / reverse bounds may require
-distance symmetry. -/
 lemma Menu.motion [Laws] [Fintype S] (m : Menu K S) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {T} (p : Price K T) (f g : S → T),
       p.pay (Menu.map f m) ≤ p.pay (Menu.map g m) + (∑ i, p.d (f i) (g i)) * C := by

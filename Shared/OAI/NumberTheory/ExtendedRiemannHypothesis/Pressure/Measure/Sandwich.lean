@@ -5,26 +5,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Measure.Unique
 import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 import Mathlib.Analysis.Convex.Cone.Extension
 
-/-!
-# Squeezing a profile's price between those of hinge portfolios
-
-Abstracts the determination step of the one-row argument in the manuscript.
-We are given integral values (Bose hinge costs) on all hinges, restricted as
-usual to those with strictly negative intercept. Suppose we additionally
-assign a value to a PL profile vanishing near zero. If this passes upper
-and lower consistency checks against signed portfolios of hinges, we show
-the value must be exactly the profile's Bose integral.
-
-* Take the resulting positive ledger (`Market.Trade`) as constraints on
-  a positive linear functional on compactly supported test functions on
-  the punctured plane. Indeed we can find one by M. Riesz extension.
-* Represent the functional by a measure. Approximation by test functions,
-  controlling infinity via four-hinge buffers of arbitrarily low cost,
-  proves the measure correctly prices every trade by integration.
-* In particular this matches hinge integrals, thus by uniqueness the measure
-  has to be the Bose measure, so all prices are Bose integrals.
--/
-
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
@@ -47,7 +27,6 @@ private structure Market where
 namespace Market
 variable (M : Market)
 
-/-- Trade profile `h` with booked value `y`, using `a` units of the target profile. -/
 private def Trade (a : ℝ) (h : PL) (y : ℝ) : Prop :=
   ∃ p q, IsSum p ∧ IsSum q ∧ h = a • M.f + p - q ∧
     y = a * M.r + (∫ P, p P ∂(bose M.t)) - ∫ P, q P ∂(bose M.t)
@@ -97,7 +76,6 @@ private theorem nonpos_unit (t : M.Trade 1 h y) (nh : h ≤ 0) : y ≤ 0 := by
   rw [one_mul]
   exact sub_nonpos.mpr ((M.test p q hp hq).1 (sub_nonpos.mp nh))
 
-/-- No arbitrage: for the two signs of `a ≠ 0`, scale to testing with one unit. -/
 private theorem nonneg (t : M.Trade a h y) (nh : 0 ≤ h) : 0 ≤ y := by
   rcases lt_trichotomy 0 a with ha | rfl | ha
   · have s := inv_pos.mpr ha
@@ -116,12 +94,6 @@ private theorem nonneg (t : M.Trade a h y) (nh : 0 ≤ h) : 0 ≤ y := by
 
 end Trade
 
-/-! ### Extension to test functions -/
-
-/-- A pointed cone of upper bounds for functional values, projecting onto all
-points of the domain and nonnegative over 0, admits a linear minorant. Here
-we include positivity. Cf. the graph-cone trick also used for Hahn-Banach in
-Mathlib (`exists_extension_of_le_sublinear`). -/
 private theorem minorant {E : Type*} [AddCommGroup E] [PartialOrder E]
     [IsOrderedAddMonoid E] [Module ℝ E] (C : PointedCone ℝ (E × ℝ))
     (all : ∀ x, ∃ y, (x, y) ∈ C)
@@ -171,7 +143,6 @@ private theorem majorize (g : Tests) : ∃ p : PL, IsSum p ∧ ∀ x : X, g x �
       (le_mul_of_one_le_right (abs_nonneg _) (le_add_of_nonneg_right (norm_nonneg _))))⟩
   exact ⟨p, hp, fun x => (Subtype.val_injective.extend_apply g 0 x).symm.trans_le (h x)⟩
 
-/-- Upper bounds: charge a test at most the price of any majorizing trade. -/
 private def limits : PointedCone ℝ (Tests × ℝ) where
   carrier := {b | ∃ a h, M.Trade a h b.2 ∧ ∀ x : X, b.1 x ≤ h x}
   zero_mem' := ⟨_, _, M.zero, fun _ => le_rfl⟩
@@ -203,12 +174,8 @@ private theorem represent : ∃ μ : Measure X, IsFiniteMeasureOnCompacts μ ∧
   exact ⟨RealRMK.rieszMeasure L, inferInstance, fun _ _ _ t g hg =>
     (RealRMK.integral_rieszMeasure L g).trans_le (hL _ _ ⟨_, _, t, hg⟩)⟩
 
-/-! ### Recovery via compact lower approximants -/
-
 variable {M} {a y : ℝ} {h : PL} {μ : Measure X}
 
-/-- Positive part after subtracting a large enough multiple of the buffer
-is compactly supported on the punctured plane. -/
 private theorem cutoff_compact {C b : ℝ}
     (hz : ∀ᶠ P in 𝓝 0, h P = 0)
     (hc : 0 ≤ C) (hb : 0 < b) (hg : ∀ P, ‖h P‖ ≤ C * ‖P‖) :
@@ -234,9 +201,6 @@ private theorem cutoff_compact {C b : ℝ}
     exact hz' h
   exact .of_support_subset_isCompact this (fun _ h => subset_tsupport f h)
 
-/-- The truncated claim costs nearly `y`: upper bound as `t` is a majorant;
-lower bound as we can also majorize the negation by buying the omitted tail
-(from a buffer trade) and selling `t`. -/
 private theorem cutoff_bounds (hμ : M.Fits μ) (t : M.Trade a h y) (nh : 0 ≤ h)
     {c b : ℝ} (hc : 0 ≤ c) (hb : 0 < b) {g : Tests} (hg : ∀ x, g x = (h x - c * buffer b x)⁺) :
     ∫ x, g x ∂μ ∈ Icc (y - c * (4 * potential M.t b)) y := by
@@ -257,8 +221,6 @@ private theorem cutoff_bounds (hμ : M.Fits μ) (t : M.Trade a h y) (nh : 0 ≤ 
 
 variable [IsFiniteMeasureOnCompacts μ]
 
-/-- Truncate at increasing thresholds: by monotone convergence and squeezing,
-the integral exists and equals the price. -/
 private theorem recover (hμ : M.Fits μ) (t : M.Trade a h y) (nh : 0 ≤ h) :
     Integrable (fun x : X => h x) μ ∧ ∫ x : X, h x ∂μ = y := by
   obtain ⟨C, hc, hg⟩ := norm_le h t.vanishes.self_of_nhds
@@ -326,9 +288,6 @@ end Market
 
 end BoseMeasure
 
-/-- Identifies a proposed price `r` of one profile `f` as its Bose integral.
-It suffices that it obey all upper/lower inequalities obtained by comparing
-to differences of hinge sums (with strictly negative intercepts). -/
 public theorem eq_integral_bose {t : ℝ} (ht : 0 < t)
     (f : PL) (hz : ∀ᶠ P in 𝓝 0, f P = 0) (r : ℝ)
     (h : ∀ s s' : List Pair, (∀ p ∈ s, p.b < 0) → (∀ p ∈ s', p.b < 0) →

@@ -9,14 +9,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Coeff
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Split
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Pure
 
-/-!
-# Validity for actual taps
-
-A matching tap in the system allows insertion and removal of a phase,
-by tapping the signal and using the score of the tap to pay for
-the coefficients of the exponential.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
 open Graded
@@ -29,8 +21,6 @@ attribute [local implicit_reducible] addTap addTaps
 
 open scoped MvPowerSeries.WithPiTopology
 
-/-- Multiplying the weight by a series in a signal amounts to contracting
-a tap of the signal. The discrete topology gives finite coefficient sums. -/
 private lemma sum_tap [UniformSpace K] [DiscreteUniformity K]
     (T : Bose K L X) (a : Pair) (z : Signal K L X) (f : PowerSeries K)
     (t : ℝ) (w w' : BoseWeight K L X)
@@ -124,8 +114,6 @@ private lemma insertion [Finite X] {w : BoseWeight K L X}
       (fun j => hc j _)
     rwa [mul_assoc, D.phase_mul_neg _ h0, mul_one] at h'
 
-/-- Tap case of validity. Match taps at the same site; the resulting tap
-of the product has the intercept needed to pay for the scalar charge. -/
 public theorem Valid.tap {x : Signal R L X} {a : Pair} (hx : T.Taps x a) {n : ℕ} :
     D.Valid T n x a.pl := by
   intro _ _ _ _ he _ hη _ hw

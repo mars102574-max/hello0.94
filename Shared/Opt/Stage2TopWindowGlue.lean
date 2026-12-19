@@ -3,39 +3,6 @@ import Opt.OSFFTSincBridge
 import Opt.Stage2ClosedWindowDemo
 import Opt.FastRS
 
-/-!
-# Top-Height Stage-2 Production Closed-Window Glue (`Opt/Stage2TopWindowGlue.lean`)
-
-Provides clean, reusable, zero-`sorry` production Stage-2 glue theorems scaling all the way to
-`t ≤ 4 × 10¹⁰` (including `T = 3.0 × 10¹⁰ .. 3.15 × 10¹⁰`):
-
-1. **Coarse + Close-Pair Fallback Box Merging (`osGridPairAt`, `checkSubseqPairs`,
-   `mergeBracketLists`, `mergeCoarseAndFallback_validWideZeroList`)**:
-   Lifts coarse OS-FFT `v5.3` sign-change intervals and fallback sinc-narrowed brackets to a common
-   integer denominator `den`, merges them into a single strictly ordered `List (Nat × Nat)`
-   certified by `checkOneShotGeomAux`, and yields `ValidWideZeroList lo hi` with strict separation,
-   disjointness, and zero existence in every box.
-2. **Oracle-Agnostic Top-Height Turing Zero Counting (`checkTuringUpperGains`,
-   `checkTuringLowerGains`, `windowCount_le_of_turingGains`)**:
-   Decouples `FastRS`'s `F128` Turing area integrator from direct `FreqTree` RS evaluation so ANY
-   certified zero source (OS-FFT `v5.3`, sinc narrowing, `RSBand`, or `FastRS`) supplies Turing
-   gains up to `t ≤ 4 × 10¹⁰` (`WindowTuring.log_budget`) in `O(1)` Lean kernel time (`< 0.2s`).
-3. **Certified `F128` `expNeg128` / `gaussSinc128` & Reflected `SincEndpointCert` Builder**:
-   Discharges ALL 5 error sources of `OSFFTSincBridge.SincEndpointCert` by `decide +kernel`,
-   connecting directly to `checkSincBracket48_zero` and `sinc_budget_3e10_{26,32,36}pt_lt` for all
-   `1 ≤ ν ≤ 70,805`.
-4. **Certified OS-FFT Grid Stencil Extractor (`checkGridStencilsOSFFT`)**:
-   Certifies `sGrid : List CN48` against `centeredMainPoly cert.ν (gridPoint cert m)` directly from
-   a verified OS-FFT `(cert, core, pb)` via `finalizeOrder_spec` + `extractCombineOrders_spec`.
-5. **Top-Height Production Closed-Window & Multi-Window Glue Theorems**:
-   `closedTopWindow_of_v53_and_fallback`, `closedTopWindow_of_v53Packed_and_fallback`,
-   `closedTopWindow_of_sincNarrow`, and `closedTopWindow_append` yielding:
-   `ValidWideZeroList lo hi boxes ∧ ZetaWindow.count lo hi = boxes.length ∧ band.Good den ∧
-    gvMidErrConstWeighted ... ∧ CriticalLineOn hi tailHeight` plus lossless Q20 → Q80 `scaleBand`.
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`, ZERO warnings.
--/
-
 namespace Buthe.Opt.Stage2TopWindowGlue
 
 open Complex Real Finset Buthe Buthe.StageTwo Buthe.StageTwo.ZetaWindow Buthe.StageTwo.WindowTuring
@@ -51,10 +18,6 @@ open Buthe.Opt.Stage2ClosedWindowDemo
 
 set_option maxRecDepth 262144
 
-/-! ### 1. OS-FFT Coarse-to-Rational Lifting & Explicit Close-Pair Fallback Merging -/
-
-/-- Lift an OS-FFT grid-index pair `(m1, m2)` to rational numerator pair at denominator
-    `2 ^ (cert.tShift + sh)`. -/
 @[inline] def osGridPairAt (cert : OSWindowCert) (sh : Nat) (p : Nat × Nat) : Nat × Nat :=
   (Nat.shiftLeft (Nat.add cert.t0Num (Nat.mul p.1 cert.hNum)) sh,
    Nat.shiftLeft (Nat.add cert.t0Num (Nat.mul p.2 cert.hNum)) sh)
@@ -72,8 +35,6 @@ theorem osGridPairAt_val (cert : OSWindowCert) (sh : Nat) (p : Nat × Nat) :
     rw [mul_div_mul_right _ _ hpos]
   exact ⟨h1 p.1, h1 p.2⟩
 
-/-- Pure-`Nat` linear-time subsequence checker for sorted `List (Nat × Nat)` bracket lists:
-    `checkSubseqPairs sub sup = true` implies every pair in `sub` occurs in `sup`. -/
 def checkSubseqPairs : List (Nat × Nat) → List (Nat × Nat) → Bool
   | [], _ => true
   | _ :: _, [] => false
@@ -96,7 +57,6 @@ theorem checkSubseqPairs_mem :
       · exact List.mem_cons_of_mem y (checkSubseqPairs_mem h p hmem)
     · exact List.mem_cons_of_mem y (checkSubseqPairs_mem h p hp)
 
-/-- Structural fuel-based sorted merge of two bracket lists (kernel-reducible for `decide +kernel`!). -/
 def mergeBracketListsAux : Nat → List (Nat × Nat) → List (Nat × Nat) → List (Nat × Nat)
   | 0, xs, ys => xs ++ ys
   | _ + 1, [], ys => ys
@@ -105,7 +65,6 @@ def mergeBracketListsAux : Nat → List (Nat × Nat) → List (Nat × Nat) → L
     if Nat.ble x.1 y.1 then x :: mergeBracketListsAux fuel xs (y :: ys)
     else y :: mergeBracketListsAux fuel (x :: xs) ys
 
-/-- Pure-`Nat` sorted merge of two bracket lists (ordered by left endpoint `.1`). -/
 def mergeBracketLists (xs ys : List (Nat × Nat)) : List (Nat × Nat) :=
   mergeBracketListsAux (xs.length + ys.length) xs ys
 
@@ -143,8 +102,6 @@ theorem mergeBracketLists_length (xs ys : List (Nat × Nat)) :
     (mergeBracketLists xs ys).length = xs.length + ys.length :=
   mergeBracketListsAux_length (xs.length + ys.length) xs ys
 
-/-- Merge a kept subsequence of coarse brackets with certified close-pair fallback brackets
-    into a strictly ordered `ValidWideZeroList` with exact zero count equality. -/
 theorem mergeCoarseAndFallback_validWideZeroList
     {lo hi den : ℕ} {coarseAll coarseKept fallback : List (Nat × Nat)}
     (hden : 0 < den)
@@ -171,12 +128,9 @@ theorem mergeCoarseAndFallback_validWideZeroList
     intro b hb; obtain ⟨p, _, rfl⟩ := List.mem_map.mp hb; rfl)
   exact ⟨hVW, by simpa [List.length_map] using hEq⟩
 
-/-! ### 2. Oracle-Agnostic Top-Height Turing Zero Counting (`t ≤ 4 × 10¹⁰`) -/
-
 private theorem int_shiftLeft_BITS_glue (k : Int) : k <<< BITS = k * (Q : Nat) := by
   simp [Int.shiftLeft_eq, Q, BITS]
 
-/-- Pure-`Nat` chain ordering verifier for Turing gain intervals inside `[prev, hiBound]`. -/
 def checkGainsOrder : Nat → Nat → List (Nat × Nat) → Bool
   | prev, hiBound, [] => Nat.ble prev hiBound
   | prev, hiBound, (gL, gR) :: rest =>
@@ -205,7 +159,6 @@ theorem checkGainsOrder_sound {den : Nat} (hden : 0 < den) :
     simp only [List.length_cons, Nat.cast_add, Nat.cast_one]
     linarith
 
-/-- Oracle-agnostic Turing upper-bound area accumulator (zero `ν`-term work!). -/
 def checkUpperStepsGains (a : ThetaAnchor) (den K : Nat) :
     Nat → Nat → F128 → List TuringStep → Option (Nat × F128)
   | xCur, _, acc, [] => some (xCur, acc)
@@ -304,8 +257,6 @@ private theorem checkUpperStepsGains_sound {a : ThetaAnchor} {den K aN : Nat}
       · cases hrest
     · cases h
 
-/-- Oracle-agnostic reflected Turing upper bound: proves `riemannZeta.N (aN / den) ≤ K` up to
-    `4 × 10¹⁰` using ANY certified zero source for `steps`. -/
 def checkTuringUpperGains (a : ThetaAnchor) (den aN K : Nat) (steps : List TuringStep) : Bool :=
   if Nat.ble 1 den && Nat.blt (528 * den) aN then
     match checkUpperStepsGains a den K aN 0 F128.zero steps with
@@ -367,7 +318,6 @@ theorem checkTuringUpperGains_sound {a : ThetaAnchor} {den aN K : Nat} {steps : 
       linarith
   · cases hok
 
-/-- Oracle-agnostic Turing lower-bound area accumulator (zero `ν`-term work!). -/
 def checkLowerStepsGains (a : ThetaAnchor) (den K : Nat) :
     Nat → List TuringStep → Option (Nat × Nat × F128)
   | xCur, [] => some (xCur, 0, F128.zero)
@@ -471,8 +421,6 @@ private theorem checkLowerStepsGains_sound {a : ThetaAnchor} {den K : Nat}
       · cases hbranch
     · cases h
 
-/-- Oracle-agnostic reflected Turing lower bound: proves `(K : ℝ) ≤ riemannZeta.N (bN / den)` up to
-    `4 × 10¹⁰` using ANY certified zero source for `steps`. -/
 def checkTuringLowerGains (a : ThetaAnchor) (den aN bN K : Nat) (steps : List TuringStep) : Bool :=
   if Nat.ble 1 den && Nat.blt (528 * den) aN then
     match checkLowerStepsGains a den K aN steps with
@@ -537,7 +485,6 @@ theorem checkTuringLowerGains_sound {a : ThetaAnchor} {den aN bN K : Nat} {steps
       linarith
   · cases hok
 
-/-- Check that every gain interval inside `steps` occurs in a certified sorted list `allGains`. -/
 def checkStepsGainsSubseq (steps : List TuringStep) (allGains : List (Nat × Nat)) : Bool :=
   checkSubseqPairs (steps.flatMap TuringStep.newGains) allGains
 
@@ -547,8 +494,6 @@ theorem checkStepsGainsSubseq_sound {steps : List TuringStep} {allGains : List (
   intro st hst g hg
   exact checkSubseqPairs_mem hok g (List.mem_flatMap.mpr ⟨st, hst, hg⟩)
 
-/-- **Top-Height Turing Window Count Upper Bound**: combines oracle-agnostic Turing lower bound
-    at `lo` and upper bound just above `hi` (`hi * den < hiUpN`) into `ZetaWindow.count lo hi ≤ m`! -/
 theorem windowCount_le_of_turingGains
     {lo hi den loStartN hiUpN nLo m : Nat}
     {aLo aHi : ThetaAnchor} {stepsLo stepsHi : List TuringStep}
@@ -576,8 +521,6 @@ theorem windowCount_le_of_turingGains
       (checkTuringUpperGains_sound haHi hWHi hHiOk)
   exact ZetaWindow.window_bound (Nat.cast_nonneg lo) (by exact_mod_cast hLoHi) hLeft hRight
 
-/-- Helper certifying any `ThetaAnchor` at arbitrary height `t ≤ 4 × 10¹⁰` from a smooth
-    representation `u0 = 2^a * 3^b * (1 ± num / den)` via `log1p128`. -/
 theorem thetaAnchor_valid_of_log1p
     {u0 a2 a3 D N num den : Nat} {neg : Bool} {d : F128}
     (hu0Pos : 0 < u0) (hdenPos : 0 < den)
@@ -600,9 +543,6 @@ theorem thetaAnchor_valid_of_log1p
         Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow]
     rwa [hlogEq] at hsumE
 
-/-! ### 3. Certified `F128` `expNeg128`, `gaussSinc128` & Reflected `SincEndpointCert` Verifier -/
-
-/-- Compute `∑_{m=0}^{rem-1} x^m / m!` iteratively in `F128`. -/
 def expTaylorAux128 (x : F128) : Nat → Nat → F128 → F128 → F128
   | 0, _, _, acc => acc
   | rem + 1, k, term, acc =>
@@ -636,7 +576,6 @@ private theorem expTaylorAux128_encloses {x : F128} {xR : ℝ} (hx : x.Encloses 
     rw [hsum, Nat.add_zero]
     ring
 
-/-- Repeated squaring `x ↦ x^(2^k)` in `F128`. -/
 def pow2Square128 : Nat → F128 → F128
   | 0, x => x
   | k + 1, x => pow2Square128 k (x.mul x)
@@ -652,8 +591,6 @@ private theorem pow2Square128_encloses :
     convert hih using 1
     rw [← pow_mul, pow_succ']
 
-/-- Certified `Real.exp (-y)` on `F128` for `|y| ≤ 64` via argument reduction `y / 128`,
-    30-term Taylor series (`err < 2⁻¹³⁷ < 1/Q`), and 7 squarings! -/
 def expNeg128 (y : F128) : Option F128 :=
   let x := (y.divPow2 7).neg
   if Nat.ble x.absBound (Q >>> 1) then
@@ -705,7 +642,6 @@ theorem expNeg128_encloses {y : F128} {yR : ℝ} (hy : y.Encloses yR) {out : F12
     congr 1; dsimp only [xR]; push_cast; ring
   · cases h
 
-/-- Certified `sincPi x = Real.sinc (π x)` on `F128`. -/
 def sincPi128 (x : F128) : Option F128 :=
   if x.c == 0 && x.r == 0 then some (F128.ofInt 1)
   else do
@@ -738,7 +674,6 @@ theorem sincPi128_encloses {x : F128} {xR : ℝ} (hx : x.Encloses xR) {out : F12
     rw [hEq]
     exact F128.mul_encloses hcsE.2 hinvE
 
-/-- Certified `gaussSinc σ x = sinc(π x) · exp(-x² / (2 σ²))` on `F128`. -/
 def gaussSinc128 (σ x : F128) : Option F128 := do
   let sp ← sincPi128 x
   let inv2Sig2 ← ((σ.mul σ).smul 2).invPos
@@ -764,7 +699,6 @@ theorem gaussSinc128_encloses {σ x : F128} {σR xR : ℝ}
   unfold gaussSinc; rw [hneg]
   exact F128.mul_encloses hspE heE
 
-/-- Tuned Gaussian-windowed sinc narrowing tiers (`T ≤ 3.15 × 10¹⁰`, `ν ≤ 70,805`). -/
 inductive SincTier where
   | t26
   | t32
@@ -822,7 +756,6 @@ theorem SincTier.trunc_lt (tier : SincTier) {ν : Nat} (hν : ν ≤ 70805) :
   | t32 => exact hle.trans_lt (by simpa [SincTier.Rs, SincTier.sigNum, SincTier.truncCapNum, SincTier.truncCapDen] using sinc_budget_3e10_32pt_lt)
   | t36 => exact hle.trans_lt (by simpa [SincTier.Rs, SincTier.sigNum, SincTier.truncCapNum, SincTier.truncCapDen] using sinc_budget_3e10_36pt_lt)
 
-/-- Exact zero-radius `F128` embedding of a `B48`-biased Q48 value (`2^128 = 2^48 * 2^80`). -/
 @[inline] def n48ToF128 (x : Nat) : F128 :=
   ⟨((x : Int) - (B48 : Int)) <<< (80 : Nat), 0⟩
 
@@ -844,7 +777,6 @@ theorem n48ToF128_encloses (x : Nat) : (n48ToF128 x).Encloses (n48Val x) := by
   have h2_80 : (2 : ℝ) ^ (80 : Nat) ≠ 0 := pow_ne_zero 80 (by norm_num)
   rw [hpow, mul_div_mul_right _ _ h2_80, sub_self, abs_zero]
 
-/-- Exact `F128` upper bound on `‖cn48Val z‖` via `|re| + |im|`. -/
 @[inline] def cn48AbsBound128 (z : CN48) : Nat :=
   (n48ToF128 z.re).absBound + (n48ToF128 z.im).absBound
 
@@ -856,7 +788,6 @@ private theorem norm_cn48Val_le_absBound128 (z : CN48) :
   rw [cn48Val_re, cn48Val_im] at h1
   unfold cn48AbsBound128; rw [Nat.cast_add, add_div]; linarith
 
-/-- One-pass `F128` stencil checker returning `(maxEpsW128, sumAbsPhi128, sumNormS128, prodNorm128)`. -/
 def checkSincStencil128Aux (σF uF : F128) :
     Nat → List CN48 → List Nat → Nat → Nat → Nat → Nat → Option (Nat × Nat × Nat × Nat)
   | _, [], [], maxW, sumPhi, sumS, prodN => some (maxW, sumPhi, sumS, prodN)
@@ -946,7 +877,6 @@ private theorem checkSincStencil128Aux_spec {σF uF : F128} {σR uR : ℝ}
     · simp only [listProdNorm]
       rw [Nat.cast_add, add_div] at hP; linarith
 
-/-- Pure-`Nat` budget & guard check for one sinc endpoint (keeps `F128` terms out of budget `isDefEq`). -/
 def checkSincBudget128 (Rs truncCapNum truncCapDen epsGrid48 maxW sumPhi sumS prodN
     epsRot128 epsCorr128 errRS128 sHatB rotB corrB errBound48 : Nat) : Bool :=
   if !(Nat.ble (prodN + ((2 * Rs) <<< 80)) (2000 * Q) &&
@@ -962,7 +892,6 @@ def checkSincBudget128 (Rs truncCapNum truncCapDen epsGrid48 maxW sumPhi sumS pr
     let tRS := epsCorr128 + errRS128
     Nat.ble (tGrid + tW + tArith + tTrunc + tRot + tRS) (errBound48 <<< 80)
 
-/-- Pure-`Nat` structural & index guards for `checkSincEndpointCert128`. -/
 def checkSincEndpointGuards128 (Rs ν hNum den uFloor mStart t0Num tShift pNum sLen wLen : Nat) : Bool :=
   if !(Nat.ble 1 ν) then false
   else if !(Nat.ble ν 70805) then false
@@ -976,7 +905,6 @@ def checkSincEndpointGuards128 (Rs ν hNum den uFloor mStart t0Num tShift pNum s
   else if !(Nat.ble (uFloor * (hNum * den)) ((pNum <<< tShift) - t0Num * den)) then false
   else Nat.blt ((pNum <<< tShift) - t0Num * den) ((uFloor + 1) * (hNum * den))
 
-/-- Pure-`Int`/`Nat` Nyquist margin check `(log ν / 2) * h / (2π) ≤ 1/20` (no `decide` / `Q / 20`). -/
 def checkNyq128 (logNu : F128) (hNum tShift : Nat) : Bool :=
   let hF := F128.ofRat false hNum (1 <<< tShift)
   let nyqF := ((logNu.divPow2 1).mul hF).mul invTwoPiF
@@ -984,7 +912,6 @@ def checkNyq128 (logNu : F128) (hNum tShift : Nat) : Bool :=
   | Int.ofNat n => Nat.ble (n * 20) Q
   | Int.negSucc _ => true
 
-/-- Final rotation/correction/budget/sign step of `checkSincEndpointCert128`. -/
 def checkSincFinal128 (Rs truncCapNum truncCapDen ν epsGrid48 maxW sumPhi sumS prodN errRS128 : Nat)
     (tNegQuarter corrPsi : F128) (cs : C128)
     (sGrid : List CN48) (wGrid : List Nat) (rot : CN48) (corrTerm errBound48 : Nat) (wantNeg : Bool) : Bool :=
@@ -1025,8 +952,6 @@ private theorem checkSincFinal128_split
   | false => rw [hBud] at hok; cases hok
   | true => rw [hBud] at hok; exact ⟨rfl, hok⟩
 
-/-- Single-`decide` reflected `SincEndpointCert` verifier on `F128`, certifying all 5 error sources
-    and calling `OSFFTSincNarrow.checkSincEndpoint48`. -/
 def checkSincEndpointCert128 (a : ThetaAnchor) (logNu : F128) (ν : Nat) (tier : SincTier)
     (t0Num hNum tShift den pNum uFloor mStart epsGrid48 : Nat)
     (sGrid : List CN48) (wGrid : List Nat) (rot : CN48) (corrTerm errBound48 : Nat)
@@ -1059,7 +984,6 @@ def checkSincEndpointCert128 (a : ThetaAnchor) (logNu : F128) (ν : Nat) (tier :
               checkSincFinal128 tier.Rs tier.truncCapNum tier.truncCapDen ν epsGrid48 maxW sumPhi sumS prodN
                 g.errBound g.tNegQuarter corrPsi cs sGrid wGrid rot corrTerm errBound48 wantNeg
 
-/-- Bundle of endpoint parameters for one reflected sinc-narrowed bracket `(pLo/den, pHi/den)`. -/
 structure SincBracketData where
   tier : SincTier
   pLo : Nat
@@ -1080,8 +1004,6 @@ structure SincBracketData where
   initNeg : Bool
   deriving Repr
 
-/-- Check one full sinc-narrowed bracket `(b.pLo / den, b.pHi / den)` with all 5 error sources
-    certified on `F128` + `OSFFTSincNarrow.checkSincEndpoint48`. -/
 def checkSincBracketCert128 (a : ThetaAnchor) (logNu : F128) (ν t0Num hNum tShift den epsGrid48 : Nat)
     (b : SincBracketData) : Bool :=
   Nat.ble b.pLo b.pHi &&
@@ -1406,7 +1328,6 @@ theorem checkSincEndpointCert128_sound
             have hFin := checkSincFinal128_split hok
             have hBudOk := hFin.1
             have hEndOk : checkSincEndpoint48 sGrid wGrid rot corrTerm errBound48 wantNeg = true := hFin.2
-            -- 1. Enclosures for `t`, `u`, `σ`
             have htFE : (F128.ofRat false pNum den).Encloses ((pNum : ℝ) / (den : ℝ)) := by
               simpa [sfrac_false_div] using F128.ofRat_encloses hden1 false (a := pNum)
             have hσFE : (F128.ofRat false tier.sigNum 100).Encloses ((tier.sigNum : ℝ) / 100) := by
@@ -1415,7 +1336,6 @@ theorem checkSincEndpointCert128_sound
               rw [huRatEq]
               simpa [sfrac_false_div] using
                 F128.ofRat_encloses (Nat.mul_pos hh1 hden1) false (a := (pNum <<< tShift) - t0Num * den)
-            -- 2. RSGeom + θ + rotation + correction
             obtain ⟨h16, hfloor, hpE, hT14, hErrRS⟩ := computeRSGeom_spec htFE hG
             rw [hνEq] at hfloor hpE
             have htPos : 0 < (pNum : ℝ) / (den : ℝ) := by
@@ -1461,7 +1381,6 @@ theorem checkSincEndpointCert128_sound
             have hCorrAcc : |n48Val corrTerm - rsCorrTerm ν (t0R + uR * hR)| ≤
                 (((n48ToF128 corrTerm).sub corrF).absBound : ℝ) / (Q : Nat) := by
               rw [htEq]; exact F128.abs_le_absBound (F128.sub_encloses (n48ToF128_encloses corrTerm) hcorrFE)
-            -- 3. Stencil weights & guards via pure-`Nat` `checkSincBudget128_sound`
             obtain ⟨_, _, hWAcc0, hSumPhi0, hSumS0, hProd0⟩ :=
               checkSincStencil128Aux_spec hσFE huFE mStart sGrid wGrid 0 0 0 0 maxW sumPhi sumS prodN hSt
             simp only [Nat.cast_zero, zero_div, zero_add] at hSumPhi0 hSumS0 hProd0
@@ -1543,8 +1462,6 @@ theorem checkSincEndpointCert128_sound
             have hs := checkSincEndpoint48_sound hCert hEndOk
             rw [htEq] at hs; exact hs
 
-/-- Soundness of `checkSincBracketCert128`: yields a genuine critical-line zero inside
-    `(b.pLo / den, b.pHi / den)` by discharging `SincEndpointCert` for both endpoints! -/
 theorem checkSincBracketCert128_zero
     {a : ThetaAnchor} {logNu : F128} {ν t0Num hNum tShift den epsGrid48 : Nat}
     {b : SincBracketData}
@@ -1597,10 +1514,6 @@ theorem checkSincBracketCert128_zero
      lt_of_le_of_ne ht.2 (fun heq => right_ne_zero_of_mul hne (heq ▸ hzero))⟩
   exact ⟨t, htIoo, (hardyZ_eq_zero_iff_riemannZeta (hloPos.le.trans htIoo.1.le)).mp hzero⟩
 
-/-! ### 4. Certified OS-FFT Grid Sample Extraction for Sinc Stencils -/
-
-/-- Extract and certify one centered main-sum grid sample `sVal` at OS-FFT grid index `m < cert.M`
-    against `extractCombineOrders` rotated by `expI((log ν / 2) * t_m - δ_m * (du/2) - β * d_m²)`. -/
 def checkOneGridSampleOSFFT (cert : OSWindowCert) (logNu : F128) (core : BluesteinCore)
     (bigs : List Nat) (sums : List (Nat × Nat)) (kBaBc2 halfDu96 h96 halfAlpha96 rawErr48 epsGrid48 : Nat)
     (m : Nat) (sVal : CN48) : Bool :=
@@ -1616,7 +1529,6 @@ def checkOneGridSampleOSFFT (cert : OSWindowCert) (logNu : F128) (core : Blueste
     let δMag96 := Nat.mul h96 dAbs
     let zMag48 := Nat.shiftRight (Nat.mul δMag96 halfDu96) 144
     let rawC := extractCombineOrders shBits kBaBc2 wRe wIm dNeg zMag48 0 false Q48 B48 B48 bigs sums
-    -- Exact `F128` rotation angle `φ = (log ν / 2) * t_m - δ_m * (du / 2) - β * d_m²`
     let tF := F128.ofRat false (cert.t0Num + m * cert.hNum) (1 <<< cert.tShift)
     let duHalfF := F128.ofRat false cert.duNum (1 <<< (cert.duShift + 1))
     let hF := F128.ofRat false cert.hNum (1 <<< cert.tShift)
@@ -1643,8 +1555,6 @@ def checkGridStencilOSFFTAux (cert : OSWindowCert) (logNu : F128) (core : Bluest
     checkOneGridSampleOSFFT cert logNu core bigs sums kBaBc2 halfDu96 h96 halfAlpha96 rawErr48 epsGrid48 mCur s &&
     checkGridStencilOSFFTAux cert logNu core bigs sums kBaBc2 halfDu96 h96 halfAlpha96 rawErr48 epsGrid48 (mCur + 1) ss
 
-/-- Certify a batch of OS-FFT grid stencils `(mStart, sGrid)` against `centeredMainPoly cert.ν`,
-    running `collectConvOrders` ONCE across all stencils! -/
 def checkGridStencilsOSFFT (cert : OSWindowCert) (core : BluesteinCore) (pb : PackBundle)
     (logNu : F128) (epsGrid48 : Nat) (stencils : List (Nat × List CN48)) : Bool :=
   if !(Nat.ble 1 cert.R && Nat.ble cert.R 8 &&
@@ -1788,7 +1698,6 @@ private theorem sum_range_nat_le_28_glue {R : Nat} (hR8 : R ≤ 8) :
     Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hR8) (fun _ _ _ => by positivity)
   exact hle.trans (by norm_num [Finset.sum_range_succ])
 
-/-- Single-sample soundness for `checkOneGridSampleOSFFT`. -/
 private theorem checkOneGridSampleOSFFT_sound
     {cert : OSWindowCert} {logNu : F128} {core : BluesteinCore}
     {bigs : List Nat} {sums : List (Nat × Nat)}
@@ -1928,7 +1837,6 @@ private theorem checkOneGridSampleOSFFT_sound
       have hpos : 0 ≤ (((m : ℤ) - (cert.cIdx : ℤ) : ℤ) : ℝ) * hR cert * (duR cert / 2) :=
         mul_nonneg (mul_nonneg hdPosR hh0) hhd0
       rw [abs_of_nonneg hpos]
-  -- Step 1: `extractCombineOrders_spec`
   let targets : Nat → ℂ := fun r =>
     expI (betaR * dInt ^ 2) * ∑ k ∈ range cert.K, expI (-dInt * (k : ℝ) * (duR cert * hR cert)) *
       binTarget tcR (duR cert / 2) (duR cert / 2 + (k : ℝ) * duR cert) (bins k) r
@@ -1983,7 +1891,6 @@ private theorem checkOneGridSampleOSFFT_sound
           _ = 112 * _ := by ring
       linarith only [h1, hR_le]
     exact add_le_add hA hB
-  -- Step 2: Taylor approximation `BSN.headSumC` vs `expI (-zR - betaR * dInt^2) * sumTarget`
   have htEq : tR = tcR + δR := gridPoint_eq_tCenter_add cert m
   set maxGapZ48 := Nat.add (Nat.shiftRight (Nat.mul (Nat.mul h96 maxDeltaIdx) (Nat.shiftLeft cert.maxGap80 16)) 144) 2
   have htayBound :
@@ -2139,7 +2046,6 @@ private theorem checkOneGridSampleOSFFT_sound
           have htayR : (taylorRad48 : ℝ) = ((numTay / factNat cert.R : Nat) : ℝ) + 4 := by
             rw [htayEq, nat_add_eq, Nat.cast_add, Nat.cast_ofNat]; rfl
           rw [← hnum, htayR]; linarith only [hd]
-  -- Step 3: Sieve & combined error `≤ rawErr48 / Q48R`
   have hsieveBound : 3.3 * ∑ k ∈ range cert.K, binSieveErr tcR (bins k) ≤ (sieveErr48 : ℝ) / Q48R := by
     rw [show ∑ k ∈ range cert.K, binSieveErr tcR (bins k) =
         ∑ n ∈ Finset.Icc 1 cert.ν, (920 / Q48R + 130 * (tcR + 1) * Real.sqrt n / Q96R) from
@@ -2233,7 +2139,6 @@ private theorem checkOneGridSampleOSFFT_sound
         (taylorRad48 : ℝ) + 6 * (maxConvErr48 : ℝ) + (sieveErr48 : ℝ) := by push_cast; ring
     rw [hcast] at hdiv2
     exact htri.trans (hdiv2.trans hrawErrGe)
-  -- Step 4: Multiply by `expI ((log ν / 2) * tR)` and compare with `sVal`!
   set φF := ((logNu.divPow2 1).mul (F128.ofRat false (cert.t0Num + m * cert.hNum) (1 <<< cert.tShift))).sub
     ((((F128.ofRat false cert.hNum (1 <<< cert.tShift)).smul ((m : Int) - (cert.cIdx : Int))).mul
       (F128.ofRat false cert.duNum (1 <<< (cert.duShift + 1)))).add
@@ -2326,10 +2231,6 @@ private theorem checkGridStencilOSFFTAux_sound
       simpa [show mCur + (j' + 1) = mCur + 1 + j' by omega] using
         checkGridStencilOSFFTAux_sound hOne (mCur + 1) ss hok.2 j' (by simp at hj; omega)
 
-/-- **Certified OS-FFT Grid Stencil Soundness Theorem**:
-    Given a verified `core` (`buildBluesteinCore`) and `pb` (`hPbSpec`, the exact same spec
-    hypothesis used by `checkOSWindowWithCoreV53_zeros`), `checkGridStencilsOSFFT = true` certifies
-    `hGridAcc` for EVERY stencil `(mStart, sGrid) ∈ stencils` against `centeredMainPoly cert.ν`! -/
 theorem checkGridStencilsOSFFT_sound
     {cert : OSWindowCert} {core : BluesteinCore} {pb : PackBundle}
     {logNu : F128} {epsGrid48 : Nat} {stencils : List (Nat × List CN48)}
@@ -2596,7 +2497,7 @@ theorem checkGridStencilsOSFFT_sound
           hmSpec.2.trans (add_le_add (mul_le_mul_of_nonneg_left
             (div_le_div_of_nonneg_right (by exact_mod_cast hl1Le) Q30R_pos.le) (by norm_num)) le_rfl)⟩)
       hmOk
-    · -- `(baseErr48 : ℝ) / (2 * Q48R) ≤ ((baseErr48 + 1) / 2 : Nat) / Q48R`
+    ·
       have hdiv : ∀ b : Nat, (b : ℝ) / (2 * Q48R) ≤ (((b + 1) / 2 : Nat) : ℝ) / Q48R := fun b => by
         have hb : b ≤ 2 * ((b + 1) / 2) := by omega
         have hbR : (b : ℝ) ≤ 2 * (((b + 1) / 2 : Nat) : ℝ) := by exact_mod_cast hb
@@ -2619,8 +2520,6 @@ theorem checkGridStencilsOSFFT_sound
     unfold gridPoint; rw [Nat.cast_add, Nat.cast_mul, add_div, mul_div_assoc]
   rw [← hgrid]; exact h
 
-/-- Lift any verified chunked sieve equality `sieveDirectFull ... = some pb` into the exact
-    `hPbSpec` hypothesis required by `checkGridStencilsOSFFT_sound` and `closedTopWindow_of_v53_and_fallback`! -/
 theorem pbSpec_of_sieveDirectFull {cert : OSWindowCert} {pb : PackBundle}
     {tcNum h96 du96 halfDu96 alpha96 beta96 maxGap96 invHalfDu48 : Nat} {step2Neg : CN48}
     (htcNum : tcNum = Nat.add cert.t0Num (Nat.mul cert.cIdx cert.hNum))
@@ -2710,12 +2609,6 @@ theorem pbSpec_of_sieveDirectFull {cert : OSWindowCert} {pb : PackBundle}
   rw [hmaxGap96, hbetaEq] at hFull
   exact hFull
 
-/-! ### 5. Top-Height Stage-2 Production Glue Theorems & Multi-Window Gluing -/
-
-/-- **Production Top-Height Closed Window (OS-FFT `v5.3` Coarse + Close-Pair Fallback Merge)**:
-    Connects coarse `checkOSWindowWithCoreV53_zeros`, explicit close-pair fallback merging
-    (`checkSubseqPairs` + `mergeBracketLists`), Turing count upper bound (`windowCount_le_of_turingGains`),
-    `MidErrBand.Good`, `gvMidErrConstWeighted_grouped_sound`, and OAI Family 384 `CriticalLineOn`! -/
 theorem closedTopWindow_of_v53_and_fallback
     {lo hi sh H tMaxNum limQ30 tailHeight : ℕ} {Tmax : ℝ}
     {cert : OSWindowCert} {core : BluesteinCore} {pb : PackBundle}
@@ -2780,8 +2673,6 @@ theorem closedTopWindow_of_v53_and_fallback
     · exact hFallback p h2
   exact closedStage2Window_of_oneShot_with_band hdenPos hH hT0 hTle hGeom hHasZero hCount hRows hMid tailHeight
 
-/-- **Production Top-Height Closed Window (Packed-Gaps `checkOSWindowWithCoreV53Packed` + Fallback)**:
-    Exact companion to `closedTopWindow_of_v53_and_fallback` for compact gap-packed windows. -/
 theorem closedTopWindow_of_v53Packed_and_fallback
     {lo hi sh H tMaxNum limQ30 tailHeight initIdx : ℕ} {Tmax : ℝ}
     {certBase : OSWindowCert} {gapWords : List Nat} {core : BluesteinCore} {pb : PackBundle}
@@ -2836,10 +2727,6 @@ theorem closedTopWindow_of_v53Packed_and_fallback
   closedTopWindow_of_v53_and_fallback (cert := { certBase with sampleIdxs := unpackGapWords initIdx gapWords })
     hH hT0 hTle hValid hGuards hCore hPbSpec hV53 hSub hFallback hBandRows hGeom hCount hRows hMid
 
-/-- **Production Top-Height Closed Window (Unified Sinc-Narrowed Brackets)**:
-    Connects `OSFFTSincBridge.validWideZeroList_and_OAI_RH_of_checkSincBracket48`,
-    Turing count upper bound, `MidErrBand.Good`, `gvMidErrConstWeighted_grouped_sound`,
-    and OAI Family 384 `CriticalLineOn`! -/
 theorem closedTopWindow_of_sincNarrow
     {lo hi den H tMaxNum limQ30 tailHeight : ℕ} {Tmax : ℝ} {band : MidErrBand}
     (hden : 0 < den) (hH : 0 < H) (hT0 : 0 ≤ Tmax) (hTle : Tmax ≤ (tMaxNum : ℝ))
@@ -2874,8 +2761,6 @@ theorem closedTopWindow_of_sincNarrow
     (bs := [band]) (fun b hb => by simpa [List.mem_singleton.mp hb] using hGood) hMid
   exact ⟨hVW, hEq, hGood, hErr, hRH⟩
 
-/-- **Lossless Band Rescaling (e.g. Q20 → Q80 with `s = 2⁶⁰`)**: preserves all closed-window
-    guarantees without losing a single bit of precision! -/
 theorem closedTopWindow_scaleBand
     {lo hi den s H limQ30 tailHeight : ℕ} {Tmax : ℝ} {band : MidErrBand}
     (hs : 0 < s)
@@ -2902,10 +2787,6 @@ theorem closedTopWindow_scaleBand
   rw [hBoxes, hLen]
   exact ⟨hWin.1, hWin.2.1, scaleBand_good hWin.2.2.1, hErr, hWin.2.2.2.2⟩
 
-/-- **Multi-Window Batch Gluing Theorem**: glues two consecutive closed windows `(lo, mid]`
-    and `(mid, hi]` (with common denominator `den`) across an exact integer seam `mid` into a
-    single closed multi-band window `(lo, hi]` with combined count, `MidErrBand.Good`,
-    grouped `gvMidErrConstWeighted`, and OAI Family 384 `CriticalLineOn`! -/
 theorem closedTopWindow_append
     {lo mid hi den H tMaxNum limQ30 tailHeight : ℕ} {Tmax : ℝ}
     {bs1 bs2 : List MidErrBand}
@@ -2950,7 +2831,6 @@ theorem closedTopWindow_append
   have hErr := gvMidErrConstWeighted_grouped_sound hden hH hT0 hTle hGoodAll hMid
   exact ⟨hVW, hCnt, hGoodAll, hErr, criticalLineOn_of_OAI_RH hi tailHeight⟩
 
-/-- Pure-`Nat` transfer check certifying `OSKernel.F80.Encloses f x` from `F128.Encloses g x`. -/
 def checkF80OfF128 (g : F128) (f : OSKernel.F80) : Bool :=
   Nat.ble (Int.natAbs (g.c - (f.c <<< (48 : Nat))) + g.r) (f.r <<< (48 : Nat))
 
@@ -2989,7 +2869,6 @@ theorem f80_encloses_of_f128 {g : F128} {f : OSKernel.F80} {x : ℝ}
   unfold F128.Encloses at hg
   linarith only [htri, hg, hdiff, hsum]
 
-/-- Reusable upper bound `Real.log (10 ^ 19) ≤ 44` for Stage-2 `gvMidErrConstWeighted` calls. -/
 theorem log_1e19_le_44 : Real.log ((10 ^ 19 : ℕ) : ℝ) ≤ ((44 : ℕ) : ℝ) :=
   log_1e19_le_gv_tHi.trans (by norm_num)
 

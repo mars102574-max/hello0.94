@@ -5,19 +5,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Prime.PrimeIdeal
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.DirichletAPI
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobRestrict
 
-/-!
-# Frobenius Dirichlet series and the subfield zeta functions
-
-We show that for **any** number field `k` embedded into the Galois
-extension `K/ℚ`, summing the Frobenius residue functions (w.r.t. `K`)
-over `g` fixing `k` gives, up to the degree factor, the residue function for
-the Dirichlet series detecting degree-one primes of `k`.
-
-For an off-line zeta zero of `k`, this will give a pole of at least one
-of the Frobenius Dirichlet series. Thus no separate normal-closure
-transfer via Artin functions is needed.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes
 
 open Finset Filter Module OAI.NumberTheory.Transcendence.Arith OAI.NumberTheory.Transcendence.Arith.Prime.PIT
@@ -26,10 +13,6 @@ open scoped Classical
 variable {k K : Type*} [Field k] [NumberField k] [Field K] [NumberField K]
   [IsGalois ℚ K] [Fintype Gal(K/ℚ)]
 
-/-- Push down a linear combination of Frobenius masses along a
-subfield `k`. If at each place the Frobenius weight `C g` equals
-the given `W` of the restricted place (or zero away from degree
-one), we get the degree-one prime sum for `W`. -/
 public lemma eventually_sum_ones (i : k →+* K)
     (C : Gal(K/ℚ) → ℂ) (W : FinPlace k → ℂ)
     (h : ∀ᶠ p : Nat.Primes in cofinite,

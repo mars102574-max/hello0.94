@@ -1,7 +1,5 @@
 import Psi094.Quarter.Ratio
 
-/-! The derivative identity determines both values at the removable
-singularities. Reflection about 1/2 reduces the neighborhoods to one form. -/
 namespace Psi094.Quarter
 open Real Zeta.RiemannSiegel
 set_option autoImplicit false

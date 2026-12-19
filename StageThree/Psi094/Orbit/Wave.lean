@@ -1,8 +1,6 @@
 import Psi094.Orbit.Input
 import Psi094.Continuous.Wave
 
-/-! Rewrite the real trigonometric sum as the pole contribution of the
-certified list of simple boxes. Equality holds for every real t. -/
 namespace Psi094.Orbit
 open Complex Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedMain
 open Psi094.Weight Psi094.EM

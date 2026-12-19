@@ -3,20 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Robust.Table
 public import OAI.NumberTheory.Transcendence.Tensor.Robust.AmplifierSpec
 
-/-!
-# Pushing tables through routing kernels
-
-The delicate point is control of the archimedean error.
-Before routing, we ask that each row sum satisfy a stronger,
-ℓ¹-like bound. The index can be grouped in fibers of confusable
-inputs, with a norm majorant for each fiber; then the ℓ¹ cost is
-only charged over fibers. This hypothesis is preserved in powers,
-and suffices for a pointwise bound after routing.
-
-We also construct the small input table for the robust price proof
-and verify these estimates (except for price, treated separately).
--/
-
 @[expose] public section
 noncomputable section
 
@@ -24,7 +10,6 @@ namespace OAI.NumberTheory.Transcendence.Tensor.Robust.Table
 
 variable {I J X Z : Type}
 
-/-- Stronger archimedean estimate using confusability. -/
 def Controlled [Fintype J] (T : Table I J X) (r : X → X → Prop) : Prop :=
   ∃ (C : Type) (_ : Fintype C) (code : X → C) (w : I → C → ℝ),
     (∀ x y, code x = code y → r x y) ∧
@@ -77,7 +62,6 @@ section
 
 variable [Fintype X]
 
-/-- Push each tensor through a kernel. -/
 def push (T : Table I J X) (ok : X × Z → Prop) : Table I J Z where
   z i j y := ∑ x, T.z i j x * ind (ok (x, y))
   a := T.a
@@ -135,20 +119,6 @@ theorem push_total_route [Fintype I]
   · exact fun _ _ hx hy => hk.sep z hx.2 hy.2 (hr _ _ hx.1 hy.1)
 
 end
-
-/-! ## The input table
-
-Suppose the zero-one tensor `Y` differs from `Z + D` by ℓ¹ norm
-at most `2 ^ (-n)`. We split `Y` using the displayed table:
-
-| row | 0 | 1 | 2 |
-|---|---|---|---|
-| unmarked | 0 | Z | D |
-| marked | Y | -Z | -D |
-
-The marked row sum is very small. For the unmarked row we exploit
-that it is very close to the ideal support.
--/
 
 def splitTable (Y Z D : X → ℂ) (n : ℕ) (b d : ℤ) :
     Table Bool (Option Bool) X where
@@ -214,8 +184,6 @@ theorem splitTable_controlled [Fintype X]
   change ∑ x, ‖E x‖ ≤ δ at herr
   have hE (x : X) : ‖E x‖ ≤ δ := le_trans
     (Finset.single_le_sum (fun _ _ => norm_nonneg _) (Finset.mem_univ x)) herr
-  -- Collect the ideal support in a single fiber, leave all
-  -- other fibers as singletons.
   let code (x : X) := if Y x = 0 then some x else none
   let weight (mark : Bool) : Option X → ℝ :=
     fun c => Option.elim c (if mark then δ else 1 + δ) (fun x => ‖E x‖)

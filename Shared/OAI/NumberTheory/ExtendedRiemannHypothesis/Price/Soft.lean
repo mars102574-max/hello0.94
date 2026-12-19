@@ -3,34 +3,11 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Defs
 public import Mathlib.Topology.Order.WithTop
 
-/-!
-# Soft maximum API
-
-Elementary arithmetic and finite-sum rules, for use with tensor prices.
-`soft w c` is the log-sum-exp at width `w`, on the extended half-line
-`WithBot ℝ`. For strictly positive width, the transform
-`expBot (scaleBot w⁻¹ x)` takes soft maximum to plain sum
-(`expBot_soft`).
-
-We use natural logarithms. At width zero the soft maximum agrees with
-the ordinary maximum. Most bounds include this endpoint. The width should be nonnegative; some identities are
-stated generally where they do hold without this assumption.
-
-Highlights:
-* `soft_const`, `soft_le_add_log_card`, `le_soft`: basic bounds.
-* `soft_fiberwise`: associativity.
-* `sum_soft`, `nsmul_soft`: sums/cartesian products, like
-  `Fintype.prod_sum` for ordinary products and sums.
-* `continuous_soft`: continuity in the entries at fixed width.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
 open Function
-
-/-! ## Exponential -/
 
 @[simp] lemma expBot_bot : expBot ⊥ = 0 := rfl
 
@@ -66,8 +43,6 @@ variable {x y : WithBot ℝ}
   rw [← expBot_bot, expBot_lt_expBot, bot_lt_iff_ne_bot]
 
 @[simp] lemma expBot_eq_zero : expBot x = 0 ↔ x = ⊥ := by rw [← expBot_bot, expBot_eq_expBot]
-
-/-! ## Logarithm -/
 
 variable {a b : ℝ}
 
@@ -106,11 +81,8 @@ lemma logBot_prod {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
   classical
   induction s using Finset.induction_on <;> simp_all [logBot_mul]
 
-/-! ## Scaling -/
-
 @[simp] lemma scaleBot_bot (a) : scaleBot a ⊥ = ⊥ := rfl
 
-/-- Not simp, to avoid introducing multiplication on `WithBot ℝ` via `WithBot.coe_mul`. -/
 lemma scaleBot_coe (a b : ℝ) : scaleBot a b = ↑(a * b) := rfl
 
 attribute [local simp] scaleBot_coe
@@ -147,13 +119,10 @@ lemma scaleBot_strictMono (ha : 0 < a) : StrictMono (scaleBot a) :=
 lemma scaleBot_le_scaleBot (ha : 0 < a) : scaleBot a x ≤ scaleBot a y ↔ x ≤ y :=
   (scaleBot_strictMono ha).le_iff_le
 
-/-! ## Basic soft maximum identities -/
-
 variable {I J : Type*} [Fintype I] [Fintype J] {w : ℝ}
 
 lemma soft_zero (c : I → WithBot ℝ) : soft 0 c = Finset.univ.sup c := ite_eq_left rfl
 
-/-- Exponential transform of a soft maximum at nonzero width. -/
 lemma expBot_soft (hw : w ≠ 0) (c : I → WithBot ℝ) :
     expBot (scaleBot w⁻¹ (soft w c)) = ∑ i, expBot (scaleBot w⁻¹ (c i)) := by
   rw [soft, ite_eq_right hw, scaleBot_scaleBot, inv_mul_cancel₀ hw, scaleBot_one, expBot_logBot]
@@ -191,7 +160,6 @@ lemma soft_add_const (w : ℝ) (c : I → WithBot ℝ) (x : WithBot ℝ) :
   rw [expBot_soft h, scaleBot_add, expBot_add, expBot_soft h]
   simp_rw [scaleBot_add, expBot_add, Finset.sum_mul]
 
-/-- Cost of soft maximum on identical entries. -/
 lemma soft_const [Nonempty I] (w : ℝ) (x : WithBot ℝ) :
     soft w (fun _ : I => x) = x + ↑(w * Real.log (Fintype.card I)) := by
   by_cases h : w = 0
@@ -227,8 +195,6 @@ lemma soft_le_add_log_card (hw : 0 ≤ w) {c : I → WithBot ℝ} (h : ∀ i, c 
   rw [← soft_const]
   exact soft_mono hw h
 
-/-! ## Iterated soft maximum -/
-
 variable {K : I → Type*} [∀ i, Fintype (K i)]
 
 lemma soft_sigma (w : ℝ) (c : (Σ i, K i) → WithBot ℝ) :
@@ -241,17 +207,15 @@ lemma soft_sigma (w : ℝ) (c : (Σ i, K i) → WithBot ℝ) :
   simp_rw [expBot_soft h]
   exact Fintype.sum_sigma _
 
-/-- Grouping law. -/
 lemma soft_fiberwise [DecidableEq J] (w : ℝ) (f : I → J) (c : I → WithBot ℝ) :
     soft w c = soft w (fun j => soft w (fun i : {i // f i = j} => c i)) := by
   rw [← soft_equiv w (Equiv.sigmaFiberEquiv f) c, soft_sigma]
   rfl
 
-/-- Like `Fintype.prod_sum`. -/
 lemma sum_soft [DecidableEq I] (w : ℝ) (c : ∀ i : I, K i → WithBot ℝ) :
     ∑ i, soft w (c i) = soft w (fun f : ∀ i, K i => ∑ i, c i (f i)) := by
   by_cases h : w = 0
-  · -- Independent maxima can be taken simultaneously.
+  ·
     simp only [h, soft_zero]
     apply le_antisymm
     · by_cases hn : ∀ i, Nonempty (K i)
@@ -272,8 +236,6 @@ lemma sum_soft [DecidableEq I] (w : ℝ) (c : ∀ i : I, K i → WithBot ℝ) :
 lemma nsmul_soft (n : ℕ) (w : ℝ) (c : I → WithBot ℝ) :
     n • soft w c = soft w (fun f : Fin n → I => ∑ i, c (f i)) := by
   simpa using sum_soft w (fun _ : Fin n => c)
-
-/-! ## Continuity -/
 
 private noncomputable def expIso : WithBot ℝ ≃o NNReal where
   toFun x := ⟨expBot x, expBot_nonneg x⟩
@@ -311,7 +273,6 @@ scoped instance : ContinuousAdd (WithBot ℝ) where
       fun_prop
     simpa [← expBot_add] using h
 
-/-- Continuity of the soft maximum in all entries, at fixed nonnegative width. -/
 lemma continuous_soft (hw : 0 ≤ w) : Continuous (soft (I := I) w) := by
   rcases hw.eq_or_lt with hz | hp
   · subst w

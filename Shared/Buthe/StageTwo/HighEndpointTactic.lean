@@ -42,8 +42,6 @@ private meta def rotateApprox (tn td W : Nat) (z : CNamed) : MetaM (Option RNear
       enc, z.re.x, z.im.x, z.re.proof, z.im.proof, ← mkEqRefl (← mkAppM ``Option.some #[enc])]
   return some { x := default, proof, neg := v.neg, cn := v.cn, cd := v.cd, rn := v.rn, rd := v.rd }
 
-/-- Both the working precision and the truncation are proposals. The strict
-    margin, phase error and every term of the finite sum are kernel checked. -/
 private meta def evidenceWithHead (tn td M N D : ℕ) (head : Option CNamed) :
     TacticM (CNamed × RNear) := do
   let t := sfracExpr false tn td
@@ -84,7 +82,6 @@ private meta def endpointSign (tn td M N D : ℕ) (band : Option (Nat × Nat))
     result := mkApp result (← mkDecideProof check)
   return (v.neg, mkAppN result #[z.re.proof, z.im.proof, v.proof, BSN.reflBoolTrue])
 
-/-- Existing witness objects refer to this theorem by its private module name. -/
 private theorem bracket_of_grid_signs (lo hi : ℕ) (ordered : Nat.ble lo hi = true)
     (opposite : Zeta.hardyZ (sfrac false lo 1208925819614629174706176) *
       Zeta.hardyZ (sfrac false hi 1208925819614629174706176) < 0) : HasZero ⟨lo,hi⟩ :=
@@ -108,8 +105,6 @@ elab "q80_band_em " lo:num hi:num " center " center:num " degree " k:num
     " terms " order:num " cutoff " n:num " scale " d:num : tactic =>
   certifyBox lo.getNat hi.getNat order.getNat n.getNat d.getNat (some (center.getNat,k.getNat))
 
-/-- Keep the issued coordinates fixed. Roll back a failed proposal before
-    increasing arithmetic precision, then the EM truncation if necessary. -/
 elab "q80_window_em " lo:num hi:num " center " cn:num " degree " k:num
     " terms " order:num " cutoff " n:num : tactic => do
   let small := n.getNat ≤ 256
@@ -135,7 +130,6 @@ private meta def sealEndpoint (tn td M N : ℕ) (z : CNamed) (v : RNear) :
   let sealed ← mkAuxLemma [] (mkApp (mkConst ``Endpoint.HasEnclosures) data) proof
   return (data, mkConst sealed, v.neg)
 
-/-- Attach the existing tail, phase and strict sign checks to a separately proved finite sum. -/
 meta def endpointWithHead (tn td M N D : ℕ) (head : CNamed) :
     TacticM (Expr × Expr × Bool) := do
   let (z,v) ← evidenceWithHead tn td M N D (some head)
@@ -172,7 +166,6 @@ declare_syntax_cat q80BatchRow
 syntax "(" num "," num "," num "," num "," num "," num ")" : q80BatchRow
 syntax "(" num "," num "," num "," num "," num "," num "," num "," num ")" : q80BatchRow
 
-/-- Bind independently enclosed endpoint pairs to the actual frozen box list. -/
 meta def finishRows (boxes : Expr) (pairs : Array Expr) (proofs : Array (Expr × Expr)) :
     TacticM Unit := do
   let e := mkConst ``Endpoint
@@ -183,9 +176,6 @@ meta def finishRows (boxes : Expr) (pairs : Array Expr) (proofs : Array (Expr ×
   let result := mkAppN (mkConst ``checkRows_sound) #[boxes,rows,proof,BSN.reflBoolTrue]
   liftMetaFinishingTactic (·.assign result)
 
-/-- Inputs are Q80 endpoints, centre, degree, order and cutoff. The frozen box list is
-    independently defined by the package. A single reduction binds every proposal
-    to that list and checks every strict sign margin. -/
 elab "q80_window_batch " boxes:term " => " "[" specs:q80BatchRow,* "]" : tactic => do
   let goalBoxes ← Elab.Term.elabTerm boxes (some (mkApp (mkConst ``List [1]) (mkConst ``Bracket)))
   let mut pairs := #[]

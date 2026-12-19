@@ -2,8 +2,6 @@ module
 public import Mathlib.Analysis.Complex.Schwarz
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
-/-! Holomorphy under the integral sign. -/
-
 public section
 
 set_option autoImplicit false
@@ -43,7 +41,6 @@ theorem hasDerivAt_integral {x : ℂ} {s : Set ℂ} (hs : s ∈ 𝓝 x) {f : ℂ
   · filter_upwards [sp] with z hz
     simp_rw [slope_def_module, integral_smul, integral_sub (hi _ hz) (hi _ hx)]
 
-/-- Dominated holomorphy under the integral sign. -/
 theorem differentiableAt_integral {x : ℂ} {s : Set ℂ} (hs : s ∈ 𝓝 x) {f : ℂ → Ω → E} {μ : Measure Ω}
     (hm : ∀ z ∈ s, AEStronglyMeasurable (f z) μ) {b : Ω → ℝ} (hb : Integrable b μ)
     (h : ∀ᵐ w ∂μ, ∀ z ∈ s, DifferentiableAt ℂ (f · w) z ∧ ‖f z w‖ ≤ b w) :

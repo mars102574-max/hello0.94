@@ -1,32 +1,5 @@
 import Opt.Stage3EndToEndKernel
 
-/-!
-# Pure-`Init` 96-Bit Wide-Lane Graham–Vaaler Stage-3 Kernel (`Opt/Stage3BandlimitedKernel.lean`)
-
-Directly reuses the proven 96-bit wide-lane arithmetic engine (`Stage3EndToEndKernel.VerifiedBatch`)
-to evaluate the **Chirre–Helfgott / Graham–Vaaler zero-tail explicit formula** (`-gvBoxSumM`,
-`+gvBoxSumm`) and the **`1/γ`-weighted midpoint discretization error** (`gvMidErrConstWeighted`)
-at production `10¹⁹` cutoff **`H = 3.15 × 10¹⁰`** in pure `Init`:
-
-1. **Exact Pure-`Nat` `gvMidErrConstWeighted` Verifier (`checkGVMidErrWeightedRatQ30`, `checkGVMidErrBrackets800`)**:
-   Computes a conservative integer upper bound in `Q30` on `gvMidErrConstWeighted H boxes Tmax`
-   for arbitrary-denominator wide boxes `(a, b) / den` or Q80 `Bracket`s.
-2. **Exact Pure-`Nat` Graham–Vaaler `Q30` Coefficient Verifier (`checkGVCoeffs300`)**:
-   Verifies all `300` active complex Graham–Vaaler weights `-K_M^+(1/2 + iγ)` and `+K_m^+(1/2 + iγ)`
-   in `Q30` against `(1/2 - iγ) / (1/4 + γ²) ± O(1/H)` using ONLY division-free integer multiplies.
-3. **96-Bit Wide-Lane Batched Dyadic Evaluator (`verifyGVBatch`)**:
-   Evaluates BOTH `-gvBoxSumM` and `+gvBoxSumm` simultaneously across `2^l` (`l = 10`, `1,024`)
-   dyadic intervals of `log x` in ONE 96-bit GMP packed pass, with pure-`Init` soundness theorem
-   `verifyGVBatch_sound` (`[propext]` ONLY!).
-4. **Live `decide +kernel` + `leanchecker` Production `10¹⁸..10¹⁹` Benchmark**:
-   Verifies `8,192` dyadic leaves (`8` slices × `1,024` leaves packed per batch!) covering the entire
-   decade `x ∈ [10¹⁸, 10¹⁹]` (`log x ∈ [5305/128, 5601/128] ⊃ [log 10¹⁸, log 10¹⁹]`) for the `300`
-   active real zeros of `Prefix1184` at `H = 3.15 × 10¹⁰` (`max(-gvBoxSumM) + lip ≤ 0.76`,
-   `max(+gvBoxSumm) + lip ≤ 0.76`), plus `gvMidErrConstWeighted` on all `800` zeros of `Prefix1184`.
-
-ZERO Mathlib imports, ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.Opt.Stage3BandlimitedKernel
 
 open Buthe.StageTwo.Opt.OSKernel
@@ -37,10 +10,6 @@ open Buthe.Opt.Stage3EndToEndKernel.VerifiedBatch
 set_option maxRecDepth 262144
 set_option maxHeartbeats 0
 
-/-! ### 1. Pure-`Nat` `1/γ`-Weighted Midpoint Error Accumulator (`Q30`) -/
-
-/-- Conservative `Q30` integer upper bound on `2 * r * gvBoxLipWeight H Tmax b` for a single box
-    `[loNum/den, hiNum/den]` (`den ≥ 1`, `loNum ≥ den`, `H ≥ 1`, `Tmax ≤ tMaxNum`). -/
 @[inline] def gvBoxWeightedErrQ30 (H tMaxNum den loNum hiNum : Nat) : Nat :=
   let wNum := Nat.sub hiNum loNum
   let t1 := Nat.add (Nat.div (Nat.shiftLeft (Nat.mul (Nat.mul wNum tMaxNum) 2) 30) loNum) 1
@@ -55,12 +24,6 @@ def sumGVMidErrRatAux (H tMaxNum den : Nat) : List (Nat × Nat) → Nat → Opti
     if Nat.blt a den || Nat.blt b a then none
     else sumGVMidErrRatAux H tMaxNum den rest (Nat.add acc (gvBoxWeightedErrQ30 H tMaxNum den a b))
 
-/-- Check that `gvMidErrConstWeighted H boxes tMaxNum ≤ limQ30 / 2^30` for wide boxes `(a, b)/den`.
-    **Note on per-row Q30 rounding floor**: each row incurs `+4` Q30 rounding units (1 per term in
-    `gvBoxWeightedErrQ30`), so `checkGVMidErrWeightedRatQ30` enforces `4 * boxes.length ≤ limQ30`.
-    For large tables (`> 10⁶` zeros, e.g. `107B` zeros up to `3.15 × 10¹⁰`), NEVER pass individual
-    zero rows directly here — instead validate rows per height band via `checkMidErrBandRows` and
-    pass ONLY the compact list of band virtual-box summaries (e.g. `topBands96`, 96 rows → 384 divs)! -/
 def checkGVMidErrWeightedRatQ30 (H tMaxNum den limQ30 : Nat) (boxes : List (Nat × Nat)) : Bool :=
   if Nat.beq H 0 || Nat.beq den 0 then false
   else
@@ -68,8 +31,6 @@ def checkGVMidErrWeightedRatQ30 (H tMaxNum den limQ30 : Nat) (boxes : List (Nat 
     | none => false
     | some s => Nat.ble s limQ30
 
-/-- Pure-`Nat` height-band row validator: checks that every `(a, b) ∈ rows` satisfies
-    `base ≤ a ≤ b` and `b - a ≤ width`, while counting rows to ensure `rows.length ≤ count`. -/
 def checkMidErrBandRowsAux (base width : Nat) : List (Nat × Nat) → Nat → Bool
   | [], _ => true
   | (a, b) :: rest, rem =>
@@ -83,12 +44,6 @@ def checkMidErrBandRowsAux (base width : Nat) : List (Nat × Nat) → Nat → Bo
 def checkMidErrBandRows (den base width count : Nat) (rows : List (Nat × Nat)) : Bool :=
   if Nat.ble den base then checkMidErrBandRowsAux base width rows count else false
 
-/-- 96 geometric height-band virtual summaries covering `[14, 3.15 × 10¹⁰]` at denominator
-    `den = 2^20 = 1,048,576`, max raw box width `W = 4` (half-width `≤ 2⁻¹⁹`), with each virtual
-    box `(A, A + count * W)` accounting for `N(b) - N(a)` zeros (`106,962,364,010` total).
-    Virtual boxes are ONLY used to upper-bound `gvMidErrConstWeighted`; real zero boxes are
-    retained unmodified for `ValidWideZeroList` and oscillatory summation!
-    (Rescaling all endpoints by `s ≥ 1`, e.g. `s = 2^60` for Q80, preserves the exact same bound.) -/
 def topBands96 : List (Nat × Nat) := [
   (14680060, 14680064), (18874364, 18874368), (24117244, 24117248), (30408700, 30408708),
   (38797308, 38797320), (49283068, 49283084), (61865980, 61866004), (77594620, 77594652),
@@ -119,7 +74,6 @@ def topBands96 : List (Nat × Nat) := [
 def checkTopBands96 : Bool :=
   checkGVMidErrWeightedRatQ30 31500000000 44 1048576 17248165 topBands96
 
-/-- Conservative `Q30` upper bound on `gvMidErrConstWeighted` for Q80 `Bracket`s (`Prefix1184`). -/
 def sumGVMidErrBracketsAux (H tMaxNum : Nat) : List Bracket → Nat → Option Nat
   | [], acc => some acc
   | b :: rest, acc =>
@@ -132,9 +86,6 @@ def checkGVMidErrBrackets800 : Bool :=
   | none => false
   | some s => Nat.ble s 3200
 
-/-! ### 2. `300` Active Graham–Vaaler Complex Weights at `H = 3.15 × 10¹⁰` (`B_C30`-Biased `Q30`) -/
-
-/-- `cGVM300[k] = (-Re K_M^+(1/2 + iγ_k), -Im K_M^+(1/2 + iγ_k))` in `B_C30`-biased `Q30`. -/
 def cGVM300 : List Z := [
   (1071058012, 1149611705), (1072527668, 1124789903), (1072883919, 1116655701), (1073162002, 1109023871),
   (1073246998, 1106336098), (1073361865, 1102304234), (1073421226, 1099978753), (1073455872, 1098520762),
@@ -213,7 +164,6 @@ def cGVM300 : List Z := [
   (1073739972, 1075736037), (1073739984, 1075729448), (1073739987, 1075727911), (1073739995, 1075723454)
 ]
 
-/-- `cGVm300[k] = (+Re K_m^+(1/2 + iγ_k), +Im K_m^+(1/2 + iγ_k))` in `B_C30`-biased `Q30`. -/
 def cGVm300 : List Z := [
   (1076425636, 997871943), (1074955980, 1022693745), (1074599729, 1030827947), (1074321646, 1038459777),
   (1074236650, 1041147550), (1074121783, 1045179414), (1074062422, 1047504895), (1074027776, 1048962886),
@@ -292,8 +242,6 @@ def cGVm300 : List Z := [
   (1073743676, 1071747611), (1073743664, 1071754200), (1073743661, 1071755737), (1073743652, 1071760194)
 ]
 
-/-- Division-free verification that `cM` (`-K_M^+`) and `cm` (`+K_m^+`) match `∓ 1/(1/2 + iγ)`
-    within `2⁻²²` (`Q30` error `≤ 256`, covering `|K_M^+ - 1/s| ≤ 2e-9` at `H = 3.15 × 10¹⁰`!). -/
 def checkOneGVCoeff (b : Bracket) (cM cm : Z) : Bool :=
   let g30 := Nat.shiftRight (Nat.add b.lo b.hi) 51
   if Nat.blt g30 (Nat.mul 14 Q30N) || Nat.blt (Nat.mul 600 Q30N) g30 then false
@@ -324,8 +272,6 @@ def checkGVCoeffList : List Bracket → List Z → List Z → Bool
   | _, _, _ => false
 
 def checkGVCoeffs300 : Bool := checkGVCoeffList active300 cGVM300 cGVm300
-
-/-! ### 3. Generic 96-Bit Wide-Lane Batched Graham–Vaaler Dyadic Evaluator (`[10¹⁸, 10¹⁹]`) -/
 
 def initRotorsGV1e19 (bs : List Bracket) (k : Nat) : List Z :=
   let midNum := Nat.add 10610 (Nat.mul (Nat.add (Nat.mul 2 k) 1) 37)
@@ -369,8 +315,6 @@ def verifyGVBatch (cM cm : List Z) (ss : List (List Z)) (d0 l lipBaseQ30 limQ30 
     | some v => allGVLeaves lipBaseQ30 limQ30 (Nat.add d0 l) v l 0 1
     | none => false
   else false
-
-/-! ### 4. Pure-`Init` Soundness Theorem: 96-Bit Packed Batch → Exact Scalar Dyadic Cover -/
 
 private theorem gv_use_leaf {cM cm zs : List Z} {ss : List (List Z)} {lipBaseQ30 limQ30 d : Nat}
     (h : checkGVLeafValues lipBaseQ30 limQ30 d (dotReAux zs cM 0 0, dotReAux zs cm 0 0) = true) :
@@ -428,10 +372,8 @@ theorem verifyGVBatch_sound {cM cm zs : List Z} {ss : List (List Z)} {d0 l lipBa
     exact hh
   · contradiction
 
-/-! ### 5. Live Production `10¹⁸..10¹⁹` (`8,192` Leaves!) `decide +kernel` Verification -/
-
 def GV_LIP_BASE_Q30 : Nat := Nat.mul 694 Q30N
-def GV_LIM_Q30      : Nat := 816043786  -- `0.76 * 2^30`
+def GV_LIM_Q30      : Nat := 816043786
 
 def checkGVSlice1e19Scalar (k : Nat) : Bool :=
   checkGVDyadicScalar cGVM300 cGVm300 GV_LIP_BASE_Q30 GV_LIM_Q30

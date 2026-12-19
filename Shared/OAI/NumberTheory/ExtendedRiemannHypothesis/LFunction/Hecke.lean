@@ -6,16 +6,6 @@ import Mathlib.Topology.MetricSpace.ProperSpace.Lemmas
 import OAI.NumberTheory.Transcendence.Arith.CFT.HeckeNorm
 import OAI.NumberTheory.ExtendedRiemannHypothesis.LFunction.FinitePlace
 
-/-!
-# Transporting the Hecke critical-line assertion
-
-We compare the place-indexed idèles of `Transcendence.Arith` with
-the units of Mathlib's adèle ring. Pullback along the comparison map
-preserves the Euler factors of finite-order Hecke characters.
-Invariance of those factors under field isomorphisms lets us
-transport the assertion from subfields of ℂ to any number field.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -25,8 +15,6 @@ open NumberField OAI.NumberTheory.Transcendence Arith Filter
 variable {K : Type} [Field K] [NumberField K]
 
 namespace HeckeTransport
-
-/-! ### Comparison on idèles -/
 
 section Finite
 variable (v : FinPlace K)
@@ -43,7 +31,6 @@ lemma continuous_finiteSeed : Continuous (finiteSeed v) := by
   have h : Continuous fun x : WithAbs v.abv => ‖x‖ ^ v.deg := by fun_prop
   simpa [v.deg_pos.ne'] using h.tendsto 0
 
-/-- Canonical comparison on local fields by continuity. -/
 def finiteMap : v.place.Completion →+* v.adicCompletion K :=
   (UniformSpace.Completion.extensionHom _ (continuous_finiteSeed v)).comp
     v.place.completionEquiv.toRingHom
@@ -64,7 +51,6 @@ lemma norm_finiteMap (x) : ‖finiteMap v x‖ = ‖x‖ ^ v.deg := by
 
 lemma surjective_finiteMap : Function.Surjective (finiteMap v) := by
   have proper : IsProperMap (finiteMap v) := by
-    -- Proper since the two norms are related by taking positive powers.
     apply isProperMap_of_comp_of_t2 (continuous_finiteMap v)
       (continuous_norm.rpow_const (p := (v.deg : ℝ)⁻¹) (fun _ => .inr (by positivity)))
     convert isProperMap_dist (0 : v.place.Completion) using 1
@@ -75,10 +61,8 @@ lemma surjective_finiteMap : Function.Surjective (finiteMap v) := by
   exact v.denseRange_algebraMap K |>.induction_on y proper.isClosedMap.isClosed_range
     (fun t => ⟨_, finiteMap_algebraMap v t⟩)
 
-/-- Comparison of valuation and additive order in the two conventions. -/
 lemma valuation_finiteMap_iff (x : v.place.Completionˣ) (n : ℤ) :
     Valued.v (finiteMap v x) = WithZero.exp (-n) ↔ v.ord x = n := by
-  -- Compare with a global element of order n.
   obtain ⟨t, ht⟩ := v.exists_abv_eq_step_zpow (-n)
   let y := algebraMap K v.place.Completion t
   have hn : ‖y‖ = v.step ^ (-n) := (Place.norm_algebraMap _ _).trans ht
@@ -146,7 +130,6 @@ lemma continuous_infiniteComponent : Continuous (infiniteComponent (K := K)) :=
   continuous_pi fun v => (continuous_infiniteMap v).comp
     (Units.continuous_val.comp (Idele.continuous_eval _))
 
-/-- The map on idèles. -/
 def ideleMap : Idele K →* (AdeleRing (𝓞 K) K)ˣ :=
   (infiniteComponent.prod finiteComponent).toHomUnits
 
@@ -181,8 +164,6 @@ end Global
 
 open scoped Classical
 
-/-! ### Comparison on characters -/
-
 variable (χ : HeckeCharacter K)
 
 lemma mem_qbar (x) : χ.character x ∈ qbar := by
@@ -200,7 +181,6 @@ def asChar : CFT.Char (Ideles K) where
     ext x
     exact Subtype.ext_iff
 
-/-- The character viewed in the place-indexed model. -/
 def asHecke : CFT.Hecke K where
   toChar := (asChar χ).comp ideleMap continuous_ideleMap
   principal x := Subtype.ext <| by
@@ -229,8 +209,6 @@ theorem euler_asHecke : HasHeckeEulerFactors χ (asHecke χ).eulerDen where
     split
     · next h => rw [h.component_eq, hx, zpow_one]
     · next h => simp [CFT.Hecke.euler, h]
-
-/-! ### Transport along isomorphisms -/
 
 variable {F : Type} [Field F] [NumberField F]
 
@@ -267,13 +245,10 @@ end HeckeTransport
 
 open HeckeTransport
 
-/-- The Hecke corollary in terms of idèles and ℂ-valued characters
-follows from the corresponding critical-line assertion for subfields of ℂ. -/
 public theorem heckeCriticalStrip_of_nonvanishing [Thesis.LTheory.{0}]
     (h : HeckeNonvanishing) : HeckeCriticalStrip := by
   intro K _ _ χ
   refine ⟨_, euler_asHecke χ, fun S => ?_⟩
-  -- Embed the base number field into ℂ.
   let i : K →ₐ[ℚ] ℂ := IsAlgClosed.lift
   let e := i.equivFieldRange.toRingEquiv
   have : NumberField i.fieldRange := NumberField.of_ringEquiv _ _ e

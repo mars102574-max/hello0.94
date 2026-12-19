@@ -1,8 +1,6 @@
 import Psi094.Continuous.Weights
 import Psi094.Continuous.Bound
 
-/-! The interpolation error is charged per zero, including multiplicities.
-The pole has already been absorbed before summing over the list. -/
 namespace Psi094.Continuous
 open Complex Finset Buthe.StageTwo.Opt.OSBridge
 open Psi094.Interp Psi094.Weight

@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.Transcendence
 
 open Representation Filter Topology
 
-/-- An open-kernel representation. -/
 structure Artin (k G : Type) [Field k] [Group G] [TopologicalSpace G] where
   V : Type
   [add : AddCommGroup V]
@@ -37,7 +36,6 @@ abbrev Irred : Prop := IsIrreducible A.ρ
 abbrev Hom := IntertwiningMap A.ρ B.ρ
 abbrev Iso := Representation.Equiv A.ρ B.ρ
 
-/-- Character inner product, defined as Hom dimension. -/
 def pair : ℕ := Module.finrank k (A.Hom B)
 
 @[simp] theorem character_one : A.character 1 = A.dim := A.ρ.char_one
@@ -135,7 +133,6 @@ def mult (i : Irr k G) : ℕ := i.rep.pair A
 section
 variable (f : G →* H)
 
-/-- Evaluate at chosen coset representatives (inverted, since coindV uses right action). -/
 def atReps : coindV f A.ρ →ₗ[k] ((H ⧸ f.range) → A.V) where
   toFun x t := x.val (t.out)⁻¹
   map_add' _ _ := rfl
@@ -175,7 +172,6 @@ theorem coind_isOpen_ker (hf : IsOpenMap f) :
   rw [show t.out⁻¹ * h = f g * t.out⁻¹ by rw [e, mul_inv_cancel_right], x.prop, hg]
   rfl
 
-/-- Coinduction, in particular induction from open subgroups. -/
 @[implicit_reducible]
 def coind (hf : IsOpenMap f) : Artin k H where
   V := coindV f A.ρ

@@ -2,27 +2,6 @@ module
 
 public import Mathlib.Analysis.SpecificLimits.Basic
 
-/-!
-# Coupling motions
-
-An abstract bootstrapping lemma used to prove simultaneous convexity of price.
-For a family of cost landscapes (functions of the placements of the moving legs),
-we postulate the *splitting property* (`Splits`). In one leg, with endpoints
-`a` and `b`, we can pass to a new landscape `g`; it is bounded above in two ways:
-by the old landscape, and by “pulling” the leg to an endpoint and paying a
-fraction of a shift `c` (if endpoint `b`) or `-c` (if endpoint `a`). Either
-endpoint alone suffices; the shift can be prescribed, the endpoint need not be.
-Importantly, `g` is as favorable as the old landscape (up to arbitrarily small
-loss) at a prescribed target point.
-
-Coupling follows the paper at `r:jointplacement` in its general-`t` form (not only
-midpoints); cf. also the two-leg proof in `Crossing`. Balance the two branches
-at the target to get separate convexity. To add a moving leg to the induction,
-first combine separately to get a four-corner bound. Iterate: splitting (at the
-same target) halves each off-diagonal coefficient of any such universal bound,
-redistributing to the diagonal. Thus the bound with synchronized endpoints follows.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint
 
 open Function Filter Topology
@@ -32,17 +11,13 @@ variable {S M : Type} {d : S → S → ℝ} {a b x : S} {t : ℝ}
 
 @[expose] public section
 
-/-- Between-ness at fraction `t`. -/
 def Between (d : S → S → ℝ) (a b x : S) (t : ℝ) :=
   d a x = t * d a b ∧ d x b = (1 - t) * d a b
 
-/-- Upper bounds on the branch pulling leg `i` to `b` with shift `c`. -/
 def Pull (d : S → S → ℝ) (i : M) (a b : S) (c : ℝ) (f g : (M → S) → ℝ) :=
   ∀ z t, t ∈ Set.Icc (0 : ℝ) 1 → Between d a b (z i) t →
     g z ≤ f z ∧ g z ≤ f (update z i b) + (1 - t) * c
 
-/-- Can split any leg, prescribing the shift and (up to ε) preserving the
-price at the target placement. -/
 def Splits (d : S → S → ℝ) (F : ((M → S) → ℝ) → Prop) :=
   ∀ ⦃f⦄, F f → ∀ (i : M) (a b : S) (z : M → S) (c : ℝ) ⦃ε : ℝ⦄, 0 < ε →
     ∃ g, F g ∧ f z ≤ g z + ε ∧ (Pull d i a b c f g ∨ Pull d i b a (-c) f g)
@@ -100,7 +75,6 @@ lemma couple (hf : F f) (i : M) (p q z : M → S) {ε : ℝ} (hε : 0 < ε) :
 
 include splitter dself dsymm
 
-/-- Joint convexity along simultaneous motion of any finite set of legs. -/
 public theorem Splits.joint (s : Finset M) (ht : t ∈ Set.Icc (0 : ℝ) 1)
     {p q z : M → S}
     (hz : ∀ i, Between d (p i) (q i) (z i) t)

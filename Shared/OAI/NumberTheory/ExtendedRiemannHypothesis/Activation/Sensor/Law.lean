@@ -4,35 +4,11 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensor.Defs
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sample
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Defs
 
-/-!
-# Sensor laws: statement
-
-This file packages consequences of the mask estimates and product formula,
-including the contribution of the archimedean places. We streamline the
-argument of "Activation" (r:sectorbounds, r:arch, r:activation): the product
-formula will be applied to pressure comparisons **with intercept penalties**
-instead of charging sectors via explicit activation rates. The basic
-intercepts to penalize on each sensor are:
-
-* A common shift of all intercepts, by a cost of `h+R`, where `h` bounds
-  log width at infinity, `R≥0` a tunable radius;
-* A cost `exp(-R)` on just the head taps (on input minus row);
-* Arbitrarily small cost on side taps.
-
-The latter two are affordable via envelope and a valid cut `d` and account
-for the term `4 exp(-R)/d` below. For the *new* sensors, we keep the common
-shift in the comparison statement, as their `h+R` will ultimately be
-canceled with tag gain. For the *old* sensors, the `Charged` predicate will
-let us work at the original intercepts.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors
 open Filter Topology OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.Transcendence.Arith NumberField Real
 
-/-- `U` accounts for archimedean overhead on `S`. The first-order
-shift cost bound holds even with additional sensors `T` present. -/
 def Charged {K A L : Type} [Field K] [NumberField K] [Field A] [Finite L]
     (S : Sensors (𝓞 K) L) (V : View Plane L) (P : Pricing (𝓞 K) A)
     (U : ℝ) : Prop :=
@@ -43,12 +19,10 @@ def Charged {K A L : Type} [Field K] [NumberField K] [Field A] [Finite L]
       (S ++ T).bar V P - (S.lower (fun j => a * (h j + R j)) ++ T).bar V P ≤
       a * (U - 4 * ∑ j, exp (-R j) / d j)
 
-/-- Sensor laws used for Activation. -/
 class Law : Prop where
   tendsto {R A L : Type} [CommRing R] [Field A] [Finite L] [Nonempty L]
       (S : Sensors R L) (V : View Plane L) (P : Pricing R A) :
     Tendsto (S.price V P) barFilter (𝓝 (S.bar V P))
-  /-- Domination of positive parts, sensor by sensor. -/
   mono {R A L : Type} [CommRing R] [Field A] [Finite L] [Nonempty L]
       (V : View Plane L) (P : Pricing R A) {S T : Sensors R L}
       (h : ∀ j, (∀ x, (S.tent j).W x ≤ 0) ∨ ∃ t, T.Has (S.z j) t ∧
@@ -60,8 +34,6 @@ class Law : Prop where
   exists_charged {K A L : Type} [Field K] [NumberField K] [Field A] [Finite L] [Nonempty L]
       (S : Sensors (𝓞 K) L) (V : View Plane L) (P : Pricing (𝓞 K) A) :
     ∃ U, 0 ≤ U ∧ S.Charged V P U
-  /-- Product formula comparison at pressure level. `B` supplies limiting
-  upper bounds on the finite-place side; see above for shift and penalties. -/
   pf {K A L : Type} [Field K] [NumberField K] [Field A] [Finite L] [Nonempty L]
       {H : ColdPrice A} {i : K →+* A} (hPF : H.ProductFormulaAt i)
       {V : View Plane L} {S T : Sensors (𝓞 K) L} {U h R M c : ℝ}

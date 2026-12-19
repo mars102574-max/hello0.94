@@ -5,14 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensor.Read
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Defs
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
 
-/-!
-# Frobenius tag certificate of a sensor
-
-A sensor on a Frobenius translate of a signal supplies a tag-one
-certificate for the signal, with profile given by the same tent
-rescaled by the prime.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -23,7 +15,6 @@ open OAI.NumberTheory.Transcendence.Arith (FinPlace)
 variable {K : Type} [Field K] [NumberField K]
 variable {L X : Type} {v : FinPlace K} {g : Gal(K/ℚ)}
 
-/-- Convert a read of a Frobenius translate to a tag-one certificate. -/
 private lemma frobTag_aux {T : Bose v.whole L X} {x : L → 𝓞 K} {f : PL}
     (hf : IsFrob v g) (hr : T.Read (Signal.C (v.toWhole ∘ (g • x))) f) :
     T.Tag v.resPrime.val 1 (Signal.C (v.toWhole ∘ x)) (f.rescale v.resPrime.val) := by

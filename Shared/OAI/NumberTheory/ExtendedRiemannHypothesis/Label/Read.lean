@@ -4,20 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.Holds
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.Shares
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Cost
 
-/-!
-# Finite additive reads
-
-A read on a list of
-polytopes replaces each label (indexing the summation giving the
-tensor) with labels including shares of the signal; the share `i` is
-copied to the `i`th polytope.
-
-Here the finite nonempty list is indexed by an arbitrary finite
-nonempty type and each polytope represented by a finite list of
-sites (adjoin 0 and take convex hull). We also allow vector signals
-via direct product groups.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -28,15 +14,12 @@ variable {ι E G K : Type}
 
 namespace View
 
-/-- Extended view including copies of the additive shares. The sites
-used are the origin and those in the list. -/
 def read [Finite ι] [AddCommGroup G] (V : View Plane E) (x : E → G)
     (s : ι → Finset Plane) : View Plane (Shares ι x) :=
   V.comap Shares.base ⊔
     (copy 0 Shares.part ⊔
       join fun i => copies (s i) fun z => z.part i)
 
-/-- An already available decomposition on `V.center`. -/
 def Shared [AddCommGroup G] (V : View Plane E) (x : E → G)
     (s : ι → Finset Plane) : Prop :=
   ∃ p : ι → E → G, (∀ e, ∑ᶠ i, p i e = x e) ∧
@@ -64,8 +47,6 @@ lemma shared_read :
   ⟨fun i z => z.part i, Shares.sum_part, fun i t ht =>
     ((V.has_read_part x s i t ht).holds).mono le_sup_left⟩
 
-/-- The origin label after reading is supplied by the old origin
-label and the shares. -/
 lemma center_read :
     (V.read x s).center = V.center.read x s := by
   ext t a b
@@ -110,12 +91,10 @@ end View
 namespace Price
 variable [Field K] {v : AbsoluteValue K ℝ}
 
-/-- Baseline of a read. -/
 def baseline [Finite ι] (p : PlanePrice v) (G : Type) [AddCommGroup G] [Finite G]
     (s : ι → Finset Plane) : ℝ :=
   p.center ((⊥ : View Plane Unit).read (fun _ => (0 : G)) s)
 
-/-- Increment minus baseline for centered contexts. -/
 def maskCost [Finite ι] [Finite E] [AddCommGroup G] [Finite G]
     (p : PlanePrice v) (V : View Plane E) (x : E → G) (s : ι → Finset Plane) : ℝ :=
   p.center (V.read x s) - p.center V - p.baseline G s

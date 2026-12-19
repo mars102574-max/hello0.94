@@ -1,8 +1,6 @@
 import Psi094.RS.Jet
 import Psi094.RS.SeriesPoly
 
-/-! Propagate rounding and truncation in units of 10⁻¹⁸. Both inputs
-are bounded, so products require just two cross terms. -/
 namespace Psi094.RS
 open Real
 noncomputable section
@@ -109,4 +107,3 @@ theorem w_near {z : ℝ} (h : |z| ≤ 1) :
 #print axioms w_near
 end
 end Psi094.RS
-

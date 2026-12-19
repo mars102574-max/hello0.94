@@ -3,22 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Flat.Defs
 public import OAI.NumberTheory.Transcendence.Tensor.Price.Sums
 
-/-!
-# Tensor-price profiles
-
-We need the full family of ordinary flat prices for transfer in
-EP (e and π). As an intermediate object, we use profiles that
-needn't pay full price for wires. They transparently allow compactness
-arguments.
-
-Here we prove scaling and spectral-type addition laws: on any fixed
-finite set `s` of sites, there is a sharp overhead per summation bit;
-and if positive we get exact direct sum additivity in an appropriate
-normalization. As in `Price/Sums` we expand a powered sum and group
-by word type, relying on the weak sum hypothesis only once, to combine
-type classes.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -29,7 +13,6 @@ open scoped Classical
 
 abbrev sh (s : Finset Plane) (I : Type) := Layout.shared (fun x : s => x.val) I
 
-/-- Exponential units (base two). We test only nonempty finite formats. -/
 structure Profile where
   ρ {X : Type} (L : Layout Plane X) (T : X → ℂ) : ℝ
   nonneg {X} [Finite X] [Nonempty X] (L : Layout Plane X) (T) : 0 ≤ ρ L T
@@ -108,8 +91,6 @@ lemma log_nn (L : Layout Plane X) (T : X → ℂ) : 0 ≤ v.log L T := by
 lemma rpow_log (L : Layout Plane X) (h : T ≠ 0) : (2:ℝ) ^ v.log L T = v.ρ L T :=
   Real.rpow_logb (by norm_num) (by norm_num) (zero_lt_one.trans_le (v.one_le L h))
 
-/-! ### Selector scaling -/
-
 def shPrice (s : Finset Plane) (I : Type) := v.log (sh s I) (shared _ _ ℂ)
 
 def overhead (s : Finset Plane) := v.shPrice s Bool
@@ -169,8 +150,6 @@ lemma sh_eq_exp (s : Finset Plane) (I : Type) [Finite I] [Nonempty I] :
     v.ρ (sh s I) (shared _ _ ℂ) = 2 ^ (v.overhead s * bits I) := by
   rw [← v.sh_eq]
   exact (v.rpow_log _ (shared_ne _ _)).symm
-
-/-! ### Sharp sum bounds -/
 
 lemma le_of_slow (I : Type) [Finite I] {x y c : ℝ} (hy : 0 ≤ y) (hc : 0 ≤ c)
     (h : ∀ n : ℕ, x ^ n ≤ y ^ n * 2 ^ (c * bits (I → Fin (n + 1)))) : x ≤ y := by
@@ -285,15 +264,10 @@ lemma sum_le (hL : L.supp ⊆ s) (t : I → X → ℂ) (hd : 0 < v.overhead s) :
   exact Real.rpow_le_rpow (v.group_nn ..) (Finset.single_le_sum
     (fun a _ => v.group_nn (L := L) t (v.overhead s)⁻¹ a) (Finset.mem_univ _)) hd.le
 
-/-! ### Direct sum -/
-
 def Block (s : Finset Plane) (L : Layout Plane X) (t : I → X → ℂ) : Prop :=
   ∀ a ∈ s, ∀ i j x y, L.rel a x y → t i x ≠ 0 → t j y ≠ 0 → i = j
 
 omit [Nonempty X] [Finite Y] [Nonempty Y] in
-/-- If several disjoint summands yield a common resource, the direct sum
-yields it tensored with a selector: at each site use block membership to
-multiplex restrictions. -/
 lemma Block.extract {t : I → X → ℂ} (ht : Block s L t) (hs : s.Nonempty)
     (hL : L.supp ⊆ s) (hM : M.supp ⊆ s)
     {J : Type} (e : J → I) (he : Function.Injective e) (h : ∀ j, L.Res (t (e j)) M U) :
@@ -374,15 +348,11 @@ lemma sh_supp (s : Finset Plane) (I : Type) : (sh s I).supp ⊆ s :=
   (Layout.supp_pi _).trans (Set.iUnion_subset fun i =>
     (Layout.supp_atom _ _).trans (Set.singleton_subset_iff.mpr i.property))
 
-/-! ### Dropping labels -/
-
 section
 
 variable {K : Type} [CommSemiring K] {s t : Finset Plane} {I : Type} [Fintype I]
   {a b : Plane}
 
-/-- A special restriction by pushforward, useful also for integral
-kernels with controlled error amplification. -/
 def Push {X Y : Type} [Fintype X] [Fintype Y]
     (L : Layout Plane X) (T : X → K) (M : Layout Plane Y) (U : Y → K) : Prop :=
   ∃ f, L.Local M f ∧ ∀ g : Y → K, ∑ x, T x * g (f x) = ∑ y, U y * g y
@@ -460,12 +430,8 @@ lemma wire_eq (a b : Plane) (I : Type) [Finite I] [Nonempty I] :
   rw [← v.sh_eq_exp]
   exact le_antisymm (v.mono (Push.sh_wire (by simp) (by simp)).res) (v.mono (Push.wire_sh _ _).res)
 
-/-! ### TP upper bound -/
-
-/-- Paying at most the cost of wires. -/
 def Good : Prop := ∀ a b, v.overhead {a, b} ≤ dist a b
 
-/-- Paying the cost of wires. -/
 def Tight : Prop := ∀ a b, v.overhead {a, b} = dist a b
 
 lemma bound_sum {X I : Type} [Finite X] [Nonempty X] {L : Layout Plane X}
@@ -517,8 +483,6 @@ lemma Good.tp (hv : v.Good) (h : TP L T p) : v.ρ L T ≤ 2 ^ p := by
   field_simp
   ring
 
-/-! ### FlatTest : exactly the tight profiles -/
-
 open SensorTwo
 
 lemma Tight.pos (hv : v.Tight) (hs : 2 ≤ s.card) : 0 < v.overhead s := by
@@ -560,7 +524,6 @@ def Tight.test (hv : v.Tight) : FlatTest where
 omit [Nonempty X] in
 lemma block_res {I : Type} [Fintype I] (t : I → X → ℂ) :
     (L.prod (sh s I)).Res (blockTensor s t) L (∑ i, t i) := by
-  -- Same contraction as SensorTwo.FlatPrices.
   have eq : ∑ i, t i = fun x => ∑ y, blockTensor s t (x, y) := by
     funext
     unfold blockTensor

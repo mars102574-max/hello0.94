@@ -9,8 +9,6 @@ set_option exponentiation.threshold 2048
 set_option maxRecDepth 65536
 set_option maxHeartbeats 0
 
-/-- Adjacent band center `c = 1160.5 = 2321 / 2`, covering `[1155.5, 1165.5]` (`maxDelta = 5`),
-    meeting `FewBand1150` (`[1145.5, 1155.5]`) seamlessly at `1155.5`! -/
 def cn : Nat := 2321 * 2 ^ 79
 def maxDeltaQ80 : Nat := 5 * 2 ^ 80
 def cF : F128 := F128.ofQ80 cn
@@ -195,7 +193,6 @@ private theorem rad_bound_b3 : (387 : Nat) * DirichletInterpolation.radius (91 /
   simp only [DirichletInterpolation.radius, hfac, Q, BITS]
   norm_num
 
--- Smooth anchor `u0 = 331776 = 2^12 * 3^4` (within 1.5% of `1160.5^2/4 = 336690`)
 def logU0F : F128 := (log2F.smul 12).add (log3F.smul 4)
 
 theorem logU0F_encloses : logU0F.Encloses (Real.log (331776 : ℝ)) := by

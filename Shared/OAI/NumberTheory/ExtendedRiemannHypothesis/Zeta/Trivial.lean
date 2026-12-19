@@ -5,18 +5,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Thesis.L
 import OAI.NumberTheory.Transcendence.Arith.Artin.AnalyticDedekind
 import OAI.NumberTheory.Transcendence.Arith.Thesis.Mero
 
-/-!
-# Trivial Hecke character
-
-We specialize Hecke L-function theory to Dedekind zeta via equality of
-Euler factors. We use the Hecke theory interface
-`OAI.NumberTheory.Transcendence.Arith.Thesis.LTheory` (discharged in `Continuation`).
-
-For conventions see `OAI.NumberTheory.Transcendence.Arith.Thesis.L`: meromorphic continuation in
-`MeromorphicNFOn` normal form; in particular both sides of
-`IsContinuation.meromorphicZeta_eq_L` use value zero at the pole.
--/
-
 public section
 
 open NumberField
@@ -27,13 +15,11 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 variable [Thesis.LTheory.{0}] (K : Type) [Field K] [NumberField K]
 
 open OAI.NumberTheory.Transcendence.Artin in
-/-- Right of the pole, the trivial Hecke L-function equals the ideal-counting series. -/
 theorem trivialL_eq_dedekindZeta {s : ℂ} (hs : 1 < s.re) :
     (1 : Hecke K).L ∅ s = dedekindZeta K s := by
   refine ((1 : Hecke K).L_empty_hasProd hs).unique ?_
   simpa [Hecke.eulerDen, Dedekind.weight] using Dedekind.euler K hs
 
-/-- Existence of the entire pole-removed continuation. -/
 theorem exists_of_trivialL : ∃ g, IsContinuation K g := by
   let ψ : Hecke K := 1
   let f := (· - 1) * ψ.L ∅
@@ -66,7 +52,6 @@ theorem exists_of_trivialL : ∃ g, IsContinuation K g := by
 
 variable {K}
 
-/-- The meromorphic zeta in normal form equals the trivial-character L-function. -/
 theorem IsContinuation.meromorphicZeta_eq_L {g : ℂ → ℂ} (hg : IsContinuation K g) :
     meromorphicZeta g = (1 : Hecke K).L ∅ := by
   let ψ : Hecke K := 1

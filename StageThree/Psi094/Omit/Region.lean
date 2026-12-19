@@ -1,9 +1,6 @@
 import Psi094.Omit.Bounded
 import Psi094.Corridor.Rational
 
-/-! Pass from any incomplete sum to the explicit formula without
-invoking a full list at its upper endpoint. The contour cost is the
-same one checked for the complete-table route. -/
 namespace Psi094.Omit
 open Buthe Buthe.Opt.Stage3BandlimitedMain Buthe.Opt.Stage3BandlimitedCert
 open Psi094.Tail (approx_psi)
@@ -80,4 +77,3 @@ theorem paid {b k : ℕ} (hl : 4294967296 ≤ l) (hu : u ≤ 10^19)
 #print axioms paid
 end
 end Psi094.Omit
-

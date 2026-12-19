@@ -4,16 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.CopyLaw
 import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.BaseChange
 import Mathlib.Combinatorics.Additive.AP.Three.Behrend
 
-/-!
-# Width on triples
-
-As referenced in the proof of Lemma 4.3, use coordinate restriction
-with a Behrend set. Standard triangle construction; compare mathlib
-`Combinatorics.Extremal.RuzsaSzemeredi`. Thus we don't need
-degeneration for this (compare OAI/LinearAlgebra/SpectralBooks/
-TriangleSemiperimeter for its formalism, Tensor/Price/Width over ℂ).
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
 
 open OAI.NumberTheory.Transcendence

@@ -2,10 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Press
 
-/-!
-# Basic identities on coefficients and scores
--/
-
 @[expose] public section
 
 noncomputable section
@@ -81,7 +77,6 @@ lemma graded_map_coeff (φ : R →+* S) (w : BoseWeight R L X) (l : L) (d : Deg 
 
 variable [Finite L] [Finite X]
 
-/-- Pressure after changing coefficient ring. -/
 lemma press_map (T : Bose R L X) (φ : R →+* S) (P : Pricing S K) (t : ℝ)
     (w : BoseWeight K L X) :
     (T.map φ).press P t w = T.press (P.comp φ) t w :=

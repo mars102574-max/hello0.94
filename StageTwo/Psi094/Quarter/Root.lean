@@ -1,8 +1,5 @@
 import Psi094.Quarter.Checked
 
-/-! Direct evaluation of the fractional part in the Riemann–Siegel formula.
-The fixed lower bound C/K for 2π works both for small windows and at 37.5e9.
-The integer division and square root contribute at most one Q96 ulp. -/
 namespace Psi094.Quarter
 open Real
 open Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge

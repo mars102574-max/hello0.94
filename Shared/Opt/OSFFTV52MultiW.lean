@@ -1,25 +1,6 @@
 import Opt.OSFFTV51MultiW
 import Opt.OSFFTV5Phase3
 
-/-!
-# Pure-`Init` v5.2 Ultra-Fast Front-End (`cosSinNegTurns48` + `B = 16 / 32 / 64 / 128` Multi-Window Sieve)
-
-Two orthogonal Stage-2 front-end breakthroughs built cleanly atop `OSFFTV51MultiW` and `OSFFTV5Phase3`:
-1. **Turns-Based `cosSinNegTurns48` (`cosSinTab256`) inside `directFreqEntryV52`**:
-   Pre-scales `tc0T96 = (tc0Num * invTwoPi96N) >>> tShift` and
-   `wStepT96 = (wStepNum * invTwoPi96N) >>> tShift` ONCE per chunk, eliminating ALL `2ν = 141,610`
-   192-bit range reductions, `849,660` recursive `CSTree.get` walks, and `r^5` Taylor terms!
-   (`max error ≤ 22 ULP` in `Q48` — `6×` tighter than `cosSinNeg48`'s `128 ULP`!)
-2. **`B = 64` (`128`-Lane, `16,384`-Bit) & `B = 128` (`256`-Lane, `32,768`-Bit) Multi-Window Sieves**:
-   At `T = 2.0–3.15 × 10^{10}`, `ν` is constant across `355–445` consecutive windows, so packing
-   `64` or `128` windows into ONE `BinAccV5` amortizes `log`, `fastSqrtNextV5`, `cosSinNegTurns48`,
-   bin advancement, and all `7` Taylor `Nat.mul`s by `4×–8×` over `16W`!
-   (Depth-7 binary doubling error `≤ 128 × 22 + 28 < 2,900 ULP < 4,096 ULP` already fits inside
-   Phase-3 `sieveErr48 = ν * 2^12` with ZERO Phase-3 changes!)
-
-ZERO Mathlib imports, ZERO `sorry`, ZERO `native_decide`.
--/
-
 namespace Buthe.StageTwo.Opt.OSV52
 
 open Buthe.StageTwo.Opt.OSKernel
@@ -29,15 +10,9 @@ open Buthe.StageTwo.Opt.OSV5
 open Buthe.StageTwo.Opt.OSV51
 open Buthe.StageTwo.Opt.OSV5P3
 
-/-! ### 1. Turns-Based Negative-Angle `cosSinNegTurns48` (`cos(θ), -sin(θ)`) -/
-
-/-- Compute `(cos(2π·turns96/2^96), -sin(2π·turns96/2^96))` via flat `cosSinTab256`.
-    Eliminates 192-bit range reduction and 6-level `CSTree.get` walk! -/
 @[inline] def cosSinNegTurns48 (turns96 : Nat) : CN48 :=
   let cs := cosSinTurns48 turns96
   ⟨cs.re, n48Neg cs.im⟩
-
-/-! ### 2. Turns-Based `B = 16` (`32`-Lane) & `B = 32` (`64`-Lane) Front-End -/
 
 @[inline] def directFreqEntryV52_16 (tc0T96 wStepT96 n prevLg prevSqrt : Nat) :
     Option (Nat × Nat × Nat) :=
@@ -171,8 +146,6 @@ def checkSieveChunkV52_32 (tc0Num wStepNum tShift beta96 : Nat) (step2Neg : CN48
   match sieveStepsV52_32 tc0Num wStepNum tShift beta96 step2Neg du96 maxGap96 invHalfDu48 count stIn prevSqrtHint with
   | none => false
   | some (st, _) => sieveStateV5_32Beq st stOut
-
-/-! ### 3. `B = 64` (`128`-Lane, `16,384`-Bit) Multi-Window Streaming Sieve -/
 
 def ONES128 : Nat := onesLanes 128
 def BIAS128 : Nat := Nat.mul ONES128 VB
@@ -489,8 +462,6 @@ def checkSieveFinishV52_64 (beta96 : Nat) (step2Neg : CN48) (stIn : SieveStateV5
   match sieveFinishV5_64 beta96 step2Neg stIn with
   | none => false
   | some pb => packBundleV5_64Beq pb pbOut
-
-/-! ### 4. `B = 128` (`256`-Lane, `32,768`-Bit) Multi-Window Streaming Sieve -/
 
 def ONES256 : Nat := onesLanes 256
 def BIAS256 : Nat := Nat.mul ONES256 VB

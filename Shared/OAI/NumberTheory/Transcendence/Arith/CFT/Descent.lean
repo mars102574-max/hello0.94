@@ -3,16 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Arith.CFT.Twisting
 import OAI.NumberTheory.Transcendence.Arith.CFT.CharPowers
 
-/-!
-# Descent to obtain global matching
-
-Let `ψ` be trivial on norms for the field cut by `χ`. Over any base change
-where `χ` admits a match (in particular when `χ` becomes cyclotomic),
-`ψ` matches a power of `χ`. We unify the exponent across base changes
-using auxiliary twists, then descend matching on Frobenius values
-using other auxiliary twists.
--/
-
 @[expose] public section
 noncomputable section
 

@@ -2,15 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Arith.Artin.Rank
 
-/-!
-# Mackey for invariants
-
-Restrict an induction to D and take D-invariants. Evaluation on
-double coset representatives identifies with the product of spaces
-of subgroup invariants.
-
--/
-
 @[expose] public section
 noncomputable section
 

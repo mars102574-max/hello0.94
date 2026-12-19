@@ -4,33 +4,6 @@ import Opt.FullRHAnalytic
 import Opt.Stage3BandlimitedWeighted
 import Opt.Stage3ExplicitFormula
 
-/-!
-# Mid-Range End-to-End `Buthe.PsiBoundOn 11 2097152` & General Mid-Range Gluing Framework
-
-1. **Complete Soundness Proof of `Stage3MidRangeKernel.checkPsiBitmaskSieve`**:
-   - Exact 32-bit SWAR popcount soundness (`pop32_sound`, `popPow2_sound`);
-   - Geometric-series odd-multiple bitmask sieve soundness (`oddMultMaskSeg_testBit`,
-     `buildSegCompMask_testBit`, `smallCompMask4096_prime`);
-   - 4-term sound Q40 interval logarithm step (`logStep40_sound`, `nextLog40_sound`);
-   - Exact prime/higher-prime-power initialization (`initSmall4096_sound`);
-   - Monotone block-sandwich soundness (`psiBoundOn_of_block_bounds`, `stepLeaf_sound`,
-     `walkTree_sound`, `runOneSegment_sound`, `runSegmentsAux_sound`,
-     `checkPsiBitmaskSieve_sound`).
-2. **Closed Unconditional Theorems Extending `Stage3PsiBase.psiBoundOn_11_10000` by `209×`**:
-   - `psiBoundOn_10000_2097152 : Buthe.PsiBoundOn 10000 2097152`
-   - `psiBoundOn_11_2097152 : Buthe.PsiBoundOn 11 2097152`
-   - `psiBoundOn_11_2000000 : Buthe.PsiBoundOn 11 2000000`
-   - `psiBoundOn_11_1000000 : Buthe.PsiBoundOn 11 1000000`
-3. **General Reusable Mid-Range Gluing Theorems (for `(2 × 10^6, 10^{18}]`)**:
-   - `psiBoundOn_midRange_of_gvBandlimited_OAI_RH` (grouped `MidErrBand` + pointwise-coupled
-     `bernPos`/`bernNeg` + tunable `H` for arbitrary `[lo, hi]`);
-   - `psiBoundOn_midRange_localFloor_OAI_RH` (elementary rational static shift variant);
-   - `psiBoundOn_midRange_of_hann_OAI_RH` (Hann explicit-formula bridge for low/mid decades);
-   - `psiBoundOn_chain` and `psiBoundOn_11_of_after_base` (seamless multi-decade chaining).
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`, ZERO warnings.
--/
-
 namespace Buthe.Opt.Stage3MidRangeEndToEnd
 
 open Buthe ArithmeticFunction
@@ -63,8 +36,6 @@ private theorem nat_shiftRight_eq (a b : ℕ) : Nat.shiftRight a b = a >>> b := 
 private theorem nat_div_eq (a b : ℕ) : Nat.div a b = a / b := rfl
 private theorem nat_land_one (n : ℕ) : Nat.land n 1 = n % 2 := by
   rw [nat_land_eq_and, Nat.and_one_is_mod]
-
-/-! ### 1. Exact 32-Bit SWAR Popcount & `popPow2` Soundness -/
 
 private def bitCount (k w : ℕ) : ℕ :=
   (Finset.range k).sum fun j => if w.testBit j then 1 else 0
@@ -367,8 +338,6 @@ private theorem popPow2_sound : ∀ (e w : ℕ), popPow2 e w = bitCount (2 ^ e) 
       rw [hhalf, hmask, nat_land_eq_and, nat_shiftRight_eq, bitCount_mod_two_pow le_rfl,
         show 2 ^ (n + 1) = 2 ^ n + 2 ^ n by rw [pow_succ]; ring, bitCount_add]
 
-/-! ### 2. Geometric-Series Odd-Multiple GMP Bitmask Sieve Soundness -/
-
 private theorem geoMask_spec {d : ℕ} (hd : 0 < d) :
     ∀ cnt : ℕ,
       let g := ((2 ^ (cnt * d) - 1) / (2 ^ d - 1))
@@ -664,8 +633,6 @@ private theorem smallCompMask4096_prime {n : ℕ} (hn3 : 3 ≤ n) (hnLe : n ≤ 
     exact h ((d - 3) / 2) hk (hdeq.symm ▸ hd2) (hdeq.symm ▸ hdvd)
   · intro h k hk h1 h2
     exact h (3 + 2 * k) (by omega) (by omega) h1 h2
-
-/-! ### 3. 4-Term Sound Q40 Interval Log Step (`logStep40_sound`, `nextLog40_sound`) -/
 
 private theorem log_one_add_bounds {u : ℝ} (hu : 0 ≤ u) :
     u - u ^ 2 / 2 + u ^ 3 / 3 - u ^ 4 / 4 ≤ Real.log (1 + u) ∧
@@ -1052,8 +1019,6 @@ private theorem nextLog40_sound {n prevLo prevHi : ℕ} (hn : 2 ≤ n)
     have hsub1 : n - 1 + 1 = n := by omega
     rw [nat_sub_eq]
     simpa only [hsub1] using hstep
-
-/-! ### 4. Exact Initialization Soundness (`initSmall4096_sound`) -/
 
 private def isHigherPP (m : ℕ) : Prop :=
   ∃ p k : ℕ, p.Prime ∧ 2 ≤ k ∧ m = p ^ k
@@ -1576,8 +1541,6 @@ private theorem initSmall4096_sound {maxN : ℕ}
   have := (Nat.minFac_prime (by unfold INIT_LIM at hm1; omega : m ≠ 1)).two_le
   omega
 
-/-! ### 5. Monotone Block-Sandwich & Bitmask Sieve Soundness -/
-
 private theorem sub_094_sqrt_mono' {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
     a - (47 / 50 : ℝ) * Real.sqrt a ≤ b - (47 / 50 : ℝ) * Real.sqrt b := by
   have ha0 : 0 ≤ a := by linarith
@@ -1986,7 +1949,6 @@ private theorem stepLeaf_sound {maxN checkFrom leafExp B compBits : ℕ} {st : W
           rcases (hPop.2.2.1 e).mp hepp with ⟨_, hele⟩ | heres
           · omega
           · exact ⟨e, heres, rfl⟩
-        -- Now match the exact structure returned by `stepLeaf` without unfolding `logStep40` or `popPPUpTo`
         have hW' : Nat.shiftLeft nBits 1 = W := by
           dsimp only [nBits, W]; rw [nat_shiftLeft_mul, pow_one, pow_succ]
         have hB'Eq' : Nat.add B W = B' := nat_add_eq _ _
@@ -2272,10 +2234,6 @@ private theorem checkPsiBitmaskSieve_ok_extract (numSegs : ℕ)
     cases w
     exact hok
 
-/-- **Master Soundness Theorem for `Stage3MidRangeKernel.checkPsiBitmaskSieve`**:
-    For ANY `numSegs` (`1 ≤ numSegs ≤ 256`), if `checkPsiBitmaskSieve numSegs = true`,
-    then `|Chebyshev.psi x - x| ≤ 47/50 * √x` holds unconditionally for ALL real
-    `x ∈ (10000, numSegs * 65536]`. -/
 theorem checkPsiBitmaskSieve_sound {numSegs : ℕ}
     (hok : checkPsiBitmaskSieve numSegs = true) :
     Buthe.PsiBoundOn 10000 (numSegs * 65536) := by
@@ -2323,34 +2281,19 @@ theorem checkPsiBitmaskSieve_sound {numSegs : ℕ}
     unfold SEG_W at hBound
     exact hBound
 
-/-! ### 6. Closed Unconditional `Buthe.PsiBoundOn 11 2097152` Theorems (`> 2 × 10^6`) -/
-
-/-- Closed unconditional bound `|ψ(x) - x| ≤ 47/50 √x` for ALL real `x ∈ (10000, 2097152]`. -/
 theorem psiBoundOn_10000_2097152 : Buthe.PsiBoundOn 10000 2097152 := by
   have h := checkPsiBitmaskSieve_sound psiSieve_10000_2097152_ok
   simpa only [show 32 * 65536 = 2097152 by norm_num] using h
 
-/-- **Main Closed Unconditional Base-Range Extension (`209×` beyond `10,000`)**:
-    `|Chebyshev.psi x - x| ≤ 47/50 * √x` for ALL real `x ∈ (11, 2097152]`, glued seamlessly onto
-    `Stage3PsiBase.psiBoundOn_11_10000` via `FullRHAnalytic.psiBoundOn_append`! -/
 theorem psiBoundOn_11_2097152 : Buthe.PsiBoundOn 11 2097152 :=
   psiBoundOn_append Stage3PsiBase.psiBoundOn_11_10000 psiBoundOn_10000_2097152
 
-/-- Clean decimal milestone: `|Chebyshev.psi x - x| ≤ 47/50 * √x` for ALL real `x ∈ (11, 2000000]`. -/
 theorem psiBoundOn_11_2000000 : Buthe.PsiBoundOn 11 2000000 :=
   psiBoundOn_mono (by norm_num) (by norm_num) psiBoundOn_11_2097152
 
-/-- Clean decimal milestone: `|Chebyshev.psi x - x| ≤ 47/50 * √x` for ALL real `x ∈ (11, 1000000]`. -/
 theorem psiBoundOn_11_1000000 : Buthe.PsiBoundOn 11 1000000 :=
   psiBoundOn_mono (by norm_num) (by norm_num) psiBoundOn_11_2097152
 
-/-! ### 7. General Reusable Mid-Range Gluing Theorems (`(2 × 10^6, 10^{18}]`) -/
-
-/-- **General Reusable Graham–Vaaler Mid-Range Bridge (under OpenAI Family 384 / Full RH)**:
-    Parameterizes arbitrary `[lo, hi]` (`3 ≤ lo`), arbitrary tunable `H ≥ 200`, and arbitrary
-    weighted midpoint-error bound `midErr` (supplied e.g. by `Stage3BandlimitedEndToEnd.gvMidErrConstWeighted_grouped_sound`),
-    coupling the exact local static shift `√x * (b_+(2π/H) - 1)` (resp. `1 - b_-`) with `-gvBoxSumM`
-    (resp. `+gvBoxSumm`) and `gvErrConst / √x` AT THE SAME POINT `x`. -/
 theorem psiBoundOn_midRange_of_gvBandlimited_OAI_RH
     {lo hi H : ℕ} {midErr : ℝ}
     (hlo : 3 ≤ lo)
@@ -2370,9 +2313,6 @@ theorem psiBoundOn_midRange_of_gvBandlimited_OAI_RH
   have ⟨hU, hD⟩ := hBound x hxLo hxHi
   constructor <;> linarith
 
-/-- **General Reusable Mid-Range Local-Floor Variant (Elementary Rational Static Shift)**:
-    Replaces `bernPos (2π/H) - 1` by `31416/10000 / H + 5 / H^2` and `1 - bernNeg (2π/H)` by
-    `31416/10000 / H` for any mid-range interval `[lo, hi]` and tunable `H ≥ 200`. -/
 theorem psiBoundOn_midRange_localFloor_OAI_RH
     {lo hi H : ℕ} {midErr : ℝ}
     (hlo : 3 ≤ lo)
@@ -2415,9 +2355,6 @@ theorem psiBoundOn_midRange_localFloor_OAI_RH
   have hmm := mul_le_mul_of_nonneg_left hbm hsq_nn
   constructor <;> linarith
 
-/-- **General Reusable Hann Explicit-Formula Mid-Range Bridge (under OpenAI Family 384 / Full RH)**:
-    For lower mid-range decades (e.g. `(2 × 10^6, 10^8]`) where the smooth Hann kernel avoids
-    the Graham–Vaaler `37e6 / log x` contour wall and requires ~4–8× fewer zeros than current GV. -/
 theorem psiBoundOn_midRange_of_hann_OAI_RH
     {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ ≤ 1 / 10)
     {H : ℕ} (hH : 530 ≤ (H : ℝ)) (hκ : Real.pi ^ 2 + δ ^ 2 / 4 < (δ * (H : ℝ)) ^ 2)
@@ -2439,16 +2376,11 @@ theorem psiBoundOn_midRange_of_hann_OAI_RH
     Buthe.PsiBoundOn lo hi :=
   psiBoundOn_of_validWideZeroList_OAI_RH_tight hδ hδ_le hH hκ hval hlo hBound
 
-/-- Consecutive-interval predicate: every adjacent pair `(a, b)` in a cutpoint list
-    satisfies `Buthe.PsiBoundOn a b`. -/
 def AdjacentPsiBounds : List ℕ → Prop
   | [] => True
   | [_] => True
   | a :: b :: rest => Buthe.PsiBoundOn a b ∧ AdjacentPsiBounds (b :: rest)
 
-/-- **Multi-Decade Chaining Combinator**:
-    Glues an arbitrary list of consecutive cutpoints `[lo, c₁, ..., cₖ, hi]` whose adjacent steps
-    satisfy `Buthe.PsiBoundOn` into a single `Buthe.PsiBoundOn lo hi`. -/
 theorem psiBoundOn_chain :
     ∀ (lo : ℕ) (cuts : List ℕ) (hi : ℕ),
       (cuts = [] → Buthe.PsiBoundOn lo hi) →
@@ -2469,14 +2401,9 @@ theorem psiBoundOn_chain :
         exact ⟨hch.1, hch.2, hlast⟩
     exact psiBoundOn_append h1 hmid
 
-/-- **Direct Gluing onto Closed Base `(11, 2097152]`**:
-    Any future mid-range or full-range theorem `Buthe.PsiBoundOn lo hi` starting at ANY `lo ≤ 2097152`
-    (e.g. `lo = 2097152`, `lo = 2000000`, or `lo = 1000000`) immediately closes `Buthe.PsiBoundOn 11 hi`! -/
 theorem psiBoundOn_11_of_after_base {lo hi : ℕ} (hlo : lo ≤ 2097152)
     (hMid : Buthe.PsiBoundOn lo hi) :
     Buthe.PsiBoundOn 11 hi :=
   psiBoundOn_append (psiBoundOn_mono le_rfl hlo psiBoundOn_11_2097152) hMid
 
 end Buthe.Opt.Stage3MidRangeEndToEnd
-
-

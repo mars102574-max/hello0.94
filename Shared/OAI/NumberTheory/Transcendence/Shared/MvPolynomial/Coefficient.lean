@@ -3,13 +3,10 @@ module
 public import Mathlib.Algebra.MvPolynomial.CommRing
 public import Mathlib.Algebra.MvPolynomial.Eval
 
-/-! # Coefficient extraction in multi-index order -/
-
 namespace MvPolynomial
 
 variable {σ R : Type*} [CommSemiring R]
 
-/-- Extract a coefficient with the exponent before the polynomial. -/
 public abbrev coeff (m : σ →₀ ℕ) (p : MvPolynomial σ R) : R :=
   AddMonoidAlgebra.coeff p m
 
@@ -19,7 +16,6 @@ public theorem coeff_add_apply (m : σ →₀ ℕ) (p q : MvPolynomial σ R) :
 
 @[simp] public theorem coeff_zero_apply (m : σ →₀ ℕ) : coeff m (0 : MvPolynomial σ R) = 0 := by
   simp [coeff]
-
 
 public theorem coeff_X_apply [DecidableEq σ] (m : σ →₀ ℕ) (i : σ) :
     coeff m (X i : MvPolynomial σ R) = if Finsupp.single i 1 = m then 1 else 0 :=

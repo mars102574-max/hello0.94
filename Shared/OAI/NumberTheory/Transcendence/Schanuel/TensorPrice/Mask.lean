@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Signs
 
-/-!
-# TensorPrice: masking and field change.
-
-In packet ticketing, the primitive restriction kernels
-may be required to be masks (0/1). Thus field compatible.
-Use to extend prices to complex tensors.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -26,7 +18,6 @@ variable {K S S' I X : Type} [Field K]
 
 variable {Y : Type}
 
-/-- Mask restriction, given by a pure integer 0/1 kernel. -/
 def Mask (r s : Raw K S) : Prop :=
   ∃ k : r.X × s.X → ℤ, (r.lay.prod s.lay).Pure k ∧
     (∀ p, k p = 0 ∨ k p = 1) ∧
@@ -47,9 +38,6 @@ lemma mask_basis (r : Raw K S) (hz : r.obj ≠ 0) [Finite X] (L : Layout S X) (i
     change (if j = i then _ else _) = _
     simp [finsum_eq_sum_of_fintype, ite_and]
 
-/-- An alphabet that contains enough mask outputs.
-For each primitive input word, choose a representative
-such that masks on its powers contribute packets. -/
 def Receives (A : Alpha K S) (V : Set (Obj K S)) : Prop :=
   ∀ m : ℕ, 0 < m → ∀ x ∈ V^m, ∃ r : Raw K S, r.obj = x ∧
     ∀ (n : ℕ), 0 < n → ∀ s : Raw K S, Mask (r.power n) s → (m*n,s.obj) ∈ A
@@ -105,7 +93,6 @@ lemma rate_mask (hc : Complete A) {m : ℕ} (hm : 0 < m)
   · rw [bits_le_iff]
     exact le_trans (by exact_mod_cast hB) np
 
-/-- Mask normal form. -/
 lemma AsymptoticSpan.mask {x : Obj K S} (buy : AsymptoticSpan x V) (hl : Live V) (h : Receives A V) :
     Rate A 1 x 0 := by
   have hc := h.complete hl
@@ -117,11 +104,6 @@ lemma AsymptoticSpan.mask {x : Obj K S} (buy : AsymptoticSpan x V) (hl : Live V)
 
 end
 
-/-! ### Base change
-
-Any embedding; the application only needs embedding into
-complex numbers.
--/
 variable {F : Type} [Field F] (σ : K →+* F)
 
 lemma Raw.unbase [Finite X] (L : Layout S X) (t : X → F)
@@ -221,7 +203,6 @@ lemma AsymptoticSpan.unbase [Finite S] {x : Obj K S}
   rw [← map_pow] at tn
   exact tn.unbase σ (words_base σ (fun d hd => ⟨_,Set.mem_range_self ⟨d,hd⟩,e _⟩) _)
 
-/-- Reflect transactions. -/
 lemma AsymptoticOrder.unbase {U : Set (Obj K S)}
     (t : AsymptoticOrder (Obj.base σ '' U) (Obj.base σ '' V)) (hl : Live V) :
     AsymptoticOrder U V := by
@@ -283,8 +264,6 @@ lemma extend_finite [Finite S] (p : Price K S) :
   · simp [z]
   simpa [Menu.base_single] using h (Menu.single x z)
 
-/-- Realize distances and auxiliary closed constraints, by
-realizing on finite supports. -/
 lemma glue [Nonempty S] (D : S → S → ℝ)
     (C : Finset S → Set (Price K S)) (hc : ∀ s, IsClosed (C s))
     (hm : Antitone C)
@@ -338,7 +317,6 @@ lemma extend_field (p : Price K S) :
       exact congrArg₂ p.d (eq ha) (eq hb))
   exact ⟨q,fun x => hq x.finite_supp.toFinset x (by simp)⟩
 
-/-- Transfer complex wire rigidity back to the arithmetic field. -/
 lemma wirelaws [WireGeometry.PriceGeometry] (f : K →+* ℂ) (p : Price K S) :
     WireGeometry.WireLaws p.d := by
   obtain ⟨q,hq⟩ := extend_field f p

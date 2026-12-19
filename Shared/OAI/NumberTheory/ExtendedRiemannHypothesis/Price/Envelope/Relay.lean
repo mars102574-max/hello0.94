@@ -3,22 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Envelope.Wire
 import OAI.NumberTheory.Transcendence.Tensor.Flat.Upgrade
 
-/-!
-# From wire tightness to shared-label tightness
-
-Use the planar geometry relay construction of
-`OAI.NumberTheory.Transcendence.Tensor.Flat.Upgrade` (also the source of some of the code).
-These relays have controlled TP cost for their kernels. As the
-kernel entries are integers, they are both defined over our subfield
-and locally integral; hence for a price below cost we have
-`p(kernel) ≤ H(kernel) ≤ TP bound`.
-
-The relays imply (for wire-tight prices) that the slack of a shared
-label cannot decrease along a cap chain. By the planar geometry, it
-can then be bounded above by the slack of a wire plus arbitrarily
-little, as in the cited file.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Envelope
@@ -29,7 +13,6 @@ variable {K : Subfield ℂ} {H : ColdPrice K} {v : AbsoluteValue K ℝ} {p : Fle
 
 private lemma log_two : 0 < Real.log 2 := Real.log_pos (by norm_num)
 
-/-- A complex tensor is defined over K with given price (in bits). -/
 private def Priced (p : FlexPrice Plane v) (A : Reso) (x : ℝ) : Prop :=
   ∃ T : A.X → K, (∀ i, K.subtype (T i) = A.T i) ∧ p.val A.L T = ↑(x * Real.log 2)
 
@@ -110,10 +93,6 @@ private def slack (p : FlexPrice Plane v) (s : Finset Plane) :=
 variable (htp : H.tpUpper) (hp : BelowCost H p) (hw : WireTight H p)
 include htp hp hw
 
--- Along a step, the cap relay cost (up to ε per copy) is
--- the nominal increase in label price plus the wire price.
--- Since the output wire price is attained, the actual
--- increase in label price can then be bounded by the nominal one.
 private lemma slack_chain {k : ℕ} (h : Chain s t k) :
     slack I p s ≤ slack I p t := by
   induction h with
@@ -128,15 +107,12 @@ private lemma slack_chain {k : ℕ} (h : Chain s t k) :
     unfold slack
     linear_combination hb - bits I * step.exact_gain
 
-/-- Wire tightness and cost domination give the shared-label lower bound. -/
 public theorem le_shared (hs : s.Nonempty) :
     ↑(width s * Real.log (Fintype.card I)) ≤
       p.val (Layout.shared (Subtype.val : s → Plane) I) (shared s I K) := by
   change _ ≤ p.val (sh s I) _
   rw [price_val, ← bits_mul, ← mul_assoc, WithBot.coe_le_coe, mul_le_mul_iff_left₀ log_two]
   change width s * bits I ≤ price I p s
-  -- Grow s to u including two sufficiently far opposite points.
-  -- Dropping to a wire between those points shows slack at u is small.
   suffices slack I p s ≤ 0 from sub_nonpos.mp this
   refine le_of_forall_pos_le_add fun δ hd => ?_
   have hb := bits_nonneg I

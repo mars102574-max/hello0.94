@@ -2,8 +2,6 @@ import Psi094.Bezier.Envelope
 import Psi094.Orbit.Wave
 import Psi094.Profile.Kernel
 
-/-! In the denser sweep the leading coefficient is the pole. The seventh
-moment suffices, because its amplitude cancels a power of frequency. -/
 namespace Psi094.Profile
 open Psi094.Bezier (poly coeff weights fact factor_bound)
 open Finset Complex Buthe.StageTwo.Opt.OSBridge

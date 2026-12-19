@@ -4,10 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.FrobRead.Cov
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.MaskPrice.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.FrobRead.Propagation
 
-/-!
-# Frobenius read extraction for masks
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
 open OAI.NumberTheory.Transcendence.Tensor
@@ -15,9 +11,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 variable [Mask.Law] {q : ℕ} [Fact q.Prime]
     {K L α : Type} [Field K] [Finite L] [Nonempty L] [Finite α]
 
-/-- Frobenius read extraction (`r:frobread`) in mask price form:
-an exact copy of a signal with a covering read costs at most
-a constant divided by the scale. -/
 public theorem Pricing.maskPrice_frob (P : Pricing (ZMod q) K)
     {t : ℝ} (ht : 0 < t)
     {V : View Plane L} {M : α → Mask} {x : α → L → ZMod q}

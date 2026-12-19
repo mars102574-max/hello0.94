@@ -6,18 +6,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Slices
 
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Basic
 
-/-!
-# Pressure bound under row shifts: the cost calculation
-
-Given compatibility at the coefficient level (the `HasShift` hypothesis), the
-shift does not increase pressure if each shift signal is available at the
-corresponding row.
-
-To produce the shifted coefficients, we branch (`press_le_branch`),
-requesting extra `Y`-degrees and matching shift powers. This is score-neutral
-and local. Multipliers are products of binomials (free).
--/
-
 public section
 
 noncomputable section
@@ -50,7 +38,6 @@ private lemma shift_score (t : ℝ) (j : Y →₀ ℕ) :
     Prod.fst_zero, Prod.snd_zero, Finsupp.sum_sumElim, Finsupp.sum_zero_index, zero_add, zero_sub]
   rfl
 
-/-- Row translation bound given compatibility on series. -/
 lemma shift_cost [Graded.Law] [Finite L] [Finite X] [Finite Y]
     [TopologicalSpace K] [DiscreteTopology K] {t : ℝ} (ht : 0 < t)
     (htap : ∀ y, T.Taps (Signal.rename Sum.inl (z y)) (T.row (.inr y)))
@@ -58,7 +45,6 @@ lemma shift_cost [Graded.Law] [Finite L] [Finite X] [Finite Y]
     (hs : ∀ l p, HasShift (fun y => series P l (z y))
       (w l * series P l p) (v l * series P l (Signal.shift z p))) :
     (T.shift z).press P t v ≤ T.press P t w := by
-  -- Freely add taps for the shifts.
   let U := T.addTaps (fun y => T.row (.inr y)) (fun y => Signal.rename Sum.inl (z y))
   have hu : U.Embeds T id :=
     (Embeds.refl T).addTaps fun y => by rw [Signal.rename_id]; exact htap y
@@ -68,7 +54,6 @@ lemma shift_cost [Graded.Law] [Finite L] [Finite X] [Finite Y]
   let m (e : Deg (X ⊕ Y) T.I) (j : Y →₀ ℕ) : R :=
     ((splitRows e).2 + j).choose (splitRows e).2
   let branch l e j := U.entry P w l (req e j) * P.map (m e j)
-  -- Single-copy coefficient identity.
   have he (l : L) (e : Deg (X ⊕ Y) T.I) :
       HasSum (branch l e) ((T.shift z).entry P v l e) := by
     obtain ⟨⟨d, k⟩, rfl⟩ := splitRows.symm.surjective e
@@ -82,7 +67,7 @@ lemma shift_cost [Graded.Law] [Finite L] [Finite X] [Finite Y]
   refine press_le_branch P t U (T.shift z) w v req (fun d => (splitTaps d).2) (fun _ => m)
     le_rfl (by simp [req]) ?_ ?_ hf
     (fun l e => (he l e).tsum_eq.symm.trans (tsum_eq_finsum (hf l e))) ?_
-  · -- Locality of requests
+  ·
     intro s p q h
     simp only [View.rel_comap, seat_rel, req, splitTaps_symm, splitRows_symm,
       Prod.fst_zero, Prod.snd_zero, Prod.fst_add, Prod.snd_add, add_zero]
@@ -93,14 +78,14 @@ lemma shift_cost [Graded.Law] [Finite L] [Finite X] [Finite Y]
     · rintro (i | y) hi
       · exact h.2.2 i hi
       · exact h.1.2 (.inr y) hi
-  · -- Multiplier splits over Y rows
+  ·
     let := Fintype.ofFinite Y
     simp only [m, Finsupp.choose_fintype, Nat.cast_prod]
     refine View.pure_prod fun y _ => View.Has.pure (s := (T.row (.inr y)).site) ?_
     intro p q h
     exact congrArg₂ (fun k j : ℕ => ((k + j).choose k : R))
       (h.2.2.1 (.inr y) rfl) (h.2.1.2 (.inr y) rfl)
-  · -- Extra tap and row scores cancel
+  ·
     intro l e j _
     simp only [U, req, score_addTaps, map_add, shift_score, neg_div, neg_add_cancel_right]
     exact le_rfl

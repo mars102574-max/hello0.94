@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Basic
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Width
 
-/-!
-# Width on a convex Euclidean patch
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -17,8 +13,6 @@ open Tensor
 open Schanuel TensorPrice
 open scoped Classical
 
-/-- In any ordinary system, on an isometrically embedded convex region,
-width equals normalized Gaussian width. -/
 def FlatLaw : Prop :=
   ∀ {K S E : Type} [Field K]
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]

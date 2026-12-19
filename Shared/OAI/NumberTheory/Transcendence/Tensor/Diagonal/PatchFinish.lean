@@ -4,25 +4,11 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchSpec
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchInitial
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchStraighten
 
-/-!
-# Finishing the patch argument
-
-Clip exponents: for an accurate approximation containing narrow
-terms with uncontrolled exponents, simply keep terms in a window.
-The residual admits a split into two corrections, each supported on a
-short exponent band at an edge of the window. Use wider disks and the
-generic decoder lemma to write those corrections exactly. Finally,
-extend from the bounded signal alphabet by zero.
-
-This finishes the proof of `CrossingImpliesPatch`.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 namespace Patch
 
-/-- Scalar clipping lemma. -/
 theorem clip {I : Type} [Fintype I]
     (x : ℤ) (e : I → ℤ) (f : I → ℝ) {b w : ℕ}
     (hx : |x| ≤ 2^b) (ha : ∀ i, Above (e i) (f i)) (hb : ∀ i, Below (e i+b) (f i))

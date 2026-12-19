@@ -6,16 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Push
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Arch.Word
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Basic
 
-/-!
-# Product formula comparison of pressures
-
-Shift the score of a graded array down (or up, depending on sign)
-proportionally to a weight making the coefficients absolutely summable.
-Then compare the new cold pressure and the old pressure at a finite family
-of thermal places. As in ERH §11.3, apply the arithmetic price comparison
-to a single common sector.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Arch
@@ -27,7 +17,6 @@ variable {K A : Type} [Field K] [NumberField K] [Field A]
 section View
 variable {X : Type} {V : View Plane X}
 
-/-- Product formula applies also to sparse layouts described by separating views. -/
 theorem pf_view {H : ColdPrice A} {i : K →+* A} (pf : H.ProductFormulaAt i)
     [Finite X] (sep : V.Separates)
     {T : X → K} (hne : T ≠ 0) (hint : ∀ x, IsIntegral ℤ (T x))
@@ -82,10 +71,6 @@ private theorem pf_arithmetic {V : Type} [Fintype V]
   simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, ← hM] at hpf
   linarith [mul_le_mul_of_nonneg_left harch hτ]
 
-/-- Product formula estimate on a graded array. Here `neg` and `pos` are the
-systems with and without the score adjustment respectively; `budget` is the
-absolute-summability penalty. `r` is the (assumed real) cold pressure;
-`q` is the (assumed real) family of pressures for thermal samples. -/
 theorem pf_pressure {H : ColdPrice A} {i : K →+* A}
     (pf : H.ProductFormulaAt i)
     (a : L → Deg X I → 𝓞 K) (budget : Deg X I →+ ℝ)
@@ -106,14 +91,12 @@ theorem pf_pressure {H : ColdPrice A} {i : K →+* A}
   obtain ⟨C, hC⟩ := arch_words (fun p : L × Deg X I => (a p.1 p.2 : K)) (fun p => budget p.2) hs
   refine ⟨C + 1, ?_⟩
   intro s M τ hm hM hτ neg pos view cn cp score r q hr hq
-  -- One sector close to the optimum at the adjusted score
   obtain ⟨n, hn, d, ne, near⟩ :=
     (neg.lt_pressure_iff (p := H.toPrice) (e := ((r - τ / M : ℝ) : EReal))).mp <| by
       rw [hr]
       exact EReal.coe_lt_coe_iff.mpr (sub_lt_self _ (div_pos hτ hM))
   rw [EReal.coe_lt_coe_iff] at near
   have same : pos.sector n d = neg.sector n d := by funext; simp only [sector, cn, cp]
-  -- Lift this sector to an integral tensor over the number field
   let T (x : (Fin n → L) × Word n d) : K := ∏ j, (a (x.1 j) (x.2 j) : K)
   have map : i ∘ T = neg.sector n d := by
     funext
@@ -129,7 +112,6 @@ theorem pf_pressure {H : ColdPrice A} {i : K →+* A}
         (Word.ext fun j => congrArg Prod.snd (congrFun h j))
     · intro x
       simp only [← map_sum, Word.sum_eq]
-  -- Samples may depend on the near-optimal sector
   obtain ⟨P, hP⟩ := pf_view pf (neg.sectorView_separates n d) ne' int s hτ
   rw [map] at hP
   have n_pos : (0 : ℝ) < n := by exact_mod_cast hn

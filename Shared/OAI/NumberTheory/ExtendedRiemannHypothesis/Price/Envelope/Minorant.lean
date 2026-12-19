@@ -7,31 +7,12 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Envelope.Hull
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Envelope.Extract
 import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Tensor
 
-/-!
-# Extracting a multiplicative minorant
-
-Given any flexible price and any positive width, we impose the soft sum
-inequality at that width, obtaining a new flexible price below the original
-one. Moreover we can control the loss at one specified tensor: whatever
-saving the new price sees on it, we can realize that saving asymptotically,
-by decomposing powers of the tensor and applying the soft sum bound to the
-original prices of the pieces.
-
-First take the subadditive envelope (in exponential units). Then extract
-a multiplicative eigenvector in its orbit cone for tensor product. The
-required inequalities work because they hold throughout the orbit (not
-just for the envelope itself).
-
-The proof uses the Schanuel extraction lemma `OrbitCone.extract`.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Envelope
 
 open OAI.NumberTheory.Transcendence Tensor Schanuel.TensorPrice Filter
 
--- Convert from log units to exponential units (at some positive width).
 private def expW (w : ℝ) (x : WithBot ℝ) := expBot (scaleBot w⁻¹ x)
 
 private lemma expW_add (w x y) :
@@ -58,8 +39,6 @@ private lemma expW_strictMono {w : ℝ} (hw : 0 < w) : StrictMono (expW w) :=
 
 variable {K S X Y : Type} [Field K] {v : AbsoluteValue K ℝ}
   (p : FlexPrice S v)
-
-/-! ## Envelope -/
 
 private abbrev chip [Finite X] (L : Layout S X) (T : X → K) :=
   (Raw.of L T).obj
@@ -149,7 +128,6 @@ private lemma envelope_one : envelope p hw 1 = 1 := by
   change hull (fun U => expW w (p.val L U)) T = 1
   apply le_antisymm
   · exact (hull_le (fun _ => expW_nonneg ..) _).trans_eq (by rw [p.val_one, expW_zero])
-  -- In any decomposition of the unit, at least one term has large enough entry.
   apply (hull_glb (fun _ => expW_nonneg ..) _).2
   rintro _ ⟨I, _, U, h, rfl⟩
   have he := congrFun h ()
@@ -168,8 +146,6 @@ private lemma envelope_bound [Finite X] (L : Layout S X) (T) (t : Obj K S) :
     envelope p hw (chip L T * t) ≤ expW w (p.val L T) * envelope p hw t := by
   induction t using Obj.induct
   exact rate_tmul p hw ..
-
-/-! ## The multiplicative minorant -/
 
 section
 
@@ -230,7 +206,6 @@ private lemma q_mono [Fintype X] [Finite Y] {L : Layout S X} {M : Layout S Y} {T
   intro t
   obtain ⟨@⟨Z, _, N, V⟩, rfl⟩ := t.exists_rep
   change rate p w (M.prod N) (tmul U V) ≤ rate p w (L.prod N) (tmul T V)
-  -- Tensor the contraction with the identity.
   let e : (X × Z → K) →+ (Y × Z → K) := {
     toFun A yz := ∑ x, A (x, yz.2) * f (x, yz.1)
     map_zero' := by ext; simp
@@ -263,11 +238,6 @@ private lemma expW_minorant [Finite X] (L : Layout S X) (T) :
 
 end
 
-/-- For a given target tensor, there is a flexible price minorizing
-the original price throughout, satisfying the soft sum inequality at
-the given `w > 0` (with no condition on placement). The resulting
-price of the target can be realized asymptotically via the original
-prices on summands, with any strict loss. -/
 public theorem exists_minorant [Finite X] (L : Layout S X) (T : X → K) :
     ∃ m : FlexPrice S v,
       (∀ {Y : Type} [Finite Y] (M : Layout S Y) (U), m.val M U ≤ p.val M U) ∧

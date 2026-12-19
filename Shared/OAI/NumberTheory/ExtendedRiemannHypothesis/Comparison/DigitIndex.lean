@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale
 
-/-!
-# Digit index and precision
-
-Scales use the integer parameter `b` in place of `m^ξ`, so no rounding
-is needed for `N`. Precision and test depth as in a:digitprecision.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -16,7 +9,6 @@ open Primes
 
 variable {q : ℕ} {sa : ScaleParams}
 
-/-- Cutoff for sharing, in digits. -/
 def Primes.Scale.N (s : Scale q sa) : ℕ := s.m * s.b ^ 2
 
 lemma Primes.Scale.m_le_N (s : Scale q sa) : s.m ≤ s.N :=
@@ -27,7 +19,6 @@ lemma Primes.Scale.N_le (s : Scale q sa) : (s.N : ℝ) ≤ (s.m : ℝ) ^ 3 := by
   gcongr
   exact s.b_le_m
 
-/-- Index of a digit between multiplicity (inclusive) and cutoff (exclusive). -/
 @[ext]
 structure Digit (s : Scale q sa) where
   j : ℕ
@@ -39,19 +30,15 @@ namespace Digit
 
 variable {s : Scale q sa}
 
-/-- Low digit (vs high). -/
 def low (d : Digit s) : Prop := 2 * d.j < s.N
 
 instance (d : Digit s) : Decidable d.low := inferInstanceAs (Decidable (_ < _))
 
-/-- Base for precision. -/
 def r (d : Digit s) : ℝ :=
   if d.low then (s.m : ℝ) ^ 5 else s.N - (d.j : ℝ) + Real.log s.m
 
-/-- Precision. -/
 def R (d : Digit s) : ℝ := d.r ^ 20
 
-/-- Test depth. -/
 def τ (d : Digit s) : ℝ := (d.r ^ 10)⁻¹
 
 variable (d : Digit s)
@@ -62,7 +49,6 @@ instance : Finite (Digit s) := by
   intro i j hij
   exact Digit.ext (congrArg Fin.val hij)
 
--- Install a canonical Fintype to avoid instance diamonds downstream.
 instance : Fintype (Digit s) := Fintype.ofFinite _
 
 lemma r_low (h : d.low) : d.r = (s.m : ℝ) ^ 5 :=
@@ -118,7 +104,6 @@ lemma one_le_R : 1 ≤ d.R := one_le_pow₀ d.one_le_r
 lemma R_pos : 0 < d.R := zero_lt_one.trans_le d.one_le_R
 
 lemma one_le_log_R : 1 ≤ Real.log d.R := by
-  -- `r ≥ 3/2`; already `r^3 > e`.
   have hm : (2 : ℝ) ≤ s.m := by exact_mod_cast s.m_ge
   have hlo := Real.one_sub_inv_le_log_of_pos (show (0 : ℝ) < 2 by norm_num)
   have hr : (3 : ℝ) / 2 ≤ d.r := by
@@ -136,7 +121,6 @@ lemma τ_sq : d.τ ^ 2 = d.R⁻¹ := by
   rw [τ, inv_pow, ← pow_mul, R]
 
 open Filter in
-/-- Precision tends to infinity uniformly in the digit. -/
 lemma eventually_R_ge (x : ℝ) : ∀ᶠ s in Scale.large q sa, ∀ d : Digit s, x ≤ d.R := by
   filter_upwards [(Real.tendsto_log_atTop.comp Scale.tendsto_m_real).eventually
     (eventually_ge_atTop x)] with s hs d

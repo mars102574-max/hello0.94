@@ -6,14 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Read
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Approx
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Exchange.Cancel
 
-/-!
-# The maximum rule
-
-Given a test signal `η` for the maximum of two certified profiles,
-a cost-free (after normalization) mask breaks it into test signals
-for the individual profiles.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData
 
 open OAI.NumberTheory.Transcendence.Tensor
@@ -25,7 +17,6 @@ private lemma splitting_mask {f g h : PL} {b : ℝ}
         ∃ δ : ℝ, 0 < δ ∧ ∀ P, b + δ ≤ k P + M.clause c (-P) := by
   obtain ⟨δ, hδ, hgap⟩ := hgap
   let K : Bool → PL := fun i => cond i g f
-  -- Cover the two profiles separately by targeting b + δ - k(-P).
   obtain ⟨M, π, hlo, hhi⟩ := Mask.exists_approx
     (fun i => PL.const (b + δ) + (K i).rescale (-1)) (half_pos hδ)
   refine ⟨M, fun P => ?_, fun c => ?_⟩

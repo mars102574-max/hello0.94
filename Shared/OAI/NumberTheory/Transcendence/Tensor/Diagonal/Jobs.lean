@@ -9,21 +9,6 @@ public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Basic.Finite.Sigma
 public import Mathlib.Data.Fintype.BigOperators
 
-/-!
-# Grouping multisets into jobs
-
-A job executed in a local state produces rows. The encoding is
-injective per job execution; rows are tagged by a key. Thus the
-executions of a finite set of jobs at distinct keys can be recovered
-from the unordered multiset of rows in the aggregate. We give
-decoding and summation lemmas for this situation.
-
-This is used in changing the scale of the cut in the tensor diagonal:
-to decompose a Soup (sum over admissible multisets of rows) by a
-profile (finite set of jobs) and a product of local state spaces,
-while ensuring correctness of multiplicities.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -38,13 +23,11 @@ variable {Key Row Job : Type*}
 
 section grouping
 
-/-- Multiset fiber at a tag. -/
 def fiber (tag : Row → Key) : Multiset Row →+ Key → Multiset Row where
   toFun s k := s.filter (tag · = k)
   map_zero' := by ext; simp
   map_add' := by intros; ext; simp
 
-/-- Map to additive total of row contributions. -/
 def total {A : Type*} [AddCommMonoid A] (f : Row → A) : Multiset Row →+ A where
   toFun s := (s.map f).sum
   map_zero' := by simp
@@ -70,7 +53,6 @@ theorem fiber_pure {s : Multiset Row} {k : Key} (hs : ∀ r ∈ s, tag r = k) (k
     obtain ⟨hr, hr'⟩ := (mem_fiber tag).mp hr
     exact absurd ((hs r hr).symm.trans hr') ‹_›
 
-/-- Recover a grouped fiber from a sum. -/
 theorem fiber_sum {I : Type*} [Fintype I] (f : I → Multiset Row) (key : I → Key)
     (hk : ∀ i r, r ∈ f i → tag r = key i) (k : Key) :
     fiber tag (∑ i, f i) k = ∑ i, if key i = k then f i else 0 := by
@@ -87,12 +69,6 @@ theorem fiber_sum_miss {I : Type*} [Fintype I] (f : I → Multiset Row) (key : I
   simp [fiber_sum tag f key hk, h]
 
 end grouping
-
-/-!
-In applications `Key` may group jobs individually (unique key per job).
-Allowing multiple jobs of the same key is useful for indexing external
-parameters. `Distinct` enforces key uniqueness on a finite set of jobs.
--/
 
 def Distinct (key : Job → Key) (p : Finset Job) : Prop :=
   Function.Injective (fun i : p => key i.val)
@@ -141,14 +117,12 @@ theorem detects {p : Finset Job} (hp : Distinct key p) (c : Choices State p) (j 
   · rw [h.read_miss p c (key j) (not_exists.mp hk)] at hs
     exact absurd hs.symm (h.ne j s)
 
-/-- Aggregate recovery: profile uniqueness. -/
 theorem profile_eq {p q : Finset Job} {c : Choices State p} {d : Choices State q}
     (hp : Distinct key p) (hq : Distinct key q)
     (he : aggregate emit p c = aggregate emit q d) : p = q := by
   ext j
   rw [h.detects hp c, h.detects hq d, he]
 
-/-- Aggregate recovery: uniqueness of all job executions. -/
 theorem choices_inj {p : Finset Job} (hp : Distinct key p) :
     Function.Injective (aggregate emit p) := by
   intro c d he
@@ -156,10 +130,6 @@ theorem choices_inj {p : Finset Job} (hp : Distinct key p) :
   apply h.inj
   rw [← h.read hp, ← h.read hp, he]
 
-/--
-A criterion to express a row multiset as an aggregate:
-each nonempty tag fiber can be realized separately by some job.
--/
 theorem realizes [Finite Job] (m : Multiset Row)
     (hm : ∀ k, fiber tag m k ≠ 0 → ∃ j, key j = k ∧ ∃ s, emit j s = fiber tag m k) :
     ∃ p : Finset Job, Distinct key p ∧ ∃ c : Choices State p, aggregate emit p c = m := by
@@ -183,13 +153,6 @@ theorem realizes [Finite Job] (m : Multiset Row)
     obtain ⟨j,rfl,hj'⟩ := hm k hm'
     exact hk ⟨⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j,hj'⟩⟩, rfl⟩
 
-/--
-Re-index an aggregate sum.
-
-For each profile passing the external `outer` test, sum over
-executions passing the `inner` test. `test` must certify this split
-of validity for each profile (with distinct keys) and execution.
--/
 theorem tally [Finite Job] [∀ j, Finite (State j)] {R : Type*} [AddCommMonoid R]
     (f : Multiset Row → R)
     (valid : Multiset Row → Prop)
@@ -229,10 +192,6 @@ theorem tally [Finite Job] [∀ j, Finite (State j)] {R : Type*} [AddCommMonoid 
   rw [Fintype.sum_sigma]
   rfl
 
-/--
-Product variant when validity just uses the profile, with row
-weights in a commutative semiring.
--/
 theorem tally_prod [Finite Job] [∀ j, Finite (State j)] {R : Type*} [CommSemiring R]
     (wt : Multiset Row → R)
     (valid : Multiset Row → Prop)
@@ -261,14 +220,8 @@ end Faithful
 
 end Jobs
 
-/-! ## Profiles of capsules -/
-
 namespace Recut
 
-/--
-A key and its nonempty bounded-length sequence of packets.
-In Phase B the profile will be given by capsules, at most one per key.
--/
 @[ext] structure Capsule (Key Packet : Type*) (bound : ℕ) where
   key : Key
   index : Fin bound
@@ -290,10 +243,6 @@ instance [Finite Key] [Finite Packet] : Finite (Capsule Key Packet b) :=
     (fun C => (C.key,⟨C.index,C.packets⟩))
     (by rintro ⟨_,_,_⟩ ⟨_,_,_⟩ h; cases h; rfl)
 
-/--
-Encoding into a sparse multiset of rows, as an auxiliary for the
-profile cardinality.
--/
 def serialize (C : Capsule Key Packet b) : Multiset (Key × Fin b × Packet) :=
   ∑ i : C.Slots, {(C.key,i.castLE C.index.isLt,C.packets i)}
 
@@ -323,7 +272,6 @@ theorem serialize_inj : Function.Injective (serialize : Capsule Key Packet b →
   have : v = w := funext fun r => (step r).2
   subst l w; rfl
 
-/-- Count profiles by total volume, not the maximum capsule length times number of jobs. -/
 theorem profile_bound [Finite Key] [Finite Packet]
     (P : Finset (Capsule Key Packet b) → Prop) (t : ℕ)
     (hd : ∀ p, P p → Jobs.Distinct key p)
@@ -357,16 +305,8 @@ theorem profile_bound [Finite Key] [Finite Packet]
 
 end Capsule
 
-/-! ## Canonical presentation of bounded multisets
-
-A vector of options lets us work with a fixed number of slots; it has
-an ordering check. We parameterize by any linear order on symbols
-including padding so, e.g., client code can compare encoded symbols.
--/
-
 variable {I α : Type*} [Fintype I]
 
-/-- Multiset of the non-padding symbols. -/
 def contents (v : I → Option α) : Multiset α := ∑ i, (v i).elim 0 (fun a => {a})
 
 theorem mem_contents (v : I → Option α) (a : α) :

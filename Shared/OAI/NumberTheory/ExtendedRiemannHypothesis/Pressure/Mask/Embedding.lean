@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Apply
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Universal
 
-/-!
-# Applied masks and their universal property
-
-The predicate `M.Applied T j z` expresses that the system `T` has the
-rows and taps associated to applying mask `M` to signal `z`, with
-rows indexed by `j`. In this file we use it to characterize embeddings
-out of `T.mask M z` or `T.masks M z`.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -32,7 +23,6 @@ lemma rename_tapSig (f : X → Z) (j : M.Y → X) (z : Signal R L X) (i : M.Tap)
   · exact M.rename_share f j z none
   · exact Signal.rename_var f _
 
-/-- An occurrence of a mask, possibly with identifications among its side rows. -/
 structure Applied (T : Bose R L X) (j : M.Y → X) (z : Signal R L X) : Prop where
   row (y : M.Y) : T.row (j y) = M.row y
   tap (i : M.Tap) : T.Taps (M.tapSig j z i) (M.tapLoc i)

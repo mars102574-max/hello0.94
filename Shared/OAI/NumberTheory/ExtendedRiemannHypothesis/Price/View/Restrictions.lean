@@ -4,22 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Push
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Pure
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.IResAPI
 
-/-!
-# Restriction calculus on views
-
-In particular the key principle: presenting a tensor via a comap
-view is equivalent to pushing the coefficients forward via fiber
-sums. Consequently instead of working on the canonical expansion,
-one may use *any* expansion on a layout inducing the same local
-relations, with the same push-forward recipe.
-
-We work first at the level of restrictions with local kernels over a
-specified subring. This is useful throughout, including to exhibit
-algebraic degenerations over a field extension. Reindexings,
-duplications etc. work over any subring, thus also give price
-inequalities for any of our prices.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Layout
@@ -28,8 +12,6 @@ open OAI.NumberTheory.ExtendedRiemannHypothesis View
 
 variable {S X Y Z K : Type} [CommRing K]
 
-/-- Apply a kernel that may depend on the input summand, provided
-it uses only the corresponding local information. -/
 theorem ires_push_kernel [Fintype X] [Finite Y] [Finite Z]
     {R : Subring K} {L : Layout S Y} {M : Layout S Z} {f : X → Y}
     {T : X → K} {U : Z → K} {k : X × Z → R}
@@ -43,8 +25,6 @@ theorem ires_push_kernel [Fintype X] [Finite Y] [Finite Z]
   rw [sum_push_mul, h]
   exact Finset.sum_congr rfl fun x _ => congrArg (fun c : R => T x * (c : K)) (h' (x, z)).symm
 
-/-- Present a tensor on one layout or another. If the first layout
-can locally decode the second, the second expansion is a local image. -/
 theorem ires_push_push [Finite X] [Finite Y] [Finite Z]
     (R : Subring K) {L : Layout S Y} {M : Layout S Z} {f : X → Y} {g : X → Z}
     (T : X → K) (h : M.view.comap g ≤ L.view.comap f) :
@@ -70,7 +50,6 @@ variable {S X Y Z K : Type} [CommRing K]
 section
 variable [Finite X] [Finite Y] {R : Subring K} {V : View S X} {W : View S Y}
 
-/-- Any realization restricts to the canonical one. -/
 theorem ires_to_expand (R : Subring K) (T : X → K)
     (L : Layout S Y) (f : X → Y) (h : V ≤ L.view.comap f) :
     L.IRes R (push f T) V.layout (V.expand T) :=
@@ -85,7 +64,6 @@ theorem IRes.trans {T : X → K} {U : Y → K} {P : View S Z} {u : Z → K}
     (h : V.IRes R T W U) (k : W.IRes R U P u) : V.IRes R T P u :=
   Layout.IRes.trans h k
 
-/-- Forget information. -/
 theorem ires_mono (R : Subring K) (T : X → K) {V' : View S X} (h : V' ≤ V) :
     V.IRes R T V' T :=
   ires_of_expand R T V'.layout V'.encode (by rwa [comap_encode])
@@ -93,7 +71,6 @@ theorem ires_mono (R : Subring K) (T : X → K) {V' : View S X} (h : V' ≤ V) :
 theorem ires_refl (R : Subring K) (V : View S X) (T : X → K) : V.IRes R T V T :=
   ires_mono R T le_rfl
 
-/-- Group terms according to an arbitrary function. -/
 theorem ires_push (R : Subring K) (T : X → K) (f : X → Y) (h : W.comap f ≤ V) :
     V.IRes R T W (push f T) := by
   unfold IRes expand
@@ -108,7 +85,6 @@ theorem ires_of_push (R : Subring K) (T : X → K) (f : X → Y) (h : V ≤ W.co
   exact ires_to_expand R T W.layout (W.encode ∘ f)
     (by rw [← comap_comap, comap_encode]; exact h)
 
-/-- Reindex summands. -/
 theorem ires_equiv (R : Subring K) {T : X → K} {U : Y → K}
     (e : X ≃ Y) (h : W.comap e ≤ V) (hT : ∀ x, U (e x) = T x) :
     V.IRes R T W U := by
@@ -116,7 +92,6 @@ theorem ires_equiv (R : Subring K) {T : X → K} {U : Y → K}
   rw [hU]
   exact ires_push R T e h
 
-/-- Scale summands locally. -/
 theorem ires_mul (T : X → K) {m : X → R} (hm : V.Pure m) :
     V.IRes R T V (fun x => T x * m x) := by
   classical
@@ -130,7 +105,6 @@ theorem ires_mul (T : X → K) {m : X → R} (hm : V.Pure m) :
     rw [expand, push_apply]
     exact Finset.sum_congr rfl fun x _ => by by_cases hx : V.encode x = z <;> simp [hx]
 
-/-- Rename or merge sites. -/
 theorem IRes.map {T : X → K} {U : Y → K} {S' : Type}
     (h : V.IRes R T W U) (p : S → S') :
     (V.map p).IRes R T (W.map p) U :=
@@ -143,8 +117,6 @@ theorem IRes.map {T : X → K} {U : Y → K} {S' : Type}
 
 end
 
-/-- Extend each summand by local outputs indexed in layout L, retaining
-the original view. The kernel must be pure (over the subring). -/
 theorem ires_append [Finite X] [Finite Y] {R : Subring K} {V : View S X}
     (T : X → K) {L : Layout S Y} {k : X × Y → R}
     (hk : (V.prod L.view).Pure k) :
@@ -169,8 +141,6 @@ theorem ires_append [Finite X] [Finite Y] {R : Subring K} {V : View S X}
     rw [push_prod_left, push_apply]
     exact Finset.sum_congr rfl fun a _ => by by_cases ha : V.encode a = x <;> simp [ha]
 
-/-- A kernel as in `ires_append`, followed by a deterministic
-change of label. -/
 theorem ires_kernel_image [Fintype X] [Finite Y] [Finite Z] {R : Subring K}
     {V : View S X} {W : View S Y} {L : Layout S Z} {f : X → Y} [DecidableEq Y]
     {T : X → K} {U : Y × Z → K} {k : X × Z → R}
@@ -184,7 +154,6 @@ theorem ires_kernel_image [Fintype X] [Finite Y] [Finite Z] {R : Subring K}
   rw [e]
   exact (ires_append T hk).trans (ires_push R _ _ (prod_mono hf le_rfl))
 
-/-- Kernel comparison for a mixed system with some labels preserved. -/
 theorem ires_kernel [Finite X] [Fintype Y] [Finite Z] {R : Subring K}
     {V : View S X} {W : View S Y} {L : Layout S Z}
     {T : X × Y → K} {U : X × Z → K} {k : X × Y × Z → R}
@@ -199,9 +168,6 @@ theorem ires_kernel [Finite X] [Fintype Y] [Finite Z] {R : Subring K}
   rw [← push_apply_filter Prod.fst _ x, push_fst]
   exact h x z
 
-/-- At a center, pull back the coefficients nondeterministically
-along *any* map of labels, summing unrestrictedly over the preimages.
-(For genuine holds outside the center, local data may only be forgotten.) -/
 theorem ires_center_comap [Zero S] [Finite X] [Finite Y] (R : Subring K)
     (V : View S X) (f : Y → X) (T : X → K) :
     V.center.IRes R T (V.comap f).center (T ∘ f) := by

@@ -2,13 +2,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DiskSpec
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DiskEuler
 
-/-!
-# Panel checker
-
-Use canonical names (rooted at terminal zero), the Euler certificate, and
-two sums for the Euler relation. All the checks are radius-one.
--/
-
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 
@@ -43,7 +36,6 @@ def runs (G : Map V) (t : V → Option (Fin b)) (name : V → Fin M) (hi : Injec
     rw [Fin.le_def]
     simp [key,hd,he]
     have : d.2.val < 4 := d.2.isLt; omega
-
 
 section Criterion
 

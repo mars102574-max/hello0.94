@@ -65,7 +65,6 @@ private meta def prepareBand? (cache : BandCache) (center den W K N : Nat) :
   let name := bundleName center W K N
   unless env.contains (name.str "valid") do return none
   if let some p ← cache.get then
-    -- A failed precision trial can roll back its local log certificate.
     if p.bundle == name && p.denominator == den && env.contains p.checkedLogs then return some p
   let specs := mkConst (name.str "blocks")
   let publishedLogs := name.str "anchors_ok"
@@ -100,7 +99,6 @@ private meta def prepareBand? (cache : BandCache) (center den W K N : Nat) :
   cache.set (some p)
   return some p
 
-/-- Reuse the decoded coefficients and the checked log vector for every endpoint in the band. -/
 meta def aggregateHead? (point center den W K N : Nat) (cache? : Option BandCache := none) :
     MetaM (Option CNamed) := do
   let cache ← match cache? with
@@ -143,4 +141,3 @@ meta def aggregateHead? (point center den W K N : Nat) (cache? : Option BandCach
   return some (← cnamedOfEq (← lemmaLhs eqn) eqn result)
 
 end Buthe.StageTwo.SharedBand
-

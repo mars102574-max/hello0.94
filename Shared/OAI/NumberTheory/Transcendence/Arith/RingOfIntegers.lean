@@ -3,8 +3,6 @@ module
 public import Mathlib.NumberTheory.NumberField.Basic
 public import Mathlib.FieldTheory.Galois.Basic
 
-/-! # Relative automorphisms on rings of integers -/
-
 public section
 
 namespace OAI.NumberTheory.Transcendence.Arith

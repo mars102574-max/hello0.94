@@ -2,11 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Base
 
-/-! # Computing with generators
-
-Realize lattice and Minkowski operations via finite sets of sites.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis

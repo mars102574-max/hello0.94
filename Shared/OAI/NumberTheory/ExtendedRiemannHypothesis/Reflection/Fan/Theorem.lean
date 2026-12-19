@@ -6,7 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Fan.Binary
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Fan
 
-/-- Integer splitting theorem. -/
 public theorem splitting : SplittingThm := by
   intro K _ _
   obtain ⟨C, h⟩ := binary K

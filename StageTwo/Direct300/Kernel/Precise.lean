@@ -1,7 +1,5 @@
 import Direct300.Kernel.Signs
 
-/-! Certified constants for the long Euler–Maclaurin head. In this sum the
-phase error is paid once for every integer, before any cancellation. -/
 namespace Direct300.Kernel
 open Native Enclosure BSN
 set_option autoImplicit false

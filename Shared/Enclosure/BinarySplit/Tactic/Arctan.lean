@@ -11,14 +11,7 @@ public import Enclosure.BinarySplit.Tactic.Recognizer
 public meta import Enclosure.BinarySplit.Functions.Arctan
 public meta import Enclosure.BinarySplit.Tactic.Engine
 
-/-!
-# `arctan` certificate builders
-
-The metaprogram side of `Functions.Arctan`: term-count search and the even/odd certificate
-builders (`mkArctanPos`).
--/
 @[expose] public section
-
 
 namespace BSN
 open Enclosure
@@ -27,14 +20,10 @@ private meta partial def arctanTermCountAux (u v M L vk : ℕ) : ℕ :=
   if L.ble (vk * (4 * M + 1)) then M
   else arctanTermCountAux u v (M + 1) (L * u ^ 4) (vk * v ^ 4)
 
-/-- Least `M ≥ 1` with `u^(4M+1)·2D ≤ v^(4M+1)·(4M+1)`. -/
 private meta def arctanTermCount (u v D : ℕ) : ℕ :=
     arctanTermCountAux u v 1 (u ^ 5 * (2 * D)) (v ^ 5)
 
 open Lean Elab Term Meta in
-/-- `(m, Q, M, even, odd)` for `arctan (u/v)` (`u < v`) at precision `1/D`: the signed
-floor-rounded numerator `m` over `Q = dyadicDenom D`, the term count, and the two binary-split
-values. -/
 meta def arctanCore (u v D : ℕ) : MetaM (Int × ℕ × ℕ × (ℕ × ℕ × ℕ) × (ℕ × ℕ × ℕ)) := do
   let Q := dyadicDenom D
   let M := arctanTermCount u v D
@@ -51,8 +40,6 @@ meta def arctanCore (u v D : ℕ) : MetaM (Int × ℕ × ℕ × (ℕ × ℕ × �
   return (m, Q, M, (Te, Qe, Pe), (To, Qo, Po))
 
 open Lean Elab Term Meta in
-/-- `(proof, neg, cn, Q)` with `proof : Real.IsNear (arctan (↑u/↑v)) neg cn Q 1 D`, for
-`u < v`. -/
 meta def mkArctanPos (u v D : ℕ) : MetaM (Expr × Bool × ℕ × ℕ) :=
   mkEvenOddCertCore ``arctanEvenP ``arctanEvenQ ``arctanOddP ``arctanOddQ
     (arctanEvenP u) (arctanEvenQ v) (arctanOddP u) (arctanOddQ v) u v (arctanTermCount u v D) D

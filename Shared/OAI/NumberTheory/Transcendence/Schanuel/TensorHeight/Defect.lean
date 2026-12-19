@@ -2,10 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Expansion
 
-/-!
-# Price defects from local approximations
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
@@ -17,7 +13,6 @@ set_option maxHeartbeats 50000
 
 variable {K S X Y : Type} [Field K] [NumberField K] [Fintype X] [Fintype Y]
 
-/-- One tile paying a discounted bill. -/
 structure PriceDefect (p : Price K S) where
   tile : Obj K S
   live : tile ≠ 0
@@ -84,7 +79,6 @@ private lemma cost_other (e : X → K)
 
 open Filter
 
-/-- Height obstruction on a finite site set. -/
 def FiniteObstruction (K S : Type) [Field K] [NumberField K] (p : Price K S) : Prop :=
   ∀ {X} [Fintype X] (L : Layout S X) (v : X → K),
     v ≠ 0 → IntegralEntries v →
@@ -110,7 +104,6 @@ private theorem fits_shift (hv : IntegralEntries v) (a : LocalIndex K → ℝ) :
     (by have h : b - a t ≤ m := hm ⟨t,rfl⟩
         linarith only [h, (le_max_left ..).trans hc.le])⟩
 
-/-- If a discount tile is impossible, the height obstruction holds. -/
 theorem fence_of_no_discount (ng : PriceDefect p → False) : FiniteObstruction K S p := by
   intro X tX L v hn hv a ha δ hd fail
   obtain ⟨C, hc, fit⟩ := fits_shift hv a

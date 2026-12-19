@@ -2,27 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Axes
 
-/-!
-# Blocking a local transformation: algebra
-
-Here we start the main comparison lemma of the sector calculus. We take as input
-a local transformation `Transform` described by a coefficient kernel (possibly
-an infinite sum notation, but with finite contributing support per output entry).
-Additionally it may change labels and produce a fresh finite leg over the range
-of a function `g`.
-
-For any target sector, we decompose its `m`-th tensor power (with the fresh leg
-attached) into a sum of local images of source sectors, indexed by their total degrees.
-Degrees are uniformly bounded per letter relative to this fixed target sector;
-hence for total degrees we have a linear bound in `m`.
-
-* `Transform.output`: expanded version of the target power.
-* `Transform.piece`: the contribution of one source sector.
-* `Transform.output_eq_sum`: the decomposition.
-
-Following ERH §8; expresses the "sector comparison" technique via local criteria.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -31,7 +10,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded
 open OAI.NumberTheory.Transcendence.Tensor
 open scoped Classical
 
-/-- Distributivity with grouping by total degree. -/
 theorem Word.prod_finsum {D K : Type*} [AddCommMonoid D] [Field K] {N : ℕ}
     (u : Fin N → D → K) (hu : ∀ i, (Function.support (u i)).Finite)
     [∀ d : D, Fintype (Word N d)]
@@ -79,7 +57,6 @@ structure Transform (v : AbsoluteValue K ℝ)
     ∑ᶠ l : {l // f l = l'}, ∑ᶠ d, a.coeff l d * φ (U l d e j)
   hscore : ∀ l d e j, a.coeff l d * φ (U l d e j) ≠ 0 → b.score e ≤ a.score d + η
 
-/-- Sector indices of length `N`, total `d`. -/
 abbrev Indices (L : Type) (N : ℕ) (d : Deg X I) := (Fin N → L) × Word N d
 
 namespace Transform
@@ -89,14 +66,11 @@ variable {v : AbsoluteValue K ℝ}
     {η : ℝ} {R Q : Type} [CommSemiring R] (T : Transform v a b η R Q)
     {m n : ℕ} {d : Deg X I} {e : Deg Y J}
 
-/-- The extra legs appended to a source sector. -/
 abbrev Extra (m n : ℕ) (e : Deg Y J) :=
   (Fin m → Word n e) × (Fin (m * n) → Set.range T.g)
 
-/-- Output indices for a tensor power, including copies. -/
 abbrev Dst (m n : ℕ) (e : Deg Y J) := (Fin (m * n) → L') × T.Extra m n e
 
-/-- Target degree at letter `i`. -/
 def deg (z : T.Extra m n e) (i : Fin (m * n)) : Deg Y J :=
   let j := finProdFinEquiv.symm i
   z.1 j.1 j.2
@@ -105,20 +79,16 @@ theorem sum_deg (z : T.Extra m n e) : ∑ i, T.deg z i = m • e := by
   rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
   simp [deg]
 
-/-- The expanded output. -/
 def output (m n : ℕ) (e : Deg Y J) (y : T.Dst m n e) : K :=
   ∏ i, if T.g (y.1 i) = y.2.2 i then b.coeff (y.1 i) (T.deg y.2 i) else 0
 
-/-- Single-letter summand. -/
 def term (z : T.Extra m n e) (i : Fin (m * n)) (l : L) (d : Deg X I) : K :=
   a.coeff l d * T.φ (T.U l d (T.deg z i) (z.2 i))
 
-/-- The output contribution from one source total degree. -/
 def piece (m n : ℕ) (e : Deg Y J) (d : Deg X I) (y : T.Dst m n e) : K :=
   ∑ᶠ x : Indices L (m * n) d,
     if T.f ∘ x.1 = y.1 then ∏ i, T.term y.2 i (x.1 i) (x.2 i) else 0
 
-/-- Possible nonzero contribution. -/
 def Live (m n : ℕ) (e : Deg Y J) (d : Deg X I) : Prop :=
   ∃ (z : T.Extra m n e) (x : Indices L (m * n) d), ∀ i, T.term z i (x.1 i) (x.2 i) ≠ 0
 
@@ -151,8 +121,6 @@ theorem bound [Finite L] [Finite L'] (e : Deg Y J) :
       Set.mem_iUnion.mpr ⟨_, h i⟩⟩⟩)
   simpa using Finset.sum_le_sum (s := Finset.univ) (fun i _ => each i)
 
-/-- Expand the single-letter output term over source labels, still leaving an
-inner sum over degree. -/
 private theorem expand [Fintype L] (y : T.Dst m n e) (i : Fin (m * n)) :
     (if T.g (y.1 i) = y.2.2 i then b.coeff (y.1 i) (T.deg y.2 i) else 0) =
       ∑ l, if T.f l = y.1 i then ∑ᶠ d, T.term y.2 i l d else 0 := by
@@ -175,9 +143,6 @@ theorem output_eq_sum [Finite L] (t : Finset (Deg X I)) (ht : ∀ d, T.Live m n 
   · exact Word.prod_finsum _ (fun _ => T.hfin ..) _ (fun d w h => ht d ⟨_, ⟨l, w⟩, h⟩)
   · simp
 
-/-! ### Comparing expanded output and target tensor power -/
-
-/-- Append to labels their specified copies, letterwise. -/
 def attach (x : Fin m → Indices L' n e) : T.Dst m n e :=
   let a i := let j := finProdFinEquiv.symm i; (x j.1).1 j.2
   (a, fun j => (x j).2, fun i => ⟨T.g (a i), ⟨_, rfl⟩⟩)
@@ -213,13 +178,11 @@ theorem mem_range_attach (y : T.Dst m n e) (h : T.output m n e y ≠ 0) :
   change T.g ((T.attach x).1 i) = _
   rw [h₁, hg i (Finset.mem_univ i)]
 
-/-- Placement for the appended legs. -/
 def extraLayout (m n : ℕ) (e : Deg Y J) : Layout Plane (T.Extra m n e) :=
   ((b.wordLayout n e).pow m).prod (.atom T.s _)
 
 variable [Finite L']
 
-/-- Placement for the expanded output tensor. -/
 def dstView (m n : ℕ) (e : Deg Y J) : View Plane (T.Dst m n e) :=
   (T.B.pow (m * n)).prod (T.extraLayout m n e).view
 

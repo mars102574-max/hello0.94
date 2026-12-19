@@ -3,16 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Universal
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Law
 
-/-!
-# A reindexing shortcut for pressure
-
-One often wants to show two systems, presented somewhat differently,
-are isomorphic and so have the same pressure. Instead of chasing
-explicit isomorphisms on the tap indices or constructing embeddings
-each way, it is convenient to do this by a Yoneda trick, comparing
-existence of embeddings into arbitrary other systems.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Bose.LawAt
@@ -23,9 +13,6 @@ variable {R K L X Y : Type} [CommRing R] [Field K] [Finite L] [Finite X] [Finite
 
 include law
 
-/-- Two Bose systems have equal pressure if existence of embeddings
-to arbitrary other systems is equivalent, over a fixed row equivalence
-carrying one weight to the other. -/
 lemma press_yoneda {w : BoseWeight K L X} {v : BoseWeight K L Y}
     (e : X ≃ Y) (hw : BoseWeight.rename e w = v)
     (h : ∀ {Z : Type} [Finite Z] (V : Bose R L Z) (f : Y → Z), Function.Injective f →
@@ -38,7 +25,6 @@ lemma press_yoneda {w : BoseWeight K L X} {v : BoseWeight K L Y}
       simpa using Embeds.refl T)
     simpa [BoseWeight.rename_rename] using law.press_mono ht (BoseWeight.rename e w)
 
-/-- Yoneda trick on a fixed row index type. -/
 lemma press_yoneda_id {w : BoseWeight K L X} {T' : Bose R L X}
     (h : ∀ {Z : Type} [Finite Z] (V : Bose R L Z) (f : X → Z), Function.Injective f →
       (T.Embeds V f ↔ T'.Embeds V f)) :

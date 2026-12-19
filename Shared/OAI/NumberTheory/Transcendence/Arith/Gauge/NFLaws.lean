@@ -4,15 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Gauge.NF
 public import OAI.NumberTheory.Transcendence.Arith.Gauge.Det
 import OAI.NumberTheory.Transcendence.Arith.Place.Product
 
-/-!
-# Gauges and determinants over number fields: basics
-
-* Height comparisons (also general systems).
-* `Laws` for `Place K`.
-* Gauges good off a finite set.
-* Computing determinant norms via tests in the completion.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -41,8 +32,6 @@ theorem Good.height_le_add [Laws P] {g : P → V → ℝ} {h : P → W → ℝ}
     height g x ≤ height h y + mean E :=
   (hg.hasMean_height x).le ((hh.hasMean_height y).add hE.hasMean)
     (fun v => log_le_of_le_exp_mul (hg.pos v hx) (hle v))
-
-/-! ## The mean -/
 
 open Filter
 
@@ -96,8 +85,6 @@ theorem exists_light_of_eventually {R : Place K → ℝ → Prop}
   exact ⟨fun v => if R v 0 then 0 else c v, light_iff_eventually.mpr
     (he.mono fun v hv => ite_eq_left hv), fun v => by beta_reduce; split <;> [assumption; exact hc v]⟩
 
-/-! ## The `Good` predicate via agreement at almost all places -/
-
 theorem good_of_eventuallyEq {g h : Place K → V → ℝ}
     (hg : ∀ v, IsGauge v (g v)) (hh : Good h) (he : g =ᶠ[cofinite] h) : Good g where
   seminorm v := (hg v).toIsSeminorm
@@ -123,8 +110,6 @@ theorem Good.eventuallyEq [FiniteDimensional K V] {g h : Place K → V → ℝ}
   filter_upwards [hE.eventually, hF.eventually] with v he' hf'
   funext x
   exact le_antisymm (by simpa [hf'] using hf v x) (by simpa [he'] using he v x)
-
-/-! ## Tests in the completion -/
 
 variable {ι : Type*} {v : Place K}
 
@@ -152,7 +137,6 @@ theorem denseRange_evalMatrix (b : Basis ι K V) (f : ι → V →ₗ[K] v.Compl
   obtain ⟨x, rfl⟩ := b.toMatrixEquiv.surjective M
   exact ⟨x, (evalMatrix_mul b f x).symm⟩
 
-/-- A rational basis with evaluations close to standard, in a convenient form. -/
 theorem exists_basis_evalMatrix (b : Basis ι K V) (f : ι → V →ₗ[K] v.Completion)
     (hd : (evalMatrix f b).det ≠ 0) (w : ι → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ a : Basis ι K V, exp (-ε) < ‖(evalMatrix f a).det‖ ∧
@@ -230,7 +214,6 @@ theorem isGauge_of_weighted (hg : IsSeminorm v g)
   rw [← mul_assoc]
   exact mul_le_mul_of_nonneg_right (hc (i,j)) (hg.nonneg _)
 
-/-- Lower estimate and upper estimate (with a common log error `c` on the upper side). -/
 theorem IsGauge.logDet_weighted (hg : IsGauge v g)
     (b : Basis ι K V) (f : ι → V →ₗ[K] v.Completion)
     (hd : (evalMatrix f b).det ≠ 0) (w : ι → ℝ) (c : ℝ)
@@ -246,8 +229,6 @@ theorem IsGauge.logDet_weighted (hg : IsGauge v g)
     exact (inv_mul_le_iff₀ (exp_pos _)).mpr (hu _ _ ht hx))
   rw [hg.logDet_scale] at h
   linear_combination h
-
-/-! ## Existence of rounding budgets -/
 
 universe u
 

@@ -3,17 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PhaseABus
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DiskSpec
 
-/-!
-# Correctness of weaving
-
-From the local environment checks and the aggregate marking constraint
-we recover a bundle of configurations, one per processor, consistent
-with the input and with reverse matching across cables. Conversely,
-every such bundle can be woven in this way; thanks to socket injectivity,
-the weaving is unique and regular, with genus bound given by the cables.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -39,8 +28,6 @@ theorem Linked.slot {d d' : Dart B.Record}
       s.cableTerm_injective s.headerLen (Option.some.inj (hd.1.symm.trans h₁.1))
     obtain ⟨rfl,rfl⟩ := Prod.mk.inj this
     exact ⟨hpid,h₂,hpin,hbit⟩
-
-/-! ## Extraction -/
 
 structure Snapshot (B : Bus s) (x : s.Input) where
   V : Type
@@ -186,8 +173,6 @@ theorem extract (x : s.Input) (m : Multiset B.Record)
   obtain ⟨V,_,f,G,rfl,h⟩ := hm.weavable
   let S : Snapshot B x := ⟨V,G,f,h,hm.inputs⟩
   exact ⟨S.deal, S.deal_records⟩
-
-/-! ## Building -/
 
 variable {x : s.Input}
 

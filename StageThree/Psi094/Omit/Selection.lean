@@ -1,9 +1,6 @@
 import Psi094.Tail.RightClosed
 import Psi094.Midpoint.Lip
 
-/-! Partial sign lists. Each interval uses one index, regardless of the
-analytic order of its witness. Unmatched multiplicities and unlocated
-zeros are included in the residual count. -/
 namespace Psi094.Omit
 open Complex Buthe Buthe.Opt.OAIRHBridge
 open OAI.NumberTheory.ExtendedRiemannHypothesis Psi094.Tail
@@ -35,8 +32,6 @@ theorem Selected.witness (h : Selected a b xs) (p : ZeroBox) (hp : p ∈ xs) :
   obtain ⟨hn,hs⟩ := riemannXi_mem_support_of_zero_w hz'
   exact ⟨⟨⟨z,hs⟩,⟨0,hn⟩⟩,mem_strip.mpr ⟨hz.2.2.1,hz.2.2.2.1⟩,he⟩
 
-/-- Consume one occurrence per disjoint interval. The residual error is
-paid for every other index, including additional copies of a selected zero. -/
 theorem compare_aux {s : Finset Index} {F : Index → ℝ} {G D : ZeroBox → ℝ} {R : ℝ}
     (ho : xs.Pairwise (fun p q => p.upper < q.lower))
     (hw : ∀ p ∈ xs, ∃ i ∈ s, p.contains (riemannXiZeros i))

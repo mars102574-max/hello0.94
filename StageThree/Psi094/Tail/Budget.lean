@@ -1,6 +1,5 @@
 import Psi094.Tail.Block
 
-/-! Exact integer accounting for a partition discovered without ordinates. -/
 namespace Psi094.Tail
 
 def cost (H : ℕ) : Endpoint → List Endpoint → ℕ

@@ -10,27 +10,10 @@ public import Zeta.RiemannXi
 public import Zeta.ArgZeta.Basic
 public import PrimeNumberTheoremAnd.ZetaBounds
 
-/-!
-# Order-one growth of the Riemann ξ-function
-
-The order-one growth bound `‖ξ(s)‖ ≤ exp(C |s| log|s|)` for `|s| ≥ 2`, together with the
-half-plane bound for `Γ` and the polynomial bound for `ζ` that feed it (`xi_order.tex`).
-
-## Main results
-
-* `norm_Gamma_le_strip_quarter_two` (`lem:xo_gamma_strip_bounded`).
-* `norm_Gamma_le_exp_halfplane` (`lem:xo_gamma_halfplane`).
-* `norm_riemannZeta_sub_head_le` (`lem:xo_zeta_em2`).
-* `norm_riemannZeta_le_const_mul_of_half_le_re` (`lem:xo_zeta_poly`).
-* `norm_riemannXi_le_exp` (`thm:xo_order` = `lem:lb_pf_order`).
--/
 @[expose] public section
-
 
 open Complex Filter Topology MeasureTheory Set
 
-
-/-- Translating by `1` does not increase the modulus, on the half-plane `1/2 ≤ Re z`. -/
 private lemma norm_sub_one_le_norm_of_half_le_re {z : ℂ} (hz : 1 / 2 ≤ z.re) :
     ‖z - 1‖ ≤ ‖z‖ := by
   refine le_of_sq_le_sq ?_ (norm_nonneg z)
@@ -38,16 +21,12 @@ private lemma norm_sub_one_le_norm_of_half_le_re {z : ℂ} (hz : 1 / 2 ≤ z.re)
     Complex.sub_im, Complex.one_im, sub_zero]
   nlinarith [hz]
 
-/-- Strip bound for `Γ` on `[1/4, 2]` (`lem:xo_gamma_strip_bounded`). There is `C₀ > 0` with
-`‖Γ(w)‖ ≤ C₀ (1 + ‖w‖^{3/2})` for every `w` with `1/4 ≤ Re w ≤ 2`. Stated for the whole strip,
-slightly stronger than the blueprint's `|w| ≥ 1`. -/
 theorem norm_Gamma_le_strip_quarter_two :
     ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ w : ℂ, (1 : ℝ) / 4 ≤ w.re → w.re ≤ 2 →
       ‖Complex.Gamma w‖ ≤ C₀ * (1 + ‖w‖ ^ ((3 : ℝ) / 2)) := by
   obtain ⟨c₁, c₂, hc₁, hc₁₂, H⟩ :=
     norm_Gamma_vertical_le (a := 1 / 4) (b := 2) (by norm_num) (by norm_num)
   have hc₂ : 0 < c₂ := lt_of_lt_of_le hc₁ hc₁₂
-  -- compact rectangle bound for `|Im w| < 1`
   obtain ⟨M₀, hM₀⟩ :=
     ((isCompact_Icc (a := (1 / 4 : ℝ)) (b := 2)).reProdIm
         (isCompact_Icc (a := (-1 : ℝ)) (b := 1))).exists_bound_of_continuousOn
@@ -57,7 +36,7 @@ theorem norm_Gamma_le_strip_quarter_two :
   have hnormnn : (0 : ℝ) ≤ ‖w‖ ^ ((3 : ℝ) / 2) := Real.rpow_nonneg (norm_nonneg _) _
   have hC₀ : (0 : ℝ) ≤ max c₂ M₀ := hc₂.le.trans (le_max_left _ _)
   by_cases himw : 1 ≤ |w.im|
-  · -- vertical bound case
+  ·
     have hexp : Real.exp (-(Real.pi / 2) * |w.im|) ≤ 1 :=
       Real.exp_le_one_iff.mpr (by nlinarith [mul_nonneg Real.pi_pos.le (abs_nonneg w.im)])
     have hrpow : |w.im| ^ (w.re - 1 / 2) ≤ ‖w‖ ^ ((3 : ℝ) / 2) :=
@@ -70,19 +49,16 @@ theorem norm_Gamma_le_strip_quarter_two :
       _ ≤ c₂ * ‖w‖ ^ ((3 : ℝ) / 2) * 1 := by gcongr
       _ ≤ max c₂ M₀ * (1 + ‖w‖ ^ ((3 : ℝ) / 2)) := by
             nlinarith [mul_le_mul_of_nonneg_right (le_max_left c₂ M₀) hnormnn]
-  · -- compact rectangle case
+  ·
     have hwK := hM₀ w (by
       rw [mem_reProdIm]
       exact ⟨⟨hw1, hw2⟩, (abs_lt.mp (not_le.mp himw)).1.le, (abs_lt.mp (not_le.mp himw)).2.le⟩)
     nlinarith [le_max_right c₂ M₀]
 
-/-- Half-plane upper bound for `Γ` (`lem:xo_gamma_halfplane`). There is `Cγ > 0` with
-`‖Γ(z)‖ ≤ exp(Cγ (‖z‖ log‖z‖ + 1))` for every `z` with `1/4 ≤ Re z` and `‖z‖ ≥ 1`. -/
 theorem norm_Gamma_le_exp_halfplane :
     ∃ Cγ : ℝ, 0 < Cγ ∧ ∀ z : ℂ, (1 : ℝ) / 4 ≤ z.re → 1 ≤ ‖z‖ →
       ‖Complex.Gamma z‖ ≤ Real.exp (Cγ * (‖z‖ * Real.log ‖z‖ + 1)) := by
   obtain ⟨C₀, hC₀, hstrip⟩ := norm_Gamma_le_strip_quarter_two
-  -- descent on the number `n` of recurrence steps needed to reach the strip
   have aux : ∀ n : ℕ, ∀ z : ℂ, (1 : ℝ) / 4 ≤ z.re → z.re ≤ 2 + n → 1 ≤ ‖z‖ →
       ‖Complex.Gamma z‖ ≤ C₀ * (1 + ‖z‖ ^ ((3 : ℝ) / 2)) * ‖z‖ ^ n := by
     intro n
@@ -109,7 +85,6 @@ theorem norm_Gamma_le_exp_halfplane :
               ≤ ‖z‖ * (C₀ * (1 + ‖z‖ ^ ((3 : ℝ) / 2)) * ‖z‖ ^ n) :=
                 mul_le_mul hnorm_le (hih.trans (by gcongr)) (norm_nonneg _) (norm_nonneg _)
             _ = C₀ * (1 + ‖z‖ ^ ((3 : ℝ) / 2)) * (‖z‖ ^ n * ‖z‖) := by ring
-  -- assembly: take `n = ⌊Re z⌋₊` recurrence steps, then exponentiate
   refine ⟨max (5 / 2) (Real.log (2 * C₀)),
     lt_of_lt_of_le (by norm_num) (le_max_left _ _), fun z hz1 hz3 ↦ ?_⟩
   set N := ‖z‖ with hN
@@ -137,16 +112,12 @@ theorem norm_Gamma_le_exp_halfplane :
   nlinarith [le_max_right (5 / 2 : ℝ) (Real.log (2 * C₀)), hNL,
     mul_nonneg (by linarith : (0 : ℝ) ≤ N - 1) hL0, mul_nonneg (sub_nonneg.mpr hCγ1) hNL]
 
-/-- Remainder bound for the `N = 2` Euler–Maclaurin truncation of `ζ` (`lem:xo_zeta_em2`).
-For `Re s ≥ 1/2`, the integral remainder of `riemannZeta0 2` satisfies
-`‖s ∫₂^∞ (⌊x⌋ + 1/2 - x) x^{-(s+1)} dx‖ ≤ √2 ‖s‖`. -/
 theorem norm_riemannZeta_sub_head_le {s : ℂ} (hs : (1 : ℝ) / 2 ≤ s.re) :
     ‖s * ∫ x in Set.Ioi (2 : ℝ), (↑⌊x⌋ + 1 / 2 - x) / (x : ℂ) ^ (s + 1)‖
       ≤ Real.sqrt 2 * ‖s‖ := by
   have hσpos : 0 < s.re := by linarith
   have key := ZetaBnd_aux1b 2 (by norm_num) (σ := s.re) (t := s.im) hσpos
   simp only [Nat.cast_ofNat, Complex.re_add_im] at key
-  -- `2^{-σ}/σ ≤ 2^{-1/2}·2 = √2`
   have hb2 : (2 : ℝ) ^ (-s.re) / s.re ≤ Real.sqrt 2 := by
     calc (2 : ℝ) ^ (-s.re) / s.re = (2 : ℝ) ^ (-s.re) * (1 / s.re) := by ring
       _ ≤ (2 : ℝ) ^ (-(1 / 2) : ℝ) * 2 :=
@@ -159,8 +130,6 @@ theorem norm_riemannZeta_sub_head_le {s : ℂ} (hs : (1 : ℝ) / 2 ≤ s.re) :
   rw [norm_mul, mul_comm]
   exact mul_le_mul_of_nonneg_right (key.trans hb2) (norm_nonneg s)
 
-/-- Polynomial bound for `ζ` (`lem:xo_zeta_poly`). There is `Cζ > 0` with `‖ζ(s)‖ ≤ Cζ ‖s‖`
-for every `s` with `Re s ≥ 1/2` and `‖s‖ ≥ 2`. -/
 theorem norm_riemannZeta_le_const_mul_of_half_le_re :
     ∃ Cζ : ℝ, 0 < Cζ ∧ ∀ s : ℂ, (1 : ℝ) / 2 ≤ s.re → 2 ≤ ‖s‖ → ‖riemannZeta s‖ ≤ Cζ * ‖s‖ := by
   refine ⟨5 + Real.sqrt 2, by positivity, fun s hs hsnorm ↦ ?_⟩
@@ -169,13 +138,13 @@ theorem norm_riemannZeta_le_const_mul_of_half_le_re :
     nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num), Real.sqrt_nonneg 2]
   have hs1 : s ≠ 1 := by rintro rfl; rw [norm_one] at hsnorm; norm_num at hsnorm
   by_cases hcase : 2 ≤ s.re
-  · -- `Re s ≥ 2`: `‖ζ(s)‖ ≤ π²/6`
+  ·
     have hb := norm_riemannZeta_sub_one_le_of_two_le_re hcase
     have h2 := norm_sub_norm_le (riemannZeta s) 1
     rw [norm_one] at h2
     nlinarith [Real.sqrt_nonneg 2, Real.pi_le_four, Real.pi_pos,
       mul_nonneg (Real.sqrt_nonneg 2) (by linarith : (0 : ℝ) ≤ ‖s‖)]
-  · -- `1/2 ≤ Re s < 2`: the `N = 2` truncation, term by term
+  ·
     have hs0 : s ≠ 0 := by rintro rfl; simp at hσpos
     have hexp : riemannZeta s
         = (∑ n ∈ Finset.range 3, 1 / ((n : ℂ)) ^ s)
@@ -210,8 +179,6 @@ theorem norm_riemannZeta_le_const_mul_of_half_le_re :
       (norm_riemannZeta_sub_head_le hs)).trans ?_)
     linarith
 
-/-- Order-one growth of `ξ` (`thm:xo_order` = `lem:lb_pf_order`). There is `C > 0` with
-`‖ξ(s)‖ ≤ exp(C ‖s‖ log‖s‖)` for all `‖s‖ ≥ 2`; i.e. `ξ` has order `≤ 1`. -/
 theorem norm_riemannXi_le_exp :
     ∃ C : ℝ, 0 < C ∧ ∀ s : ℂ, 2 ≤ ‖s‖ →
       ‖riemannXi s‖ ≤ Real.exp (C * (‖s‖ * Real.log ‖s‖)) := by
@@ -222,7 +189,6 @@ theorem norm_riemannXi_le_exp :
   have hfrac : 0 ≤ (|Real.log Cζ| + Cγ) / (2 * Real.log 2) :=
     div_nonneg (add_nonneg (abs_nonneg _) hCγ.le) (by positivity)
   have hC0 : 0 < C₀ := by rw [hC₀def]; linarith [hfrac, hCγ]
-  -- main bound on the right half-plane `Re s ≥ 1/2`
   have main : ∀ s : ℂ, (1 : ℝ) / 2 ≤ s.re → 2 ≤ ‖s‖ →
       ‖riemannXi s‖ ≤ Real.exp (C₀ * (‖s‖ * Real.log ‖s‖)) := by
     intro s hs hsnorm
@@ -240,7 +206,6 @@ theorem norm_riemannXi_le_exp :
         mul_nonneg (by linarith : (0 : ℝ) ≤ ‖s‖ - 2) hL0]
     have hlogP : Real.log ‖s‖ ≤ P := by
       rw [hP]; nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ ‖s‖ - 1) hL0]
-    -- the three factor bounds; the `Γ(s/2)` exponent is at most `P/2`
     have hpre : ‖(1 / 2 : ℂ) * (s * (s - 1))‖ ≤ ‖s‖ ^ 2 := by
       rw [norm_mul, norm_mul, show ‖(1 / 2 : ℂ)‖ = 1 / 2 by norm_num]
       nlinarith [mul_le_mul_of_nonneg_left (by simpa using norm_sub_le s 1) (norm_nonneg s),
@@ -265,7 +230,6 @@ theorem norm_riemannXi_le_exp :
       rw [riemannXi_eq_prefactor_mul hs0 hs1 (Gammaℝ_ne_zero_of_re_pos hσpos), norm_mul, norm_mul]
       exact mul_le_mul (mul_le_mul hpre hΓnorm (norm_nonneg _) (by positivity))
         (hζ s hs hsnorm) (norm_nonneg _) (by positivity)
-    -- rewrite the polynomial-times-exp bound as a single exponential, then compare exponents
     have hrw : ‖s‖ ^ 2 * Real.exp (Cγ * (1 / 2 * P + 1)) * (Cζ * ‖s‖)
         = Real.exp (Real.log Cζ + 3 * Real.log ‖s‖ + Cγ * (1 / 2 * P + 1)) := by
       have hcube : ‖s‖ ^ 3 = Real.exp (3 * Real.log ‖s‖) := by
@@ -278,7 +242,6 @@ theorem norm_riemannXi_le_exp :
         _ ≤ _ := mul_le_mul_of_nonneg_left hPlow hfrac
     rw [hC₀def]
     linarith [hconst, hlogP]
-  -- assembly: reduce `Re s < 1/2` to `Re s ≥ 1/2` via `ξ(1-s) = ξ(s)`
   refine ⟨4 * C₀, by linarith [hC0], fun s hsnorm ↦ ?_⟩
   by_cases hcase : (1 : ℝ) / 2 ≤ s.re
   · refine (main s hcase hsnorm).trans (Real.exp_le_exp.mpr ?_)

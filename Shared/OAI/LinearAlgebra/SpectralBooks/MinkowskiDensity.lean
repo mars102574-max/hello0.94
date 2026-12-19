@@ -3,15 +3,6 @@ import OAI.LinearAlgebra.SpectralBooks.TriangleWidth
 import OAI.LinearAlgebra.SpectralBooks.PriceContinuity
 import OAI.LinearAlgebra.SpectralBooks.TriangleAdditivity
 
-/-! # From triangle support density to the homogeneous flat diagonal law
-
-Subtracting Gaussian mean width from the price leaves a function unchanged by
-addition of triangles. Every linear combination of triangle support functions is
-the difference of support functions of two finite Minkowski sums of triangles.
-The Lipschitz bound in the support norm then determines the price on every
-polytope.
--/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -77,8 +68,6 @@ private theorem span_difference_of_triangles (D : (S : Finset E) → S.Nonempty 
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-/-- Triangle additivity identifies a support-Lipschitz price on the homogeneous
-flat once the continuous triangle supports have dense linear span. -/
 theorem price_eq_meanWidth_of_dense_triangleSupports
     (hdense : Dense (Submodule.span ℝ (triangleSupports E) : Set C(sphere (0 : E) 1, ℝ)))
     (δ : Finset E → ℝ)
@@ -138,9 +127,6 @@ theorem price_eq_meanWidth_of_dense_triangleSupports
     · exact Filter.Eventually.mono self_mem_nhdsWithin fun ε hε ↦ hbound ε hε
   exact sub_eq_zero.mp (abs_nonpos_iff.mp hz)
 
-/-- For a homogeneous price, wire normalization and the half-perimeter upper
-bound suffice for the flat diagonal law. The three edge segments of a triangle
-sum to its difference body, forcing the upper bound to be attained. -/
 theorem homogeneousFlatLaw_of_triangle_le
     (δ : Finset E → ℝ) (hjoint : JointlyConvexPrice δ)
     (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
@@ -172,8 +158,6 @@ theorem homogeneousFlatLaw_of_triangle_le
     (price_add_triangle δ hsum hseg htriangle)
     (exists_price_lipschitz_of_jointConvex δ hjoint hmono hscale) S hS
 
-/-- The homogeneous case of the flat diagonal law follows from triangle density,
-joint convexity, monotonicity, intersecting submodularity and the planar law. -/
 theorem homogeneousFlatLaw
     (δ : Finset E → ℝ) (hjoint : JointlyConvexPrice δ)
     (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)

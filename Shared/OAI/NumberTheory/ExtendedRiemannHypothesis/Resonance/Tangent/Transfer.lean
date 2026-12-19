@@ -6,13 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Derived
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Support
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Geometry.Tactic
 
-/-!
-# Depth transfer (t:transfer)
-
-We conclude by unpacking the input bounds in units of c and applying
-the localization result.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance
 
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
@@ -44,7 +37,6 @@ private theorem context (hsup : D.Supports V) (hseed : s.Seeded D) : Context s D
 
 end Tangent
 
-/-- **Depth transfer** for the filtered pulse in a depth model. -/
 public theorem depthTransfer : DepthTransfer := by
   intro q hq p E V n s D o ho hsup hseed
   exact (Tangent.context hsup hseed).boost ho

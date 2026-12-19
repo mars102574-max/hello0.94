@@ -1,8 +1,5 @@
 import Opt.OSFFTBridgeCore
 
-/-! Interpolating exponentials from evenly spaced samples. Instead of
-    bounding each term of a Taylor series independently, differentiate in
-    the frequency variable. The derivative is a single binomial power. -/
 namespace Psi094.Interp
 open Complex Finset Buthe.StageTwo.Opt.OSBridge
 noncomputable section
@@ -11,7 +8,6 @@ set_option maxHeartbeats 500000
 
 def offset (a h : ℝ) (j : ℕ) := a + h * j
 
-/-- Signed interpolation coefficients, shifted so that the target is 0. -/
 structure Weights (n : ℕ) (a h P : ℝ) (c : ℕ → ℝ) : Prop where
   normalized : ∑ j ∈ range (n+1), c j = 1
   binomial : ∀ j ∈ range (n+1),

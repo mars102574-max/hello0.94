@@ -1,7 +1,5 @@
 import Psi094.Interp.Rounding
 
-/-! A single budget for rounding, error of all the samples, and the analytic
-transfer estimate. The transfer estimate is independent of the sample errors. -/
 namespace Psi094.Interp
 open Finset Buthe.StageTwo.Opt.OSBridge Buthe.StageTwo.Opt.OSKernel
 open Buthe.Opt.OSFFTSincNarrow

@@ -5,13 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Basic
 
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Split
 
-/-!
-# Basic pressure laws and products
-
-Here we derive the simpler Bose pressure laws from corresponding results
-of the sector calculus. Also, just adding rows doesn't change pressure.
--/
-
 public section
 
 noncomputable section
@@ -73,8 +66,6 @@ lemma wire {t : ℝ} (ht : 0 < t) (r a : Pair) (h : a.b < r.b) :
 
 end
 
-/-! ## Products -/
-
 lemma series_comap (f : L' → L) (z : Signal R L X) (l : L') :
     series P l (Signal.comap f z) = series P (f l) z := rfl
 
@@ -126,8 +117,6 @@ lemma press_prod [Graded.Law] [Finite L] [Finite L'] :
 
 end
 
-/-! ## Extra rows -/
-
 section
 variable [Finite X] [Finite Y] (T : Bose R L X) (r : Y → Pair)
   (w : BoseWeight K L X)
@@ -145,7 +134,6 @@ lemma press_addRows [Graded.Law] [Finite L] (ht : 0 < t) :
     (T.addRows r).press P t (BoseWeight.rename Sum.inl w) = T.press P t w := by
   classical
   refine le_antisymm ?_ (press_mono P ht (T.embeds_addRows r) w)
-  -- Reverse: discard positive degrees in new rows.
   refine press_le_pull P t T (T.addRows r) w _
     (fun e => (splitRows e).1) (fun _ e => if (splitRows e).2 = 0 then 1 else 0)
     le_rfl ?_ ?_ ?_ ?_

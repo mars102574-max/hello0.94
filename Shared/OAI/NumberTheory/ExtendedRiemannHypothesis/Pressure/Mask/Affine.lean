@@ -2,10 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Basic
 
-/-!
-# Translating and scaling masks
--/
-
 public noncomputable section
 
 open OAI.NumberTheory.Transcendence.Tensor
@@ -13,10 +9,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Mask
 
 variable (M : Mask)
-
-/-!
-We prove formulas for profiles pointwise to reuse monotonicity.
--/
 
 @[simp]
 lemma shift_headProfile_apply (c : ℝ) (x : Plane) :

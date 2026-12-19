@@ -1,7 +1,5 @@
 import Psi094.RS.Data
 
-/-! A single integer multiply and a binary shift per coefficient.
-The input scale and the coefficient scale are independent. -/
 namespace Psi094.RS
 open Poly
 set_option autoImplicit false

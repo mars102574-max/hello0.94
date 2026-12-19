@@ -11,9 +11,6 @@ public import Zeta.RiemannSiegel.Theta
 public import Zeta.RiemannSiegel.ZeroOrder
 import all Zeta.RiemannSiegel.FirstOrder
 
-/-! Phase conversion adapted from FirstOrder. Combining the improved contour
-with less than 0.0095 for the phase gives the coefficient 1679/2000. -/
-
 public section
 open Complex MeasureTheory
 open scoped Real
@@ -55,20 +52,17 @@ theorem exact_phase {t : ℝ}
   set Y : ℂ := modelIntegral (p : ℂ) (1 / 2)
     - iteratedDeriv 3 (fun q : ℂ ↦ modelIntegral q (1 / 2)) (p : ℂ) / (96 * (π : ℂ) ^ 2)
       / (S : ℂ)
-  -- `‖M(p) - M'''(p)ζ/(96π²)‖ ≤ 11/10 + 610/(96π²·4) ≤ 13/10`
   have hY : ‖Y‖ ≤ 13 / 10 := by
     refine (norm_sub_le _ _).trans ?_
     rw [norm_div, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hS0, norm_mul,
       norm_pow, Complex.norm_ofNat, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos,
       div_div]
-    -- `5 · 610 = 3050 ≤ 96π²·4 ≤ 96π²S`
     have hstep : ‖iteratedDeriv 3 (fun q : ℂ ↦ modelIntegral q (1 / 2)) (p : ℂ)‖
         / (96 * π ^ 2 * S) ≤ 1 / 5 := by
       rw [div_le_div_iff₀ (by positivity) (by norm_num : (0 : ℝ) < 5)]
       nlinarith [norm_iteratedDeriv_three_modelIntegral_le' hp0 hp1,
         mul_le_mul_of_nonneg_right (by nlinarith : (9 : ℝ) ≤ π ^ 2) hS0.le, hS4]
     linarith [norm_modelIntegral_le' hp0 hp1]
-  -- the model term the splitting produces is `Ψ(p) + C₁(p)/√T`
   have hre : 2 * (((((-1 : ℝ)) ^ ν * (t / (2 * π)) ^ (-(1 / 4) : ℝ) : ℝ) : ℂ)
         * (exp (-((π / 8 : ℝ) * I)) * Y)).re
       = (-1) ^ ν * (t / (2 * π)) ^ (-(1 / 4) : ℝ) * (correction p + correctionLinear p / S) := by
@@ -121,7 +115,6 @@ theorem approximate {t : ℝ}
   have ht0 : 0 < t := (div_pos_iff_of_pos_right (by positivity : (0 : ℝ) < 2 * π)).mp hT0
   refine (phase ht
     (abs_riemannSiegelTheta_sub_approximant_two_le ht0)).trans ?_
-  -- `4√ν · 12t^{-4} ≤ 48 T^{1/4}/((2π)^4 T^4) = 48/(2π)^4 · T^{-15/4} ≤ T^{-15/4}/32`
   have hq : Real.sqrt ⌊Real.sqrt (t / (2 * π))⌋₊ ≤ (t / (2 * π)) ^ (1 / 4 : ℝ) := by
     refine (Real.sqrt_le_sqrt (Nat.floor_le (Real.sqrt_nonneg _))).trans ?_
     rw [Real.sqrt_eq_rpow, Real.sqrt_eq_rpow, ← Real.rpow_mul hT0.le]
@@ -167,4 +160,3 @@ end Narrow
 
 end
 end Zeta.RiemannSiegel
-

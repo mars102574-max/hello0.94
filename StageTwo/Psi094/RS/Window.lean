@@ -1,9 +1,6 @@
 import Psi094.RS.Dot
 import Psi094.Direct.Bracket
 
-/-! Replace the constant-only check at a 16-sample stencil with the
-full first-order sign. Endpoint coordinates can be moved independently
-within the appropriate stencil, and are checked at their new values. -/
 namespace Psi094.RS.Window
 open Real Buthe.StageTwo.Opt.OSKernel Buthe.StageTwo.Opt.OSBridge
 open Buthe.Opt.OSFFTSincNarrow Buthe.StageTwo.Opt.OSV5P3

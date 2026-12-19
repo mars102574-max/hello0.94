@@ -1,14 +1,6 @@
 import Psi094.Range34.Kernel
 import Opt.MidRange1e8.SieveSound
 
-/-!
-# Coverage up to 2^34
-
-The seed mask only needs to cover the odd integers through 131071.
-Power records are generated per prime, then sorted. This keeps computation
-of the complete prime-power list independent of the number of sieve chunks.
--/
-
 namespace Psi094.Range34
 open Buthe ArithmeticFunction
 open Buthe.Opt.Stage3MidRangeKernel
@@ -167,7 +159,6 @@ theorem checkBook_sound {ps : List ℕ} {pp : List PPEntry}
     rw [← heq, allPowers, mem_orderPP, List.mem_flatMap]
     exact ⟨p, hps, List.mem_map.mpr ⟨k, List.mem_filter.mpr ⟨mem_exps hpr hk hu,
       by simpa only [Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] using And.intro hl hu⟩, rfl⟩⟩
-
 
 #print axioms checkBook_sound
 end Psi094.Range34

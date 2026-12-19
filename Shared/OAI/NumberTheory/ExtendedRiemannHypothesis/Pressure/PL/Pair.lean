@@ -3,13 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Price
 public import Mathlib.Analysis.Normed.Module.TransferInstance
 
-/-!
-# Sites with intercepts
-
-`Pair` is also an affine functional on the momentum plane:
-`p P = ⟪p.site, P⟫ + p.b`.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -18,12 +11,9 @@ open scoped RealInnerProductSpace
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
-/-- A site with intercept, as in "Coefficients and powers". -/
 @[ext]
 structure Pair where
-  /-- Position in the plane. -/
   site : Plane
-  /-- Intercept. -/
   b : ℝ
 
 namespace Pair
@@ -37,7 +27,6 @@ def toProd : Pair ≃ Plane × ℝ where
 instance : NormedAddCommGroup Pair := toProd.normedAddCommGroup
 instance : NormedSpace ℝ Pair := toProd.addEquiv.normedSpace ℝ
 
-/-- Product coordinates as a linear isometry (max norm). -/
 def prodIso : Pair ≃ₗᵢ[ℝ] Plane × ℝ where
   toLinearEquiv := toProd.addEquiv.linearEquiv ℝ
   norm_map' _ := rfl
@@ -77,7 +66,6 @@ variable {X : Type*} [TopologicalSpace X]
 
 end
 
-/-- Affine evaluation. -/
 def eval (p : Pair) (P : Plane) : ℝ := ⟪p.site, P⟫ + p.b
 instance : CoeFun Pair (fun _ => Plane → ℝ) := ⟨eval⟩
 
@@ -108,19 +96,16 @@ lemma apply_def : p P = ⟪p.site, P⟫ + p.b := rfl
   simp_rw [apply_def]
   fun_prop
 
-/-- Linear eval at a fixed momentum. -/
 def evalLinear (P : Plane) : Pair →ₗ[ℝ] ℝ where
   toFun p := p P
   map_add' _ _ := add_apply ..
   map_smul' _ _ := smul_apply ..
 
-/-- Linear map returning site. -/
 def siteLinear : Pair →ₗ[ℝ] Plane where
   toFun := site
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- Linear map returning intercept. -/
 def bLinear : Pair →ₗ[ℝ] ℝ where
   toFun := b
   map_add' _ _ := rfl
@@ -141,7 +126,6 @@ variable {ι : Type*}
 @[simp] lemma sum_b (s : Finset ι) (p : ι → Pair) :
     (∑ i ∈ s, p i).b = ∑ i ∈ s, (p i).b := map_sum bLinear p s
 
-/-- At scale `t > 0`, displayed profile corresponds to physical profile. -/
 def rescale (p : Pair) (t : ℝ) : Pair := ⟨p.site, p.b / t⟩
 
 @[simp] lemma rescale_site : (p.rescale r).site = p.site := rfl

@@ -3,18 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Defs
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.TapPL
 
-/-!
-# Approximate reach in Bose worlds
-
-Starting point for the realization of radial probe depth.
-
-We want to reason with arbitrary bounds `f` on depth without requiring
-them piecewise linear, nonnegative, or even continuous. At realization
-time we want an actual read at the positive part of such a bound, to
-within some epsilon. The PL witness itself will not be fixed in advance,
-so we phrase this locally, for a single Bose world.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Probes
@@ -23,9 +11,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 
 variable {R E I J : Type} [CommRing R]
 
-/-- The bound `f`, and also 0, can be reached to within `ε` in `W`.
-The zero signal is automatically readable at all PL targets, so in this
-case we don't require even a PL profile high enough. -/
 def Reach (W : Bose R E I) (x : Signal R E I) (f : Plane → ℝ) (ε : ℝ) : Prop :=
   x = 0 ∨ ∃ v : PL, W.Read x v ∧ ∀ P, max (f P) 0 ≤ v P + ε
 
@@ -85,8 +70,6 @@ theorem sum {α : Type*} [Fintype α] {z : α → Signal R E I}
   Finset.sum_induction _ (fun x ↦ Reach W x f ε)
     (fun _ _ ↦ add_same) zero (fun a _ ↦ h a)
 
-/-- For genuine signals we can use any read, as central access
-takes care of nonnegativity. -/
 theorem genuine {z : E → R} {v : PL} (hr : W.Read (Signal.C z) v)
     (hε : 0 ≤ ε) (hf : ∀ P, f P ≤ v P + ε) :
     Reach W (Signal.C z) f ε := by
@@ -96,9 +79,6 @@ theorem genuine {z : E → R} {v : PL} (hr : W.Read (Signal.C z) v)
   rw [PL.sup_apply, PL.zero_apply, ← max_add_add_right]
   exact max_le_max (hf P) (by simpa)
 
-/-- Given any PL cap `u`, obtain a read covering `f` to within ε,
-up to that cap. (Useful because the signal could be zero and `f`
-even greater than any PL function somewhere.) -/
 theorem read (hx : Reach W x f ε) (u : PL) :
     ∃ v : PL, W.Read x v ∧ ∀ P, min (f P) (u P) ≤ v P + ε := by
   rcases hx with rfl | ⟨v, hr, hv⟩
@@ -121,13 +101,6 @@ theorem frob (hx : Reach W x f ε) (q j : ℕ) [Fact q.Prime] [CharP R q] :
 
 end Reach
 
-/-! ## Multiplication within a world
-
-For this, we require actual taps as opposed to mere reads. We'll use
-masks to decompose general reachable signals into such terms.
--/
-
-/-- Reach via taps rather than just reads. -/
 def TapReach (W : Bose R E I) (x : Signal R E I) (f : Plane → ℝ) (ε : ℝ) : Prop :=
   ∃ v : PL, W.Tapped x v ∧ ∀ P, max (f P) 0 ≤ v P + ε
 

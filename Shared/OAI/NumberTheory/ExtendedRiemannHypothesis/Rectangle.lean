@@ -3,12 +3,6 @@ public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
-/-!
-# Residues on a rectangle
-
-The boundary integral is normalized by `1 / (2πi)`.
--/
-
 set_option autoImplicit false
 @[expose] public section
 noncomputable section
@@ -162,7 +156,6 @@ lemma rect_nhds {p : ℂ} (hp : p ∈ innerRect a b c d) :
   exact mem_reProdIm.mpr ⟨Icc_subset_uIcc (Ioo_subset_Icc_self hx),
     Icc_subset_uIcc (Ioo_subset_Icc_self hy)⟩
 
-/-- Rectangle residue theorem for finitely many simple poles. -/
 lemma residues {s : Finset ℂ} {r : ℂ → ℂ} (hs : ∀ p ∈ s, p ∈ innerRect a b c d)
     (hf : DifferentiableOn ℂ f (closedRect a b c d \ s))
     (hr : ∀ p ∈ s, Tendsto (fun z => f z * (z-p)) (𝓝[≠] p) (𝓝 (r p))) :

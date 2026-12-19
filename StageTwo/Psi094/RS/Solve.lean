@@ -1,8 +1,6 @@
 import Psi094.RS.Regular
 import Psi094.RS.Residual
 
-/-! Recover the value and the third derivative from the four
-regularized product equations. This avoids dividing by cos(2πp). -/
 namespace Psi094.RS
 open Real Poly Zeta.RiemannSiegel
 noncomputable section
@@ -96,4 +94,3 @@ theorem linear {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) :
 #print axioms linear
 end
 end Psi094.RS
-

@@ -4,14 +4,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSL
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
-/-!
-# Bit bookkeeping: Boolean calculus
-
-This file provides composition rules for `Bit` and `Test`, quantifiers over
-a finite type (or finset), and the indexing rules (`pull`, `comp`, `extend`).
-Case splits combine potentially partial witnesses (`by_cases`, `cover`).
--/
-
 @[expose] public section
 noncomputable section
 
@@ -21,8 +13,6 @@ open scoped Classical
 
 variable {σ τ α β I : Type}
 variable {S : Signals σ} {w k l m : ℕ}
-
-/-! ### Parallel derivations -/
 
 theorem Makes.iUnion [Finite I] {D : I → Signals σ} (h : ∀ i, Makes w S k (D i)) :
     Makes w S (Nat.card I * k) (⋃ i, D i) := by
@@ -151,9 +141,6 @@ theorem ex [Finite I] {R : I → σ → Prop} (h : ∀ i, Test w S k (R i)) :
 
 end Test
 
-/-! ### Change of indexing set -/
-
-/-- Regulations for situations in `σ` reindexed along `f : τ → σ`. -/
 def Signals.pull (S : Signals σ) (f : τ → σ) : Signals τ :=
   (fun b => b ∘ f) '' S
 
@@ -206,7 +193,6 @@ theorem Codec.Easy.pull {c : Codec α} {x : σ → α} (h : c.Easy w S k x) (f :
 section Comp
 variable {c : Codec τ} {y : σ → τ}
 
-/-- Composition. -/
 theorem Bit.comp {b : τ → Bool} (h : Bit w c.src k b) (g : c.Easy w S l y) :
     Bit w S (c.len*l + k) (fun s => b (y s)) := by
   have a := h.pull y
@@ -246,8 +232,6 @@ theorem Test.rewire {P : (I → Bool) → Prop} (h : Test w (coords I) k P)
 
 end CompWord
 
-/-- Derivations on an image can be performed without a promise; some
-totalization of their promised outputs is obtained. -/
 theorem Makes.extend {D : Signals σ} (h : Makes w S k D) {f : σ → τ}
     {T : Signals τ} (hs : S ⊆ T.pull f) :
     ∃ E : Signals τ, Makes w T k E ∧ D ⊆ E.pull f := by
@@ -289,8 +273,6 @@ theorem Test.extend_src {c : Codec α} {P : α → Prop} (h : Test w c.src k P) 
     ∃ Q, Test w (coords c.idx) k Q ∧ ∀ x, Q (c.val x) ↔ P x :=
   Test.extend (by rwa [coords_pull_val])
 
-/-! ### Decisions -/
-
 theorem Bit.ite {P : σ → Prop} [DecidablePred P] {a b : σ → Bool}
     (h : Test w S k P) (g : Bit w S l a) (i : Bit w S m b) :
     Bit w S (k+l+m+1) (fun s => if P s then a s else b s) :=
@@ -311,7 +293,6 @@ theorem Codec.Easy.ite {c : Codec α} {P : σ → Prop} [DecidablePred P] {x y :
     c.Easy w S (k+l+m+1) (fun s => if P s then x s else y s) :=
   fun j => (Bit.ite h (g j) (i j)).congr (by intro s; by_cases t : P s <;> simp [t])
 
-/-- Case analysis. `.pull` is used to formalize the promise of each branch. -/
 theorem Bit.by_cases {P : σ → Prop} {a : σ → Bool}
     (h : Test w S k P)
     (yes : Bit w (S.pull Subtype.val) l (fun s : {s // P s} => a s.val))
@@ -350,7 +331,6 @@ section Cover
 
 variable [Finite I] {P : I → σ → Prop}
 
-/-- Case analysis, many-way. -/
 theorem Bit.cover {a : σ → Bool}
     (h : ∀ i, Test w S k (P i)) (hall : ∀ s, ∃ i, P i s)
     (g : ∀ i, Bit w (S.pull Subtype.val) l (fun s : {s // P i s} => a s.val)) :
@@ -386,8 +366,6 @@ theorem Codec.Easy.cover {c : Codec α} {x : σ → α}
 
 end Cover
 
-/-! ### Structured labels -/
-
 namespace Codec
 
 variable {c : Codec α} {d : Codec β} {x y : σ → α}
@@ -401,7 +379,6 @@ theorem Easy.eq_const (h : c.Easy w S k x) (a : α) :
     Test w S (c.len * (k+2)) (fun s => x s = a) :=
   h.eq (l:=0) (.const a)
 
-/-- Any function can be applied to a value encoded in few bits. -/
 theorem Easy.gate (h : c.Easy w S k x) (hw : c.len ≤ max 4 w) (f : α → Bool) :
     Bit w S (c.len*k+1) (fun s => f (x s)) := by
   let g := Function.extend c.val f (fun _ => false)
@@ -426,7 +403,6 @@ theorem fast_short (hw : c.len ≤ max 4 w) : c.Fast w (c.len+1) where
       (fun u => decide (u ∈ Set.range c.val))
     exact (h.test.congr (by simp)).mono (by simp)
 
-/-- Partial-domain test `R` over a fast codec can be enforced on arbitrary strings. -/
 theorem Fast.test_exists (h : c.Fast w k) {R : α → Prop} (g : Test w c.src l R) :
     Test w (coords c.idx) (k+l+1) (fun u => ∃ a, c.val a = u ∧ R a) := by
   obtain ⟨Q,hQ,he⟩ := g.extend_src
@@ -477,8 +453,6 @@ theorem fast_trivial (α : Type) [Subsingleton α] : (Codec.trivial α).Fast w 0
   test := (Test.const (Nonempty α)).congr
     (fun _ => ⟨fun ⟨a⟩ => ⟨a,funext fun i => Empty.elim i⟩, fun ⟨a,_⟩ => ⟨a⟩⟩)
 
-/-! ### Repacking -/
-
 @[simp] theorem len_restrict (f : β → α) (hf) : (c.restrict f hf).len = c.len := rfl
 @[simp] theorem len_equiv (e : β ≃ α) : (c.equiv e).len = c.len := rfl
 @[simp] theorem len_subtype (p : α → Prop) : (c.subtype p).len = c.len := rfl
@@ -515,8 +489,6 @@ theorem Fast.subtype (h : c.Fast w k) {p : α → Prop} (g : Test w c.src l p) :
     (c.subtype p).Fast w (k+l+1) :=
   h.restrict (g.congr (fun a => ⟨fun ha => ⟨⟨a,ha⟩,rfl⟩,
     by rintro ⟨b,rfl⟩; exact b.property⟩))
-
-/-! ### Product -/
 
 @[simp] theorem len_prod : (c.prod d).len = c.len + d.len := by
   change Nat.card (c.idx ⊕ d.idx) = _
@@ -558,8 +530,6 @@ theorem Fast.prod (h : c.Fast w k) (g : d.Fast w l) :
     · rintro ⟨⟨a,b⟩,rfl⟩
       exact ⟨⟨a,rfl⟩,⟨b,rfl⟩⟩
 
-/-! ### Array -/
-
 section Pi
 variable {A : I → Type} {e : ∀ i, Codec (A i)}
 
@@ -600,8 +570,6 @@ theorem Fast.pi (h : ∀ i, (e i).Fast w k) :
       exact ⟨a i,rfl⟩
 
 end Pi
-
-/-! ### Option -/
 
 @[simp] theorem len_option : c.option.len = 1 + c.len := by
   change Nat.card (Unit ⊕ c.idx) = _
@@ -657,8 +625,6 @@ theorem Fast.option (h : c.Fast w k) : c.option.Fast w (3*k+1) where
     · have : Nat.card c.idx ≤ k := h.len_le
       omega
 
-/-! ### Tagged sum -/
-
 @[simp] theorem len_sum : (c.sum d).len = (1 + c.len) + (1 + d.len) := by simp [sum]
 
 theorem Easy.inl (h : c.Easy w S k x) :
@@ -711,13 +677,10 @@ theorem Fast.sum (h : c.Fast w k) (g : d.Fast w l) :
 
 end Codec
 
-/-! ### Array indexing on derived values -/
-
 section Lookup
 
 variable [Finite I] {c : Codec I} {i : σ → I}
 
-/-- Parallel table lookup when the table itself can vary. -/
 theorem Bit.lookup {a : I → σ → Bool}
     (hi : c.Easy w S k i) (h : ∀ j, Bit w S l (a j)) :
     Bit w S (Nat.card I * (c.len*(k+2)+l+2)) (fun s => a (i s) s) :=

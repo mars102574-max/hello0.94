@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Local
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Basic
 
-/-!
-# Local expansions and bounds on the span of tensors
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
@@ -18,10 +14,8 @@ set_option maxHeartbeats 50000
 
 variable {K S X Y : Type} [Field K] [NumberField K] [Fintype X] [Fintype Y]
 
-/-- Payout eligibility (on a tensor and an integer weight). -/
 abbrev WeightTest (K S : Type) [Field K] := Obj K S → ℤ → Prop
 
-/-- Local decompositions with mass at most `a` and at most `2^b` terms. -/
 def LocalExpansion (L : Layout S X) (v : X → K) (a b : ℝ) (W : WeightTest K S) : Prop :=
   IntegralEntries v ∧ ∃ u : LocalIndex K → ℝ, tax u ≤ a ∧
   ∀ t, ∃ (I : Type) (_ : Fintype I),
@@ -31,8 +25,6 @@ def LocalExpansion (L : Layout S X) (v : X → K) (a b : ℝ) (W : WeightTest K 
       ∀ i, LocalBound t (w i) (u t + j i) ∧
         ((Raw.of L (w i)).obj ≠ 0 → W (Raw.of L (w i)).obj (j i))
 
-/-- The tensor is spanned by at most `2^b` tensors with local expansions.
-The allowed mass increases by the logarithm of the dimension. -/
 def SpanBound (L : Layout S X) (v : X → K) (a b : ℝ) (W : WeightTest K S) : Prop :=
   ∃ (I : Type) (_ : Fintype I),
     Fintype.card I ≤ (2:ℝ) ^ b ∧
@@ -40,7 +32,6 @@ def SpanBound (L : Layout S X) (v : X → K) (a b : ℝ) (W : WeightTest K S) : 
       (∀ x, v x = ∑ i, c i * y i x) ∧
       ∀ i, LocalExpansion L (y i) (a + bits X) b W
 
-/-- The span bound holds for every representative. -/
 def HasSpanBound (r : Obj K S) (a b : ℝ) (W : WeightTest K S) : Prop :=
   ∀ ⦃X⦄ [Fintype X] (L : Layout S X) (v : X → K),
     (Raw.of L v).obj = r → SpanBound L v a b W
@@ -188,7 +179,6 @@ open Filter
 
 variable {I : Type*} {V : I → WeightTest K S} {l : Filter I}
 
-/-- Payout eligibility is only needed for finitely many payouts. -/
 theorem LocalExpansion.finite_mono (h : LocalExpansion L v a b W)
     (ew : ∀ r j, r ≠ 0 → W r j → ∀ᶠ i in l, V i r j) :
     ∀ᶠ i in l, LocalExpansion L v a b (V i) := by
@@ -217,7 +207,6 @@ section DiskExit
 
 variable {c : ℝ} {A : Set (Obj K S)}
 
-/-- From a sufficiently negative-mass vault we can exit with a ticket. -/
 theorem LocalExpansion.exit (h : LocalExpansion L v a b W) (hb : 0 ≤ b) (hc : 0 ≤ c)
     (hneg : a + (b + c + bits X) < 0)
     (hw : ∀ r j, W r j → r ≠ 0 → 0 ≤ j → r ∈ A) :

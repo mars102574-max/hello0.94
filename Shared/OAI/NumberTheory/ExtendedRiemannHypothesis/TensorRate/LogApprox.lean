@@ -5,12 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.CompactAppro
 import Mathlib.Topology.UrysohnsLemma
 import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 
-/-!
-# Log approximation
-
-Apply Stone–Weierstrass to the algebra spanned by evaluations of spectral points.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -144,8 +138,6 @@ theorem all [TopologicalSpace A] [CompactSpace A]
   exact (abs_sub_le _ (g a) _).trans
     ((add_le_add (hxy a) this.le).trans (add_halves _).le)
 
-/-- A closed subset is detected just by two-object comparisons.
--/
 theorem detect (φ : Point K S) (s : Set (Point K S)) (hs : IsClosed s)
     (h : ∀ (x y : Obj K S), x ≠ 0 → y ≠ 0 →
       (∀ ψ ∈ s, (ψ : Point K S) x ≤ ψ y) → φ x ≤ φ y) :
@@ -178,6 +170,5 @@ theorem pointLogApprox : PointApprox where
     rw [Nat.cast_one,div_one,Real.logb,Real.logb,← sub_div,div_sub' hl.ne',
       abs_div,abs_of_pos hl,div_le_iff₀ hl,mul_comm (Real.log _)]
     exact h a
-
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate

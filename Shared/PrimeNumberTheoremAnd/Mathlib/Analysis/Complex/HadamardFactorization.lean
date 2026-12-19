@@ -10,37 +10,6 @@ public import Mathlib.Analysis.Convex.Contractible
 public import Mathlib.Analysis.Meromorphic.NormalForm
 public import PrimeNumberTheoremAnd.Mathlib.Topology.MetricSpace.Annulus
 
-
-
-/-!
-# The Hadamard quotient
-
-If `f` is entire, nontrivial, and the divisor-indexed canonical product of genus `m` converges,
-then there is an entire zero-free function `H` with
-
-`f z = H z * z ^ (ord₀ f) * divisorCanonicalProduct m f univ z`.
-
-The quotient `H` is obtained as the meromorphic normal form of
-`f / (z ^ (ord₀ f) * divisorCanonicalProduct ...)`.
-
-The quotient construction here is centered at `0`.  General-center API is derived downstream by
-translating the function; see `hadamard_factorization_of_order_centered`.
-
-## Main results
-
-* `exists_entire_nonzero_hadamardQuotient` : existence of `H`
-* `hadamardDenom`, `differentiable_hadamardDenom`
-
-Downstream: `HadamardFactorization/Summability` (Jensen counting), `Growth`, and `Order`
-assemble the full factorization `hadamard_factorization_of_order`.
-
-## References
-
-* [tao246bComplexAnalysis], Theorem 22 for the finite-order Hadamard factorization strategy
-* [boas1954] and [levin1980] for Weierstrass factors, canonical products, and the classical
-  Hadamard product theorem
--/
-
 @[expose] public section
 
 namespace Complex.Hadamard
@@ -49,16 +18,13 @@ open Filter Topology Set Complex
 
 open scoped BigOperators Topology
 
-/-- The denominator in the Hadamard quotient construction. -/
 noncomputable def hadamardDenom (m : ℕ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   z ^ (analyticOrderNatAt f 0) * divisorCanonicalProduct m f (Set.univ : Set ℂ) z
 
-/-- The denominator in the Hadamard quotient construction, centered at `c`. -/
 noncomputable def centeredHadamardDenom (m : ℕ) (c : ℂ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   (z - c) ^ (analyticOrderNatAt f c) *
     divisorCanonicalProduct m (fun w : ℂ => f (w + c)) (Set.univ : Set ℂ) (z - c)
 
-/-- The Hadamard quotient construction, centered at `c`. -/
 noncomputable def centeredHadamardQuotient (m : ℕ) (c : ℂ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   f z / centeredHadamardDenom m c f z
 
@@ -374,9 +340,6 @@ theorem divisor_hadamardQuotient_eq_zero
     _ = 0 := by
           simp [hdiv_denom]
 
-/-- The Hadamard quotient is an entire zero-free function when the canonical product has the
-required convergence.  The hypothesis `hnot` excludes the identically zero function, for which the
-discrete divisor/order bookkeeping used by Hadamard factorization is not the intended API. -/
 theorem exists_entire_nonzero_hadamardQuotient
     (m : ℕ) {f : ℂ → ℂ} (hf : Differentiable ℂ f) (hnot : ∃ z : ℂ, f z ≠ 0)
     (h_sum : Summable (fun p : divisorZeroIndex₀ f (Set.univ : Set ℂ) =>
@@ -473,13 +436,6 @@ theorem exists_entire_nonzero_hadamardQuotient
   intro z
   have hglobz : f z = H z * denom z := congrArg (fun g => g z) hglob
   simpa [denom, hadamardDenom, mul_assoc, mul_left_comm, mul_comm] using hglobz
-
-
-/-!
-## Boundedness on compact annuli (away from `z₀`)
-
-On any compact set separated from `z₀`, the quotient by `(z - z₀)^k` is bounded.
--/
 
 theorem bddAbove_norm_divisorCanonicalProduct_div_pow_annulus
     (m : ℕ) (f : ℂ → ℂ)

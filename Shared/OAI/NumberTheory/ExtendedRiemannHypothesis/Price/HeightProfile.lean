@@ -8,16 +8,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Arch
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Restrict
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 
-/-!
-# A cold price from a height obstruction
-
-Take as input `TensorHeight.HeightObstruction` from the OAI.NumberTheory.Transcendence library:
-on number fields within `ℂ` containing `i`, it supplies a
-`Flat.Profile` with a height obstruction for archimedean + dyadic
-measurements. Convert it to our price conventions and extract
-an archimedean-only obstruction.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Height
 
 noncomputable section
@@ -27,7 +17,6 @@ open OAI.NumberTheory.Transcendence Tensor Flat PeriodRelations Schanuel
 variable (v : Profile) {X I : Type} [Fintype I]
 
 open scoped Classical in
-/-- Log-profile extended trivially on empty shapes. -/
 private def fee (L : Layout Plane X) (T : X → ℂ) : WithBot ℝ :=
   if Nonempty X then logBot (v.ρ L T) else ⊥
 
@@ -110,7 +99,7 @@ private lemma direct_fee {s : Finset Plane} {L : Layout Plane X} {T : I → X �
     refine le_trans ?_ (Finset.le_sup (f := fun i => fee v L (T i)) (Finset.mem_univ i))
     rw [← expBot_le_expBot, exp_fee, exp_fee]
     simpa [← hw] using hi
-  · -- Restrict to a single summand.
+  ·
     refine Finset.sup_le fun i _ => ?_
     rw [← expBot_le_expBot, exp_fee, exp_fee]
     have hm := v.mono (h.extract hs hL hL (fun _ : Unit => i)
@@ -128,7 +117,6 @@ private def cold (ht : v.Tight) (hv : Score.Conic v) : ColdPrice ℂ where
     rcases eq_or_ne T 0 with rfl | h
     · simp [fee_zero]
     · have : Nonempty X := (Function.ne_iff.mp h).nonempty
-      -- Homogeneity from Conic (also immediate by scaling back).
       have he : v.log (L.map (a • ·)) T = a * v.log L T := by
         simpa only [id_eq, Layout.map_id] using hv.log_smul L T id ha.le
       rw [fee_eq_log _ _ h, fee_eq_log _ _ h, scaleBot_coe,
@@ -164,21 +152,19 @@ private lemma archOnly [NumberField K] (hf : ThermalPrice.Height K v) :
   obtain ⟨E, Z, heq, he, hz⟩ := hall n
   dsimp only
   constructor
-  · -- cheap perturbation at infinity
+  ·
     intro σ
     refine ⟨E, ?_, ?_⟩
     · rw [heq, add_sub_cancel_left, hice, ← exp_fee]
       exact expBot_strictMono.monotone hz
     · simpa only [ThermalPrice.eu, archEu_mk, mul_neg_one] using he (.mk σ)
-  · -- trivial dyadic bound using integrality
+  ·
     refine ⟨tpow T n, ?_, 0, 1, odd_one, by simp, fun x => ?_⟩
     · rw [sub_self, show K.subtype ∘ (0 : (Fin n → X) → K) = 0 from funext (by simp), v.zero]
       positivity
     · simp only [neg_zero, zpow_zero, mul_one, Nat.cast_one]
       exact IsIntegral.prod _ (fun i _ => hi (x i))
 
-/-- Supply cold prices with the purely archimedean obstruction,
-from the tensor height obstruction. -/
 public theorem exists_of_heightObstruction (hp : TensorHeight.HeightObstruction)
     (K : Subfield ℂ) [NumberField K] (h : Complex.I ∈ K) :
     ∃ H : ColdPrice K, ArchOnly H ∧ H.tpUpper := by

@@ -4,8 +4,6 @@ public import Mathlib.Basic.Finite.Prod
 public import OAI.NumberTheory.Transcendence.Tensor.Layout
 public import Mathlib.Data.Set.Finite.Basic
 
-/-! # Layout operations, locality and product decomposition -/
-
 @[expose] public section
 noncomputable section
 
@@ -14,8 +12,6 @@ namespace OAI.NumberTheory.Transcendence.Tensor.Layout
 variable {S S' S'' X Y Z I K : Type}
 variable {A : I → Type}
 variable (L : Layout S X) (M : Layout S Y) (N : Layout S Z) (D : ∀ i, Layout S (A i))
-
-/-! ## Supports -/
 
 theorem supp_atom (s : S) (X : Type) : (atom s X).supp ⊆ {s} := by
   rintro t ⟨x,y,h⟩
@@ -61,7 +57,6 @@ theorem supp_map (f : S → S') : (L.map f).supp = f '' L.supp := by
 theorem subsingleton_of_supp {L : Layout S X} (h : L.supp = ∅) : Subsingleton X :=
   ⟨fun x y => L.separate fun _ => L.rel_of_notMem (by simp [h]) x y⟩
 
-/-- Support sites can be told apart by their agreement tests. -/
 theorem injOn_rel : Set.InjOn L.rel L.supp := by
   classical
   rintro s ⟨x,y,h⟩ t - e
@@ -73,8 +68,6 @@ theorem injOn_rel : Set.InjOn L.rel L.supp := by
 
 theorem finite_supp [Finite X] : L.supp.Finite :=
   Set.finite_univ.of_injOn (fun _ _ => Set.mem_univ _) L.injOn_rel
-
-/-! ## Map identities -/
 
 @[simp] theorem map_id : L.map id = L := by
   ext s x y
@@ -130,8 +123,6 @@ theorem map_congr {f g : S → S'} (h : Set.EqOn f g L.supp) : L.map f = L.map g
 theorem rel_map_of_injective (f : S → S') (hf : Function.Injective f) (s : S) (x y : X) :
     (L.map f).rel (f s) x y ↔ L.rel s x y :=
   ⟨fun h => h s rfl, fun h _ e => (hf e).symm ▸ h⟩
-
-/-! ## Local maps -/
 
 theorem local_id : L.Local L id := fun _ _ _ => id
 
@@ -189,7 +180,6 @@ theorem Local.map {f : X → Y} (h : L.Local M f) (g : S → S') :
 theorem At.map {s : S} {f : X → K} (h : L.At s f) (g : S → S') :
     (L.map g).At (g s) f := fun _ _ e => h _ _ (e s rfl)
 
-/-- An injective local function also reflects agreement at each site. -/
 theorem Local.rel_iff {f : X → Y} (h : L.Local M f) (hf : Function.Injective f)
     (s : S) (x y : X) :
     M.rel s (f x) (f y) ↔ L.rel s x y := by
@@ -223,11 +213,8 @@ theorem local_equiv_iff (e : X ≃ Y) : L.Local M e ↔ L = M.comap e := by
 
 end
 
-/-! ## Decomposition into site indices -/
-
 def setoid (s : S) : Setoid X := ⟨_, L.equivalence s⟩
 
-/-- The actual index at one site: quotient by agreement there. -/
 abbrev Leg (s : S) := Quotient (L.setoid s)
 
 def coord (s : S) (x : X) : L.Leg s := Quotient.mk _ x
@@ -256,7 +243,6 @@ theorem coord_out (s : S) (x : L.Leg s) : L.coord s x.out = x :=
 instance [Nonempty X] (s : S) : Nonempty (L.Leg s) :=
   ⟨L.coord s (Classical.arbitrary X)⟩
 
-/-- Product decomposition, explicit when the format is nonempty. -/
 def legEquiv [Nonempty X] : X ≃ ∀ s, L.Leg s :=
   Equiv.ofBijective (fun x s => L.coord s x) (by
     constructor
@@ -270,7 +256,6 @@ def legEquiv [Nonempty X] : X ≃ ∀ s, L.Leg s :=
 @[simp] theorem legEquiv_apply [Nonempty X] (x : X) (s : S) :
     L.legEquiv x s = L.coord s x := rfl
 
-/-- Decomposition over a site subset containing the support. -/
 def legEquivOn [Nonempty X] (B : Set S) (hB : L.supp ⊆ B) :
     X ≃ ∀ s : B, L.Leg s :=
   Equiv.ofBijective (fun x s => L.coord s x) (by

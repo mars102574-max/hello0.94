@@ -2,30 +2,6 @@ module
 
 public meta import Lean
 
-/-!
-# Structural hash ignoring "implicit" information
-
-Like Lean's canonicalizer: we'd like the same key when terms are
-"sufficiently alike", discounting implicit and proof arguments.
-A typical application is interning atoms: when keys agree, we can
-try a definitional equality test. See `AppKey.canon`.
-
-There is some leeway on what "sufficiently alike" means. We use a
-syntactic approximation, aiming for speed and simplicity. We cache
-keys at explicit argument subterms (important: terms may be DAGs;
-cache on all paths).
-
-Tradeoffs/limitations:
-* In a single environment/local context. Use on terms which aren't too
-  deep and types which are syntactically near normal form.
-* An implicit argument can still matter mathematically! The heuristic
-  targets cases where these arguments don't carry much information.
-  In less favorable cases there may be a lot of collisions (in
-  particular, a whole list of distinct terms may end up with the same
-  key). And even a single failing defeq test can be expensive. Beware
-  if reductions of enormous numbers are possible.
--/
-
 namespace OAI.NumberTheory.Transcendence.Arith.Scl.AppKey
 public meta section
 open Lean Meta
@@ -42,9 +18,6 @@ private def headType? (f : Expr) (vars : List Expr := []) : MetaM (Option Expr) 
   | .bvar i => return vars[i]?
   | _ => return none
 
-
-/-- Does the target end in an apparently propositional head?
-We just inspect for a literal Prop codomain: no instantiation. -/
 private partial def propLike (vars : List Expr) (t : Expr) : MetaM Bool := do
   let t := t.consumeMData
   if let .forallE _ d b _ := t then
@@ -70,8 +43,6 @@ private def mask (f : Expr) : StateT State MetaM (Array Bool) := do
   modify fun s => { s with masks := s.masks.insert f res }
   return res
 
-
-/-- Compute an application key. -/
 partial def key (e : Expr) : StateT State MetaM UInt64 := do
   if let some k := (← get).keys[e]? then return k
   checkSystem "AppKey"
@@ -104,13 +75,6 @@ structure CanonState where
   buckets : Std.HashMap UInt64 (List Expr) := ∅
   deriving Inhabited
 
-
-/-- Choose a representative of a term. Intended for terms of
-the same type in the same context/settings, and no unknowns.
-
-Search the representatives with matching key. First test syntactic
-equality, then defeq (in current transparency; sets metavariables).
-If no match, this term becomes a new representative. -/
 def canon (e : Expr) : StateT CanonState MetaM Expr := fun ⟨state, buckets⟩ => do
   let (k, st) ← key e state
   let xs := buckets.getD k []

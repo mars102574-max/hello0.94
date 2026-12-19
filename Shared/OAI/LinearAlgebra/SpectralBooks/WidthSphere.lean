@@ -1,11 +1,5 @@
 import OAI.Analysis.AffineBernstein.SphereIsometry
 
-/-! # Surface measure in the flat diagonal law
-
-The area measure on the unit sphere is scaled by the reciprocal of the mean
-support of a unit segment, so that every segment has width equal to its length.
--/
-
 namespace OAI
 namespace LinearAlgebra
 namespace SpectralBooks
@@ -20,7 +14,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 local notation "S" => sphere (0 : E) 1
 local notation "σ₀" => Measure.toSphere (volume : Measure E)
 
-/-- The support integral of a unit segment against surface area. -/
 def segmentMoment (e : S) := ∫ n : S, max 0 ⟪(n : E), (e : E)⟫_ℝ ∂σ₀
 
 theorem segmentMoment_pos (e : S) : 0 < segmentMoment e := by
@@ -42,7 +35,6 @@ theorem segmentMoment_eq (u v : S) : segmentMoment u = segmentMoment v := by
   filter_upwards with n
   simp [← huv, g.inner_map_map]
 
-/-- The rotation-invariant surface measure in the sphere formula for mean width. -/
 def widthSphereMeasure (e : S) : Measure S := ENNReal.ofReal (segmentMoment e)⁻¹ • σ₀
 
 theorem widthSphereMeasure_eq (e v : S) : widthSphereMeasure e = widthSphereMeasure v := by

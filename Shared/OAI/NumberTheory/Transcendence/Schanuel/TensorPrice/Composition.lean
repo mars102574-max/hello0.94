@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Duality
 
-/-!
-# TensorPrice: amortized splicing and transactions
-
-This file proves the part of the interface called `Laws.splice`,
-and develops properties of transactions preparing for separation.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -30,8 +23,6 @@ def Rate (A : Alpha K S) (m : ℕ) (x : Obj K S) (r : ℝ) : Prop :=
       ∀ᶠ n in atTop,
         DualBound (Words D (m*n)) (c * (m*n : ℕ)) ((r+ε) * (m*n : ℕ)) (x^n)
 
-/-- Replace all words in B: charge r per copy, plus slack, with
-precision budget permitted to increase on short words. -/
 def Elastic (A B : Alpha K S) (r : ℝ) : Prop :=
   ∀ c : ℝ, 0 < c → ∀ ε : ℝ, 0 < ε →
     ∃ D : Alpha K S, D.Finite ∧ D ⊆ A ∧
@@ -263,7 +254,6 @@ lemma AsymptoticSpan.res (h : ∃ y ∈ V, y.Res x) : AsymptoticSpan x V := by
   apply Single.atom _ one_pos
   exact show ∃ y ∈ V ^ 1, y.Res x by simpa
 
-/-- Scale lengths in an alphabet. -/
 def pad (k : ℕ) (A : Alpha K S) : Alpha K S :=
   (fun p => (k*p.1,p.2)) '' A
 
@@ -305,8 +295,6 @@ lemma splice (x : Obj K S) (V : Set (Obj K S)) (hl : Live V)
   obtain ⟨J,hJ,D,f,g,t⟩ := h c hc ε he
   exact ⟨J,hJ,D,f,fun _ _ hy hm =>
     ((g _ _ hy hm).padded hm).mono Set.Subset.rfl he.le, by simpa only [one_mul]⟩
-
-/-! ### Transactions -/
 
 lemma Live.mono (h : Live U) (g : U ⊆ V) : Live V :=
   let ⟨_,a,b⟩ := h; ⟨_,g a,b⟩
@@ -424,9 +412,6 @@ lemma AsymptoticOrder.union (h : AsymptoticOrder U W) (g : AsymptoticOrder V W) 
   exact (((h.map f).pow i).mul ((g.map f).pow j)
     (((l.map f).pow i).mul ((l.map f).pow j))).run H r
 
-/-! ### Exact sum-of-restrictions tickets -/
-
-/-- Express x as sum of restrictions, with controlled bit count. -/
 def Supplied (x : Obj K S) (V : Set (Obj K S)) (p : ℝ) : Prop :=
   ∃ (r : Raw K S), r.obj = x ∧
     ∃ (J : Type) (_ : Fintype J) (_ : Nonempty J), bits J ≤ p ∧
@@ -543,10 +528,6 @@ lemma tx_of_exact {x : Obj K S} (l : Live V)
     linarith
   gcongr
 
-/-! ### Clearing a catalyst -/
-
-/-- Purchase test with α overhead per slot for dropping a catalyst,
-implemented by a bounded supply count. -/
 lemma AsymptoticOrder.of_iterates {g : Obj K S} (l : Live V)
     (h : ∀ d : ℕ, 0 < d → ∃ j : ℕ, 0 < j ∧
       AsymptoticOrder (U ^ (d*j)) (V ^ (d*j) * ({g} : Set (Obj K S))^j)) :

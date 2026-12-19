@@ -12,8 +12,6 @@ def natural (n : Nat) : PosRat := ⟨n,1,by decide⟩
 
 private def logTwo : EnclosedReal := LogSeries.value ⟨1,3,by decide⟩ (PosRat.le_refl _)
 
-/-- Natural log on positive integers by its convergent real series:
-    k log 2 + 2 atanh((p-2^k)/(p+2^k)), k=floor(log₂ p). -/
 def naturalLog (p : Nat) : EnclosedReal :=
   if hp : 0 < p then
     let b := 2^p.log2
@@ -57,7 +55,6 @@ theorem logNat_encloses {p : Nat} (hp : 0 < p) : Encloses (logNat p) (naturalLog
     rw [Nat.pow_succ] at r
     exact reduced_enclosure _ _ (Nat.add_pos_left hp _) (by omega)
 
-/-- The summand is specified by prime powers, independently of the frozen executable. -/
 def PrimePowerOf (n p : Nat) := IsPrime p ∧ ∃ k : Nat, n = p^(k+1)
 
 noncomputable def vonMangoldt (n : Nat) : EnclosedReal := by
@@ -87,7 +84,6 @@ private theorem mangoldt_add (n : Nat) {iv : Interval} {s : EnclosedReal} (h : E
     change _ ≤ rat ((s.ball i).upper.add PosRat.zero)*scaleQ ∧ rat ((s.ball i).lower.add PosRat.zero)*scaleQ ≤ _
     simpa only [rat_add,show rat PosRat.zero = 0 from (by decide +kernel),Rat.add_zero] using And.intro hl hu
 
-/-- Sum of the von Mangoldt function at all positive integers through n. -/
 noncomputable def psiNat : Nat → EnclosedReal
   | 0 => ExpSeries.embed PosRat.zero
   | n+1 => (psiNat n).add (vonMangoldt (n+1))

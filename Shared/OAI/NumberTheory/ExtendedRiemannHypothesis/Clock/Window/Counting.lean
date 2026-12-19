@@ -2,13 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window.Definitions
 
-/-!
-# Counting bounds
-
-Two key counting estimates for circuit construction. The elementary bounded-multiplicities
-encoding gives a sufficient bound in both cases.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -23,7 +16,6 @@ private theorem counts_inj {s t : Multiset α} {hs : s.card ≤ n} {ht : t.card 
     (e : counts s hs = counts t ht) : s = t :=
   Multiset.ext.mpr fun x => congrArg Fin.val (congrFun e x)
 
-/-- Bound on the number of distinct antidiagonal terms, for coefficient calculation. -/
 theorem card_antidiagonal_le [Fintype α] {s : Multiset α} (h : s.card ≤ n) :
     s.antidiagonal.toFinset.card ≤ (n + 1) ^ Fintype.card α := by
   have ha (x : s.antidiagonal.toFinset) : x.val.1 + x.val.2 = s :=
@@ -42,7 +34,6 @@ theorem card_antidiagonal_le [Fintype α] {s : Multiset α} (h : s.card ≤ n) :
   simpa only [Fintype.card_coe, Fintype.card_fun, Fintype.card_fin] using
     Fintype.card_le_of_injective _ hi
 
-/-- The universe of possible template terms is finite with controlled size. -/
 theorem exists_term_finset (m k : ℕ) (hk : 0 < k) (hB : B ≤ 2 * k) :
     ∃ s : Finset (Term B), (∀ e, e ∈ s ↔ Term.Bounds m k e) ∧
       s.card ≤ (2 * k + 1) ^ (2 * B + 4) := by

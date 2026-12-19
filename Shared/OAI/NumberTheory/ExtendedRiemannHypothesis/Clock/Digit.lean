@@ -9,20 +9,12 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Upgrade.Finish
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.JobTheorem
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Bits.Result
 
-/-!
-# Full digits
-
-Putting together all the pieces of the clock upgrade: given the split theorem, the pulse theorem
-and read results, get full digits at all indices.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock
 
 open Primes
 
-/-- Full digit theorem (given splitting, pulse and read results). -/
 theorem digit [FiniteRead] (split : Fan.SplittingThm) (pulse : Resonance.PulseTheorem)
     {K : Type} [Field K] [NumberField K] (Q : DigitPrime K) (hq : 1000000 ≤ Q.q)
     (sa : ScaleParams) (H : ColdPrice K) (J : ColdPrice (ZMod Q.q)) :

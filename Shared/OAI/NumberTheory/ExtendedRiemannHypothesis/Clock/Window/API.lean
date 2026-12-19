@@ -6,20 +6,10 @@ public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Basic.Real.Basic
 
-/-!
-# Clock letters and correction matrix interface
-
-This file defines the abstract `Criterion` encapsulating the tag-verification property of the
-clock correction circuit. At this interface we evaluate in a ring of matrices indexed by
-the cells of a single job, abstracting away the geometric meaning of the cells: they are
-simply a finite type `C`, equipped with a "time" function `t : C → ℝ`.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock
 
-/-- The alphabet used by one job. `B` indexes the number of chunks. -/
 inductive Letter (B : ℕ)
   | bit
   | low (j : Fin B)
@@ -30,23 +20,19 @@ namespace Letter
 
 variable {B : ℕ}
 
-/-- Degree contributed to the denominator. -/
 @[simp]
 def scaled : Letter B → ℕ
   | bit => 0
   | low _ | pad _ => 1
 
-/-- Degree contributed to the numerator width bound. -/
 @[simp]
 def cost : Letter B → ℕ
   | bit | pad _ => 0
   | low _ => 1
 
-/-- Whether this letter is one of the pads. -/
 def isPad (x : Letter B) : Prop :=
   ∃ j, x = pad j
 
-/-- The alphabet is an optional choice of one of the two non-bit letter types with chunk. -/
 def equiv (B : ℕ) : Letter B ≃ Option (Fin B ⊕ Fin B) where
   toFun
     | bit => none
@@ -72,7 +58,6 @@ noncomputable section
 variable {C R : Type*} [Ring R] {B : ℕ}
 
 open Classical in
-/-- Keep just the selected blocks (row = destination cell, column = source cell). -/
 def mask (p : C → C → Prop) : Matrix C C R →+ Matrix C C R where
   toFun M := Matrix.of fun i j => if p i j then M i j else 0
   map_zero' := by ext; simp
@@ -85,9 +70,6 @@ theorem mask_apply (p : C → C → Prop) (M : Matrix C C R) (i j : C) :
 
 variable [Fintype C] [DecidableEq C]
 
-/-- Subgroups of matrices graded by two natural numbers, amounting to an abstract path
-calculus. They replace having to use concrete sequences of blocks as paths. Think of
-`grade d c` as matrices of path degree ≤ d with at least c credits (tags). -/
 structure Pot (C R : Type*) [Ring R] [Fintype C] [DecidableEq C] where
   grade : ℕ → ℕ → AddSubgroup (Matrix C C R)
   mono {d e c g : ℕ} : d ≤ e → g ≤ c → grade d c ≤ grade e g
@@ -97,11 +79,6 @@ structure Pot (C R : Type*) [Ring R] [Fintype C] [DecidableEq C] where
   mask_mem {d c : ℕ} (p : C → C → Prop) {x : Matrix C C R} :
     x ∈ grade d c → mask p x ∈ grade d c
 
-/-- Input assumptions on letter matrices for the tag calculation.
-
-One chunk's low letter is split into two side pieces and a middle piece. Middle has positive
-credit; a side piece has full credit `m` after masking to keep just the blocks that don't
-move to the expected side. The set `pool` serves only to witness pairwise commutation. -/
 structure WindowTest (t : C → ℝ) (a b : ℝ) (m : ℕ) (T : Letter B → Matrix C C R)
     (p : Pot C R) where
   chunk : Fin B
@@ -124,9 +101,6 @@ structure WindowTest (t : C → ℝ) (a b : ℝ) (m : ℕ) (T : Letter B → Mat
   lo_mask_mem : mask (fun i j => a ≤ t i - t j) lo ∈ p.grade 1 m
   hi_mask_mem : mask (fun i j => t i - t j < b) hi ∈ p.grade 1 m
 
-/-- In each window test, the difference between the bit and the correction is a tagged part
-(full credit `m`) plus a slow part (all nonzero blocks have small displacement), both of
-bounded degree. Here `[a,b)` is the single window used. -/
 def Criterion (t : C → ℝ) (a b : ℝ) (m k : ℕ) (T : Letter B → Matrix C C R)
     (corr : Matrix C C R) : Prop :=
   ∀ (p : Pot C R), WindowTest t a b m T p →

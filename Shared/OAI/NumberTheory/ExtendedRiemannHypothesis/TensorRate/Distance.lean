@@ -3,13 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Restriction
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.BaseChange
 
-/-!
-# Prices of placements
-
-Building especially on TensorPrice.Labels. Passing through a TensorPrice
-price on a larger field gives all its cost laws on arbitrary rates.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -81,7 +74,6 @@ section
 variable [Fintype I] (A : I → Type) [∀ i, Finite (A i)]
   (t : (∀ i, A i) → K) (f g : I → S)
 
-/-- Varying alphabets (adapted from TensorPrice.relay). -/
 lemma relay :
     (deployed A t g * ∏ i, (Raw.edge K (f i) (g i) (A i)).obj).Res
       (deployed A t f) := by
@@ -100,7 +92,6 @@ lemma relay :
     change t y * ∏ i, wire (A i) K (x i,y i) = _
     simp [wire, Finset.prod_boole, ← funext_iff]
   simpa [k] using Layout.res_pull_contract q.val he ((M.prod L).pure_const 1)
-
 
 lemma move_le :
     p (deployed A t f) - p (deployed A t g) ≤

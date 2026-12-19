@@ -5,27 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Dirichlet
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.DirichletAPI
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Gaussian.Smoothing
 
-/-!
-# Gaussian explicit formula
-
-Choose a common rectangle for a finite family and apply the smoothed
-contour estimate to each member.
-
-Module map:
-
-* `Spec`: standalone specification `Explicit`, the form used by
-  the pole selection argument. See its docstrings for the normalizations.
-* `Kernel`: pure Gaussian density and its transform; interval
-  smoothing and elementary properties of the weight.
-* `Mellin`: inversion against a Dirichlet series on the full line at 2.
-* `Bounds`: truncation estimates, with explicit slack in exponents.
-* `Contour`: lower bound via a fixed rectangle (using
-  `Rectangle`'s simple-pole rectangle theorem).
-* `Smoothing`: integrate over an interval of length the log period,
-  after truncation; all relevant prime sums are now finite.
-* This module: prove `Explicit` given `PrimeAnalytic` for each member.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Gaussian
 
 open Filter Set
@@ -38,7 +17,6 @@ private lemma avoid {s : Set ℝ} (hs : s.Finite) {x y : ℝ} (hxy : x < y) :
   by_contra! h
   exact (Ioo_infinite hxy) (hs.subset h)
 
-/-- Choose a rectangle around the pole using only local finiteness. -/
 private lemma rectangle (s : Set ℂ) (ρ : ℂ)
     (hδ : 0 < δ) (hc : 0 < c)
     (hf : ∀ K : Set ℂ, IsCompact K → (∀ z ∈ K, 1 / 2 < z.re) → (K ∩ s).Finite) :
@@ -103,7 +81,6 @@ private lemma exists_goodBox
     have hz' := ha.1.trans (inside z hz).1.1
     simpa only [mul_comm] using HasResidues.tendsto_residue (han z hz')
 
-/-- Gaussian finite-height explicit formula for a finite family. -/
 public theorem explicit {G : Type} [Finite G]
     {w : G → Nat.Primes → ℝ} {r : G → ℂ → ℂ} {d : ℕ}
     (h : ∀ g, PrimeAnalytic (w g) (r g) d) :
@@ -111,7 +88,6 @@ public theorem explicit {G : Type} [Finite G]
   classical
   intro δ hδ hδ' ρ hρ hρ' hρpole
   filter_upwards [Ioc_mem_nhdsGT (show 0 < δ ^ 2 / 10 ^ 12 by positivity)] with c hc
-  -- Choose the common pole set `S`, excluding 1.
   let s := ⋃ g, Function.support (r g)
   have hf (K : Set ℂ) (hK : IsCompact K) (hRe : ∀ z ∈ K, 1 / 2 < z.re) :
       (K ∩ s).Finite := by
@@ -130,7 +106,6 @@ public theorem explicit {G : Type} [Finite G]
       mem_iUnion.mpr ⟨g, ?_⟩⟩
     rw [Function.mem_support, (h g).conj (ha.1.trans (hi z hz).1.1)]
     simpa
-  -- Use the common rectangle with poles in `insert 1 S`.
   intro b hb
   refine ⟨intervalFactor b, fun z hz => intervalFactor_ne_zero hb (hi z hz).1.2,
     fun z _ => intervalFactor_conj hb.le z, fun _ _ him => intervalFactor_pos hb him, ?_⟩

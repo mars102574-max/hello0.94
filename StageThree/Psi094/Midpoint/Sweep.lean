@@ -2,8 +2,6 @@ import Psi094.Midpoint.Segment
 import Psi094.Midpoint.Envelope
 import Psi094.Weight.EndToEnd
 
-/-! Top-decade theorem using one paired Fourier inequality. No list of
-virtual boxes, rounded row costs or externally supplied counts is used. -/
 namespace Psi094.Midpoint
 open Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedWeighted
 open Buthe.Opt.Stage3BandlimitedEndToEnd Psi094.Tail Psi094.Weight

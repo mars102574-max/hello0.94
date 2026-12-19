@@ -7,17 +7,6 @@ namespace Buthe.StageTwo.Opt
 
 open Complex Finset Native Enclosure HighEndpoint ZetaWindow
 
-/-! # Zero-`ℚ`, Zero-AST Reflected 128-bit Endpoint Engine
-
-Eliminates all four major bottlenecks of v4 `packed-em`:
-1. Replaces `mkCpowNegSNamed` binary-splitting ASTs with pre-frozen `logN / invSqrtN` + `cosSin128` / `deltaRotate128`.
-2. Replaces per-endpoint `termTable 0 W` + 48-term `Fx.cosSin` + binary-split `log`/`arctan` with band-relative `log1p128` + `arctanSmall128` + paired-endpoint `deltaRotate128`.
-3. Replaces 96th-power exact `ℚ` `EMTail` with 128-bit shift fixed-point arithmetic using precomputed `B_{2k}/(2k)!`.
-4. Replaces exact `ℚ` `marginOK` with one 128-bit integer inequality using band-level error constants.
--/
-
-/-! ### 1. Global Precomputed 128-bit Bernoulli Table `B_{2k} / (2k)!` (`k = 1..48`) -/
-
 def BernGood128 (k : Nat) : List F128 → Prop
   | [] => True
   | b :: bs => b.Encloses ((bernoulli (2 * k) : ℝ) * (6 : ℝ) ^ (2 * k - 1) / ((2 * k).factorial : ℝ)) ∧ BernGood128 (k + 1) bs
@@ -72,8 +61,6 @@ theorem bernTable128_good : BernGood128 1 bernTable128 :=
 
 theorem bernTable128_length : bernTable128.length = 48 := by decide
 
-/-! ### 2. 128-bit Fixed-Point Euler–Maclaurin Tail `EMTail.analytic` -/
-
 private noncomputable def rising (s : ℂ) (N n : Nat) : ℂ :=
   (ascPochhammer ℂ n).eval s * (((6 * N : Nat) : ℂ) ^ n)⁻¹
 
@@ -96,9 +83,6 @@ private theorem emTerm_eq (s : ℂ) (N k : Nat) :
 private noncomputable def emPartialSum (s : ℂ) (N m : Nat) : ℂ :=
   ∑ k ∈ Finset.Icc 1 m, emTerm s N k
 
-/-- Carry `p ≈ (s)_{2k-1}/(6N)^{2k-1}` and running real part `reFac ≈ (1/2 + (2k-1))/(6N)`.
-    Because `t/(6N) < 1/2` and `|B_{2k} 6^{2k-1}/(2k)!| ∈ [0.02, 1]`, EVERY term stays O(1)→0
-    with ZERO underflow/cancellation across all `k = 1..48`! -/
 private def emSumAux (inv6N tInv6N : F128) : Nat → F128 → C128 → List F128 → C128
   | _, _, _, [] => C128.zero
   | k, reFac, p, b :: bs =>
@@ -187,9 +171,7 @@ private theorem emSumAux_encloses {N : Nat} {t : ℝ} {inv6N tInv6N : F128}
       ext j; simp only [Finset.mem_Icc, Finset.mem_insert, List.length_cons]; omega
     rw [hsplit, Finset.sum_insert (by simp)]
 
-/-- Compute `N / (s - 1) + 1/2 + ∑_{k=1}^{M} B_{2k}/(2k)! * (s)_{2k-1}/N^{2k-1}` in `C128`. -/
 def emTail128 (N : Nat) (invN t : F128) (bs : List F128) : Option C128 := do
-  -- `s - 1 = -1/2 + it`, so `N / (s - 1) = (-N/2 - i N t) / (1/4 + t^2)`
   let denom := (F128.ofRat false 1 4).add (t.mul t)
   let invD ← denom.inv
   let nF := F128.ofInt N
@@ -265,9 +247,6 @@ theorem emTail128_encloses {N : Nat} (hN : 0 < N) {invN t : F128} {tR : ℝ} {bs
   convert hAll using 1
   simp only [EMTail.analytic, emTerm_eq, s]
 
-/-! ### 3. Band-Relative Fast `theta128` and Paired-Endpoint Rotation -/
-
-/-- `|arctan a - arctan b| ≤ |a - b|` (1-Lipschitz), used to reuse `arctan(1/(2t_l))` at `t_r`. -/
 theorem abs_arctan_sub_le (a b : ℝ) : |Real.arctan a - Real.arctan b| ≤ |a - b| := by
   have hderiv : ∀ x : ℝ, ‖1 / (1 + x ^ 2)‖ ≤ (1 : ℝ) := fun x => by
     rw [Real.norm_eq_abs, abs_of_pos (by positivity : (0 : ℝ) < 1 / (1 + x ^ 2)), one_div]
@@ -278,7 +257,6 @@ theorem abs_arctan_sub_le (a b : ℝ) : |Real.arctan a - Real.arctan b| ≤ |a -
     (fun x _ => hderiv x) convex_univ (Set.mem_univ b) (Set.mem_univ a)
   simpa [Real.norm_eq_abs] using h
 
-/-- Adaptive `log(1 + x)` helper (avoids nested `match` blowup in proofs). -/
 def log1pAdapt (x : F128) : Option F128 :=
   match log1p128 64 22 x with
   | some v => some v
@@ -340,7 +318,6 @@ theorem deltaOrFull_encloses {csL res : F128 × F128} {delta full : F128} {a d :
   · rename_i v hv; cases h; exact deltaRotate128_encloses hcs hd hv
   · exact cosSin128_encloses hfull h
 
-/-- Band-level precomputed constants shared across all endpoints in a band. -/
 structure TailCtx where
   N : Nat
   M : Nat
@@ -373,7 +350,6 @@ structure TailCtx.Valid (ctx : TailCtx) : Prop where
       (4 / (6 : ℝ) ^ (2 * ctx.M + 2) * (B : ℝ) ^ (2 * ctx.M + 1) *
         ((ctx.N : ℝ) ^ (2 * ctx.M + 1))⁻¹) ≤ (ctx.emRem : ℝ) / (Q : Nat)
 
-/-- Evaluate `log(1/16 + t^2/4)` relative to `ctx.u0`, and `arctan(1/(2t))`, returning `(u, invU, logU, inv2t, θ)`. -/
 def thetaParts128 (ctx : TailCtx) (t : F128) : Option (F128 × F128 × F128 × F128 × F128) := do
   let t2 := t.divPow2 1
   let t4 := t.divPow2 2
@@ -391,8 +367,6 @@ def thetaParts128 (ctx : TailCtx) (t : F128) : Option (F128 × F128 × F128 × F
   let θ := ((((t4.mul logU).sub ((halfPiF.sub atanY).divPow2 2)).sub t2).sub (t2.mul logPiF)).sub corr1 |>.add corr2
   return (u, invU, logU, inv2t, θ)
 
-/-- Fast right-endpoint `θ(t_r)` reusing `(u_l, invU_l, logU_l, inv2t_l, atanY_l)`!
-    Only 2-term `log1p128` and 1-Lipschitz `arctan` reuse! -/
 def thetaRight128 (_tl tr ul invUl logUl inv2tl atanYl : F128) : Option F128 := do
   let t2 := tr.divPow2 1
   let t4 := tr.divPow2 2
@@ -459,7 +433,6 @@ theorem theta_formula_encloses {tR : ℝ} (htPos : 0 < tR)
       (F128.sub_encloses
         (F128.sub_encloses (F128.sub_encloses h1 h2) ht2) h3) hc1) hc2
 
-/-- Evaluate `(cos θ(t_l), sin θ(t_l))` and `(cos θ(t_r), sin θ(t_r))` in one paired pass. -/
 def thetaCosSinPair (ctx : TailCtx) (tl tr : F128) : Option ((F128 × F128) × (F128 × F128)) := do
   let t2 := tl.divPow2 1
   let t4 := tl.divPow2 2
@@ -519,7 +492,6 @@ theorem thetaCosSinPair_encloses {ctx : TailCtx} (hctx : ctx.Valid) {tl tr : F12
   have hinvUlE : invUl.Encloses ((1 / 16 + tlR ^ 2 / 4)⁻¹) := F128.inv_encloses hul hinvUl
   have hθlE := theta_formula_encloses htlPos htl hlogUl hatanYlE hinvUlE
   have hcsLE := cosSin128_encloses hθlE hcsL
-  -- Now right endpoint!
   simp only [thetaRight128, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at hθr
   obtain ⟨dlog, hdlog, inv2tr, hinv2tr, invUr, hinvUr, rfl⟩ := hθr
   have ht2r : (tr.divPow2 1).Encloses (trR / 2) := by
@@ -560,9 +532,6 @@ theorem thetaCosSinPair_encloses {ctx : TailCtx} (hctx : ctx.Valid) {tl tr : F12
     rwa [add_sub_cancel] at hrot
   exact ⟨hcsLE, hcsRE⟩
 
-/-! ### 4. Complete Fast Endpoint Pair Sign Check (`HasZero`) -/
-
-/-- Compute `N^{-1/2 - it_l}` and `N^{-1/2 - it_r}` with only ONE `cosSin128` call! -/
 def nPowPair128 (ctx : TailCtx) (tl tr : F128) : Option (C128 × C128) := do
   let csL ← cosSin128 (tl.mul ctx.logN)
   let csR ← deltaOrFull csL ((tr.sub tl).mul ctx.logN) (tr.mul ctx.logN)
@@ -596,7 +565,6 @@ theorem nPowPair128_encloses {ctx : TailCtx} (hctx : ctx.Valid) {lo hi : Nat}
     exact ⟨by simpa [sfrac_false_div, mul_comm] using F128.mul_encloses hcsRE.1 hctx.hInvSqrtN,
            by simpa [sfrac_false_div, mul_comm] using F128.neg_encloses (F128.mul_encloses hcsRE.2 hctx.hInvSqrtN)⟩
 
-/-- Pure integer sign check on `z ≈ zetaApproximant` and `cs ≈ (cos θ̃, sin θ̃)`. -/
 @[inline] def signFromParts128 (ctx : TailCtx) (z : C128) (cs : F128 × F128) : Option Bool :=
   let v := (cs.1.mul z.1).sub (cs.2.mul z.2)
   let mag := z.1.absBound + z.2.absBound
@@ -689,7 +657,6 @@ theorem signFromParts128_sound {ctx : TailCtx} (hctx : ctx.Valid) {p : Nat}
       linarith [(abs_lt.mp hstrict).1]
   · cases hok
 
-/-- Full reflected sign-change check for one box `[lo, hi]` given head-sum enclosures `(headL, headR)`. -/
 def checkPairWithHeads (ctx : TailCtx) (bs : List F128) (lo hi : Nat) (headL headR : C128) : Bool :=
   if Nat.ble (ctx.tMin * 2 ^ 80) lo && Nat.ble lo hi && Nat.ble hi (ctx.tMax * 2 ^ 80) then
     let tl := F128.ofQ80 lo

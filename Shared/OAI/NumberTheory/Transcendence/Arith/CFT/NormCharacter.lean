@@ -6,15 +6,6 @@ public import OAI.NumberTheory.Transcendence.Arith.CFT.Dual
 public import OAI.NumberTheory.Transcendence.Arith.CFT.BaseChange
 public import OAI.NumberTheory.Transcendence.Arith.Local.Frob
 
-/-!
-# Characters trivial on norms from a cyclic field
-
-Prove uniqueness on the Galois side, by the lower norm bound
-(which precludes a cyclic extension splitting almost everywhere).
-The upper bound therefore controls all Hecke characters trivial on
-norms whenever there's at least one match for a faithful character.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -67,11 +58,9 @@ lemma Match.order_eq {χ : GalChar K} {ψ} (h : Match χ ψ) (lo : NormBound) :
 
 namespace Descent
 
-/-- Norm subgroup for a cyclic character. -/
 def norms (χ : GalChar K) : Subgroup (Idele K) :=
   Idele.diag.range ⊔ (Idele.normMap (inc χ.le_H)).range
 
-/-- The Hecke characters trivial on norms for the cyclic extension cut out by χ. -/
 def ann (χ : GalChar K) := Hecke.ann (norms χ)
 
 variable {χ : GalChar K} {ψ η : Hecke K}
@@ -92,7 +81,6 @@ lemma ann_baseChange (h : ψ ∈ ann χ) (hL : K ≤ L) :
     Hecke.baseChange_comp, mem_ann.mp h]
   exact map_one (Hecke.baseChangeHom _)
 
-/-- Both norm bounds. -/
 class Counts : Prop where
   lo : NormBound
   hi : UpperNorm

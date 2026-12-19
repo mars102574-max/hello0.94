@@ -75,7 +75,6 @@ private meta def headNamed (p n : Nat) (r : Rect) (h : Expr) : MetaM CNamed := d
 declare_syntax_cat packedHeadRow
 syntax "(" num "," num "," num "," num "," num ")" : packedHeadRow
 
-/-- Bind both ends to exact frozen numerators, then use the unmodified rational EM tail. -/
 elab "q80_packed_pairs " boxes:term " => " "[" specs:packedHeadRow,* "]" : tactic => do
   let target ← Elab.Term.elabTerm boxes (some (mkApp (mkConst ``List [1]) (mkConst ``Bracket)))
   let mut pairs := #[]

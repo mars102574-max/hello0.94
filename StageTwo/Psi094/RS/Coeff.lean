@@ -1,7 +1,5 @@
 import Psi094.RS.Error
 
-/-! The coefficient -2/(3π²) multiplies the signed third jet at
-the normalized coordinate. -/
 namespace Psi094.RS
 open Real
 set_option autoImplicit false
@@ -43,4 +41,3 @@ theorem transfer {x y u : ℝ} (hy : |y| ≤ 1)
 #print axioms distance
 #print axioms transfer
 end Psi094.RS
-

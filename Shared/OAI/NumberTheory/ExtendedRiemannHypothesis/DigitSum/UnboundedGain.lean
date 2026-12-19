@@ -7,18 +7,10 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum.Diagonal
 import OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum.Successor
 import OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum.Carry
 
-/-!
-# The geometric construction from the digit theorem
-
-Choose a common lane count and induct on the precision. The terms for the
-hypothetical read at successive depths telescope.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum
 
 open Filter Primes
 
-/-- Assemble digit circuits to achieve arbitrarily large gain. -/
 public theorem unboundedGain_of_digitCircuits [ReadKnowledge]
     {K : Type} [Field K] [NumberField K] {Q : DigitPrime K}
     {sa : ScaleParams} {H : ColdPrice K} {J : ColdPrice (ZMod Q.q)}
@@ -27,7 +19,6 @@ public theorem unboundedGain_of_digitCircuits [ReadKnowledge]
   obtain ⟨D, hd⟩ := hdigit
   apply unboundedGain_of_full_precision D
   filter_upwards [hd, eventually_fits Q D] with s hs fit r hr
-  -- Common lane count; there are finitely many digits.
   obtain ⟨n, hn, h⟩ := ((eventually_gt_atTop 0).and
     (eventually_all.mpr fun d => hs d _ hr.aperture_profile)).exists
   refine ⟨n, ⟨hn.ne'⟩, ?_⟩

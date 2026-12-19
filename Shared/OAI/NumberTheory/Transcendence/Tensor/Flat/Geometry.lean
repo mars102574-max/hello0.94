@@ -3,20 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Flat.Defs
 import OAI.NumberTheory.Transcendence.Shared.GaussianAbsolute
 
-/-!
-# Width geometry for the polygon argument
-
-We use cap steps (adapt the Euclidean tensor references, in particular
-Spectral Books). At such a step we add one point `c` to a finite set,
-optionally throw away some points, and achieve a width increment
-exactly that for a single triangle over a pair `a,b`.
-
-Here: to add a new point of maximal norm we can always do this,
-in a controlled number of steps. Argue by a supporting line through
-the new point; move along that line from first contact with the
-existing hull to the new point, tracking which off-line neighbor works.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -165,11 +151,6 @@ lemma far (hs : s.Nonempty) {ε : ℝ} (he : 0 < ε) :
     ← integral_sub (integrable _) (integrable _)]
   exact hsmall
 
-/-! ### Cap construction -/
-
-/-- Coordinates adapted to an outside point and a supporting tangent.
-The tangent axis runs from first contact towards the outside point
-as parameter goes from left to right. -/
 structure Frame (s : Finset Plane) where
   h : Plane → ℝ
   y : Plane → ℝ
@@ -310,7 +291,6 @@ lemma increment {t u : ℝ} (ht : k.start ≤ t) (hu : t < u)
 
 end Frame
 
-/-- A single cap, exact for the width increment. -/
 structure Step (s t : Finset Plane) (a b c : Plane) : Prop where
   left : a ∈ s
   right : b ∈ s
@@ -319,7 +299,6 @@ structure Step (s t : Finset Plane) (a b c : Plane) : Prop where
   sub : t ⊆ insert c s
   exact_gain : width t - width s = perim3 a b c - dist a b
 
-/-- Chain with a length budget. -/
 inductive Chain : Finset Plane → Finset Plane → ℕ → Prop where
   | refl (s n) : Chain s s n
   | cons {s t u a b c n} : Step s t a b c → Chain t u n → Chain s u (n + 1)
@@ -383,7 +362,6 @@ lemma chain {t r : ℝ} (ht : k.start ≤ t) (hr : t ≤ r)
 
 end Frame
 
-/-- Add an exposed point in at most one step per old point. -/
 theorem chain {z : Plane} (hs : s.Nonempty) (hm : ∀ v ∈ s, ‖v‖ ≤ ‖z‖) :
     Chain s (insert z s) s.card := by
   by_cases hz : z ∈ s

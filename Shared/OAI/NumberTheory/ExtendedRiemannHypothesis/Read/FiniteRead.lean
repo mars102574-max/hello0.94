@@ -2,26 +2,13 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.Cost
 
-/-!
-# Finite-read API
-
-We isolate the core finite-read conclusions for centered tensors. All prices are
-cold, and the context label type is finite nonempty at each evaluation.
-
-Only one read has to be evaluated at a time here. In particular we only state
-convexity in the single scale. A simultaneous read of many signals on a common
-profile is a single read in a product alphabet.
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
 open OAI.NumberTheory.Transcendence.Tensor
 
-/-- Price rules for a finite read. -/
 class FiniteRead : Prop where
-  /-- Closed-form baseline. -/
   baseline_eq {K : Type} [Field K] (p : ColdPrice K)
       (G : Type) [AddCommGroup G] [Finite G]
       {ι : Type} [Finite ι] [Nonempty ι] (s : ι → Finset Plane) :
@@ -29,7 +16,6 @@ class FiniteRead : Prop where
         Real.log (Nat.card G) *
           ((∑ᶠ i, (Profile.span (s i)).mass) - (Profile.mask s).mass)
 
-  /-- Any representing family computes the same normalized cost. -/
   readCost_mask {K : Type} [Field K] (p : ColdPrice K)
       {E G : Type} [Finite E] [Nonempty E] [AddCommGroup G] [Finite G]
       (V : View Plane E) (x : E → G)
@@ -46,7 +32,6 @@ class FiniteRead : Prop where
       (V : View Plane E) (x : E → G) :
       p.readCost V x 0 = 0
 
-  /-- One-sided Lipschitz estimate, including monotonicity. -/
   readCost_sub_le {K : Type} [Field K] (p : ColdPrice K)
       {E G : Type} [Finite E] [Nonempty E] [AddCommGroup G] [Finite G]
       (V : View Plane E) (x : E → G) (f g : Profile) :
@@ -58,13 +43,11 @@ class FiniteRead : Prop where
       (V : View Plane E) (x : E → G) (f : Profile) :
       ConvexOn ℝ (Set.Ici (0 : ℝ)) (fun a => p.readCost V x (f.scale a))
 
-  /-- Reading a fresh value already held on a cell, with no other copies. -/
   readCost_diag {K : Type} [Field K] (p : ColdPrice K)
       (G : Type) [AddCommGroup G] [Finite G] (s : Finset Plane) (f : Profile) :
       p.readCost (View.copies s (id : G → G)) id f =
         Real.log (Nat.card G) * ((f ⊔ Profile.span s).mass - (Profile.span s).mass)
 
-  /-- Independent factors do not affect the read cost. -/
   readCost_prod_fst {K : Type} [Field K] (p : ColdPrice K)
       {E F G : Type} [Finite E] [Nonempty E] [Finite F] [Nonempty F]
       [AddCommGroup G] [Finite G]
@@ -77,7 +60,6 @@ class FiniteRead : Prop where
       (V : View Plane E) (W : View Plane F) (x : F → G) (f : Profile) :
       p.readCost (V.prod W) (x ∘ Prod.snd) f = p.readCost W x f
 
-  /-- Swapping two reads preserves the total cost. -/
   readCost_swap {K : Type} [Field K] (p : ColdPrice K)
       {E G H : Type} [Finite E] [Nonempty E]
       [AddCommGroup G] [Finite G] [AddCommGroup H] [Finite H]
@@ -89,7 +71,6 @@ class FiniteRead : Prop where
         p.readCost V y (Profile.mask t) +
           p.readCost (V.read y t) (x ∘ Shares.base) (Profile.mask s)
 
-  /-- Nonnegativity bound for general contexts, not necessarily centered. -/
   le_cost_read {K : Type} [Field K] (p : ColdPrice K)
       {E G : Type} [Finite E] [AddCommGroup G] [Finite G]
       (V : View Plane E) (T : E → K) (x : E → G)
@@ -117,10 +98,7 @@ theorem readCost_le (f : Profile) :
 
 end ColdPrice
 
-/-- Rules for the `Valid` semantic invariant. Only the maximum rule requires a
-prime-power cyclic alphabet and matching characteristic. -/
 class ReadKnowledge : Prop extends FiniteRead where
-  /-- Copies-and-constants rule. -/
   holds {K : Type} [Field K] (p : ColdPrice K)
       {E G : Type} [AddCommGroup G] [Finite G]
       {V : View Plane E} {x : E → G} (C : Cell)
@@ -132,7 +110,6 @@ class ReadKnowledge : Prop extends FiniteRead where
       (V : View Plane E) (c : G) (f : Profile) :
       p.Valid V (fun _ => c) f
 
-  /-- A read supplies knowledge on its profile in the new context. -/
   of_read {K : Type} [Field K] (p : ColdPrice K)
       {E G : Type} [AddCommGroup G] [Finite G]
       (V : View Plane E) (x : E → G)
@@ -151,8 +128,6 @@ class ReadKnowledge : Prop extends FiniteRead where
       (hx : p.Valid V x f) (hy : p.Valid V y f) :
       p.Valid V (x + y) f
 
-  /-- Biadditive rule, with a resulting profile dominating infimal
-  convolution by an explicit witness. -/
   biadd {K : Type} [Field K] {p : ColdPrice K}
       {E G H I : Type} [AddCommGroup G] [Finite G]
       [AddCommGroup H] [Finite H] [AddCommGroup I] [Finite I]
@@ -178,7 +153,6 @@ variable {V : View Plane E} {x y : E → G} {f g : Profile}
 theorem eq_zero [Finite E] [Nonempty E] (hx : p.Valid V x f) : p.readCost V x f = 0 :=
   hx V id le_sup_left
 
-/-- Knowledge passes to any extension. -/
 theorem pull {D : Type} {W : View Plane D} {j : D → E}
     (hx : p.Valid V x f) (hj : V.comap j ≤ W.center) :
     p.Valid W (x ∘ j) f := by

@@ -2,10 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.ProductFormula
 
-/-!
-# Interface lemmas for the product formula
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice
@@ -14,7 +10,6 @@ open OAI.NumberTheory.Transcendence Tensor Arith
 
 variable {K A X : Type} [Field K] [NumberField K] [Field A] [Finite X]
 
-/-- For any place, regardless of test, there exist samples. -/
 public lemma ProductFormulaAt.sample_nonempty {H : ColdPrice A} {i : K →+* A}
     (h : H.ProductFormulaAt i) {t : ℝ} (ht : 0 < t) (v : FinPlace K) :
     Nonempty (H.Sample i t v) := by
@@ -23,7 +18,6 @@ public lemma ProductFormulaAt.sample_nonempty {H : ColdPrice A} {i : K →+* A}
     (fun e => one_ne_zero (congrFun e ())) (fun _ => isIntegral_one) {v} ht
   exact ⟨P ⟨v, Finset.mem_singleton_self v⟩⟩
 
-/-- Product formula indexed by any finite type of distinct places. -/
 public lemma ProductFormulaAt.query {H : ColdPrice A} {i : K →+* A}
     (h : H.ProductFormulaAt i) (L : Layout Plane X) {T : X → K}
     (hn : T ≠ 0) (hi : ∀ x, IsIntegral ℤ (T x)) {I : Type} [Fintype I]

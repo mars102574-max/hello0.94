@@ -1,7 +1,6 @@
 import Lean.Elab.Term
 import Psi094.Orbit.Data
 
-/-! Propose one output as a numeral, no arithmetical facts are assumed. -/
 namespace Psi094.Orbit
 open Lean Elab Term
 set_option maxHeartbeats 0

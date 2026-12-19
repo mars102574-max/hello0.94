@@ -1,7 +1,5 @@
 import Psi094.Diagnostic.Link
 
-/-! Transfer any cost bound on a box to a bound on the individual
-positive zeros it contains. Analytic multiplicities are preserved. -/
 namespace Psi094.Midpoint
 open Complex Buthe Buthe.Opt.Stage3Perron Buthe.Opt.Stage3ContourBounds
 open Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.OAIRHBridge

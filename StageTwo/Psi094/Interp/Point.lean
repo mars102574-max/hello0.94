@@ -1,9 +1,6 @@
 import Psi094.Interp.Accurate
 import Psi094.Stage2.Wide
 
-/-! Read a 16-sample certified stencil and return a new sample at a
-rational point. Its error is independent of the ordinate and of the
-index of the first sample, assuming the displayed grid parameters. -/
 namespace Psi094.Interp
 open Finset Buthe.StageTwo.Opt.OSBridge Buthe.StageTwo.Opt.OSKernel
 open Buthe.Opt.OSFFTSincNarrow Psi094.Stage2.Wide
@@ -54,7 +51,6 @@ theorem pointOK_sound {wa : SincWindowAnchor} {x m : ℕ} {s : List CN48} {z : C
   rw [hv,ht]
   exact hs j hj'
 
-/-- The analytic part of the phase and RS correction is unchanged. -/
 def atTarget (wa : SincWindowAnchor) (x : Nat) : SincWindowAnchor :=
   {wa with t0Num := x, epsGrid48 := allowance wa.epsGrid48}
 

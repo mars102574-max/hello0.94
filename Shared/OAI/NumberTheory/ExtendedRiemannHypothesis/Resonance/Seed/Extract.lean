@@ -10,15 +10,7 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.SpectralAl
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.CircuitMap
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Width
 
-/-!
-# Packet structure of a high seed
-
-Extraction from the last fork. See "Geometry of the last multiplication".
--/
-
 noncomputable section
-
-/-! ## Numerical clock geometry -/
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Params
 
@@ -26,7 +18,6 @@ open OAI.NumberTheory.Transcendence.Tensor
 
 variable {q : ℕ} (p : Params q)
 
-/-- Scale for the seed slope bounds. -/
 def seedM := p.B ^ 210
 
 theorem seedM_lower : 1000 * (q : ℝ) ≤ p.seedM := by
@@ -53,7 +44,6 @@ variable {p}
 
 namespace Bin
 
-/-- Clock slope interval of a regular bin. -/
 def reg.clockSector {i : p.Bin} (hi : i.reg) : ClockSector where
   lo := i.lo
   hi := i.hi
@@ -68,7 +58,6 @@ theorem reg.seedBound {i : p.Bin} (hi : i.reg) :
   have hU : p.U ≤ p.seedM := by pulse_bound p unfold [seedM]
   exact ⟨(neg_le_neg hU).trans hi.neg_U_le_lo, hi.hi_le_U.trans hU⟩
 
-/-- A retained triple gives a clock triple. -/
 theorem Retain.toClock {x y w : p.Bin} (h : x.Retain y w p.k) (hk : p.k = q) :
     ClockTriple q p.seedM h.regX.clockSector h.regY.clockSector h.regW.clockSector := by
   have hx : x.hi ∈ x.I := ⟨h.regX.lo_lt_hi.le, le_rfl⟩
@@ -88,8 +77,6 @@ end Bin
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Params
 
-/-! ## Packet certificates -/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance
 
 open NumberField OAI.NumberTheory.Transcendence.Tensor
@@ -99,10 +86,8 @@ variable {E : Type} {V : View Plane E}
 
 namespace Extract
 
-/-- First factors: at most two per sector (one per branch). -/
 abbrev Keys (p : Params q) := Bool × {i : p.Bin // i.reg}
 
-/-- Slope sector for a key. -/
 noncomputable def sector (a : Keys p) : ClockSector :=
   a.2.2.clockSector
 
@@ -115,7 +100,6 @@ theorem overlap (P : Plane) :
     exact Params.Bin.eq_of_sector (hi.clockSector_iff.mp hiP) (hj.clockSector_iff.mp hjP)
   simpa using Nat.card_le_card_of_injective f inj
 
-/-- Output packets: one per retained triple, per branch. -/
 abbrev Triples (p : Params q) :=
   {t : p.Bin × p.Bin × p.Bin // t.1.Retain t.2.1 t.2.2 p.k}
 
@@ -132,7 +116,6 @@ theorem card_le (hsize : p.B ^ 2000 ≤ (m : ℝ) ^ C) :
 
 variable {walls : Walls p}
 
-/-- Seed wall bound from the pulse wall bound. -/
 theorem wall (walls : Walls p) {i : p.Bin} (hi : i.reg)
     (P : Plane) (hp : ¬ hi.clockSector.interior P) :
     p.seedM ^ 10 * ‖P‖ ≤ (walls.poly i).support P :=
@@ -145,7 +128,6 @@ open Filter
 
 variable {k : Type} [Field k] {A : SpectralAlgebra k m} {t : CoreTest K A E} {P : Momentum}
 
-/-- In the horizontal strip, a packet passes if rigidly outside its sector. -/
 theorem pass (ht : t.Available V)
     {i : p.Bin} {z : E → 𝓞 K} (hz : V.center.HoldsOn (walls.poly i) z)
     (hh : P.ClockHoriz)
@@ -160,7 +142,6 @@ theorem pass (ht : t.Available V)
     (heta.trans (Momentum.clockHoriz_of.mp hr).1)
     (hsup.trans (by pulse_bound p))
 
-/-- In particular, packet localization. -/
 theorem localize (ht : t.Available V)
     {i : p.Bin} {z : E → 𝓞 K} (hz : V.center.HoldsOn (walls.poly i) z)
     (hi : i.reg) (hh : P.ClockHoriz)
@@ -172,7 +153,6 @@ theorem localize (ht : t.Available V)
   exact hr' (ClockSector.endpoint_of.mpr
     ⟨Momentum.clockHoriz_of.mp hr, hi.clockSector_iff.mpr hr''⟩)
 
-/-- Projected product rule, for any such splitting. -/
 theorem agree (ht : t.Available V)
     {z : p.Bin → Sig n E (𝓞 K)} {x y : Sig n E (𝓞 K)}
     (hs : ∑ i, z i = x * y) (hz : ∀ i, Held V (walls.poly i) (z i))
@@ -192,16 +172,12 @@ theorem agree (ht : t.Available V)
 end Projection
 
 open scoped Classical in
-/-- Write the output as a sum over triples. -/
 theorem out_eq {R : Type} [CommRing R] (g : Branch p n E R) :
     g.out p.k = ∑ a : Triples p, g.w a.val.1 a.val.2.1 a.val.2.2 := by
   let s : Finset (p.Bin × p.Bin × p.Bin) := {a | a.1.Retain a.2.1 a.2.2 p.k}
   refine Eq.trans ?_ (Finset.sum_subtype s (by simp [s]) (fun a ↦ g.w a.1 a.2.1 a.2.2))
   simp only [s, Branch.out, retained, Finset.sum_filter, Fintype.sum_prod_type]
 
-/-- Extraction given packets meeting the splitting conditions.
-Here `b : Bool` is the branch. We suppose any minus signs have already
-been absorbed into `y` and `w`. -/
 theorem of_packets
     (hk : p.k = q) (hsize : p.B ^ 2000 ≤ (m : ℝ) ^ C)
     (walls : Walls p)
@@ -263,7 +239,6 @@ theorem of_packets
 
 variable {R : Type} [CommRing R]
 
-/-- Fold a minus sign into a branch. -/
 def flipY (g : Branch p n E R) : Branch p n E R where
   x := g.x
   y i := -g.y i
@@ -277,7 +252,6 @@ end Extract
 
 open Extract
 
-/-- There is a raw seed bank for the leading output of the last multiplication. -/
 public theorem Fork.Final.seed
     {s : Setup p V n (𝓞 K × 𝓞 K)} {f : Fork p n E (𝓞 K × 𝓞 K)} (hf : f.Final s)
     {H : ℝ} (hfst : BranchNarrow f.fst H) (hsnd : BranchNarrow f.snd H)
@@ -287,7 +261,6 @@ public theorem Fork.Final.seed
   let F := f.map φ
   rw [show lead = sigMap φ from rfl, ← Fork.map_raw]
   obtain ⟨_, _, _, _, hv⟩ := hf.map φ (V' := V) le_rfl
-  -- True = permuted branch, false = subtracted branch.
   let g : Bool → Branch p n E (𝓞 K) := fun b ↦ cond b F.fst (flipY F.snd)
   refine of_packets hk hsize s.walls g (fun b ↦ cond b s.ctrl 1) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · rintro (_|_) i

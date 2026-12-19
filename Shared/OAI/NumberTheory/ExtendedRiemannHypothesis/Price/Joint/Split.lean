@@ -6,27 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Movement
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Cut
 
-/-!
-# Splitting priced landscapes, and joint placement convexity
-
-Main result: `Price.real_between`. We establish `Splits` (see `Joint.Coupling`)
-for *billable* landscapes: normalized prices attained by tensors with
-fixed sites (`S`) and moving sites (`M`).
-
-* `splits`: amplify via tensor powers, split off leg `i`, and apply
-  `split_step`. Amplification absorbs the folding cost (`W s * log 2`).
-* `split_step`: boundary slopes follow by the movement bound (`pull_self`);
-  otherwise apply the exterior decomposition `cut`. Since folding has
-  small cost on the chosen scale, one summand retains high price at the
-  target placement, so furnishes the new landscape.
-* `HasCut.expensive`, `HasCut.pull`: the cut bounds precisely supply both
-  branches of the pull inequality on that summand. If it uses the shift
-  with the given sign, we get the option of pulling the moving leg to the
-  endpoint `b`; with the opposite sign we can pull to `a`. Either outcome
-  suffices for coupling.
-* Thus joint convexity of price follows from `Splits.joint`.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint
 
 open OAI.NumberTheory.Transcendence.Tensor Real
@@ -127,7 +106,6 @@ open Function
 noncomputable def placed (L : Layout (S ⊕ M) X) (z : M → S) :=
   L.map (Sum.elim id z)
 
-/-- A landscape realizable up to shift and scale; these are closed under splitting. -/
 def Billable (f : (M → S) → ℝ) : Prop :=
   ∃ (X : Type) (_ : Finite X) (L : Layout (S ⊕ M) X) (T : X → K) (k r : ℝ),
     0 < k ∧ ∀ z, p.val (placed L z) T = ↑(k * f z + r)
@@ -143,8 +121,6 @@ lemma placed_update (hi : Sum.inr i ∉ L.supp) (z : M → S) (b : S) :
   · rfl
   · exact update_of_ne (fun (h : j = i) => hi (h ▸ hj)) ..
 
-/-- If a branch of a cut is expensive at the target, realize the pull branch
-as a billable landscape. -/
 lemma HasCut.expensive (hk : 0 < k) (hT : T ≠ 0) (hi : Sum.inr i ∉ L.supp)
     (hf : ∀ z, p.real ((atom (z i) A).prod (placed L z)) T = k * f z + r)
     (hc : HasCut v T U (W {a,b}) (k*c))
@@ -271,7 +247,6 @@ open OAI.NumberTheory.Transcendence.Tensor Joint
 variable {S M K X : Type} [DecidableEq S] [Field K] [Finite X] {W : Finset S → ℝ}
   {v : AbsoluteValue K ℝ} (p : Price W v)
 
-/-- Joint convexity along simultaneous motions with the same fraction of each distance. -/
 public theorem real_between (L : Layout M X) (T : X → K) (a b z : M → S)
     {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
     (h : ∀ i ∈ L.supp, W {a i,z i} = t * W {a i,b i} ∧ W {z i,b i} = (1-t) * W {a i,b i}) :

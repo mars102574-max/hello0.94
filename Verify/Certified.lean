@@ -4,7 +4,6 @@ import Lean.Util.CollectAxioms
 namespace Psi094.Verified
 set_option autoImplicit false
 
-/-- The final statement is written out to fix the function, range and constant. -/
 theorem psi094 :
     ∀ x : ℝ, 11 < x → x ≤ (10:ℝ)^19 →
       |Chebyshev.psi x - x| ≤ (47/50 : ℝ) * Real.sqrt x := by

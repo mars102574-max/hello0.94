@@ -5,28 +5,6 @@ public import Mathlib.Algebra.Ring.Defs
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Prod
 
-/-!
-# Layouts for finite tensors
-
-Our tensors are arrays `X → K` where `X` is typically built from products,
-dependent function types, etc. The layout describes how to interpret `X` as
-a product over sites, while retaining convenient indices.
-
-For example the same matrix `T : A × B → K` can live at sites `s,t` with
-layout `(Layout.atom s A).prod (Layout.atom t B)`, including when the
-sites coincide. `L.rel s x y` says `x,y` agree at site `s`; these tests are
-usually easy by simp. Thus we can move, regroup, tensor, etc., without
-depending on heterogeneous equalities.
-
-For nonempty `X` the conditions mean `X` is exactly a product over sites:
-the map into the product of the site quotients is bijective. We permit empty
-tensor formats even on the empty site set (where this description need not
-hold). We permit infinite site sets; a finite tensor format then has finite
-layout support.
-
-This file gives the definitions including restrictions and some basic API.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -58,7 +36,6 @@ theorem trans (L : Layout S X) {s : S} {x y z : X}
     (h : L.rel s x y) (k : L.rel s y z) : L.rel s x z :=
   (L.equivalence s).trans h k
 
-/-- Everything at a single site. -/
 def atom (s : S) (X : Type) : Layout S X where
   rel t x y := t = s → x = y
   equivalence _ :=
@@ -70,7 +47,6 @@ def atom (s : S) (X : Type) : Layout S X where
 theorem rel_atom (s t : S) (x y : X) :
     (atom s X).rel t x y ↔ (t = s → x = y) := Iff.rfl
 
-/-- Canonical layout on trivial formats. -/
 def subsingle (S X : Type) [Subsingleton X] : Layout S X where
   rel _ _ _ := True
   equivalence _ := ⟨fun _ => ⟨⟩, id, fun _ => id⟩
@@ -100,7 +76,6 @@ def pi {A : I → Type} (L : ∀ i, Layout S (A i)) : Layout S (∀ i, A i) wher
     obtain ⟨x,hx⟩ := Classical.axiomOfChoice fun i => (L i).glue (a i) fun s => f s i
     exact ⟨x, fun s i => hx i s⟩
 
-/-- Change tensor index presentation. -/
 def comap (L : Layout S X) (e : Y ≃ X) : Layout S Y where
   rel s a b := L.rel s (e a) (e b)
   equivalence s := ⟨fun a => L.refl s (e a), fun h => L.symm h, fun h k => L.trans h k⟩
@@ -109,7 +84,6 @@ def comap (L : Layout S X) (e : Y ≃ X) : Layout S Y where
     obtain ⟨x,hx⟩ := L.glue (e a) fun s => e (f s)
     exact ⟨e.symm x, by simpa only [Equiv.apply_symm_apply]⟩
 
-/-- Rename or merge sites. -/
 def map (L : Layout S X) (f : S → S') : Layout S' X where
   rel t x y := ∀ s, f s = t → L.rel s x y
   equivalence t :=
@@ -156,23 +130,16 @@ def supp : Set S := {s | ∃ x y, ¬ L.rel s x y}
 theorem rel_of_notMem {s : S} (h : s ∉ L.supp) (x y : X) : L.rel s x y :=
   Classical.byContradiction fun hn => h ⟨x,y,hn⟩
 
-/-- A function depending only on the site `s`. -/
 def At (s : S) (f : X → K) : Prop :=
   ∀ x y, L.rel s x y → f x = f y
 
-/-- A reindexing function that acts independently at each site. -/
 def Local (f : X → Y) : Prop :=
   ∀ s, ∀ ⦃x y⦄, L.rel s x y → M.rel s (f x) (f y)
 
-/-- A pure (simple) tensor: a finite product of site-local functions
-times a scalar. Includes the zero tensor. -/
 def Pure [CommMonoid K] (T : X → K) : Prop :=
   ∃ (s : Finset S) (c : K) (f : S → X → K),
     (∀ i, L.At i (f i)) ∧ ∀ x, T x = c * ∏ i ∈ s, f i x
 
-/-- Restriction in the direction `T` → `U`: apply a product of site-local
-linear maps to `T`. For finite formats (as intended) `∑ᶠ` is just `∑`.
-Using `∑ᶠ` keeps this definition independent of choices of `Fintype`s. -/
 def Res (L : Layout S X) [CommSemiring K] (T : X → K)
     (M : Layout S Y) (U : Y → K) : Prop :=
   ∃ f : X × Y → K, (L.prod M).Pure f ∧ ∀ y, U y = ∑ᶠ x, T x * f (x,y)
@@ -182,8 +149,6 @@ theorem res_iff [Fintype X] [CommSemiring K] (T : X → K) (U : Y → K) :
   simp only [Res, finsum_eq_sum_of_fintype]
 
 end Layout
-
-/-! ## Tensor products -/
 
 def tmul [Mul K] (T : X → K) (U : Y → K) : X × Y → K :=
   fun p => T p.1 * U p.2
@@ -205,8 +170,6 @@ abbrev tpow [CommMonoid K] (T : X → K) (n : ℕ) : (Fin n → X) → K :=
 theorem tpow_apply [CommMonoid K] (T : X → K) (n : ℕ) (x : Fin n → X) :
     tpow T n x = ∏ i, T (x i) := rfl
 
-/-! ## Shared labels -/
-
 open Classical
 
 def wire (X K : Type) [Zero K] [One K] : X × X → K :=
@@ -215,8 +178,6 @@ def wire (X K : Type) [Zero K] [One K] : X × X → K :=
 def triple (X K : Type) [Zero K] [One K] : X × X × X → K :=
   fun p => if p.1 = p.2.1 ∧ p.1 = p.2.2 then 1 else 0
 
-/-- Diagonal across the indices `I`. For empty `I` we set this to 1
-(even when the label set is empty). -/
 def shared (I X K : Type) [Zero K] [One K] : (I → X) → K :=
   fun p => if ∀ i j, p i = p j then 1 else 0
 

@@ -3,22 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Tropical.Laws
 public import OAI.NumberTheory.Transcendence.Tensor.Robust.BlockSpec
 
-/-!
-# The block obstruction
-
-We suppose that in modular mode, prices realizing the plane are available.
-Then fixed-alphabet block discounts at every precision and entropy would
-give a modular transaction comparing a product of wires to a strictly
-cheaper basket of wires. This contradiction establishes `BlockObstruction`.
-
-For each requested rate, we pass through the discount's alphabet
-as an intermediate supply. It is obtained by a *strict* transaction
-from the cheaper basket, using our pricing of the synthetic predicate
-and tropical comparison. Thus the complex tensors in the alphabet
-don't have to be resources in modular mode.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -27,7 +11,6 @@ namespace OAI.NumberTheory.Transcendence.Tensor.Tropical
 open WireGeometry Filter
 variable {S : Type}
 
-/-- A wire basket, at Euclidean budget P. -/
 def budget {p : S → Plane} (hp : Function.Injective p) {P : ℝ} (hP : 0 < P) :
     Basket S .mod {x : S × S // x.1 ≠ x.2} where
   letter x := (Raw.edge x.val.1 x.val.2 (Fin 2)).obj
@@ -85,8 +68,6 @@ lemma nonneg_of_tp {r : Raw S} {c : ℝ} (h : TP (r.lay.map p) r.val c) : 0 ≤ 
   exact g
 
 end Budget
-
-/-! ### Block simulations -/
 
 lemma Avail.zero {X : Type} {L : Layout S X} {A : Set (Obj S)} {k : ℕ}
     (h : A.Nonempty) : Avail A L k 0 := by

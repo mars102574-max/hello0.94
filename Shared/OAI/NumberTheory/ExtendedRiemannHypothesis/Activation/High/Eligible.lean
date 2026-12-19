@@ -6,10 +6,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Low.Local
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale
 
-/-!
-# Tag eligibility from the low sensors
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High
@@ -18,12 +14,6 @@ open Real NumberField Primes OAI.NumberTheory.Transcendence.Tensor OAI.NumberThe
 
 variable {K L : Type} [Field K] [NumberField K] {q : ℕ} {P : ScaleParams}
 
-/-- The low sensors provide tag-`m` certificates for a signal at the core band,
-at primes with specified Frobenius `g`.
-
-Quantify also over systems with additional sensors, to have this predicate
-ready to use after each stage of the high sensor construction.
-Radius need only be uniform in the place and horizontal coordinate. -/
 def Eligible (s : Scale q P) (g : Gal(K/ℚ)) (V : View Plane L)
     (S : Sensors (𝓞 K) L) (z : L → 𝓞 K) : Prop :=
   ∀ T : Sensors (𝓞 K) L, (∀ ⦃w t⦄, S.Has w t → T.Has w t) →

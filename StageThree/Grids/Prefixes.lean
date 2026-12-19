@@ -2,8 +2,6 @@ import Direct300.Verified
 import Psi094.EM.Complete16384
 import Psi094.Final.GridProof
 
-/-! Reuse the exact eight prefixes of the certified Direct300 table.
-The bands ending at 10^14 and 10^15 share p15. -/
 namespace StageThree.Grids
 open Direct300 Direct300.Verified
 set_option autoImplicit false

@@ -2,11 +2,6 @@ module
 
 public import Mathlib.RingTheory.Ideal.GoingUp
 
-/-!
-# Interpolation with integral coefficients
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -16,9 +11,6 @@ variable {k : Type} [Field k]
 
 namespace Artin.Brauer
 
-/-- Unit criterion. An additive subgroup closed under products contains 1
-if for each prime p one can manufacture a natural number prime to p
-as a finite linear combination with integral (over ℤ) coefficients. -/
 theorem one_mem_of_relations (T : AddSubgroup k)
     (hT : ∀ a ∈ T, ∀ b ∈ T, a * b ∈ T)
     (h : ∀ p : ℕ, p.Prime →

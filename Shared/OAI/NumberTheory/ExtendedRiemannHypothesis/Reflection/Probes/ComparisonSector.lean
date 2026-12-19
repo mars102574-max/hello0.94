@@ -6,22 +6,12 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.FiniteRead
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Sector.Rate
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.API
 
-/-!
-# Finite reads in sectors
-
-Lifting the baseline lower bound for a finite read up to pressures,
-as used for `t:prules` part (3).
-In one sector (from `n` copies with fixed degree totals) we perform the
-`n` reads as a single vector read; the baseline therefore scales by `n`.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Graded
 
 open OAI.NumberTheory.Transcendence.Tensor
 
 variable {K L X I G ι : Type} [AddCommGroup G] [Finite ι]
 
-/-- Add a finite read to the label system. -/
 @[expose] public def read (a : Graded K L X I) (z : L → G)
     (s : ι → Finset Plane) : Graded K (Shares ι z) X I where
   label := a.label.read z s
@@ -33,8 +23,6 @@ variable {K L X I G ι : Type} [AddCommGroup G] [Finite ι]
 private abbrev batch (z : L → G) {n : ℕ} {D : Type} (l : (Fin n → L) × D) : Fin n → G :=
   z ∘ l.1
 
-/-- Same indexing for performing the read before or after
-taking a sector. -/
 private def interleave (ι : Type) [Finite ι] (z : L → G) (n : ℕ) (D : Type) :
     ((Fin n → Shares ι z) × D) ≃ Shares ι (batch (n := n) (D := D) z) where
   toFun x :=
@@ -67,7 +55,6 @@ private lemma sectorView_read (n : ℕ) (d : Deg X I) :
     · exact fun h => funext fun i => congrFun (congrFun (hc h) i) j
     · exact fun i h => congrFun (hs i h) j
 
-/-- Adding a finite read costs at least its baseline. -/
 public lemma pressure_add_baseline_le [FiniteRead] [Field K]
     [Finite L] [Finite G] [Nonempty ι] (p : ColdPrice K) :
     a.pressure p.toPrice + p.baseline G s ≤ (a.read z s).pressure p.toPrice := by
@@ -98,7 +85,6 @@ private lemma graded_read (t : ℝ) :
   erw [graded_coeff, powers_comap]
   rfl
 
-/-- Pressure increase under a finite read is at least its baseline. -/
 public lemma press_add_baseline_le [FiniteRead] [Finite L] [Finite X]
     [Finite G] [Nonempty ι] (p : ColdPrice K) (t : ℝ) :
     T.press p.pricing t + p.baseline G s ≤

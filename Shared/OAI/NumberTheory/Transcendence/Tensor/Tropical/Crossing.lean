@@ -7,19 +7,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Robust.BlockSpec
 
 import OAI.NumberTheory.Transcendence.Tensor.Tropical.Block
 
-/-!
-# A non-tree modular price and conclusion of block obstruction
-
-If all modular prices satisfy the tree four-point condition, basket comparison
-gives a modular transaction for resolving a crossing into planar wires on a square.
-This contradicts the diagonal obstruction. We check the exact interface here,
-including coefficient magnitude and reality.
-
-This completes the implication from the metric and diagonal inputs to
-the block obstruction, as an assembly step at the end.
-
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Tropical
@@ -85,8 +72,6 @@ lemma tx [PriceGeometry]
   have he (i) : sides.weight i = 1 := rfl
   simp only [he, one_mul] at g
   exact hx.trans (max_le (g false) (g true))
-
-/-! ### Real tables from a complex dyadic contraction -/
 
 local notation "gi" => GaussianInt.toComplex
 

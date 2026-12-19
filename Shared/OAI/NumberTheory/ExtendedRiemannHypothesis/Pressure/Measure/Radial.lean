@@ -5,12 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Polar
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Function.JacobianOneDim
 
-/-!
-# Sharp radial majorant
-
-The inequality `ν_t ≤ Λ` from the manuscript's lemma `r:rescale`.
--/
-
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
@@ -44,7 +38,6 @@ private theorem vertical {r : ℝ} (hr : 0 < r) :
         ring
       · fun_prop
 
-/-- The Bose measure at each scale is dominated by the sharp radial majorant. -/
 public theorem bose_le_radial (t : ℝ) : bose t ≤ radial := by
   rcases le_or_gt t 0 with ht | ht
   · rw [bose_of_nonpos ht]

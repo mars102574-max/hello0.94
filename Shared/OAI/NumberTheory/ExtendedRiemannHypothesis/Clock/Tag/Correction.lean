@@ -3,18 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Tag.Grades
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Formula.API
 
-/-!
-# Applying the correction formula in a tag test
-
-Apply the formula's matrix criterion to the `Pot` instance from `Grades`. Split the selected
-low letter into three pieces by horizontal cuts. Its middle piece has the positive credit
-needed in the criterion, by the low-band condition. The side pieces meet the masked full-credit
-conditions by speed, as in §"Eliminating the slow and Keep terms" in the ERH manuscript.
-
-Letter values are normalized here by dividing by powers of `γ`, a scalar unit at the test place.
-We scale the matrix conclusion back so that it directly compares to the integral circuit.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -22,7 +10,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Tag
 
 variable {k : Type} [Field k] {C : Type}
 
-/-- Letter assumptions in one job, interpreted in the spectral algebra. -/
 structure LetterConditions (p : Params) (s : Scene C) {A : SpectralAlgebra k p.m} (γ : k)
     (u : Letter p.B → A) : Prop where
   letter_spec (l : Letter p.B) : A.spec p.m (u l) ⊆ s.letter
@@ -34,7 +21,6 @@ structure LetterConditions (p : Params) (s : Scene C) {A : SpectralAlgebra k p.m
 
 variable {p : Params} {s : Scene C} {A : SpectralAlgebra k p.m} {γ : k} {u : Letter p.B → A}
 
-/-- Normalize letter values for the formula criterion. -/
 private lemma normalize (hγ : γ ≠ 0) (h : LetterConditions p s γ u) :
     ∃ v : Letter p.B → A, LetterConditions p s 1 v ∧
       ∀ l, u l = γ ^ l.scaled • v l := by
@@ -66,7 +52,6 @@ namespace Speed
 
 variable (w : Speed p s) (D : Cuts A s.cone)
 
-/-- Witness the window test for normalized letters. -/
 private lemma window_test (h : LetterConditions p s 1 u) :
     Nonempty (WindowTest s.time p.a p.b p.m (fun l ↦ D.mat (u l)) (w.pot A)) := by
   obtain ⟨j, hj⟩ := h.low_pass
@@ -115,7 +100,6 @@ private lemma window_test (h : LetterConditions p s 1 u) :
 open scoped Matrix.Module
 
 include w in
-/-- Agreement given by the formula in the spectral model with linear cuts. -/
 lemma correction {f : Expr C (Letter p.B)} (hf : IsCorrection p s.time f)
     (hγ : γ ≠ 0) (h : LetterConditions p s γ u)
     {y : A} (hy : A.spec p.m y ⊆ s.anchor) (i : C) :

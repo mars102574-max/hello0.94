@@ -6,12 +6,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.FlatLaw
 import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Triangle
 import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.StrictComparison
 
-/-!
-# Unconditional spectral-space inputs
-
-The tensor rate estimates imply all the spectral comparison laws.
--/
-
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 open OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
 

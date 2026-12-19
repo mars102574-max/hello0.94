@@ -7,19 +7,6 @@ public import Mathlib.Algebra.MvPolynomial.Monad
 public import Mathlib.Algebra.MvPolynomial.CommRing
 public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
 
-/-!
-# ℓ¹ norm of a multivariate polynomial
-
-* `open scoped OAI.NumberTheory.Transcendence.MvPolynomialNorm` puts the norm `∑ d, ‖coeff d p‖` on polynomials
-  over a (semi)normed commutative ring.
-* `MvPolynomial.l1 v r` is the ring seminorm `∑ d, v (coeff d p) * r^d` for any seminorm `v`
-  on coefficients and nonnegative polyradius `r`.
-
-Tip: when using nested polynomial rings, `set_option maxSynthPendingDepth 4` (or larger as
-needed) helps avoid mysterious unification failures from nested typeclass synthesis
-(polynomial types have instance parameters).
--/
-
 @[expose] public section
 
 noncomputable section
@@ -30,7 +17,6 @@ namespace MvPolynomial
 
 variable {σ R : Type*}
 
-/-- Weight of a monomial at a nonnegative polyradius. -/
 def radiusWeight (r : σ → ℝ≥0) (d : σ →₀ ℕ) : ℝ := d.prod fun i n => (r i : ℝ) ^ n
 
 section Radius
@@ -63,7 +49,6 @@ lemma radiusWeight_const (c : ℝ≥0) (d : σ →₀ ℕ) :
 
 end Radius
 
-/-- Triangle inequality for any subadditive function. -/
 lemma map_sum_le_sum {A B F ι : Type*} [AddCommMonoid A] [AddCommMonoid B] [PartialOrder B]
     [IsOrderedAddMonoid B] [FunLike F A B] [ZeroHomClass F A B] [SubadditiveHomClass F A B]
     (v : F) (s : Finset ι) (f : ι → A) :
@@ -77,7 +62,6 @@ variable [CommRing R] {F : Type*} [FunLike F R ℝ] [RingSeminormClass F R ℝ]
 
 namespace L1Aux
 
--- Construct additive seminorm first; multiplicativity bound by expanding both factors.
 def addNorm : AddGroupSeminorm (MvPolynomial σ R) where
   toFun p := ∑ d ∈ p.support, v (coeff d p) * radiusWeight r d
   map_zero' := by simp
@@ -118,7 +102,6 @@ lemma mul_le (p q : MvPolynomial σ R) :
 
 end L1Aux
 
-/-- Weighted ℓ¹ seminorm on polynomials. -/
 def l1 : RingSeminorm (MvPolynomial σ R) where
   __ := L1Aux.addNorm v r
   mul_le' := L1Aux.mul_le v r
@@ -252,8 +235,6 @@ end OAI.NumberTheory.Transcendence.MvPolynomialNorm
 
 namespace MvPolynomial
 
-/-! ## Norm bounds for evaluation. -/
-
 variable {σ τ R S : Type*}
 
 section Weighted
@@ -263,8 +244,6 @@ variable [CommRing R] [CommRing S]
   [FunLike G S ℝ] [RingSeminormClass G S ℝ]
   {v : F} {w : G}
 
-/-- Evaluation is bounded by the ℓ¹ seminorm at any polyradius bounding images of variables.
-Does not require the given seminorms to be normalized. -/
 lemma eval₂Hom_le_l1 {φ : R →+* S} {x : σ → S} {r : σ → ℝ≥0}
     (hφ : ∀ a, w (φ a) ≤ v a) (hx : ∀ i, w (x i) ≤ r i)
     (p : MvPolynomial σ R) : w (eval₂Hom φ x p) ≤ l1 v r p := by

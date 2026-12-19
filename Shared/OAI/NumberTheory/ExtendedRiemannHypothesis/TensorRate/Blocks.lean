@@ -3,15 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Semiring
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Support
 
-/-!
-# Separation into blocks
-
-Continuing the multiplexing and padding techniques of
-Tensor/Flat/Profile (`Block.extract` etc.), Tensor/Flat/Laws.
-Also compare the tensor semiring in OAI/LinearAlgebra/SpectralBooks
-(a different formalism).
--/
-
 public section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
@@ -27,7 +18,6 @@ lemma tensorClass_onto : Function.Surjective (tensorClass : Obj K S → _) := Qu
 lemma tensorClass_eq {x y : Obj K S} : tensorClass x = tensorClass y ↔ x.Res y ∧ y.Res x :=
   ⟨Quotient.exact, @Quotient.sound _ (mutualSetoid K S) _ _⟩
 
-/-- Zero padding. Adapted from `pad_price` in Tensor/Flat/Laws. -/
 lemma tensorClass_embed [Finite X] [Finite Y] {e : X → Y} (he : L.Local M e)
     (hi : Function.Injective e)
     {t : X → K} {u : Y → K} (hp : ∀ x, u (e x) = t x)
@@ -97,8 +87,6 @@ lemma readingRules (K S : Type) [Field K] [Finite S] : ReadingRules K S where
     choose A hfin u hu using fun j => obj_cart (z j)
     refine ⟨_,inferInstance,cart _,_,reads_block A u, fun j => ?_⟩
     rw [tensorClass_block,← hu,hz]
-
-/-! ## Multiplexing -/
 
 lemma Reads.decode [Nonempty J] {t : J → X → K} {s : S} (h : Reads L t s) :
     ∃ d : X → J, L.At s d ∧ ∀ j x, t j x ≠ 0 → d x = j := by

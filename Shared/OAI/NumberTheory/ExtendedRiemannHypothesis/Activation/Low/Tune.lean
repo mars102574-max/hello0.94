@@ -2,21 +2,6 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
-/-!
-# Choosing the low sensor resolution
-
-Two errors must be kept small: one from the finite resolution of the tents,
-and one (entropy) per installed sensor. The latter decays exponentially in
-the parameter used to pay archimedean expenses.
-
-For convenience we take archimedean parameter `3 * b`, and tune the resolution
-using `η = exp (-b)`. There will be only `O(1 / η²)` sensors per low signal,
-up to polynomial factors in `b`. This variant of the choice in the paper
-uses our *polynomial* bounds on the parameters of the low signals.
-
-Here we record sufficient inequalities as `Tuned`.
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.LowSensors
@@ -24,17 +9,11 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.LowSensors
 open Filter Real
 open scoped Topology
 
-/-- Sensor resolution parameter. -/
 structure Resolution where
   η : ℝ
   pos : 0 < η
   small : η ≤ 1 / 16
 
-/-- Sufficient inequalities on `η` at scale `b`, given the common log-length
-`L` of the bands and the polynomial bound `B`. The rate of mesh refinement has
-to overcome even the number of signals in the cost analysis; but its spacing
-should not be so small that the entropy costs per installed sensor would add
-up to too much. -/
 structure Resolution.Tuned (r : Resolution) (L B b : ℝ) : Prop where
   large : 2 ≤ b
   bound_pos : 0 < B
@@ -48,8 +27,6 @@ lemma Resolution.eventually_tuned (L : ℝ) (d : ℕ) :
     simpa only [pow_mul, mul_comm] using tendsto_pow_mul_exp_neg_atTop_nhds_zero (d * k)
   have lengths : Tendsto (fun b => L + 8 * (exp (-b) * (b ^ d) ^ 1)) atTop (𝓝 L) := by
     simpa only [mul_zero, add_zero] using ((base 1).const_mul 8).const_add L
-  -- After multiplying both errors by the count bound B = b^d and
-  -- substituting η, the terms are polynomials times decaying exponentials.
   have cost := (lengths.mul ((base 2).const_mul 4)).add ((base 3).const_mul 8)
   have fee := ((base 2).const_mul (8 * L)).add
     (((tendsto_exp_neg_atTop_nhds_zero.pow 2).mul (base 3)).const_mul 8)

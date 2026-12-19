@@ -4,10 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Cost
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Restrict
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Push
 
-/-!
-# Context prices under field restriction
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis

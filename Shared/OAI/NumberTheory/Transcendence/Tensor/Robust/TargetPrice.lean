@@ -3,8 +3,6 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Robust.Spec
 import OAI.NumberTheory.Transcendence.Tensor.Price.Width
 
-/-! Targets trivially have the nominal price, by the price rules. -/
-
 public section
 namespace OAI.NumberTheory.Transcendence.Tensor
 

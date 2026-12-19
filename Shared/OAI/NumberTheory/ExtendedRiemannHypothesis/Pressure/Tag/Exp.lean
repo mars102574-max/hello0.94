@@ -4,10 +4,6 @@ public import Mathlib.RingTheory.PowerSeries.Exp
 public import Mathlib.RingTheory.PowerSeries.Substitution
 import Mathlib.Topology.Algebra.InfiniteSum.Nonarchimedean
 
-/-!
-# Exponential under addition for formal power series
--/
-
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 
@@ -44,8 +40,6 @@ private lemma exp_sum [UniformSpace R] [DiscreteUniformity R]
   rw [coeff_rescale, ← map_exp (algebraMap R (MvPowerSeries σ R)), coeff_map,
     Algebra.smul_def, mul_comm]
 
-/-- Exponential of a sum, obtained by the Cauchy product in the coefficientwise topology
-with discrete coefficient ring. -/
 public theorem subst_exp_add {f g : MvPowerSeries σ R} (hf : HasSubst f) (hg : HasSubst g) :
     subst (f + g) (exp R) = subst f (exp R) * subst g (exp R) := by
   let : UniformSpace R := ⊥

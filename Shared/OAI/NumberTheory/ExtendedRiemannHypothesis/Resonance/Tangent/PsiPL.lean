@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Tangent.Psi
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.PL.Basic
 
-/-!
-# The conditioning profile is PL
--/
-
 @[expose] public section
 noncomputable section
 
@@ -25,7 +21,6 @@ lemma psi_isPL {f : Plane → ℝ} (hf : IsPL f) :
   ext
   simp [g, eq, F]
 
-/-- Postcompose a PL function with the conditioning profile. -/
 def psiPL (f : PL) : PL :=
   ⟨fun P => p.psi (f P), p.psi_isPL f.isPL⟩
 

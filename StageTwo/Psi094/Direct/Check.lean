@@ -43,15 +43,8 @@ private lemma nat_div_real_sub_le (a b : Nat) (hb : 0 < b) :
   · have : ((Nat.div a b : Nat) : ℝ) ≤ (a : ℝ) / (b : ℝ) := (le_div_iff₀ hbR).mpr h1R
     linarith
 
-
-
-/-! ### 5. Pure-`Nat` Per-Endpoint & Per-Bracket Tabulated Sinc Verifiers (`< 10 ms/zero`!) -/
-
 section TabSincVerifier
 
-/-- Compact pure-`Nat` certificate for ONE tabulated 26-pt Gaussian-sinc zero bracket!
-    Notice ZERO weights (`wLo`/`wHi`), ZERO rotations (`rotLo`/`rotHi`), and ZERO RS corrections
-    (`corrLo`/`corrHi`) need to be stored: all are computed on the fly in pure `Nat` (`~3–8 ms/zero`)! -/
 structure SincTabBracket where
   pLo : Nat
   pHi : Nat
@@ -65,11 +58,9 @@ structure SincTabBracket where
   initNeg : Bool
   deriving Inhabited
 
-/-- Pure-`Nat` helper: `|n48Val x| * Q48` in `Nat`. -/
 @[inline] def n48Abs48 (x : Nat) : Nat :=
   if Nat.blt x B48 then Nat.sub B48 x else Nat.sub x B48
 
-/-- Pure-`Nat` upper bound `∑ (|s.re| + |s.im|)` in Q48 units, plus `∑ |w|`, plus `∑ (|s.re|+|s.im|) * |w|`. -/
 def sumNormStats48 : List CN48 → List Nat → Nat → Nat → Nat → Nat × Nat × Nat
   | [], _, sumS, sumW, sumProd => (sumS, sumW, sumProd)
   | s :: ss, w :: ws, sumS, sumW, sumProd =>
@@ -79,8 +70,6 @@ def sumNormStats48 : List CN48 → List Nat → Nat → Nat → Nat → Nat × N
     sumNormStats48 ss ws (Nat.add sumS sAbs) (Nat.add sumW wAbs) (Nat.add sumProd prod)
   | _, _, sumS, sumW, sumProd => (sumS, sumW, sumProd)
 
-/-- Ultra-fast pure-`Nat` 26-pt Gaussian-sinc endpoint verifier driven by a pre-verified
-    `SincWindowAnchor`: ZERO `F128` calls, ZERO `cosSin128`, ZERO `expNeg128`, ZERO `thetaApprox128`! -/
 def checkSincTabQ48Endpoint (wa : SincWindowAnchor) (pNum uFloor mStart : Nat)
     (sGrid : List CN48) (errBound48 : Nat) (wantNeg : Bool) : Bool :=
   (Nat.ble wa.pLoWin pNum && Nat.ble pNum wa.pHiWin &&
@@ -132,7 +121,6 @@ def checkSincTabQ48Endpoint (wa : SincWindowAnchor) (pNum uFloor mStart : Nat)
     Nat.ble totErr errBound48 &&
       checkSincEndpoint48 sGrid wGrid rot corrTerm errBound48 wantNeg
 
-/-- Ultra-fast pure-`Nat` 26-pt Gaussian-sinc bracket verifier (`checkSincTabQ48Endpoint` × 2)! -/
 def checkSincTabQ48Bracket (wa : SincWindowAnchor) (b : SincTabBracket) : Bool :=
   Nat.ble b.pLo b.pHi &&
     checkSincTabQ48Endpoint wa b.pLo b.uFloorLo b.mStartLo b.sGridLo b.errBound48 b.initNeg &&
@@ -238,8 +226,6 @@ private lemma n48Val_signedTnq {ν tnq48 : Nat} (hle : tnq48 ≤ Q48) :
     simp only [hbeq, Bool.false_eq_true, ↓reduceIte, hod.neg_one_pow]
     unfold n48Val B48R; rw [nat_add_eq, Nat.cast_add]; ring
 
-/-- **Soundness of `checkSincTabQ48Endpoint`**: discharges `SincEndpointCert` and certifies the
-    strict sign of `Zeta.hardyZ (pNum / wa.den)` using ONLY pure-`Nat` arithmetic + `wa.Valid`! -/
 theorem checkSincTabQ48Endpoint_sound {wa : SincWindowAnchor}
     {pNum uFloor mStart errBound48 : Nat} {sGrid : List CN48} {wantNeg : Bool}
     (hwa : wa.Valid)
@@ -280,7 +266,6 @@ theorem checkSincTabQ48Endpoint_sound {wa : SincWindowAnchor}
   simp only [Bool.and_eq_true] at hGuards hok
   obtain ⟨⟨⟨⟨hProdB, hsHatB⟩, hRotB⟩, hCorrB⟩, hCorrRawB⟩ := hGuards
   obtain ⟨hBudB, hEndOk⟩ := hok
-  -- Set up `t0R`, `hR`, `tR`, `uR`, `⌊uR⌋ = uFloor`, and `uFrac48` error ≤ `1 / Q48R`
   set t0R : ℝ := (wa.t0Num : ℝ) / ((2 ^ wa.tShift : Nat) : ℝ)
   set hR : ℝ := (wa.hNum : ℝ) / ((2 ^ wa.tShift : Nat) : ℝ)
   set tR : ℝ := (pNum : ℝ) / (wa.den : ℝ)
@@ -330,7 +315,6 @@ theorem checkSincTabQ48Endpoint_sound {wa : SincWindowAnchor}
       rw [nat_shiftLeft_mul, Nat.cast_mul, show ((2 ^ 48 : Nat) : ℝ) = Q48R from rfl]
       field_simp [Q48R_pos.ne', (Nat.cast_pos.mpr hhDenPos).ne']
     rw [hsp, abs_div, abs_of_pos Q48R_pos]; exact div_le_div_of_nonneg_right hdiv Q48R_pos.le
-  -- Discharge `SincEndpointCert` cleanly using `evalWeights26Q48_spec`, `hwa`, `Psi094.Quarter.safe_spec`!
   have hLenW : wGrid.length = 26 := evalWeights26Q48_len uFrac48
   have hIdxEq : ∀ j : Nat, ((mStart + j : Nat) : ℝ) = (stencilIdx 13 uR j : ℝ) := by
     intro j; simp only [stencilIdx, huFloorEq]
@@ -340,7 +324,6 @@ theorem checkSincTabQ48Endpoint_sound {wa : SincWindowAnchor}
   have hWAcc := evalWeights26Q48_spec huFracLt huFracErr
   have hStats := sumNormStats48_spec sGrid wGrid 0 0 0 (by rw [hLenS, hLenW])
   simp only [Nat.cast_zero, zero_div, zero_add] at hStats
-  -- Correction error bound via `Psi094.Quarter.safe_spec` + `n48Mul_approx` + `hwa.hTnq`
   have hpRng : 0 ≤ Real.sqrt (tR / (2 * Real.pi)) - (wa.ν : ℝ) ∧
       Real.sqrt (tR / (2 * Real.pi)) - (wa.ν : ℝ) ≤ 1 := by
     have hfl := hwa.hFloor tR htLoLe htHiLe
@@ -413,7 +396,6 @@ theorem checkSincTabQ48Endpoint_sound {wa : SincWindowAnchor}
     have hesp : ((Nat.add (Nat.add e1 e2) 1 : Nat) : ℝ) / Q48R = (e1 : ℝ) / Q48R + (e2 : ℝ) / Q48R + 1 / Q48R := by
       simp only [nat_add_eq, Nat.cast_add, Nat.cast_one, add_div]
     linarith only [htri, hmulCorr, hm1, hm2, hesp]
-  -- Assemble `SincEndpointCert` and conclude via `checkSincEndpoint48_sound`!
   set stats := sumNormStats48 sGrid wGrid 0 0 0
   have hProdBd : listProdNorm sGrid wGrid + ((2 * 13 : Nat) : ℝ) / Q48R ≤ 2000 := by
     rw [listProdNorm_eq_sum sGrid wGrid (by rw [hLenS, hLenW])]
@@ -589,8 +571,6 @@ theorem checkSincTabQ48Endpoint_sound {wa : SincWindowAnchor}
   have hs := checkSincEndpoint48_sound hCert hEndOk
   rwa [htEq] at hs
 
-/-- **Soundness of `checkSincTabQ48Bracket`**: yields a genuine critical-line zero inside
-    `(b.pLo / wa.den, b.pHi / wa.den)` using ONLY pure-`Nat` TabQ48 verification! -/
 theorem checkSincTabQ48Bracket_zero {wa : SincWindowAnchor} {b : SincTabBracket}
     (hwa : wa.Valid)
     (hGridLo : ∀ (j : Nat) (hj : j < b.sGridLo.length),
@@ -614,7 +594,6 @@ theorem checkSincTabQ48Bracket_zero {wa : SincWindowAnchor} {b : SincTabBracket}
   have hdenR : (0 : ℝ) < (wa.den : ℝ) := Nat.cast_pos.mpr hwa.hdenPos
   have hle : (b.pLo : ℝ) / (wa.den : ℝ) ≤ (b.pHi : ℝ) / (wa.den : ℝ) :=
     div_le_div_of_nonneg_right (Nat.cast_le.mpr hleN) hdenR.le
-  -- `b.pLo / wa.den > 0` from `wa.pLoWin ≤ b.pLo` and `hwa.hT16`
   have hpLoWin : wa.pLoWin ≤ b.pLo := by
     have h1 := hok.1.2
     unfold checkSincTabQ48Endpoint at h1
@@ -646,12 +625,8 @@ theorem checkSincTabQ48Bracket_zero {wa : SincWindowAnchor} {b : SincTabBracket}
 
 end TabSincSound
 
-/-! ### 6. Zero-Sinc Touching-Grid Nudge Eliminator & Top-Window Glue Theorem -/
-
 section TouchNudgeAndGlue
 
-/-- Elementary Lipschitz bound on `centeredMainPoly ν t`:
-    `‖centeredMainPoly ν t' - centeredMainPoly ν t‖ ≤ √ν · log ν · |t' - t|` (for `ν ≥ 1`). -/
 theorem centeredMainPoly_lip {ν : ℕ} (hν : 1 ≤ ν) (t t' : ℝ) :
     ‖centeredMainPoly ν t' - centeredMainPoly ν t‖ ≤
       Real.sqrt (ν : ℝ) * Real.log (ν : ℝ) * |t' - t| := by
@@ -692,9 +667,6 @@ theorem centeredMainPoly_lip {ν : ℕ} (hν : 1 ≤ ν) (t t' : ℝ) :
         mul_le_mul_of_nonneg_right (sum_inv_sqrt_le_two_sqrt ν) (by positivity)
     _ = Real.sqrt (ν : ℝ) * Real.log (ν : ℝ) * |t' - t| := by ring
 
-/-- Zero-sinc touching-grid nudge certificate: resolves a touching grid bracket `(mLo, mHi)`
-    (nudging `mLo` by `dUlpLo` ULPs of `1/den`, e.g. `1`, and `mHi` by `dUlpHi = 0`) using ONLY
-    1 grid sample per endpoint (`< 0.1 ms`!) and ZERO sinc stencils/interpolations! -/
 structure TouchNudgeBracket where
   mLo : Nat
   mHi : Nat
@@ -707,7 +679,6 @@ structure TouchNudgeBracket where
   errBound48 : Nat
   initNeg : Bool
 
-/-- Pure-`Nat` single-sample Lipschitz-nudged sign verifier (`ZERO` sinc sum!). -/
 def checkTouchNudgeEndpoint (wa : SincWindowAnchor) (m pNum dUlp : Nat)
     (sVal : CN48) (errBound48 : Nat) (wantNeg : Bool) : Bool :=
   (Nat.ble wa.pLoWin pNum && Nat.ble pNum wa.pHiWin) &&
@@ -751,8 +722,6 @@ def checkTouchNudgeBracket (wa : SincWindowAnchor) (b : TouchNudgeBracket) : Boo
     checkTouchNudgeEndpoint wa b.mLo b.pLo b.dUlpLo b.sLo b.errBound48 b.initNeg &&
     checkTouchNudgeEndpoint wa b.mHi b.pHi b.dUlpHi b.sHi b.errBound48 (!b.initNeg)
 
-/-- Soundness of `checkTouchNudgeEndpoint`: certifies the strict sign of `Zeta.hardyZ (pNum / wa.den)`
-    from a single grid sample `sVal` at `t_m` + `centeredMainPoly_lip` (ZERO sinc sum!). -/
 theorem checkTouchNudgeEndpoint_sound {wa : SincWindowAnchor}
     {m pNum dUlp errBound48 : Nat} {sVal : CN48} {wantNeg : Bool}
     (hwa : wa.Valid)
@@ -830,7 +799,6 @@ theorem checkTouchNudgeEndpoint_sound {wa : SincWindowAnchor}
     rw [norm_sub_rev (centeredMainPoly wa.ν tmR)] at htri
     rw [nat_add_eq, nat_mul_eq, Nat.cast_add, Nat.cast_mul, add_div, mul_div_assoc]
     linarith
-  -- Identical 4-step Q48 arithmetic + Riemann-Siegel error triangle inequality as `checkSincEndpoint48_val_error`!
   have htLoLe : (wa.pLoWin : ℝ) / (wa.den : ℝ) ≤ tR := div_le_div_of_nonneg_right (Nat.cast_le.mpr hpLo) hdenR.le
   have htHiLe : tR ≤ (wa.pHiWin : ℝ) / (wa.den : ℝ) := div_le_div_of_nonneg_right (Nat.cast_le.mpr hpHi) hdenR.le
   have hsBd : ‖cn48Val sVal‖ ≤ 1000 := by
@@ -929,7 +897,6 @@ theorem checkTouchNudgeEndpoint_sound {wa : SincWindowAnchor}
     have hesp : ((Nat.add (Nat.add e1 e2) 1 : Nat) : ℝ) / Q48R = (e1 : ℝ) / Q48R + (e2 : ℝ) / Q48R + 1 / Q48R := by
       simp only [nat_add_eq, Nat.cast_add, Nat.cast_one, add_div]
     linarith only [htri, hmulCorr, hm1, hm2, hesp]
-  -- Q48 arithmetic for `zVal = 2 * re1 + corrTerm`
   set m1 := n48Mul rot.re sVal.re
   set m2 := n48Mul rot.im sVal.im
   set re1 := n48Sub m1 m2
@@ -979,7 +946,6 @@ theorem checkTouchNudgeEndpoint_sound {wa : SincWindowAnchor}
     rw [hzV, hmsV, show n48Val re1 + n48Val re1 + n48Val corrTerm - (2 * (cn48Val rot * cn48Val sVal).re + n48Val corrTerm) =
       2 * (n48Val re1 - (cn48Val rot * cn48Val sVal).re) by ring, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
     linarith
-  -- Combine with `hardyZApproximantRS₀_eq_centered` + `abs_hardyZRemainderRS₀_le`:
   have hZDiff : |Zeta.hardyZ tR - (2 * (expI (sincTargetPhase wa.ν tR) * centeredMainPoly wa.ν tR).re + rsCorrTerm wa.ν tR)| ≤
       hardyZErrorBoundRS₀ tR := by
     rw [← hardyZApproximantRS₀_eq_centered (hwa.hFloor tR htLoLe htHiLe)]
@@ -1043,7 +1009,6 @@ theorem checkTouchNudgeEndpoint_sound {wa : SincWindowAnchor}
     rw [abs_sub_comm (2 * (cn48Val rot * cn48Val sVal).re + n48Val corrTerm)] at h2
     have h5 := hwa.hErrRS0 tR htLoLe htHiLe
     linarith only [h1, h2, h3, h5, hZDiff, hArith, hCross, hRotTerm, hcorrErr, hBudR, hBudSp, htPolyEq]
-  -- Sign extraction from `Nat.blt errBound48 zAbs && (zNeg == wantNeg) = true`
   simp only [Bool.and_eq_true, beq_iff_eq] at hok
   have hltR : (errBound48 : ℝ) / Q48R <
       ((if Nat.blt zVal B48 then Nat.sub B48 zVal else Nat.sub zVal B48 : Nat) : ℝ) / Q48R :=
@@ -1064,8 +1029,6 @@ theorem checkTouchNudgeEndpoint_sound {wa : SincWindowAnchor}
       unfold n48Val B48R; rw [nat_sub_eq, Nat.cast_sub hltB.le]; ring
     rw [hval] at hltR; linarith [(abs_le.mp hTotalErr).2]
 
-/-- **Soundness of `checkTouchNudgeBracket`**: resolves a touching grid pair `(mLo, mHi)`
-    with ZERO sinc evaluations, certifying a genuine critical-line zero inside `(pLo/den, pHi/den)`! -/
 theorem checkTouchNudgeBracket_zero {wa : SincWindowAnchor} {b : TouchNudgeBracket}
     (hwa : wa.Valid)
     (hGridLo : ‖cn48Val b.sLo - centeredMainPoly wa.ν
@@ -1114,7 +1077,6 @@ theorem checkTouchNudgeBracket_zero {wa : SincWindowAnchor} {b : TouchNudgeBrack
   exact ⟨t, htIoo, (hardyZ_eq_zero_iff_riemannZeta (hloPos.le.trans htIoo.1.le)).mp hzero⟩
 
 end TouchNudgeAndGlue
-
 
 #print axioms checkSincTabQ48Bracket_zero
 #print axioms checkTouchNudgeBracket_zero

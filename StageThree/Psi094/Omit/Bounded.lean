@@ -1,8 +1,6 @@
 import Psi094.Omit.Delta
 import Psi094.Corridor.Band
 
-/-! A frozen sum with two independent signed errors.  The initial
-segment may be complete, while every appended interval may have gaps. -/
 namespace Psi094.Omit
 open Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedWeighted
 open Buthe.Opt.Stage3BandlimitedMain
@@ -66,4 +64,3 @@ theorem full (ha : a ≤ H) (hh : 200 ≤ (H:ℝ))
 #print axioms full
 end
 end Psi094.Omit
-

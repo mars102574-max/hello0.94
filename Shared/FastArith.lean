@@ -5,8 +5,6 @@ namespace Buthe.StageTwo.FastStage2
 
 open Native Enclosure Finset
 
-/-! ### 128-bit Fixed-Point Grid and Fast 7-Term Trig Table -/
-
 abbrev W128 : Nat := 2^126
 abbrev Q128 : Nat := 2^128
 
@@ -60,7 +58,6 @@ theorem angles128_valid : Fx.TableValid Q128 angles128 := by
   have eq : angles128 = Fx.trigTable Q128 halfPi128 := by with_unfolding_all rfl
   exact eq ▸ Fx.trigTable_valid q128_pos halfPi128_encloses
 
-/-- 7-term table-assisted trig at 128-bit precision: (1/128)^14/14! < 2^-133 << 2^-128. -/
 def nearTable7 (Q : Nat) (tbl : Array (Option (Fx × Fx))) (Y : Fx) : Option (Fx × Fx) :=
   let j := Fx.tableIndex Q Y
   (Fx.trigAt tbl j).bind fun a =>
@@ -90,7 +87,6 @@ theorem cosSin128_encloses {X : Fx} {x : ℝ} {cs : Fx × Fx}
   Fx.reduce_encloses q128_pos halfPi128_encloses
     (fun _ _ _ hY hy => nearTable7_encloses q128_pos angles128_valid hY hy) hX h
 
-/-- Fast linear rotation by a tiny angle |δ| ≤ 2^-64 without calling cosSin128. -/
 def deltaRotate128 (cs : Fx × Fx) (delta : Fx) : Option (Fx × Fx) :=
   (Fx.taylorPair Q128 (2^64) 1 delta).map (Fx.rotate Q128 cs)
 
@@ -102,7 +98,6 @@ theorem deltaRotate128_encloses {cs res : Fx × Fx} {delta : Fx} {a d : ℝ}
   obtain ⟨t, ht, rfl⟩ := h
   exact Fx.rotate_encloses q128_pos hcs (Fx.taylorPair_encloses hd ht)
 
-/-- Shift-based multiplication on Q128 = 2^128. -/
 @[inline] def mulS128 (a b : Fx) : Fx :=
   ⟨(a.c * b.c) >>> 128,
     ((a.c.natAbs * b.r + b.c.natAbs * a.r + a.r * b.r) >>> 128) + 2, a.m * b.m⟩
@@ -116,8 +111,6 @@ theorem mulS128_encloses {a b : Fx} {x y : ℝ}
     (mulS128 a b).Encloses Q128 (x * y) := by
   rw [mulS128_eq]
   exact Fx.mulExact_encloses q128_pos ha hb
-
-/-! ### Kronecker Packed Nat.mul Dot Product -/
 
 def packNat (S : Nat) : List Nat → Nat
   | [] => 0
@@ -149,7 +142,6 @@ private theorem sum_geom_lt (B n : Nat) (hB : 1 ≤ B) :
         _ = B ^ n * B := Nat.mul_comm _ _
     omega
 
-/-- Core Kronecker identity: ONE `Nat.mul` computes the exact inner product of two Nat lists. -/
 theorem kronNat_eq (S K : Nat) (as bs : List Nat)
     (hK : 0 < K) (haLen : as.length = K) (hbLen : bs.length = K)
     (hBound : ∀ m < 2 * K, (∑ i ∈ range K, ∑ j ∈ range K,
@@ -253,7 +245,6 @@ theorem kronNat_eq (S K : Nat) (as bs : List Nat)
     rw [Nat.add_mul_div_right _ _ (by positivity), Nat.div_eq_of_lt hL, Nat.zero_add]
   rw [hdiv, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hM, hcMid]
 
-/-- Convenient sufficient condition for `kronNat_eq`: elementwise bounds. -/
 theorem kronNat_eq_of_bounds (S K A B : Nat) (as bs : List Nat)
     (hK : 0 < K) (haLen : as.length = K) (hbLen : bs.length = K)
     (hA : ∀ i < K, as.getD i 0 < A) (hB : ∀ i < K, bs.getD i 0 < B)

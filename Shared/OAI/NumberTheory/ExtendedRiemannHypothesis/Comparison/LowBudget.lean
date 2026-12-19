@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.LowSignal
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Width
 
-/-!
-# Low angular budget from pointwise overlap
-
-An upper bound on the non-angular coefficients and a packing bound on the
-directions in which each low signal can cost anything give a bound for the sum
-of budgets. In particular each individual budget is controlled.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Low
@@ -44,7 +36,6 @@ private lemma integrand_zero (a : Low Q E) (P : Plane)
   have hs' := mul_le_mul_of_nonneg_left hs (mul_nonneg zero_le_two a.v_pos.le)
   rw [integrand, max_eq_right (sub_nonpos.mpr <| hs'.trans h), zero_div, mul_zero]
 
-/-- Angular budget bound if in each direction at most `n` low signals can cost. -/
 public lemma sum_budget_le {ι : Type} [Fintype ι] (L : ι → Low Q E)
     {n : ℕ} {C : ℝ}
     (hwall : ∀ P : Plane, ∃ t : Finset ι, t.card ≤ n ∧

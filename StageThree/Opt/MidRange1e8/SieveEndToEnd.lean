@@ -25,14 +25,6 @@ import Opt.MidRange1e8.SieveChunk21
 import Opt.MidRange1e8.SieveChunk22
 import Opt.MidRange1e8.SieveChunk23
 
-/-!
-# Unconditional Closed `Buthe.PsiBoundOn 11 100000000` (`> 10^8`, Zero RH!)
-
-Chains all 24 pure-`Init` Q40 bitmask sieve chunks (`SieveChunk00..23`, covering `(2,097,152, 100,663,296]`)
-onto `Stage3MidRangeEndToEnd.psiBoundOn_11_2097152` to prove `|ψ(x) - x| ≤ 47/50 * √x` unconditionally
-for ALL real `x ∈ (11, 100,663,296]` (and clean milestones `16,777,216`, `33,554,432`, `67,108,864`, `100,000,000`).
--/
-
 namespace Buthe.Opt.MidRange1e8.SieveEndToEnd
 open Buthe Buthe.Opt.FullRHAnalytic Buthe.Opt.Stage3MidRangeEndToEnd
 open Buthe.Opt.MidRange1e8.SieveKernel Buthe.Opt.MidRange1e8.SieveInit Buthe.Opt.MidRange1e8.SieveSound
@@ -548,19 +540,14 @@ private theorem hCum_21 : Buthe.PsiBoundOn 11 92274688 := psiBoundOn_append hCum
 private theorem hCum_22 : Buthe.PsiBoundOn 11 96468992 := psiBoundOn_append hCum_21 hChunk_22.2
 private theorem hCum_23 : Buthe.PsiBoundOn 11 100663296 := psiBoundOn_append hCum_22 hChunk_23.2
 
-/-- Unconditional `Buthe.PsiBoundOn 11 16777216` (`2^24`, 8× past `2,097,152`, zero RH!). -/
 theorem psiBoundOn_11_16777216 : Buthe.PsiBoundOn 11 16777216 := hCum_03
 
-/-- Unconditional `Buthe.PsiBoundOn 11 33554432` (`2^25`, 16× past `2,097,152`, zero RH!). -/
 theorem psiBoundOn_11_33554432 : Buthe.PsiBoundOn 11 33554432 := hCum_07
 
-/-- Unconditional `Buthe.PsiBoundOn 11 67108864` (`2^26`, 32× past `2,097,152`, zero RH!). -/
 theorem psiBoundOn_11_67108864 : Buthe.PsiBoundOn 11 67108864 := hCum_15
 
-/-- Unconditional `Buthe.PsiBoundOn 11 100663296` (`384 × 2^18 > 10^8`, 48× past `2,097,152`, zero RH!). -/
 theorem psiBoundOn_11_100663296 : Buthe.PsiBoundOn 11 100663296 := hCum_23
 
-/-- **Headline Unconditional Milestone (`10^8`)**: `|Chebyshev.psi x - x| ≤ 47/50 * √x` for ALL real `x ∈ (11, 10^8]`! -/
 theorem psiBoundOn_11_100000000 : Buthe.PsiBoundOn 11 100000000 :=
   psiBoundOn_mono (by norm_num) (by norm_num) psiBoundOn_11_100663296
 

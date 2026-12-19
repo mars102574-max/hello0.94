@@ -3,29 +3,12 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Price
 public import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
 
-/-! # Basic tensor price calculus
-
-No obstruction assumptions are required. Even the distances can be
-arbitrary for many of the upper bounds (we then use just `[Dist S]`).
-
-For network upper bounds one useful pattern is:
-
-* enlarge the layout with pairs of wire indices as needed
-  (`.prod (Layout.wire a b X)`, etc.);
-* establish TP there using local factors (`Layout.At.tp`), local reindexing
-  (`TP.pull`) and multiplication (`TP.mul`);
-* contract, paying for the wires (`TP.trace`, `TP.send`);
-* or sum out variables for free (`TP.contract`).
--/
-
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Tensor
 
 variable {S S' X Y Z : Type}
-
-/-! ## Size -/
 
 theorem bits_nonneg (X : Type) : 0 ≤ bits X := by
   unfold bits
@@ -77,8 +60,6 @@ theorem bits_pi {I : Type} [Fintype I] (X : I → Type)
   rw [bits,Nat.card_pi,Nat.cast_prod,Real.logb_prod _ _
     (fun _ _ => Nat.cast_ne_zero.mpr Nat.card_pos.ne')]
   rfl
-
-/-! ## Wires -/
 
 namespace Wires
 
@@ -144,8 +125,6 @@ end Wires
 
 variable [Dist S] {L : Layout S X} {M : Layout S Y}
 variable {T T' : X → ℂ} {U : Y → ℂ} {p q r d : ℝ}
-
-/-! ## Exact supply -/
 
 theorem Wires.supply (W : Wires S) : Supply W.layout (W.tensor ℂ) W.cost :=
   ⟨W, le_rfl, W.layout.res_refl _⟩
@@ -239,8 +218,6 @@ theorem Supply.tpow [Finite X] (h : Supply L T p) (n : ℕ) :
     Supply (L.pow n) (tpow T n) (n * p) := by
   simpa using supply_tpi (fun _ : Fin n => h)
 
-/-! ## Short sums -/
-
 theorem Supply.short (h : Supply L T p) : ShortSupply L T p 0 :=
   ⟨Unit, inferInstance, fun _ => T, by simp, fun _ => h, by simp⟩
 
@@ -296,8 +273,6 @@ theorem mul [Finite X] (h : ShortSupply L T p r) (k : ShortSupply L T' q d) :
   (h.tmul k).pull (L.local_id.prod L.local_id)
 
 end ShortSupply
-
-/-! ## Tensor price upper bounds -/
 
 theorem Supply.tp [Finite X] (h : Supply L T p) : TP L T p :=
   fun ε hε => Filter.Eventually.of_forall fun n =>
@@ -394,12 +369,10 @@ theorem tpow [Finite X] (h : TP L T p) (n : ℕ) :
     TP (L.pow n) (tpow T n) (n * p) := by
   simpa using tpi (fun _ : Fin n => h)
 
-/-- Sum out a whole index, at no extra cost. -/
 theorem contract [Finite X] [Fintype Y] {V : X × Y → ℂ} (h : TP (L.prod M) V p) :
     TP L (fun x => ∑ y, V (x,y)) p :=
   h.res (L.res_contract M V)
 
-/-- Contract a wire. -/
 theorem trace [Finite X] [Fintype Y] {s t : S} {V : X × Y × Y → ℂ}
     (h : TP (L.prod (Layout.wire s t Y)) V p) :
     TP L (fun x => ∑ y, V (x,y,y)) (p + dist s t * bits Y) := by
@@ -407,7 +380,6 @@ theorem trace [Finite X] [Fintype Y] {s t : S} {V : X × Y × Y → ℂ}
   classical
   simp [wire,Fintype.sum_prod_type]
 
-/-- Send an index computed locally at s as a parameter to t. -/
 theorem send [Finite X] [Finite Y] {s t : S} {V : X × Y → ℂ}
     (h : TP (L.prod (Layout.atom t Y)) V p) {g : X → Y} (hg : L.At s g) :
     TP L (fun x => V (x, g x)) (p + dist s t * bits Y) := by
@@ -419,7 +391,6 @@ theorem send [Finite X] [Finite Y] {s t : S} {V : X × Y → ℂ}
   classical
   simp [wire]
 
-/-- Move one leg from t to s, paying for a wire s-to-t. -/
 theorem move [Finite X] [Finite Y] {t : S} {V : X × Y → ℂ}
     (h : TP (L.prod (Layout.atom t Y)) V p) (s : S) :
     TP (L.prod (Layout.atom s Y)) V (p + dist s t * bits Y) := by
@@ -445,8 +416,6 @@ theorem subset (h : Width A p) (hB : B ⊆ A) : Width B p where
 
 end Width
 
-/-- If all summands are restrictions of a common resource, add them by
-sharing a control index. -/
 theorem TP.sum_res [Finite X] [Finite Y] (h : TP L T p)
     {I : Type} [Fintype I] {U : I → Y → ℂ} {w : ℝ}
     (hw : Width (L.supp ∪ M.supp) w)

@@ -4,20 +4,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Thermal
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Variation
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Perturb
 
-/-!
-# Deriving activation from thermal comparisons
-
-We design a family of knobs giving small independent profile changes across
-the sensors. For each knob we request gains near its center. This defines a
-direction on knob space per finite place; a step in the negative direction
-can be covered by the tags for that place. Together these directions have
-gain at least `h + r` in every knob.
-
-By `Thermal` and product formula we can control penalized cold cost by the
-weighted sum of these step costs. The differentiation argument (`penalty_bound`)
-then charges the gains against archimedean expenses.
--/
-
 noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain
@@ -29,7 +15,6 @@ variable {K L : Type} [Field K] [NumberField K]
 variable {V : View Plane L} {S T : Sensors (𝓞 K) L}
 variable {peak goal : ℝ} {d u : T.I → ℝ}
 
-/-- A design of knobs and directions, with a common finite set of places. -/
 private structure Design (S T : Sensors (𝓞 K) L) (V : View Plane L)
     (d : T.I → ℝ) (peak goal : ℝ) where
   Knob : Type
@@ -56,18 +41,15 @@ private structure Design (S T : Sensors (𝓞 K) L) (V : View Plane L)
 
 attribute [local instance] Design.fin
 
-/-- Build a design with a finite place set by taking the union over knobs. -/
 private lemma design [Nonempty T.I] (hp : 0 < peak) (hg : 0 < goal)
     (window : ∀ j, (T.tent j).Window (d j) (u j) peak)
     (gain : ∀ j, Gains S V (T.z j) (T.tent j) (d j) (u j) goal) :
     Nonempty (Design S T V d peak goal) := by
   classical
-  -- Choose the uniform radii and margins, then bend.
   choose ρ hρ hex using gain
   choose δ hδ gains using hex
   let P := fun j => (perturb hp (hρ j) (half_pos (hδ j)) (window j)).some
   let Knob := Σ j, (P j).I
-  -- Query the gains at every knob center.
   choose E n total cert using fun i : Knob =>
     gains i.1 ((P i.1).center i.2) ((P i.1).center_mem i.2)
   let D := Finset.univ.biUnion E
@@ -84,7 +66,6 @@ private lemma design [Nonempty T.I] (hp : 0 < peak) (hg : 0 < goal)
     let i : Knob := ⟨Classical.ofNonempty, Classical.ofNonempty⟩
     contrapose! hg
     simpa [hg] using totals i
-  -- Assemble the perturbed sensors.
   let slice (θ : Knob → ℝ) (j : T.I) := fun k => θ ⟨j, k⟩
   refine ⟨{
     Knob := Knob
@@ -105,7 +86,6 @@ private lemma design [Nonempty T.I] (hp : 0 < peak) (hg : 0 < goal)
     gain := totals
     cover := ?_
   }⟩
-  -- A single place step is covered by the requested tags.
   intro θ φ h h' v c hstep j
   refine ⟨{k : (P j).I // v ∈ E ⟨j, k⟩}, inferInstance,
     fun a => n ⟨j, a.1⟩ v,
@@ -129,7 +109,6 @@ private lemma design [Nonempty T.I] (hp : 0 < peak) (hg : 0 < goal)
   apply le_trans _ (hreq q hs close)
   linarith only [hb]
 
-/-- Deduce the activation bound from the sensor laws and thermal comparison. -/
 public theorem law_of_thermal [Sensors.Law] (heat : Thermal) : Law := by
   constructor
   intro K A L _ _ _ _ _ _ H i hPF V S T U h r peak d u old hU hh hr hp hw window gain
@@ -139,7 +118,6 @@ public theorem law_of_thermal [Sensors.Law] (heat : Thermal) : Law := by
   · have hle := S.bar_append_le (T := T) V (H.global i) (fun j => isEmptyElim j)
     rw [Finset.univ_eq_empty, Finset.sum_empty, mul_zero, add_zero]
     exact (mul_nonpos_of_nonneg_of_nonpos hR (sub_nonpos.mpr hle)).trans (mul_nonneg hp.le hU)
-  -- Perturbed costs: monotonicity, convexity under uniform lowering.
   obtain ⟨f⟩ := design hp (add_pos_of_nonneg_of_pos hh hr) window gain
   let bent (θ : f.Knob → ℝ) := { T with tent := f.tent θ }
   let P := H.global i
@@ -173,7 +151,6 @@ public theorem law_of_thermal [Sensors.Law] (heat : Thermal) : Law := by
     rcases le_or_gt ((T.tent j).W s) 0 with hs | hs
     · exact le_max_of_le_right hs
     · exact le_max_of_le_left (f.anchor hθ j s hs)
-  -- Gain estimate in place-sum notation.
   have : Nonempty f.D := f.nonempty.to_subtype
   let w (v : f.D) := v.val.place.weight
   have mass : 0 < ∑ v, w v :=
@@ -182,7 +159,6 @@ public theorem law_of_thermal [Sensors.Law] (heat : Thermal) : Law := by
     intro k
     rw [add_assoc, add_halves]
     exact (f.gain k).trans_eq (f.D.sum_attach (fun v => v.place.weight * f.dir v k)).symm
-  -- Apply the differentiation lemma; finish with the product formula.
   rw [mul_assoc (4 : ℝ), Finset.mul_sum]
   simp_rw [mul_one_div]
   refine penalty_bound lower f.region_mem hp hz hb (add_nonneg hh hR) hR

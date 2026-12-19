@@ -28,7 +28,6 @@ structure Regular (f : Idele K → ℂ) : Prop where
   periodic : Periodic f
   int (ψ : Hecke K) {s : ℂ} : 1 < s.re → Integrable (twist f ψ s) (classSlice K)
 
-/-- Transformation up to constant terms. -/
 def Pair (f g : Idele K → ℂ) (u v : ℂ) : Prop :=
   ∀ t, f t + u = (moduleCharacter t : ℂ)⁻¹ * (g t⁻¹ + v)
 
@@ -177,7 +176,6 @@ lemma exists_mc_ne : ∃ a : Idele K, moduleCharacter a ≠ 1 := by
   obtain ⟨a, ha, -⟩ := exists_exp (1 : Hecke K) 1
   exact ⟨a, by simp [ha]⟩
 
-/-- Euler-like factor made by a difference operator. -/
 def delta (a : Idele K) (s : ℂ) : ℂ :=
   1 - ψ.zetaTwist s a⁻¹
 

@@ -11,21 +11,12 @@ public import Mathlib.Data.EReal.Operations
 public import Mathlib.Topology.Algebra.InfiniteSum.Order
 public import Mathlib.Topology.MetricSpace.Bounded
 
-/-! # Busemann convex sectors
-
-For a pair of geodesic segments with equal basepoint, and with distances proportional
-at equal times, the interpolating sector has seminorm geometry.
-See `sectorMap_triangle_seminorm`.
--/
-
 @[expose] public section
 
 namespace OAI.NumberTheory.Transcendence.Shared.SpectralBooks
 
+section
 
-section -- OAI/Geometry/HyperbolicGroups/Basic
-
-/-- A constant-speed metric segment, parametrized on [0,1]. -/
 def IsSegment {X : Type*} [MetricSpace X] (γ : ℝ → X) (x y : X) : Prop :=
   γ 0 = x ∧ γ 1 = y ∧
   ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ t ∈ Set.Icc (0 : ℝ) 1,
@@ -36,23 +27,20 @@ def IsGeodesic (X : Type*) [MetricSpace X] : Prop :=
 
 end
 
-section -- Sector
+section
 
 open Set
 
 variable {X : Type*} [MetricSpace X]
 
-/-- Metric characterization of the point at parameter `t` on a segment. -/
 def SectorFraction (a b z : X) (t : ℝ) : Prop :=
   dist a z = t * dist a b ∧ dist z b = (1-t) * dist a b
 
-/-- Busemann convexity in its metric-fraction form. -/
 def SectorBusemann (X : Type*) [MetricSpace X] : Prop :=
   ∀ a b a' b' z w : X, ∀ t ∈ Icc (0 : ℝ) 1,
     SectorFraction a b z t → SectorFraction a' b' w t →
     dist z w ≤ (1-t) * dist a a' + t * dist b b'
 
-/-- Choose a metric segment in the geodesic space. -/
 noncomputable def sectorSegment (g : IsGeodesic X) (a b : X) : ℝ → X := (g a b).choose
 
 theorem sectorSegment_fraction (g : IsGeodesic X) (a b : X) {t : ℝ} (ht : t ∈ Icc 0 1) :
@@ -71,7 +59,6 @@ theorem SectorBusemann.fraction_unique (hB : SectorBusemann X) {a b z w : X} {t 
     z = w := by
   exact dist_le_zero.mp (by simpa using hB a b a b z w t ht hz hw)
 
-/-- Parameter domain of the sector with allowable radii `D`. -/
 def sectorDomain (D : Set ℝ) : Set (ℝ × ℝ) :=
   {p | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ∈ D}
 
@@ -81,11 +68,9 @@ private theorem sectorRatio_mem {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) :
   · simp [← h]
   exact ⟨div_nonneg hv h.le, (div_le_one h).mpr (by linarith)⟩
 
-/-- The manuscript's sector map. At the origin the parameter `0/0` is zero. -/
 noncomputable def sectorMap (g : IsGeodesic X) (a b : ℝ → X) (p : ℝ × ℝ) : X :=
   sectorSegment g (a (p.1+p.2)) (b (p.1+p.2)) (p.2/(p.1+p.2))
 
-/-- Distances to the two boundary rays at the radius of a sector point. -/
 theorem sectorMap_boundary_dist (g : IsGeodesic X) {a b : ℝ → X} {D : Set ℝ} {c : ℝ}
     (hsep : ∀ r ∈ D, dist (a r) (b r) = c*r) {p : ℝ × ℝ} (hp : p ∈ sectorDomain D) :
     dist (a (p.1+p.2)) (sectorMap g a b p) = c*p.2 ∧
@@ -107,7 +92,6 @@ theorem sectorMap_boundary_dist (g : IsGeodesic X) {a b : ℝ → X} {D : Set �
       field_simp
       ring
 
-/-- Constant-speed paths parametrized by radius take affine parameters to metric fractions. -/
 private theorem radial_fraction {a : ℝ → X} {D : Set ℝ} {A : ℝ}
     (ha : ∀ r ∈ D, ∀ s ∈ D, dist (a r) (a s) = |r-s| * A)
     {r s t : ℝ} (hr : r ∈ D) (hs : s ∈ D) (ht : t ∈ Icc 0 1)
@@ -121,7 +105,6 @@ private theorem radial_fraction {a : ℝ → X} {D : Set ℝ} {A : ℝ}
       abs_mul, abs_of_nonneg (sub_nonneg.mpr ht.2)]
     ring
 
-/-- The sector map intertwines affine interpolation with geodesic interpolation. -/
 theorem sectorMap_affine (g : IsGeodesic X) (hB : SectorBusemann X)
     {a b : ℝ → X} {D : Set ℝ} (hD : Convex ℝ D) {A B c : ℝ}
     (ha : ∀ r ∈ D, ∀ s ∈ D, dist (a r) (a s) = |r-s| * A)
@@ -166,7 +149,6 @@ theorem sectorMap_affine (g : IsGeodesic X) (hB : SectorBusemann X)
     rw [hval.2]
     linarith only [hleft, hright, htr]
 
-/-- Restrictions of the sector map to the two coordinate axes. -/
 theorem sectorMap_axes (g : IsGeodesic X) {a b : ℝ → X} {D : Set ℝ} {c r : ℝ}
     (hsep : ∀ s ∈ D, dist (a s) (b s) = c*s) (hr : 0 ≤ r) (hrD : r ∈ D) :
     sectorMap g a b (r,0) = a r ∧ sectorMap g a b (0,r) = b r := by
@@ -178,15 +160,7 @@ theorem sectorMap_axes (g : IsGeodesic X) {a b : ℝ → X} {D : Set ℝ} {c r :
 
 end
 
-section -- SectorChord
-
-/-!
-# Comparing affine chords with parallel displacements
-
-Contract one chord toward a center chosen to land its initial point at the
-interior base of the other chord. At a sufficiently small scale this center
-lies in the parameter domain, so Busemann convexity compares the two speeds.
--/
+section
 
 open Set Filter
 open scoped Topology
@@ -200,7 +174,6 @@ variable {C : Set E} (H : E → X)
 
 include hseg hcon
 
-/-- Comparing proportional chords when the chord on the left starts in the interior. -/
 theorem convex_chord_dist_le {p q r s : E} (hp : p ∈ interior C)
     (hq : q ∈ C) (hr : r ∈ C) (hs : s ∈ C) {c : ℝ} (hc : 0 < c)
     (he : q - p = c • (s - r)) : dist (H p) (H q) ≤ c * dist (H r) (H s) := by
@@ -234,7 +207,6 @@ theorem convex_chord_dist_le {p q r s : E} (hp : p ∈ interior C)
   convert h' using 1
   ring
 
-/-- Proportional chords with both bases in the interior have equal rescaled lengths. -/
 theorem convex_chord_dist_eq {p q r s : E} (hp : p ∈ interior C)
     (hq : q ∈ C) (hr : r ∈ interior C) (hs : s ∈ C) {c : ℝ} (hc : 0 < c)
     (he : q - p = c • (s-r)) : dist (H p) (H q) = c * dist (H r) (H s) := by
@@ -245,22 +217,13 @@ theorem convex_chord_dist_eq {p q r s : E} (hp : p ∈ interior C)
 
 end
 
-section -- SectorBoundary
-
-/-!
-# Extending a seminorm description from the interior
-
-Moving both endpoints toward a fixed interior point gives interior chords.
-Their image endpoints tend to the original endpoints by the constant-speed law.
--/
+section
 
 open Filter Set
 open scoped Topology
 
 variable {E X : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [PseudoMetricSpace X]
 
-/-- An affine constant-speed map on a convex set with nonempty interior inherits
-the interior seminorm distance formula on every chord of the set. -/
 theorem convex_chord_dist_boundary {C : Set E} (hC : Convex ℝ C)
     (hI : (interior C).Nonempty) (H : E → X)
     (hseg : ∀ p ∈ C, ∀ q ∈ C, ∀ t : ℝ, t ∈ Icc 0 1 →
@@ -296,15 +259,7 @@ theorem convex_chord_dist_boundary {C : Set E} (hC : Convex ℝ C)
 
 end
 
-section -- SectorTriangleSeminorm
-
-/-!
-# A seminorm from parallel chords of a convex domain
-
-An interior neighborhood contains a homothetic copy of each finite
-configuration. Proportionality for parallel chords makes the rescaled distance
-independent of the copy and turns the triangle inequality into subadditivity.
--/
+section
 
 open Filter Set Topology
 
@@ -360,8 +315,6 @@ private theorem seminorm_of_interior_chords {U : Set E} (hU : IsOpen U) (hne : U
     rw [dist_comm]
     simpa using rep hq hp zero_lt_one (p-q) (by simp)
 
-/-- A constant-speed affine parametrization of a convex domain with nonempty
-interior in a Busemann convex space induces a seminorm on its difference space. -/
 theorem convex_seminorm_of_affine {C : Set E} (hC : Convex ℝ C)
     (hI : (interior C).Nonempty) (H : E → X)
     (hseg : ∀ p ∈ C, ∀ q ∈ C, ∀ t : ℝ, t ∈ Icc 0 1 →
@@ -376,13 +329,10 @@ theorem convex_seminorm_of_affine {C : Set E} (hC : Convex ℝ C)
 
 end
 
-section -- SectorTriangle
-
-/-! # The seminorm on the parameter triangle of a bounded sector -/
+section
 
 open Set
 
-/-- Convex radius ranges give convex sector domains. -/
 theorem convex_sectorDomain {D : Set ℝ} (hD : Convex ℝ D) : Convex ℝ (sectorDomain D) := by
   intro p hp q hq a b ha hb hab
   refine ⟨add_nonneg (mul_nonneg ha hp.1) (mul_nonneg hb hq.1),
@@ -391,7 +341,6 @@ theorem convex_sectorDomain {D : Set ℝ} (hD : Convex ℝ D) : Convex ℝ (sect
   rw [show (a*p.1+b*q.1)+(a*p.2+b*q.2) = a*(p.1+p.2)+b*(q.1+q.2) by ring]
   exact hD hp.2.2 hq.2.2 ha hb hab
 
-/-- Every positive-radius sector triangle contains an open rectangle. -/
 theorem sectorDomain_Icc_interior_nonempty {R : ℝ} (hR : 0 < R) :
     (interior (sectorDomain (Icc 0 R))).Nonempty := by
   let U := Ioo 0 (R/2) ×ˢ Ioo 0 (R/2)
@@ -406,7 +355,6 @@ theorem sectorDomain_Icc_interior_nonempty {R : ℝ} (hR : 0 < R) :
 
 variable {X : Type*} [MetricSpace X]
 
-/-- Distances in the bounded sector, including its edges, are given by a single seminorm. -/
 theorem sectorMap_triangle_seminorm (g : IsGeodesic X) (hB : SectorBusemann X)
     {a b : ℝ → X} {A B c R : ℝ} (hR : 0 < R)
     (ha : ∀ r ∈ Icc 0 R, ∀ s ∈ Icc 0 R, dist (a r) (a s) = |r-s| * A)

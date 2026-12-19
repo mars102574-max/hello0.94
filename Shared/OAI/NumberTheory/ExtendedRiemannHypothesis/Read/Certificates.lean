@@ -11,7 +11,6 @@ open scoped RealInnerProductSpace
 
 variable {E D : Type}
 
-/-- The knowledge rules. See the file header for their meaning. -/
 inductive Knows (V : View Plane E) (q : ℕ) :
     {G : Type} → [AddCommGroup G] → (E → G) → (Plane → ℝ) → Prop where
   | zero {G : Type} [AddCommGroup G] {f : Plane → ℝ} :
@@ -113,7 +112,6 @@ lemma zsmul [Finite G] (hx : V.Knows q x f) (n : ℤ) :
     V.Knows q (n • x) f :=
   hx.map (n • AddMonoidHom.id G)
 
-/-- Survives extension of context. -/
 lemma comap_of_le (hx : V.Knows q x f)
     (t : D → E) {W : View Plane D} (h : V.comap t ≤ W.center) :
     W.Knows q (x ∘ t) f := by
@@ -127,12 +125,6 @@ lemma comap_of_le (hx : V.Knows q x f)
   | bilinear _ _ u hh ih ig => exact ih.bilinear ig u hh
   | sup _ _ ih ig => exact ih.sup ig
 
-/-- Recovering a summand where the other summands are known.
-
-Specifically we know `x i` on `h` if at each momentum it is already
-known there to the required extent, or else the sum and every other
-summand are.
--/
 lemma recover {ι : Type*} [Fintype ι] {n : ℕ}
     {x : ι → E → ZMod (q ^ n)} {f : ι → Plane → ℝ}
     (hs : V.Knows q (∑ i, x i) g) (hx : ∀ i, V.Knows q (x i) (f i))

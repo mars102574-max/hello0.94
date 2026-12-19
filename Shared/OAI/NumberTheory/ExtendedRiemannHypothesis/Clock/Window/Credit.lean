@@ -2,21 +2,6 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Window.Cancellation
 
-/-!
-# Path credits for window coefficients
-
-A path grading (`Pot`) on matrices induces a grading on series. If each color's matrix
-has the appropriate grade, all factors and windows are graded. Windows further enjoy
-a special credit gain: to get credit from one slot it is enough to use only the blocks
-of displacement `≥ a` (or alternatively only those of displacement `< b`).
-
-Suppose a color `low` splits into `lo + mid + hi` as in `WindowTest`: the middle piece
-gives one credit; each side piece gives `m` credits after one of the above projections.
-If at least `m` slots of a window coefficient are low, the coefficient has full (`m`)
-credit. Indeed, expand those slots by multilinearity. If some side piece occurs we
-get full credit by the special credit gain. Otherwise we get one credit per mid.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -34,8 +19,6 @@ variable (t : C → ℝ) (u a b : ℝ)
 section
 
 variable {T : α → Matrix C C R}
-
-/-! ## Changing alphabet -/
 
 section
 
@@ -67,17 +50,12 @@ theorem pull_window : pull σ (window t a b T) = window t a b (T ∘ σ) := by
 
 end
 
-/-! ## Path credits -/
-
-/-- The grading from a `Pot`, reindexed. -/
 def pathGrade (p : Pot C R) (d : ℕ × ℕ) : AddSubgroup Mat := p.grade d.1 d.2
 
 instance (p : Pot C R) : SetLike.GradedMonoid (pathGrade p) where
   one_mem := p.one_mem
   mul_mem := fun _ _ => p.mul_mem
 
-/-- Series graded according to the score `c` for the slots
-(and number of slots for the degree). -/
 abbrev Scored (p : Pot C R) (c : Multiset α →+ ℕ) (d : ℕ × ℕ) (f : Ser) : Prop :=
   Graded (pathGrade p) (Multiset.cardHom.prod c) d f
 
@@ -127,7 +105,6 @@ theorem scored_window : Scored p c 0 (window t a b T) :=
 variable {a b} (hc : ∀ x y, Commute (T x) (T y)) (hab : a ≤ b) {m : ℕ}
 include hc hab
 
-/-- Credit gain for one slot, using either of the two masks. -/
 theorem scored_slot {x : α}
     (h : mask (fun i j => a ≤ t i - t j) (T x) ∈ p.grade 1 m ∨
          mask (fun i j => t i - t j < b) (T x) ∈ p.grade 1 m) :
@@ -176,9 +153,6 @@ private theorem full_credit_aux {low lo mid hi : α}
 
 end
 
-/-! ## Application in a window test -/
-
-/-- Expanded alphabet, to allow the three extra pieces. -/
 private structure Color (p : Pot C R) (pool : Set Mat) where
   val : Mat
   score : ℕ
@@ -188,12 +162,9 @@ private structure Color (p : Pot C R) (pool : Set Mat) where
 variable {t a b} {p : Pot C R} {B m : ℕ} {T : Letter B → Matrix C C R}
 variable (test : WindowTest t a b m T p)
 
-/-- A window coefficient gets full credit if there are at least `m` low slots for the
-chosen chunk. -/
 theorem full_credit (hab : a ≤ b)
     {s : Multiset (Letter B)} (hs : m ≤ s.count (.low test.chunk)) :
     coeff s (window t a b T) ∈ p.grade s.card m := by
-  -- Change alphabet.
   let σ (x : Letter B) : Color p test.pool := ⟨T x, 0, test.letter_mem x, test.letter_pool x⟩
   have hc (x y : Color p test.pool) : Commute x.val y.val := test.commute x.pool_mem y.pool_mem
   let c : Multiset (Color p test.pool) →+ ℕ :=

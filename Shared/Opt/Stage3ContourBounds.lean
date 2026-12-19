@@ -14,32 +14,6 @@ import Zeta.RiemannSiegel.Theta
 import Zeta.Gram.ZeroCounting
 import Zeta.Hadamard.CartanMinModulus
 
-/-!
-# Stage 3 Contour Estimates, Explicit Zero-Counting Bound & `s = 0` Residue Bound
-
-Provides all analytic contour bounds needed by `Opt/Stage3ExplicitFormula.lean` to shift the
-Hann-smoothed Perron integral from `Re(s) = 2` to `Re(s) = -3/2` under OpenAI Family 384 (`RH`):
-
-1. **Critical-line & conjugation symmetries (`riemannXiZeros_re_eq_half`, `exists_equiv_riemannXiZeros_conj`)**:
-   - Every `ρᵢ = riemannXiZeros i` has `(ρᵢ).re = 1 / 2` via `OAIRHBridge.riemannHypothesis_OAI`.
-   - `ρ ↦ conj ρ` is an involution on `RiemannXiZerosIndex`.
-2. **Explicit Zero-Counting Upper Bound (`riemannZeta_N_le_explicit`)**:
-   For all `T ≥ 530`,
-   $$N(T) \;\le\; \frac{T + 1}{2\pi}\log\!\left(\frac{T + 1}{2\pi}\right) + 7.$$
-3. **Pole Residue at `s = 0` (`norm_logDeriv_riemannZeta_zero_le`)**:
-   `‖logDeriv riemannZeta 0‖ ≤ 2` (proved in ~40 lines via `logDeriv_riemannZeta_eq`,
-   `hadamardConst_add_tsum_re_inv_riemannXiZeros_eq_zero`, and `norm_digamma_sub_log_le'` at `s = 1`).
-4. **Left Vertical Edge on `Re(s) = -3/2` (`norm_left_edge_le`)**:
-   Since `Re(s) = -3/2 > -2`, there are NO trivial zeros in `[-3/2, 2]`, `1 - s = 5/2 - iy` lies
-   in the absolute convergence region `Re > 1`, `‖tan(π(5/2 - iy)/2)‖ = 1` identically, and the
-   entire left-edge integral is bounded by `exp(-(3/2) t) * leftEdgeConst δ` (`O(x^{-3/2})`).
-5. **Zero-Free Horizontal Edges (`exists_good_heights_horizontal_tendsto_zero`)**:
-   Pigeonhole choice of `H_k ∈ [k, k + 1]` avoiding all `|(ρᵢ).im|` with margin `Ω(1 / (k log k))`
-   so `‖logDeriv ζ(x ± i H_k)‖ = O((k log k)²)` and horizontal edges decay as `O((log k)² / k²) → 0`.
-
-ZERO `sorry`, ZERO custom `axiom`, ZERO `native_decide`.
--/
-
 namespace Buthe.Opt.Stage3ContourBounds
 
 open Complex Real MeasureTheory Filter Set Topology ArithmeticFunction
@@ -48,8 +22,6 @@ open OAI.NumberTheory.ExtendedRiemannHypothesis
 open scoped Real
 
 noncomputable section
-
-/-! ### 1. Critical-Line & Conjugation Symmetries of `riemannXiZeros` -/
 
 lemma riemannXiZeros_eq_zero (i : RiemannXiZerosIndex) :
     riemannXi (riemannXiZeros i) = 0 := by
@@ -74,7 +46,6 @@ lemma riemannXiZeros_im_ne_zero (i : RiemannXiZerosIndex) :
     (riemannXiZeros i).im ≠ 0 := fun him =>
   riemannXi_ne_zero_of_im_eq_zero him (riemannXiZeros_eq_zero i)
 
-/-- Under OpenAI Family 384 (`RiemannHypothesis`), every zero of `ξ` lies on `Re(s) = 1/2`. -/
 theorem riemannXiZeros_re_eq_half (i : RiemannXiZerosIndex) :
     (riemannXiZeros i).re = 1 / 2 := by
   have hre0 := riemannXiZeros_re_pos i
@@ -93,7 +64,6 @@ lemma divisor_riemannXi_conj (z : ℂ) :
   rw [divisor_eq_analyticOrderNatAt hf, divisor_eq_analyticOrderNatAt hf]
   simp only [analyticOrderNatAt, analyticOrderAt_riemannXi_conj]
 
-/-- Conjugation involution on `RiemannXiZerosIndex`: `riemannXiZeros (e i) = conj (riemannXiZeros i)`. -/
 theorem exists_equiv_riemannXiZeros_conj :
     ∃ e : RiemannXiZerosIndex ≃ RiemannXiZerosIndex,
       ∀ i, riemannXiZeros (e i) = starRingEnd ℂ (riemannXiZeros i) := by
@@ -117,15 +87,11 @@ theorem exists_equiv_riemannXiZeros_conj :
   rintro ⟨a, k⟩
   rfl
 
-/-! ### 2. Explicit Zero-Counting Upper Bound `N(T) ≤ ((T+1)/2π) log ((T+1)/2π) + 7` -/
-
-/-- For all `T ≥ 530`, `N(T) ≤ ((T + 1) / (2π)) * log ((T + 1) / (2π)) + 7`. -/
 theorem riemannZeta_N_le_explicit {T : ℝ} (hT : 530 ≤ T) :
     riemannZeta.N T ≤ ((T + 1) / (2 * Real.pi)) * Real.log ((T + 1) / (2 * Real.pi)) + 7 := by
   have h168 : 168 * Real.pi < T := by nlinarith [Real.pi_lt_d4]
   have hTpos : 0 < T := by linarith
   have hT1 : T < T + 1 := by linarith
-  -- Step 1: On `Ioc T (T + 1)`, a.e. `t` avoids all zero ordinates, so `N(t) = θ(t)/π + 1 + S(t)`.
   have hfin_im : (Complex.im '' (Rectangle (-1) (2 + I * ((T + 1 : ℝ) : ℂ)) ∩
       {s : ℂ | riemannZeta s = 0 ∧ 0 < s.im})).Finite := by
     have hcomp : IsCompact (Rectangle (-1) (2 + I * ((T + 1 : ℝ) : ℂ))) :=
@@ -148,7 +114,6 @@ theorem riemannZeta_N_le_explicit {T : ℝ} (hT : 530 ≤ T) :
       Complex.ofReal_im, mul_zero, sub_zero, Complex.add_im, Complex.mul_im, one_mul,
       show ((2 : ℂ)).re = 2 by norm_num, show ((2 : ℂ)).im = 0 by norm_num]
     exact ⟨by linarith [hre.1], by linarith [hre.2], by linarith [htI.1], by linarith [htI.2]⟩
-  -- Step 2: Pointwise a.e. inequality `N(T) ≤ θ(T + 1)/π + 1 + S(t)` on `Icc T (T + 1)`.
   have hθ_mono : ∀ t ∈ Set.Icc T (T + 1), riemannSiegelTheta t ≤ riemannSiegelTheta (T + 1) := by
     intro t ht
     rcases eq_or_lt_of_le ht.2 with rfl | hlt
@@ -177,7 +142,6 @@ theorem riemannZeta_N_le_explicit {T : ℝ} (hT : 530 ≤ T) :
     intervalIntegral.integral_const, smul_eq_mul] at hInt_le
   have hSub1 : T + 1 - T = 1 := by ring
   rw [hSub1, one_mul, one_mul] at hInt_le
-  -- Step 3: Bound `∫ S(t)` via `norm_integral_argZeta_le_five_unconditional` and `θ(T + 1)` via Stirling.
   have hS_bound : ∫ t in T..(T + 1), argZeta t ≤ 5 + 0.128 * Real.log ((T + 1) / (2 * Real.pi)) :=
     (le_abs_self _).trans (norm_integral_argZeta_le_five_unconditional h168 hT1)
   have hθ_bound := (abs_le.mp (Zeta.RiemannSiegel.abs_riemannSiegelTheta_sub_leading_le'
@@ -203,8 +167,6 @@ theorem riemannZeta_N_le_explicit {T : ℝ} (hT : 530 ≤ T) :
     nlinarith [Real.pi_gt_three]
   linarith
 
-/-! ### 3. Explicit Bound `‖logDeriv riemannZeta 0‖ ≤ 2` -/
-
 private lemma eulerMascheroni_bounds :
     (1 / 4 : ℝ) ≤ Real.eulerMascheroniConstant ∧ Real.eulerMascheroniConstant ≤ 3 / 4 := by
   have h := Complex.Stirling.norm_digamma_sub_log_le' (a := 1) one_pos (1 : ℂ) (by simp)
@@ -228,7 +190,6 @@ private lemma eulerMascheroni_bounds :
 private lemma log_pi_bounds : (11 / 10 : ℝ) ≤ Real.log Real.pi ∧ Real.log Real.pi ≤ 6 / 5 := by
   constructor
   · rw [← Real.exp_le_exp, Real.exp_log Real.pi_pos]
-    -- `exp(1.1) = exp(1) * exp(0.1) < 2.7183 * 1.12 = 3.0445 < 3.1415 < π`
     have h1 : Real.exp (1 / 10 : ℝ) ≤ 115 / 100 := by
       have h := Real.exp_bound (x := (1 / 10 : ℝ)) (by norm_num) (n := 2) (by norm_num)
       rw [Finset.sum_range_succ, Finset.sum_range_one] at h
@@ -240,7 +201,6 @@ private lemma log_pi_bounds : (11 / 10 : ℝ) ≤ Real.log Real.pi ∧ Real.log 
     rw [h2]
     nlinarith [Real.exp_one_lt_d9, Real.pi_gt_d4, Real.exp_pos (1 / 10 : ℝ)]
   · rw [← Real.exp_le_exp, Real.exp_log Real.pi_pos]
-    -- `π < 3.1416 < 2.71828 * 1.2 = 3.2619 < exp(1) * (1 + 0.2) ≤ exp(1.2)`
     have h1 : (12 / 10 : ℝ) ≤ Real.exp (2 / 10 : ℝ) := by
       linarith [Real.add_one_le_exp (2 / 10 : ℝ)]
     have h2 : Real.exp (6 / 5 : ℝ) = Real.exp 1 * Real.exp (2 / 10 : ℝ) := by
@@ -248,11 +208,9 @@ private lemma log_pi_bounds : (11 / 10 : ℝ) ≤ Real.log Real.pi ∧ Real.log 
     rw [h2]
     nlinarith [Real.exp_one_gt_d9, Real.pi_lt_d4]
 
-/-- Exact relation `logDeriv ζ(0) = ξ'/ξ(0) + 1 + ½ log π - ½ ψ(1)`. -/
 private lemma logDeriv_riemannZeta_zero_eq :
     logDeriv riemannZeta 0 =
       logDeriv riemannXi 0 + 1 + 1 / 2 * (Real.log Real.pi : ℂ) - 1 / 2 * Complex.digamma 1 := by
-  -- Evaluate `logDeriv_riemannZeta_eq` along `x : ℝ → 0⁺` in `(0, 1/4]`.
   have hLHS : Tendsto (fun x : ℝ => logDeriv riemannZeta (x : ℂ)) (𝓝[>] (0 : ℝ))
       (𝓝 (logDeriv riemannZeta 0)) := by
     have hζ0 : riemannZeta 0 ≠ 0 := by rw [riemannZeta_zero]; norm_num
@@ -263,7 +221,6 @@ private lemma logDeriv_riemannZeta_zero_eq :
     have hCont : ContinuousAt (logDeriv riemannZeta) 0 :=
       (hAn.deriv.div hAn hζ0).continuousAt
     exact hCont.tendsto.comp ((Complex.continuous_ofReal.continuousAt.tendsto).mono_left nhdsWithin_le_nhds)
-  -- Right-hand side limit as `x → 0⁺`
   have hDig : Tendsto (fun x : ℝ => Complex.digamma ((x : ℂ) / 2 + 1)) (𝓝[>] (0 : ℝ))
       (𝓝 (Complex.digamma 1)) := by
     have hAnΓ : AnalyticAt ℂ Complex.Gamma 1 := by
@@ -282,7 +239,6 @@ private lemma logDeriv_riemannZeta_zero_eq :
       refine ContinuousAt.div continuousAt_const ?_ (by norm_num)
       exact Complex.continuous_ofReal.continuousAt.sub continuousAt_const
     simpa using hc.tendsto.mono_left nhdsWithin_le_nhds
-  -- Zero sum `∑' i, (1/(x - ρᵢ) + 1/ρᵢ) → 0` as `x → 0⁺`
   have hSum0 : Tendsto (fun x : ℝ => ∑' i : RiemannXiZerosIndex,
       (1 / ((x : ℂ) - riemannXiZeros i) + 1 / riemannXiZeros i)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
     set S2 : ℝ := ∑' i : RiemannXiZerosIndex, ‖(riemannXiZeros i)⁻¹‖ ^ 2
@@ -330,7 +286,6 @@ private lemma logDeriv_riemannZeta_zero_eq :
       have hc : Continuous (fun x : ℝ => 2 * x * S2) := by fun_prop
       simpa using (hc.continuousAt (x := (0 : ℝ))).tendsto.mono_left nhdsWithin_le_nhds
     exact squeeze_zero_norm' hbound h0
-  -- Combine via `logDeriv_riemannZeta_eq` and `Complex.digamma_apply_add_one`
   have hRHS : Tendsto (fun x : ℝ => logDeriv riemannZeta (x : ℂ)) (𝓝[>] (0 : ℝ))
       (𝓝 (logDeriv riemannXi 0 + 1 + 1 / 2 * (Real.log Real.pi : ℂ) - 1 / 2 * Complex.digamma 1)) := by
     have hcomb := (((tendsto_const_nhds (x := logDeriv riemannXi 0)).add hInv).add
@@ -354,10 +309,7 @@ private lemma logDeriv_riemannZeta_zero_eq :
     linear_combination -hcancel
   exact tendsto_nhds_unique hLHS hRHS
 
-/-- Explicit bound `‖logDeriv riemannZeta 0‖ ≤ 2` using OpenAI Family 384 (`Re ρᵢ = 1/2`),
-    `hadamardConst_add_tsum_re_inv_riemannXiZeros_eq_zero`, and `logDeriv_riemannZeta_eq` at `s = 2`. -/
 theorem norm_logDeriv_riemannZeta_zero_le : ‖logDeriv riemannZeta 0‖ ≤ 2 := by
-  -- Step 1: `logDeriv riemannZeta 0` is real (from `riemannZeta_conj` or `logDeriv_riemannZeta_zero_eq`).
   have hBreal : (logDeriv riemannXi 0).im = 0 := by
     obtain ⟨B, hB⟩ := riemannXi_eq_hadamard_product
     have hrep : ∀ s, riemannXi s = Complex.exp (Complex.log (1 / 2) + B * s) *
@@ -370,7 +322,6 @@ theorem norm_logDeriv_riemannZeta_zero_le : ‖logDeriv riemannZeta 0‖ ≤ 2 :
   have hIm0 : (logDeriv riemannZeta 0).im = 0 := by
     rw [logDeriv_riemannZeta_zero_eq, Complex.digamma_one]
     simp [hBreal]
-  -- Step 2: Real part at `s = 0`: `Re(logDeriv ζ(0)) = 1 + ½ log π + ½ γ - ∑' Re(1/ρᵢ)`
   set S_inv : ℝ := ∑' i : RiemannXiZerosIndex, ((riemannXiZeros i)⁻¹).re
   set S_two : ℝ := ∑' i : RiemannXiZerosIndex, ((2 - riemannXiZeros i)⁻¹).re
   have hκ0 := hadamardConst_add_tsum_re_inv_riemannXiZeros_eq_zero
@@ -382,7 +333,6 @@ theorem norm_logDeriv_riemannZeta_zero_le : ‖logDeriv riemannZeta 0‖ ≤ 2 :
       show ((1 : ℂ) / 2).re = 1 / 2 by norm_num,
       show ((1 : ℂ) / 2).im = 0 by norm_num, mul_zero, sub_zero]
     linarith [hκ0]
-  -- Step 3: Evaluate `logDeriv_riemannZeta_eq` at `s = 2` to bound `S_two`.
   have hne2 : ∀ i, (2 : ℂ) ≠ riemannXiZeros i := fun i h => by
     have := congrArg Complex.re h; simp [riemannXiZeros_re_eq_half i] at this; norm_num at this
   have hEq2 := logDeriv_riemannZeta_eq (s := 2) (by norm_num) (by norm_num) hne2
@@ -423,7 +373,6 @@ theorem norm_logDeriv_riemannZeta_zero_le : ‖logDeriv riemannZeta 0‖ ≤ 2 :
       show ((1 : ℂ) / ((2 : ℂ) - 1)).re = 1 by norm_num, mul_zero, sub_zero] at h
     rw [hsum_re] at h
     linarith [hκ0]
-  -- Step 4: Under RH (`Re ρᵢ = 1/2`), `0 ≤ Re(1/ρᵢ) ≤ 3 * Re(1/(2 - ρᵢ))` pointwise!
   have hSinv_nonneg : 0 ≤ S_inv := by
     refine tsum_nonneg fun i => ?_
     rw [Complex.inv_re, riemannXiZeros_re_eq_half i]
@@ -444,7 +393,6 @@ theorem norm_logDeriv_riemannZeta_zero_le : ‖logDeriv riemannZeta 0‖ ≤ 2 :
         (9 / 2 * (1 / 4 + γ ^ 2)) / (9 / 4 + γ ^ 2) := by ring
     rw [h3, le_div_iff₀ h2]
     nlinarith [sq_nonneg γ]
-  -- Step 5: Assemble `|Re(logDeriv ζ(0))| ≤ 2`
   have ⟨hγlo, hγhi⟩ := eulerMascheroni_bounds
   have ⟨hπlo, hπhi⟩ := log_pi_bounds
   have hnorm_eq : ‖logDeriv riemannZeta 0‖ = |(logDeriv riemannZeta 0).re| := by
@@ -455,9 +403,6 @@ theorem norm_logDeriv_riemannZeta_zero_le : ‖logDeriv riemannZeta 0‖ ≤ 2 :
   rw [hnorm_eq, abs_le]
   constructor <;> linarith
 
-/-! ### 4. Left Vertical Edge Bound on `Re(s) = -3/2` -/
-
-/-- Exact identity `‖tan(π (5/2 - iy) / 2)‖ = 1` for every `y : ℝ`. -/
 theorem norm_tan_five_pi_div_four_sub (y : ℝ) :
     ‖Complex.tan ((Real.pi : ℂ) * ((5 / 2 : ℂ) - (y : ℂ) * I) / 2)‖ = 1 := by
   set v : ℝ := Real.pi * y / 2
@@ -502,7 +447,6 @@ theorem norm_tan_five_pi_div_four_sub (y : ℝ) :
       norm_nonneg ((Real.cosh v : ℂ) + (Real.sinh v : ℂ) * I)]
   rw [heq_norm, div_self hne]
 
-/-- Elementary bound `‖logDeriv riemannZeta (5/2 - iy)‖ ≤ 3` via `Λ(n) ≤ n` and `∑ n^{-3/2} ≤ 3`. -/
 private lemma norm_logDeriv_riemannZeta_five_halves (y : ℝ) :
     ‖logDeriv riemannZeta ((5 / 2 : ℂ) - (y : ℂ) * I)‖ ≤ 3 := by
   have hre : 1 < ((5 / 2 : ℂ) - (y : ℂ) * I).re := by simp; norm_num
@@ -512,7 +456,6 @@ private lemma norm_logDeriv_riemannZeta_five_halves (y : ℝ) :
       -LSeries (fun k => (Λ k : ℂ)) ((5 / 2 : ℂ) - (y : ℂ) * I) := by
     rw [hL, logDeriv_apply, neg_div, neg_neg]
   rw [heq, norm_neg, LSeries]
-  -- Bound each term `‖LSeries.term Λ (5/2 - iy) n‖ ≤ (n : ℝ)^(-(3/2))`
   have hSum32 : Summable (fun n : ℕ => (n : ℝ) ^ (-(3 / 2 : ℝ))) := by
     simpa using (Real.summable_nat_rpow_inv (p := 3 / 2)).mpr (by norm_num)
   have hpt : ∀ n : ℕ, ‖LSeries.term (fun k => (Λ k : ℂ)) ((5 / 2 : ℂ) - (y : ℂ) * I) n‖ ≤
@@ -582,8 +525,6 @@ private lemma norm_logDeriv_riemannZeta_five_halves (y : ℝ) :
     _ ≤ ∑' (n : ℕ), (n : ℝ) ^ (-(3 / 2 : ℝ)) := Summable.tsum_le_tsum hpt hSum.norm hSum32
     _ ≤ 3 := htsum_le
 
-/-- Pointwise bound on the left vertical edge `Re(s) = -3/2`:
-    `‖logDeriv riemannZeta (-3/2 + iy)‖ ≤ 14 + log (3 + |y|)` for all `y : ℝ`. -/
 theorem norm_logDeriv_riemannZeta_neg_three_halves (y : ℝ) :
     ‖logDeriv riemannZeta (-(3 / 2 : ℂ) + (y : ℂ) * I)‖ ≤ 14 + Real.log (3 + |y|) := by
   set s : ℂ := (5 / 2 : ℂ) - (y : ℂ) * I
@@ -643,7 +584,6 @@ theorem norm_logDeriv_riemannZeta_neg_three_halves (y : ℝ) :
           ‖↑Real.pi / 2 * Complex.tan (↑Real.pi * s / 2)‖ := by linarith [norm_add_le (-logDeriv riemannZeta s) (Complex.log (2 * ↑Real.pi))]
     _ ≤ 14 + Real.log (3 + |y|) := by linarith [Real.pi_lt_d4]
 
-/-- Explicit closed-form left-edge constant on `Re(s) = -3/2` for `0 < δ ≤ 1 / 10`. -/
 def leftEdgeConst (δ : ℝ) : ℝ :=
   let Y1 := 2 * Real.pi / δ
   (14 + Real.log (3 + Y1)) * Real.exp (3 * δ / 2) * Real.log (1 + Y1 / 2) +
@@ -696,7 +636,6 @@ lemma continuous_logDeriv_riemannZeta_neg_three_halves :
     ContinuousAt.comp (f := fun w : ℝ => -(3 / 2 : ℂ) + (w : ℂ) * I) (g := logDeriv riemannZeta)
       (hcont y) (by fun_prop : Continuous fun w : ℝ => -(3 / 2 : ℂ) + (w : ℂ) * I).continuousAt
 
-/-- Integrability and explicit closed-form bound on the `Re(s) = -3/2` left vertical edge. -/
 theorem integrable_and_norm_left_edge_le {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ ≤ 1 / 10) (t : ℝ) :
     Integrable (fun y : ℝ => (-logDeriv riemannZeta (-(3 / 2 : ℂ) + (y : ℂ) * I)) *
         Complex.exp ((-(3 / 2 : ℂ) + (y : ℂ) * I) * (t : ℂ)) *
@@ -713,7 +652,6 @@ theorem integrable_and_norm_left_edge_le {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ 
     nlinarith [Real.pi_gt_three]
   set E : ℝ := Real.exp (3 * δ / 2)
   have hE_pos : 0 < E := Real.exp_pos _
-  -- Pointwise majorant `M(y)` split at `|y| ≤ Y1` vs `|y| > Y1`
   let M_in : ℝ → ℝ := fun y =>
     if |y| ≤ Y1 then (14 + Real.log (3 + Y1)) * E * (2 / (2 + |y|)) else 0
   let M_out : ℝ → ℝ := fun y =>
@@ -769,7 +707,6 @@ theorem integrable_and_norm_left_edge_le {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ 
     rw [heq]
     exact (hpos_int.integrable_indicator measurableSet_Ioi).add
       (hneg_int.integrable_indicator measurableSet_Iio)
-  -- Pointwise norm bound on integrand
   have hne : ∀ y : ℝ, -(3 / 2 : ℂ) + (y : ℂ) * I ≠ 0 := fun y h => by
     have := congrArg Complex.re h; simp at this
   have hmeas : AEStronglyMeasurable
@@ -871,7 +808,6 @@ theorem integrable_and_norm_left_edge_le {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ 
         Complex.exp ((-(3 / 2 : ℂ) + (y : ℂ) * I) * (t : ℂ)) *
         hannHat δ (-(3 / 2 : ℂ) + (y : ℂ) * I) / (-(3 / 2 : ℂ) + (y : ℂ) * I)) :=
     ((hInt_in.add hInt_out).const_mul (Real.exp (-(3 / 2 : ℝ) * t))).mono' hmeas (Eventually.of_forall hpt)
-  -- Evaluate `∫ M_in` and `∫ M_out`
   have hEval_in : ∫ y : ℝ, M_in y =
       (14 + Real.log (3 + Y1)) * E * (4 * Real.log (1 + Y1 / 2)) := by
     let g_in : ℝ → ℝ := fun y => (14 + Real.log (3 + Y1)) * E * (2 / (2 + |y|))
@@ -1004,9 +940,6 @@ theorem integrable_and_norm_left_edge_le {δ : ℝ} (hδ : 0 < δ) (hδ_le : δ 
         rw [mul_div_assoc, add_div, hterm2]
         exact mul_le_mul_of_nonneg_left (by linarith) (Real.exp_nonneg _)
 
-/-! ### 5. Zero-Free Horizontal Edges `H_k ∈ [k, k + 1]` and Vanishing Limit -/
-
-/-- Elementary bound `‖Complex.tan z‖ ≤ 2` whenever `1 ≤ |z.im|`. -/
 lemma norm_tan_le_two_of_one_le_abs_im {z : ℂ} (hz : 1 ≤ |z.im|) :
     ‖Complex.tan z‖ ≤ 2 := by
   rw [Complex.tan_eq_sin_div_cos, Complex.sin, Complex.cos, norm_div]
@@ -1061,8 +994,6 @@ lemma norm_tan_le_two_of_one_le_abs_im {z : ℂ} (hz : 1 ≤ |z.im|) :
         rw [div_le_iff₀ hden_pos]
         linarith
 
-/-- Horizontal-line bound for `‖logDeriv riemannZeta (x + y * I)‖` when `|y| = H ≥ 20` avoids
-    all `|(ρᵢ).im|` with `‖ρᵢ‖ ≤ 2(H + 3)` by at least `δH ∈ (0, 1]`. -/
 private lemma norm_logDeriv_riemannZeta_horizontal_le
     {H δH Cn : ℝ} (hH : 20 ≤ H) (hδH_pos : 0 < δH) (_hδH_le : δH ≤ 1)
     (_hCn_pos : 0 < Cn)
@@ -1077,7 +1008,6 @@ private lemma norm_logDeriv_riemannZeta_horizontal_le
         (Cn * (2 * (H + 3) * Real.log (2 * (H + 3)))) * (1 / δH + 2) +
         2 * (H + 3) * (∑' i : RiemannXiZerosIndex, ‖(riemannXiZeros i)⁻¹‖ ^ 2) +
         2 * Real.log (H + 3) := by
-  -- Helper: bound for ANY `w = u + v * I` with `u ∈ [1/2, 5/2]` and `|v| = H`!
   have hHalf : ∀ (u v : ℝ), u ∈ Set.Icc (1 / 2 : ℝ) (5 / 2) → |v| = H →
       (∀ i : RiemannXiZerosIndex, (u : ℂ) + (v : ℂ) * I ≠ riemannXiZeros i) ∧
       ‖logDeriv riemannZeta ((u : ℂ) + (v : ℂ) * I)‖ ≤
@@ -1109,7 +1039,6 @@ private lemma norm_logDeriv_riemannZeta_horizontal_le
     have hw1 : w ≠ 1 := fun h => by
       have := congrArg Complex.im h; simp [w] at this; rw [this, abs_zero] at hv; linarith
     rw [logDeriv_riemannZeta_eq (by rw [hw_re]; linarith [hu.1]) hw1 hne]
-    -- Bound the partial-fraction sum `∑' i, (1/(w - ρᵢ) + 1/ρᵢ)` by splitting at `‖ρᵢ‖ ≤ 2(H+3)`
     set near : Set RiemannXiZerosIndex := {i | ‖riemannXiZeros i‖ ≤ 2 * (H + 3)}
     have hnear_fin : near.Finite := finite_setOf_norm_riemannXiZeros_le (2 * (H + 3))
     set F_near : Finset RiemannXiZerosIndex := hnear_fin.toFinset
@@ -1195,7 +1124,6 @@ private lemma norm_logDeriv_riemannZeta_horizontal_le
                 gcongr
             _ = 2 * (H + 3) * ‖(riemannXiZeros i)⁻¹‖ ^ 2 := by ring
       exact (norm_tsum_le_tsum_norm hsum_pf).trans (by rw [hsplit]; linarith)
-    -- Bound remaining terms in `logDeriv_riemannZeta_eq`: `-1/w`, `-1/(w-1)`, `1/2 log π`, `-1/2 digamma(w/2)`
     have h1w : ‖1 / w‖ ≤ 1 := by
       rw [one_div, norm_inv]; exact inv_le_one_of_one_le₀ (by linarith)
     have h1w1 : ‖1 / (w - 1)‖ ≤ 1 := by
@@ -1218,7 +1146,6 @@ private lemma norm_logDeriv_riemannZeta_horizontal_le
         rw [norm_div, Complex.norm_ofNat]
         exact Real.log_le_log (by linarith) (by linarith)
       linarith [Real.pi_lt_d4]
-    -- Triangle inequality
     calc ‖logDeriv riemannXi 0 - 1 / w - 1 / (w - 1) + 1 / 2 * (Real.log Real.pi : ℂ) -
             1 / 2 * Complex.digamma (w / 2) +
             ∑' i, (1 / (w - riemannXiZeros i) + 1 / riemannXiZeros i)‖
@@ -1236,11 +1163,10 @@ private lemma norm_logDeriv_riemannZeta_horizontal_le
           have t4 := norm_sub_le (logDeriv riemannXi 0) (1 / w)
           linarith
       _ ≤ _ := by linarith
-  -- Now split `x ∈ [-3/2, 2]` into `x ≥ 1/2` (direct) vs `x < 1/2` (functional equation at `1 - z`)!
   rcases le_or_gt (1 / 2 : ℝ) x with hx_ge | hx_lt
   · obtain ⟨hne, hb⟩ := hHalf x y ⟨hx_ge, by linarith [hx.2]⟩ hy
     exact ⟨hne, by linarith [Real.log_nonneg (by linarith : (1 : ℝ) ≤ H + 3)]⟩
-  · -- `1 - (x + y*I) = (1 - x) + (-y)*I` has `1 - x ∈ (1/2, 5/2]` and `|-y| = H`!
+  ·
     obtain ⟨hne1, hb1⟩ := hHalf (1 - x) (-y) ⟨by linarith, by linarith [hx.1]⟩ (by rwa [abs_neg])
     have hne : ∀ i : RiemannXiZerosIndex, (x : ℂ) + (y : ℂ) * I ≠ riemannXiZeros i := by
       intro i heq
@@ -1317,8 +1243,6 @@ private lemma norm_logDeriv_riemannZeta_horizontal_le
     linarith
 
 set_option maxHeartbeats 800000 in
-/-- **Existence of zero-free horizontal heights `H k ∈ [k, k + 1]`** along which both top and
-    bottom horizontal edges of the Hann explicit-formula rectangle vanish as `k → ∞`. -/
 theorem exists_good_heights_horizontal_tendsto_zero {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
     ∃ H : ℕ → ℝ,
       (∀ k : ℕ, 20 ≤ k → (k : ℝ) ≤ H k ∧ H k ≤ (k : ℝ) + 1) ∧
@@ -1331,7 +1255,6 @@ theorem exists_good_heights_horizontal_tendsto_zero {δ : ℝ} (hδ : 0 < δ) (t
         (-(H k)) (-(3 / 2 : ℝ)) 2) atTop (𝓝 0) := by
   classical
   obtain ⟨Cn, hCn_pos, hCn_bound⟩ := exists_card_riemannXiZeros_le
-  -- Choose `H k ∈ [k, k + 1]` via `exists_mem_Icc_forall_le_dist` for each `k ≥ 20`
   have hex : ∀ k : ℕ, ∃ hk : ℝ,
       (20 ≤ k → (k : ℝ) ≤ hk ∧ hk ≤ (k : ℝ) + 1 ∧
         ∀ i : RiemannXiZerosIndex, ‖riemannXiZeros i‖ ≤ 2 * (hk + 3) →
@@ -1377,7 +1300,6 @@ theorem exists_good_heights_horizontal_tendsto_zero {δ : ℝ} (hδ : 0 < δ) (t
     have hpos : (0 : ℝ) < 1 / (4 * ((({i : RiemannXiZerosIndex | ‖riemannXiZeros i‖ ≤ 2 * ((k : ℝ) + 4)}.ncard : ℝ)) + 1)) := by
       positivity
     linarith
-  -- Common `Tendsto` proof for both `+H k` and `-H k`
   let f : ℂ → ℂ := fun s =>
     (-logDeriv riemannZeta s) * Complex.exp (s * (t : ℂ)) * hannHat δ s / s
   have hTendstoSign : ∀ sgn : ℝ, |sgn| = 1 →
@@ -1392,7 +1314,6 @@ theorem exists_good_heights_horizontal_tendsto_zero {δ : ℝ} (hδ : 0 < δ) (t
     have hbound : ∀ᶠ k : ℕ in atTop,
         ‖Rectangle.horizontalEdge f (sgn * H k) (-(3 / 2 : ℝ)) 2‖ ≤
           M_const * (((k : ℝ) + 4) ^ (5 / 2 : ℝ) / (k : ℝ) ^ 4) := by
-      -- Threshold `K1` so `k ≥ 20` and `δ * k ≥ 2 * π` and `k ≥ 10`
       set K1 : ℕ := max 20 (Nat.ceil (2 * Real.pi / δ) + 10)
       filter_upwards [eventually_ge_atTop K1] with k hk
       have hk20 : 20 ≤ k := le_trans (le_max_left _ _) hk
@@ -1505,7 +1426,6 @@ theorem exists_good_heights_horizontal_tendsto_zero {δ : ℝ} (hδ : 0 < δ) (t
           change ‖logDeriv riemannZeta ((x : ℂ) + ((sgn * H k : ℝ) : ℂ) * I)‖ ≤ _
           dsimp only [B_log]
           linarith
-        -- Now bound `‖exp(z * t) * hannHat δ z / z‖`
         set z : ℂ := Rectangle.xy x (sgn * H k)
         have hz_re : z.re = x := Rectangle.xy_re _ _
         have hz_im : z.im = sgn * H k := Rectangle.xy_im _ _
@@ -1518,7 +1438,6 @@ theorem exists_good_heights_horizontal_tendsto_zero {δ : ℝ} (hδ : 0 < δ) (t
           calc x * t ≤ |x * t| := le_abs_self _
             _ = |x| * |t| := abs_mul _ _
             _ ≤ 2 * |t| := mul_le_mul_of_nonneg_right hx_abs (abs_nonneg _)
-        -- Decay of `hannHat δ z`: `δ * H k ≥ 2 * π + 10 * δ` so `δ^2 (H k)^2 ≥ 4 π^2 + 100 δ^2`!
         have hdH : 2 * Real.pi + 10 * δ ≤ δ * H k := by
           have h1 : 2 * Real.pi + 10 * δ ≤ δ * (k : ℝ) := by
             have := mul_le_mul_of_nonneg_left hk_ge_ceil hδ.le
@@ -1562,7 +1481,6 @@ theorem exists_good_heights_horizontal_tendsto_zero {δ : ℝ} (hδ : 0 < δ) (t
           have h1 := Complex.abs_im_le_norm z
           rw [hz_im, hy_abs] at h1
           linarith only [h1, hHk_lo]
-        -- Combine all 4 factors of `f z`
         dsimp only [f]
         rw [norm_div, norm_mul, norm_mul, norm_neg, div_eq_mul_inv]
         have h4 : ‖logDeriv riemannZeta z‖ * ‖Complex.exp (z * (t : ℂ))‖ * ‖hannHat δ z‖ * ‖z‖⁻¹ ≤
@@ -1579,7 +1497,6 @@ theorem exists_good_heights_horizontal_tendsto_zero {δ : ℝ} (hδ : 0 < δ) (t
         refine h4.trans_eq ?_
         dsimp only [M_const, Et]
         field_simp [hδ.ne', hk_pos.ne']
-      -- Integrate pointwise bound over `x ∈ [-3/2, 2]` and divide by `2π`
       rw [Rectangle.horizontalEdge, norm_div, norm_mul, norm_mul, Complex.norm_ofNat,
         Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos, Complex.norm_I, mul_one]
       have hint_norm : ‖∫ x in (-(3 / 2 : ℝ))..2, f (Rectangle.xy x (sgn * H k))‖ ≤
@@ -1598,7 +1515,6 @@ theorem exists_good_heights_horizontal_tendsto_zero {δ : ℝ} (hδ : 0 < δ) (t
               (|2 - -(3 / 2 : ℝ)| / (2 * Real.pi)) := by ring
         _ ≤ M_const * (((k : ℝ) + 4) ^ (5 / 2 : ℝ) / (k : ℝ) ^ 4) :=
             mul_le_of_le_one_right (by positivity) hlen
-    -- Finally, `((k + 4)^(5/2) / k^4) → 0` as `k → ∞`!
     have hzero : Tendsto (fun k : ℕ => M_const * (((k : ℝ) + 4) ^ (5 / 2 : ℝ) / (k : ℝ) ^ 4)) atTop (𝓝 0) := by
       have hpow : Tendsto (fun k : ℕ => ((k : ℝ) + 4) ^ (5 / 2 : ℝ) / (k : ℝ) ^ 4) atTop (𝓝 0) := by
         refine squeeze_zero_norm' (a := fun k : ℕ => (32 : ℝ) / (k : ℝ)) ?_ ?_

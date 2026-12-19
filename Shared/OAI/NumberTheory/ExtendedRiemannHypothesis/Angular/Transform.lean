@@ -3,10 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Angular.Polar
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
-/-!
-# Orthogonal maps and rescaling for Λ
--/
-
 public section
 
 open MeasureTheory OAI.NumberTheory.Transcendence.Tensor

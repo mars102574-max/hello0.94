@@ -3,14 +3,6 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.Holds
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Geometry.Base
 
-/-!
-# Holding a signal on a polytope
-
-The convexity lemma in `Holds` means we can reason with the
-`Cell` operations ignoring the particular choice of generating
-set or the particular copies introduced.
--/
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis

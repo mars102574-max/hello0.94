@@ -4,10 +4,6 @@ public import OAI.NumberTheory.Transcendence.PeriodRelations.Frobenius.Density
 public import OAI.NumberTheory.Transcendence.Arith.Local.Pointed
 import OAI.NumberTheory.Transcendence.Arith.Local.Frob
 
-/-!
-# Natural Chebotarev: interface
--/
-
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.PeriodRelations.Frobenius
@@ -23,7 +19,6 @@ lemma frobs_nonempty (v : FinPlace K) : (Frobs v).Nonempty :=
   let ⟨σ, hσ⟩ := exists_geoFrobK K (pointAt v)
   ⟨σ, v.resPrime, pointAt v, finPlace_pointAt _, hσ⟩
 
-/-- Conjugacy-invariance. -/
 def ClassSet {G : Type*} [Group G] (s : Set G) :=
   ∀ (a : G) ⦃x⦄, x ∈ s → a * x * a⁻¹ ∈ s
 
@@ -47,7 +42,6 @@ lemma classSet_frobs (v : FinPlace K) : ClassSet (Frobs v) := by
   rw [isGeoFrobK_pre K ι a⁻¹]
   simpa [← mul_assoc] using hσ
 
-/-- Natural density for finite quotients, conjugacy-invariant tests. -/
 class Chebot : Prop where
   exists_density {K : IntermediateField ℚ ℂ} [NumberField K]
       {G : Type} [Group G] [Finite G]

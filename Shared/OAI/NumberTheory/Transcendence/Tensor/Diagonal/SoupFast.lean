@@ -4,26 +4,6 @@ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Soup
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSL
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Near
 
-/-!
-# Bit-complexity requirements on a Soup and Phase B specification
-
-These are *local* formats. For example the number of charge coordinates
-can be extremely large: we only require that all the *nonzero* charges at
-an individual row can be specified together, through a sparse array with
-correct sum. We also specify recognizers for the row, key, and coordinate
-alphabets. This means the same object can be used:
-
-* by a hypercube Host, where rows are densely packed across processors and
-  checking the constraints involves sorting by coordinate;
-* to synthesize a planar tensor evaluating a bounded-volume subsum, where
-  brute force checks (e.g., visiting a coordinate once for each appearance)
-  are also allowed;
-* internally, transferring constraints to a new Soup through the recut.
-
-We include the elementary calculus so across these uses the sparsity
-and bit costs have the same definitions.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -31,7 +11,6 @@ namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 
 open Classical
 
-/-- A point mass in a charge vector. -/
 def postAt {C : Type*} (c : C) (z : ℤ) : C → ℤ :=
   fun x => if x = c then z else 0
 
@@ -41,18 +20,12 @@ theorem postAt_apply {C : Type*} (a b : C) (z : ℤ) :
 @[simp] theorem postAt_zero {C : Type*} (a : C) : postAt a 0 = 0 := by
   ext; simp [postAt]
 
-/-- Size of support (for sparse charge vectors). -/
 def load {C : Type*} (q : C → ℤ) := Nat.card {a // q a ≠ 0}
 
 namespace Codec
 
 variable {C : Type} {σ : Type}
 
-/--
-A sparse charge-vector expression, with fixed arity. `dst` and `amount`
-use a per-coordinate, per-bit cost as usual. `I` is a parameter so when
-needed we can normalize it (see `Emits.pad`).
--/
 structure Emissions (c : Codec C) (w : ℕ) (S : Signals σ) (k : ℕ)
     (charge : σ → C → ℤ) (I : Type) [Fintype I] where
   dst : I → σ → C
@@ -62,7 +35,6 @@ structure Emissions (c : Codec C) (w : ℕ) (S : Signals σ) (k : ℕ)
   small : ∀ i x, (amount i x).natAbs ≤ 2 ^ k
   spec : ∀ x, charge x = ∑ i, postAt (dst i x) (amount i x)
 
-/-- Can emit sparse charges at cost budget `k`. -/
 def Emits (c : Codec C) (w : ℕ) (S : Signals σ) (k : ℕ)
     (charge : σ → C → ℤ) : Prop :=
   ∃ (I : Type) (_ : Fintype I), Fintype.card I ≤ k ∧
@@ -74,11 +46,9 @@ namespace Soup
 
 variable {s : Scale}
 
-/-- pid and its associated input bit. -/
 def inputCodec (s : Scale) : Codec (s.pid × Bool) :=
   (Codec.word (Fin s.L)).prod Codec.bool
 
-/-- Local description of a Soup. -/
 structure FastData (A : Soup s) (w k : ℕ) where
   row : Codec A.Row
   key : Codec A.Key
@@ -102,24 +72,15 @@ def FastB (A : Soup s) : Prop := A.Fast (s.B 30000) (s.B (10^600))
 
 end Soup
 
-/--
-At all sufficiently large scales, any Soup meeting the phase-A
-volume, key-sparsity and local complexity requirements can be
-simultaneously approximated (mod 2) at every input by one meeting
-the phase-B requirements.
--/
 def PhaseB : Prop :=
   ∃ T : ℕ, ∀ s : Scale, T ≤ s.T →
     ∀ A : Soup s, A.SmallA → A.FastA →
       ∃ B : Soup s, B.SmallB ∧ B.FastB ∧ ∀ x, Near (1/4) (A.val x) (B.val x)
 
-/-! ## Emission calculus -/
-
 namespace Codec
 
 variable {σ C : Type} {c : Codec C} {S : Signals σ}
   {w k : ℕ} {q : σ → C → ℤ}
-
 
 namespace Emissions
 
@@ -141,7 +102,6 @@ theorem hit (r : c.Emissions w S k q I) {x : σ} {a : C} (ha : q x a ≠ 0) :
   apply ha
   exact (r.apply x a).trans (Finset.sum_eq_zero (fun i _ => ite_eq_right (not_exists.mp hn i)))
 
-/-- Increasing cost budget. -/
 def mono (r : c.Emissions w S k q I) {k'} (h : k ≤ k') :
     c.Emissions w S k' q I where
   dst := r.dst
@@ -151,7 +111,6 @@ def mono (r : c.Emissions w S k q I) {k'} (h : k ≤ k') :
   small i x := (r.small i x).trans (Nat.pow_le_pow_right (by decide) h)
   spec := r.spec
 
-/-- Empty activity on arbitrary index set (if there is a destination). -/
 def idle (a : C) : c.Emissions w S k (fun _ => 0) I where
   dst _ _ := a
   amount _ _ := 0
@@ -160,7 +119,6 @@ def idle (a : C) : c.Emissions w S k (fun _ => 0) I where
   small _ _ := Nat.zero_le _
   spec _ := by simp
 
-/-- Concatenate emissions without changing the per-slot cost. -/
 def add (r : c.Emissions w S k q I)
     {J : Type} [Fintype J] {q'} (r' : c.Emissions w S k q' J) :
     c.Emissions w S k (fun x => q x + q' x) (I ⊕ J) where
@@ -232,7 +190,6 @@ theorem after (h : c.Emits w S k q) {S' t} (hs : Makes w S' t S) :
     spec := r.spec
   }⟩⟩
 
-/-- Uniform arity (add amount-zero slots if necessary). -/
 theorem pad [Nonempty C] (h : c.Emits w S k q) :
     Nonempty (c.Emissions w S k q (Fin k)) := by
   obtain ⟨I,_,hI,⟨r⟩⟩ := h
@@ -258,7 +215,6 @@ theorem add (h : c.Emits w S k q) {q' k'} (h' : c.Emits w S k' q') :
   exact ((r.mono (Nat.le_add_right ..)).add (r'.mono (Nat.le_add_left ..))).emits
     (by simpa using Nat.add_le_add hI hJ)
 
-/-- Sparse zero/unit postings need no separate representation. -/
 theorem single {d : σ → C} {z : σ → ℤ} (hd : c.Easy w S k d)
     (hz : Digits w S k z) (hm : ∀ x, (z x).natAbs ≤ 2^k) (hk : 1 ≤ k) :
     c.Emits w S k (fun x => postAt (d x) (z x)) :=
@@ -286,7 +242,6 @@ theorem sum {I : Type*} [Fintype I] {f : I → σ → C → ℤ}
     c.Emits w S (Fintype.card I * k) (fun x => ∑ i, f i x) := by
   simpa using finset_sum Finset.univ (fun i _ => h i)
 
-/-- Emit densely when there are at most `k` destination coordinates. -/
 theorem dense [Fintype C]
     (hq : ∀ b, Digits w S k (fun x => q x b))
     (hm : ∀ x b, (q x b).natAbs ≤ 2^k) (hs : Fintype.card C ≤ k) :
@@ -304,7 +259,6 @@ theorem dense [Fintype C]
 
 variable {D : Type} {d : Codec D}
 
-/-- Transfer into a larger coordinate type, possibly state-dependently. -/
 theorem embed (h : c.Emits w S k q)
     (send : σ → C → D) (h_inj : ∀ x, Function.Injective (send x))
     (h_easy : ∀ f : σ → C, c.Easy w S k f → d.Easy w S k (fun x => send x (f x)))
@@ -357,14 +311,12 @@ theorem inr (h : c.Emits w S k q) (d : Codec D) :
     · rfl
     · exact (hy ⟨_,rfl⟩).elim
 
-/-- Separate charges on disjoint unions. -/
 theorem sumElim {q' : σ → D → ℤ} {k' : ℕ}
     (h : c.Emits w S k q) (h' : d.Emits w S k' q') :
     (c.sum d).Emits w S (k+k') (fun x => Sum.elim (q x) (q' x)) := by
   apply ((h.inl d).add (h'.inr c)).congr
   rintro x (a|b) <;> simp
 
-/-- Tag a charge vector dynamically. -/
 theorem tag (h : c.Emits w S k q) {u : σ → D} (hu : d.Easy w S k u) :
     (d.prod c).Emits w S k (fun x a => if a.1 = u x then q x a.2 else 0) := by
   apply h.embed (fun x a => (u x,a)) (fun _ _ _ he => congrArg Prod.snd he)
@@ -376,7 +328,6 @@ theorem tag (h : c.Emits w S k q) {u : σ → D} (hu : d.Easy w S k u) :
   · rintro x ⟨a,b⟩ hne
     exact ite_eq_right fun he => hne ⟨b,Prod.ext he.symm rfl⟩
 
-/-- Change labels by equivalence. -/
 theorem equiv (h : c.Emits w S k q) (e : D ≃ C) :
     (c.equiv e).Emits w S k (fun x a => q x (e a)) := by
   apply h.embed (fun _ => e.symm) (fun _ => e.symm.injective)
@@ -386,7 +337,6 @@ theorem equiv (h : c.Emits w S k q) (e : D ≃ C) :
   · simp
   · exact fun _ b h => (h (e.symm.surjective b)).elim
 
-/-- Sparsity in any state. -/
 theorem support_bound (h : c.Emits w S k q) (x : σ) :
     load (q x) ≤ k := by
   obtain ⟨I,_,hI,⟨r⟩⟩ := h
@@ -395,7 +345,6 @@ theorem support_bound (h : c.Emits w S k q) (x : σ) :
   intro a b he
   exact Subtype.ext (by rw [hf a, hf b, he])
 
-/-- Magnitude bound. -/
 theorem bound (h : c.Emits w S k q) (x : σ) (a : C) :
     (q x a).natAbs ≤ k * 2^k := by
   obtain ⟨I,_,hI,⟨r⟩⟩ := h

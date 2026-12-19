@@ -8,26 +8,6 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Exchange.Diagonal
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Exchange.TapLower
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Charge
 
-/-!
-# The pressure cost of an exchange
-
-* **Cold exchange**: Pressure stays the same (scores also stay
-  the same).
-* **Thermal exchange**: We may lower all intercepts of the simple
-  mask by the charge nβ **and** perform the exchange. Any drop in
-  pressure is o(1).
-
-Here β is the rescaled charge per unit. The powers of the marker
-in the diagonal maps are crucial: their thermal score pays exactly
-for the lowering. Cost also arises from the single-leg exponential
-coefficients. To bound this, we use the sublinear growth of their
-valuation. As we only need o(1), we can proceed a little differently
-from the proof in ERH: perturb one intercept down slightly, using a
-continuity bound for changing just one tap, and then bound the total
-cost via diagonal maps directly. We thus don't need to reason about
-degrees of near-optimal sectors.
--/
-
 @[expose] public section
 noncomputable section
 
@@ -37,7 +17,6 @@ open Graded Pressure.Exchange
 
 namespace Pair
 
-/-- When turning a row into a tap or vice versa, negate intercept. -/
 def dual (a : Pair) : Pair := ⟨a.site, -a.b⟩
 
 variable (a : Pair)
@@ -56,7 +35,6 @@ namespace LocalData
 
 variable {R K L X I Y : Type} [CommRing R] [Field K] {p : ℕ}
 
-/-- Dual of lowered pair, for use with thermal prices. -/
 def loweredDual (D : LocalData R K p) (n : ℕ) (a : Pair) : Pair :=
   (a + Pair.mk 0 (-(n * D.beta))).dual
 
@@ -88,7 +66,6 @@ private lemma share_read {T : Bose R L X} {z : Signal R L X} {g : PL}
 variable [CharZero K] [Fact p.Prime]
     {D : LocalData R K p} {P H : Pricing R K} {t : ℝ}
 
-/-- Lossless cold exchange. -/
 lemma exchange_cold [Graded.Law] [Finite X] [Fintype Y] [Finite L]
     (ha : D.Admissible t P H)
     (T : Bose R L X) (a : Pair) (r : Y → Pair)
@@ -105,7 +82,6 @@ lemma exchange_cold [Graded.Law] [Finite X] [Fintype Y] [Finite L]
 
 variable [Fintype Y]
 
-/-- Log of the exchange factor for a valuation v. -/
 private lemma log_multiplier (v : AbsoluteValue K ℝ) (n : ℕ) (d : Deg X I)
     (k : ℕ) (j : Y →₀ ℕ) :
     Real.log (v (D.multiplier n (split.symm (d, Finsupp.single () k, j)))) =
@@ -163,8 +139,6 @@ lemma Rel.trans_left {f g f' : Pricing R K → ℝ → EReal} (h : D.Rel f g)
   refine (hn P H ha).trans ((add_le_add_left (hm P H ha) _).trans ?_)
   rw [add_assoc, ← EReal.coe_add, add_halves]
 
-/-- Thermal exchange. We may replace a simple mask by its dual
-after lowering, adding the corresponding phase to the weight. -/
 lemma exchange_hot [Mask.Law] (D : LocalData R K p)
     {T : Bose R L X} {z : Signal R L X} {g : PL}
     (a : Pair) (r : Y → Pair) (n : ℕ)

@@ -1,7 +1,5 @@
 import Psi094.Stage2.H375N.ClosedWindow
 
-/-! Width and midpoint cost of the narrow top window. This estimate is
-direct on all 172 rows, avoiding a per-band quantization floor. -/
 namespace Psi094.Stage2.Narrow
 open Buthe Buthe.StageTwo Buthe.Opt.OneShotZeroBracket
 open Buthe.Opt.Stage3BandlimitedEndToEnd Buthe.Opt.Stage3BandlimitedWeighted

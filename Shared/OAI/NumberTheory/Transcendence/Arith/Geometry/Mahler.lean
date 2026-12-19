@@ -5,10 +5,6 @@ public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.Analysis.Normed.Group.Real
 
-/-!
-# Mahler compactness interface
--/
-
 public section
 namespace OAI.NumberTheory.Transcendence.Arith
 

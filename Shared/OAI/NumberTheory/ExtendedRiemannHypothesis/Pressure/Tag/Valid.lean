@@ -6,18 +6,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.PhaseIntegral
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.TapPL
 
-/-!
-# Semantic invariant of a certificate
-
-We will show a certificate implies validity: whenever paired with a test
-signal at a suitable tapped profile, its phase can be inserted into any
-good weight, obtaining a balanced weight. This implies even that the new
-weight is good, by quantifying over tests also in larger systems.
-
-Here we prove the easy rules (all but maximum, tap, read and two-sided
-product).
--/
-
 @[expose] public section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData
 
@@ -25,9 +13,6 @@ variable {R K L X Y : Type} [CommRing R] [Field K] {p : ℕ}
   {T : Bose R L X} {U : Bose R L Y} {e : X → Y}
   {D : LocalData R K p} {x y z η : Signal R L X} {f g : PL} {n : ℕ}
 
-/-! ## Test signals -/
-
-/-- Suitable for testing a tag n with profile f. -/
 def Test (D : LocalData R K p) (T : Bose R L X) (n : ℕ) (f : PL)
     (η : Signal R L X) : Prop :=
   η.Vanishes ∧ ∃ g, T.Tapped η g ∧ ∃ δ : ℝ, 0 < δ ∧
@@ -48,7 +33,6 @@ lemma smul (h : D.Test T n f η) (r : R) : D.Test T n f (r • η) := by
   obtain ⟨h0, _, ht, h⟩ := h
   exact ⟨h0.smul _, _, ht.smul _, h⟩
 
-/-- In testing an affine pair, there's a tap at the same site. -/
 lemma of_pair {a : Pair} (h : D.Test T n a.pl η) :
     ∃ b, n * D.beta < a.b + b ∧ T.Taps η ⟨a.site, b⟩ := by
   obtain ⟨_, _, ht, δ, hδ, h⟩ := h
@@ -81,12 +65,8 @@ lemma frob [hp : Fact p.Prime] (h : D.Test T 1 f η)
 
 end Test
 
-/-! ## Validity -/
-
 variable [CharZero K] [Finite L]
 
-/-- A signal x with tag n and profile f satisfies the phase conclusion in
-all extensions. -/
 def Valid (D : LocalData R K p) (T : Bose R L X) (n : ℕ)
     (x : Signal R L X) (f : PL) : Prop :=
   ∀ ⦃Y : Type⦄ [Finite Y] ⦃U : Bose R L Y⦄ ⦃e : X → Y⦄, T.Embeds U e →
@@ -102,15 +82,12 @@ lemma rename (hx : D.Valid T n x f) (he : T.Embeds U e) :
   rw [Signal.rename_rename]
   exact hx (he.trans he') h hw
 
-/-- Passing from "balanced" to "good" makes validity composable. -/
 lemma good [Finite X] (hx : D.Valid T n x f) (hη : D.Test T n f η)
     {w : BoseWeight K L X} (hw : D.Good T w) :
     D.Good T (w * D.phase n (x * η)) := by
   intro _ _ _ _ he _ hi
   rw [map_mul, D.rename_phase n (hη.1.mul_left x), map_mul, mul_right_comm]
   exact hx he (hη.rename he) ((hw.rename he).mul hi)
-
-/-! ## Linear operations -/
 
 lemma mono (hx : D.Valid T n x f) (hle : g ≤ f) : D.Valid T n x g := by
   intro _ _ _ _ he _ hη _ hw
@@ -127,7 +104,6 @@ lemma add (hx : D.Valid T n x f) (hy : D.Valid T n y g) :
   rw [map_add, add_mul, D.phase_add n (hη.1.mul_left _) (hη.1.mul_left _), ← mul_assoc]
   exact hy he (hη.mono inf_le_right) ((hx.rename he).good (hη.mono inf_le_left) hw)
 
-/-- One-sided product: test x against y times the given test signal. -/
 lemma mul {c : ℝ} (hx : D.Valid T n x (.const c)) (hy : T.Taps y 0) :
     D.Valid T n (x * y) (.const c) := by
   intro _ _ _ _ he _ hη _ hw
@@ -135,8 +111,6 @@ lemma mul {c : ℝ} (hx : D.Valid T n x (.const c)) (hy : T.Taps y 0) :
   rw [map_mul, mul_assoc]
   refine hx he (.mk_const (hη.1.mul_left _) ?_ hd) hw
   simpa using Bose.Taps.mul (a := 0) (he.taps hy) ht
-
-/-! ## Arithmetic rules -/
 
 variable [Fact p.Prime]
 
@@ -150,11 +124,6 @@ lemma dvd (hx : (p : Signal R L X) ∣ x) (hn : n ≤ p) : D.Valid T n x f := by
   apply dvd_mul_of_dvd_left _ η
   simpa using map_dvd (Signal.rename e) hx
 
-/-- Frobenius reduction.
-
-By divisibility we get validity at tag p on the actual p-th power, not
-just on the read signal z. Test with η^p. The ratio between the desired
-phase and the resulting phase is integral by Dwork. -/
 lemma frob (hz : D.Valid T p z g) (hd : (p : Signal R L X) ∣ x ^ p - z)
     (hfg : ∀ P, p * f P ≤ g (p • P)) : D.Valid T 1 x f := by
   have hx : D.Valid T p (x ^ p) g := by

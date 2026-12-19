@@ -4,11 +4,8 @@ public import OAI.NumberTheory.Transcendence.Arith.Place.Relative
 public import OAI.NumberTheory.Transcendence.Arith.Place.Product
 import Mathlib.RingTheory.DedekindDomain.Different
 
-/-! # Basic facts on places in extensions -/
-
 @[expose] public section
 noncomputable section
-
 
 open NumberField Function Filter Topology
 open scoped Classical
@@ -22,7 +19,6 @@ namespace Place
 
 variable {i : K →+* L} {j : L →+* M} {v : Place K} {w : Place L} {u : Place M}
 
-/-- Fibre over a place. -/
 abbrev Above (i : K →+* L) (v : Place K) := {w // comap i w = v}
 
 instance (i : K →+* L) (v : Place K) : Fintype (Above i v) :=
@@ -405,7 +401,6 @@ lemma eventually_above (i : K →+* L) {P : Place L → Prop} (h : ∀ᶠ w in c
   obtain ⟨w, hw⟩ := not_forall.mp hv
   exact ⟨w.val, hw, w.property⟩
 
-/-- Composition of restriction. -/
 def aboveComp (i : K →+* L) (j : L →+* M) (v : Place K) :
     Above (j.comp i) v ≃ Σ w : Above i v, Above j w.val where
   toFun u := ⟨⟨u.val.comap j, (comap_comp ..).symm.trans u.property⟩, u.val, rfl⟩
@@ -551,7 +546,6 @@ omit [NumberField K] in
     (g • w).relF (algebraMap K L) = w.relF (algebraMap K L) := by
   apply Nat.eq_of_mul_eq_mul_left (w.comap (algebraMap K L)).f_pos
   rw [← f_eq (comap_smul g w), ← f_eq (i := algebraMap K L) rfl, f_smul]
-
 
 omit [NumberField K] in
 @[simp] lemma absNorm_smul : (g • w).asIdeal.absNorm = w.asIdeal.absNorm := by

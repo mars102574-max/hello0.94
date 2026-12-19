@@ -7,7 +7,6 @@ set_option maxRecDepth 524288
 set_option maxHeartbeats 0
 set_option Elab.async false
 
--- Search (lower,upper] in Lean. Counts are claims checked by the two Turing bounds.
 direct300_slice 13790293109 13793694761 45013792434 45025437444
 
 def solved : Solved plan := ⟨rows, certificate⟩

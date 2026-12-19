@@ -5,17 +5,6 @@ public import Mathlib.MeasureTheory.Integral.Pi
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
-/-! # Integration on restricted products
-
-`Projective μ ν`: for all sufficiently large finite blocks, projecting the measure μ
-restricted to the corresponding open subgroup gives product of the local measures ν.
-
-* `Projective.integral` — Euler product formula for pure tensors (absolute convergence).
-* `projective_of_haar` turns normalization on one box into normalization on
-  all large blocks, for Haar measures.
-
--/
-
 @[expose] public section
 noncomputable section
 
@@ -55,7 +44,6 @@ structure Projective (μ : Measure (Πʳ i, [X i, A i])) (ν : ∀ i, Measure (X
 variable {μ : Measure (Πʳ i, [X i, A i])} {ν : ∀ i, Measure (X i)}
   [∀ i, SigmaFinite (ν i)] {k : Type*} [RCLike k]
 
-/-- Euler integration with absolute convergence. -/
 lemma Projective.integral [Countable ι] (h : Projective μ ν)
     (f : ∀ i, X i → k)
     (hf : ∀ i, Integrable (f i) (ν i))

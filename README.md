@@ -21,7 +21,7 @@ $$
 
 | 项目 | 整体估算 |
 |---|---|
-| 参考配置 | Linux x86-64、Lean 4.34.1、**128 个高性能 CPU 核心**、**256 GiB 内存**、2.5 PB 可用存储 |
+| 参考配置 | **128 个高性能 CPU 核心**、**256 GiB 内存**、2.5 PB 可用存储 |
 | 预计用时 | 完整编译与重放约 $1.9\times10^{16}$ 年 |
 | 预计产物 | Lean 源码约 333 MB，全部 `.olean` 约 **1.23 PB** |
 
@@ -38,7 +38,12 @@ $$
 
 - [Büthe 的论文](https://doi.org/10.1090/mcom/3264)给出目标界。[Chirre 与 Helfgott 的方法](https://arxiv.org/abs/2512.15709)及 Graham–Vaaler 带限逼近用于构造[显式公式的上下界](Shared/Opt/Stage3BandlimitedMain.lean)。
 - [OAI 的 `riemannHypothesis` 定理](Shared/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean)经 [OAIRHBridge](Shared/Opt/OAIRHBridge.lean) 接入高段论证，完整重放包含这项依赖。
-- [Mathlib](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612)提供分析和数论基础。[zeta](https://github.com/smmercuri/zeta)提供 Hardy $Z$、余项和区间算法。[PrimeNumberTheoremAnd](https://github.com/smmercuri/PrimeNumberTheoremAnd) 与 [LeanArchitect](https://github.com/hanwenzhu/LeanArchitect) 提供解析引理和宏。版本与授权见 [Shared/NOTICE](Shared/NOTICE) 和[依赖清单](Verify/lake-manifest.json)。
+- [zeta](https://github.com/smmercuri/zeta)提供 Hardy $Z$、余项和区间算法。[PrimeNumberTheoremAnd](https://github.com/smmercuri/PrimeNumberTheoremAnd) 与 [LeanArchitect](https://github.com/hanwenzhu/LeanArchitect) 提供解析引理和宏。版本与授权见 [Shared/NOTICE](Shared/NOTICE) 和[依赖清单](Verify/lake-manifest.json)。
+
+### Lean 依赖与最小信任基
+
+- **Mathlib**　阶段一不依赖 Mathlib。完整验证使用 [`d13f23b723b8`](https://github.com/leanprover-community/mathlib4/commit/d13f23b723b8a846827a245b89c10fc7d3f11612)。
+- **公理**　[最终验收](Verify/Certified.lean)仅允许命题外延性 `propext`、经典选择公理 `Classical.choice` 和商类型公理 `Quot.sound`。
 
 ### 编译与重放
 
@@ -48,8 +53,6 @@ $$
 cd Verify
 lake build Certified && lake env leanchecker --fresh Certified
 ```
-
-[验收模块](Verify/Certified.lean)直接写出不等式，检查 [StageThree.main](StageThree/Main.lean) 和 `Psi094.Verified.psi094` 只依赖 `propext`、`Classical.choice`、`Quot.sound`，再从空环境重放目标及其导入声明。
 
 [项目网站](https://hello094.site/)
 
@@ -74,7 +77,7 @@ On localization precision alone, we expect Q80 certificates to pass Lean compila
 
 | Item | Overall estimate |
 |---|---|
-| Reference system | Linux x86-64, Lean 4.34.1, **128 high-performance CPU cores**, **256 GiB of RAM** and 2.5 PB of usable storage |
+| Reference system | **128 high-performance CPU cores**, **256 GiB of RAM** and 2.5 PB of usable storage |
 | Estimated time | About $1.9\times10^{16}$ years for the full build and replay |
 | Estimated artifacts | About 333 MB of Lean source and **1.23 PB** of `.olean` files |
 
@@ -91,7 +94,12 @@ Stage One independently covers $(11,10^7]$ with integer endpoint checks. The ful
 
 - [Büthe’s paper](https://doi.org/10.1090/mcom/3264) gives the target bound. The [explicit formula bounds](Shared/Opt/Stage3BandlimitedMain.lean) use the approach of [Chirre and Helfgott](https://arxiv.org/abs/2512.15709) and the bandlimited approximants of Graham and Vaaler.
 - The high-range argument uses the [OAI declaration `riemannHypothesis`](Shared/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean) through [OAIRHBridge](Shared/Opt/OAIRHBridge.lean). Full replay includes this dependency.
-- [Mathlib](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612) provides analysis and number theory. [zeta](https://github.com/smmercuri/zeta) supplies Hardy’s $Z$, remainder bounds and interval arithmetic. [PrimeNumberTheoremAnd](https://github.com/smmercuri/PrimeNumberTheoremAnd) and [LeanArchitect](https://github.com/hanwenzhu/LeanArchitect) supply analytic lemmas and macros. See [Shared/NOTICE](Shared/NOTICE) and the [dependency lockfile](Verify/lake-manifest.json) for versions and attribution.
+- [zeta](https://github.com/smmercuri/zeta) supplies Hardy’s $Z$, remainder bounds and interval arithmetic. [PrimeNumberTheoremAnd](https://github.com/smmercuri/PrimeNumberTheoremAnd) and [LeanArchitect](https://github.com/hanwenzhu/LeanArchitect) supply analytic lemmas and macros. See [Shared/NOTICE](Shared/NOTICE) and the [dependency lockfile](Verify/lake-manifest.json) for versions and attribution.
+
+### Lean dependencies and minimal trust base
+
+- **Mathlib** — Stage One has no Mathlib dependency. Full verification uses commit [`d13f23b723b8`](https://github.com/leanprover-community/mathlib4/commit/d13f23b723b8a846827a245b89c10fc7d3f11612).
+- **Axioms** — The [final check](Verify/Certified.lean) allows only propositional extensionality (`propext`), classical choice (`Classical.choice`) and quotient soundness (`Quot.sound`).
 
 ### Compilation and replay
 
@@ -101,7 +109,5 @@ Every stage uses **Lean 4.34.1**. With Git and Elan installed, run `lake build` 
 cd Verify
 lake build Certified && lake env leanchecker --fresh Certified
 ```
-
-[Certified.lean](Verify/Certified.lean) states the inequality directly and checks that [StageThree.main](StageThree/Main.lean) and `Psi094.Verified.psi094` use only `propext`, `Classical.choice` and `Quot.sound`. The replay step checks the target and its imports from an empty environment.
 
 [Project website](https://hello094.site/)

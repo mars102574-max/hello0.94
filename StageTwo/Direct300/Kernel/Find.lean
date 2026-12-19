@@ -50,9 +50,11 @@ def tile (a b : ℕ) : Tile :=
   let c := (a+b)/2
   let r := b-c
   let lo := Native.cutoff a unit
-  let rsModel := fun n => model c r n (degreeFor r n)
-  ⟨lo,lo.bind rsModel,
-    (Native.cutoff b unit).bind rsModel,
+  let lowModel := lo.bind (fun n => model c r n (degreeFor r n))
+  let hi := Native.cutoff b unit
+  let highModel := if hi == lo then lowModel else
+    hi.bind (fun n => model c r n (degreeFor r n))
+  ⟨lo,lowModel,highModel,
     Thunk.mk (fun _ => model c r (cap b) (degreeFor r (cap b)))⟩
 
 namespace Tile

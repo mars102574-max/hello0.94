@@ -1,12 +1,15 @@
-import Direct300.Schedule
+import Joins.G88
+import Direct300.Search
 
 namespace Direct300.S8705
+set_option autoImplicit false
+set_option maxRecDepth 524288
+set_option maxHeartbeats 0
+set_option Elab.async false
 
-def slice : Slice := ⟨29918741416, 29922024549, 101347753910, 101359397861, 11643951⟩
+-- Search (lower,upper] in Lean. Counts are claims checked by the two Turing bounds.
+direct300_slice 29918741416 29922024549 101347753910 101359397861
 
-theorem bounds : slice.Valid ∧ slice.pages = 205196 := by decide +kernel
-
-def plan : Schedule 29918741416 29922024549 101347753910 101359397861 :=
-  .leaf slice bounds.1
+def solved : Solved plan := ⟨rows, certificate⟩
 
 end Direct300.S8705

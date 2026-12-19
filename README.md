@@ -9,9 +9,9 @@ $$
 | Stage | Goal | Status |
 | --- | --- | --- |
 | [One](StageOne/) | Prove the bound for $11 < x \le 10^7$. | Complete in Lean 4.36.0 without Mathlib or Batteries. |
-| [Two](StageTwo/) | Certify the locations and multiplicities of the zeta zeros in each height window. | [9,400 Lean slices](StageTwo/windows/) and [assembly](StageTwo/Direct300/Assembly.lean) available. Full zero certificates are pending. |
+| [Two](StageTwo/) | Certify the locations and multiplicities of the zeta zeros in each height window. | [9,400 Lean proof generators](StageTwo/windows/) with [assembly code](StageTwo/Direct300/Verified.lean). Full runs pending. |
 | [Three](StageThree/) | Prove the bound for $10^7 < x \le 10^{19}$. | [Lean reduction](StageThree/StageThree.lean) available. The zero certificates and the [twelve grid checks](StageThree/Psi094/Final/Checks.lean) are pending. |
 
-Stages Two and Three use Lean 4.34.1, [Mathlib at d13f23b](https://github.com/leanprover-community/mathlib4/commit/d13f23b723b8a846827a245b89c10fc7d3f11612) and the [shared proof library](https://github.com/mars102574-max/hello0.94/releases/download/direct300-v1.0.0/00-Direct300.zip). The two source roots and the library share one Lean module tree. The [Direct300 release](https://github.com/mars102574-max/hello0.94/releases/tag/direct300-v1.0.0) retains the executable search packages.
+Stages Two and Three use Lean 4.34.1, [Mathlib at d13f23b](https://github.com/leanprover-community/mathlib4/commit/d13f23b723b8a846827a245b89c10fc7d3f11612) and the [shared proof library](https://github.com/mars102574-max/hello0.94/releases/download/direct300-v1.0.0/00-Direct300.zip). The two source roots and the library share one Lean module tree. Each slice now [generates candidates in Lean](StageTwo/Direct300/Kernel/Compile.lean) on a 300-bit fixed-point grid. The kernel checks bracket signs and both Turing bounds. No external zero table or Python evaluator is used. [FirstUnit](StageTwo/Direct300/FirstUnit.lean) isolates the first height unit using wider brackets for counting. The [earlier release](https://github.com/mars102574-max/hello0.94/releases/tag/direct300-v1.0.0) retains the original runtime packages.
 
 [Jan Büthe, *An analytic method for bounding ψ(x)*](https://doi.org/10.1090/mcom/3264) · [Project website](https://hello094.site/)

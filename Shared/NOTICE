@@ -8,4 +8,4 @@ This directory contains the Lean sources imported by the Stage Two endpoint and 
 | PrimeNumberTheoremAnd | [smmercuri/PrimeNumberTheoremAnd](https://github.com/smmercuri/PrimeNumberTheoremAnd) | `16a8986210e61636b13d58cec400e8c467441b70` |
 | Architect | [hanwenzhu/LeanArchitect](https://github.com/hanwenzhu/LeanArchitect) | `9f3bb53916b9d6fa05b7777389e1844f82b1c9a6` |
 
-The vendored sources include compatibility changes for the project's Lean 4.36.0 and frozen mathlib. The three upstream licenses accompany the source. Project-specific statements and generated evidence live under `Buthe/StageTwo`.
+The vendored sources include compatibility changes. The project pins Lean 4.34.1 and a matching Mathlib revision. The three upstream licenses accompany the source. Project-specific statements and generated evidence live under `Buthe/StageTwo`.

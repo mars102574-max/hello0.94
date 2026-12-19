@@ -1,14 +1,11 @@
-import Direct300.Kernel.Signs
+import Direct300.Kernel.Precise
 
 /-! The Euler–Maclaurin branch uses a balanced sum of complex rectangles.
-Only logarithms and reciprocal square roots of integers are cached. -/
+The phase and reciprocal square root products use the actual fixed-point centres. -/
 namespace Direct300.Kernel
 open Native Enclosure
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
-
-abbrev grid := dyadic W
-theorem good : tab512.Valid := termTable_valid 64 W
 
 abbrev Rect := Encl × Encl
 def Holds (p : Rect) (z : ℂ) := p.1.Encloses z.re ∧ p.2.Encloses z.im
@@ -43,24 +40,24 @@ theorem times_ok {a b c : Rect} {x y : ℂ} (ha : Holds a x) (hb : Holds b y)
 noncomputable def argZ (x : ℕ) : ℂ := 1/2 + Complex.I * (sfrac false x unit:ℝ)
 
 def powerTerm (x n : ℕ) : Option Rect :=
-  tab512.H.bind fun h =>
-  (lgAt tab512 n W).bind fun l =>
+  quadrant.bind fun h =>
+  (logFixed n).bind fun l =>
   (isqAt tab512 n).bind fun v =>
-  (Fx.cosSinT grid h tab512.trig (Fx.mul grid (Fx.ofRat false x unit grid) l)).map
-    fun cs => (Fx.toEncl grid (Fx.mul grid v cs.1), Fx.toEncl grid (Fx.mul grid v cs.2.neg))
+  (Fx.cosSin grid h (Fx.mulExact grid (Fx.ofRat false x unit grid) l)).map
+    fun cs => (Fx.toEncl grid (Fx.mulExact grid v cs.1), Fx.toEncl grid (Fx.mulExact grid v cs.2.neg))
 
 theorem powerTerm_ok {x n : ℕ} {p : Rect} (hn : 0 < n) (ok : powerTerm x n = some p) :
     Holds p ((n:ℂ) ^ (-argZ x)) := by
   simp only [powerTerm,Option.bind_eq_some_iff,Option.map_eq_some_iff] at ok
   obtain ⟨h,hh,l,hl,v,hv,cs,hcs,rfl⟩ := ok
-  have ht := Fx.ofRat_encloses good.Q (by decide : 0 < unit) false (a:=x)
-  have ha := Fx.mul_encloses good.Q ht (lgAt_encloses good hl)
-  obtain ⟨hc,hs⟩ := Fx.cosSinT_encloses good.Q (good.H h hh) good.trig ha hcs
+  have ht := Fx.ofRat_encloses grid_pos (by decide : 0 < unit) false (a:=x)
+  have ha := Fx.mulExact_encloses grid_pos ht (logFixed_ok hl)
+  obtain ⟨hc,hs⟩ := Fx.cosSin_encloses grid_pos (quadrant_ok hh) ha hcs
   have hq := isqAt_encloses good hv
   rw [argZ, BSN.cpow_neg_s_mk _ x unit n rfl (Nat.ble_eq.mpr hn)]
   rw [sfrac_false_div n 1,Nat.cast_one,div_one]
-  exact ⟨Fx.toEncl_encloses (Fx.mul_encloses good.Q hq hc),
-    Fx.toEncl_encloses (Fx.mul_encloses good.Q hq (Fx.neg_encloses hs))⟩
+  exact ⟨Fx.toEncl_encloses (Fx.mulExact_encloses grid_pos hq hc),
+    Fx.toEncl_encloses (Fx.mulExact_encloses grid_pos hq (Fx.neg_encloses hs))⟩
 
 def headPart (x : ℕ) : ℕ → ℕ → ℕ → Option Rect
   | 0, _, _ => none

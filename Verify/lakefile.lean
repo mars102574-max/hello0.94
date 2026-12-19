@@ -1,0 +1,159 @@
+import Lake
+open Lake DSL
+
+package psi094_verify where
+  moreLeanArgs := #["-s131072"]
+
+require mathlib from git
+  "https://github.com/leanprover-community/mathlib4.git" @ "d13f23b723b8a846827a245b89c10fc7d3f11612"
+
+-- The shared Opt and Psi094 namespaces have disjoint source roots.
+lean_lib SharedSources where
+  srcDir := "../Shared"
+  roots := #[
+    `Architect, `Bernoulli, `Buthe,
+    `Enclosure, `Fast, `FastArith,
+    `First448Rows, `First768Rows, `First776Rows,
+    `First792Rows, `First800Rows, `Hello094Data,
+    `Hello094Packets, `Hello094Rows, `Native,
+    `OAI, `Opt.AdjacentOSFFTUnion, `Opt.AdjacentQ80Union,
+    `Opt.BenchOSFFT_1082, `Opt.BenchOSFFT_1146, `Opt.BenchOSFFT_1M_W1,
+    `Opt.BenchOSFFT_1M_W2, `Opt.F128, `Opt.FastBandEM,
+    `Opt.FastEndpoint, `Opt.FastRS, `Opt.FewBand1150,
+    `Opt.FewBand1160, `Opt.FewBlockBuilder, `Opt.FullRHAnalytic,
+    `Opt.MidRange1e8.DirectEMFallback, `Opt.MidRange1e8.Stage2PrefixEM0, `Opt.MidRange1e8.Stage2PrefixEM1,
+    `Opt.MidRange1e8.Stage2PrefixEndToEnd, `Opt.MidRange1e8.Stage2PrefixTail, `Opt.MidRange1e8.Stage2PrefixW0,
+    `Opt.MidRange1e8.Stage2PrefixW1, `Opt.MidRange1e8.Stage2PrefixW2, `Opt.MidRange1e8.Stage2PrefixW3,
+    `Opt.MidRange1e8.Stage2PrefixW4, `Opt.MidRange1e8.Stage2PrefixW5, `Opt.MidRange1e8.Stage2PrefixW6,
+    `Opt.MidRange1e8.Stage2PrefixW7, `Opt.OAIRHBridge, `Opt.OSFFTBridge,
+    `Opt.OSFFTBridgeBase, `Opt.OSFFTBridgeConv, `Opt.OSFFTBridgeCore,
+    `Opt.OSFFTBridgeTheta, `Opt.OSFFTBridgeTrig, `Opt.OSFFTChunked,
+    `Opt.OSFFTChunkedKernel, `Opt.OSFFTKernel, `Opt.OSFFTKroneckerQ40,
+    `Opt.OSFFTRefineQ80, `Opt.OSFFTSincBridge, `Opt.OSFFTSincNarrow,
+    `Opt.OSFFTSincTabQ48, `Opt.OSFFTV4Bridge, `Opt.OSFFTV4Kernel,
+    `Opt.OSFFTV51MultiW, `Opt.OSFFTV52Bridge, `Opt.OSFFTV52MultiW,
+    `Opt.OSFFTV52Phase3, `Opt.OSFFTV53Bridge, `Opt.OSFFTV53Phase3,
+    `Opt.OSFFTV5Bridge, `Opt.OSFFTV5MultiW, `Opt.OSFFTV5Phase3,
+    `Opt.OSFFTWithOAIRH, `Opt.OneShotZeroBracket, `Opt.Stage2ClosedWindowDemo,
+    `Opt.Stage2TopWindowGlue, `Opt.Stage3Bandlimited, `Opt.Stage3BandlimitedCert,
+    `Opt.Stage3BandlimitedEndToEnd, `Opt.Stage3BandlimitedFormula, `Opt.Stage3BandlimitedKernel,
+    `Opt.Stage3BandlimitedMain, `Opt.Stage3BandlimitedWeighted, `Opt.Stage3ContourBounds,
+    `Opt.Stage3EndToEndKernel, `Opt.Stage3ExplicitFormula, `Opt.Stage3GVPointwiseEndToEnd,
+    `Opt.Stage3GVPointwiseKernel, `Opt.Stage3Perron, `Opt.Stage3PsiBase,
+    `PackedBand, `PackedC1470053796651389076442710016N515, `PackedDot,
+    `PackedHeadTactic, `PackedTable, `PackedW000001R00000793,
+    `PlannedW000001R00000777, `PlannedW000001R00000785, `Prefix1184,
+    `Prefix1184Count, `PrimeNumberTheoremAnd, `Zeta
+  ]
+
+lean_lib StageTwoSources where
+  srcDir := "../StageTwo"
+  roots := #[
+    `Batch9400, `Direct300, `DirectCertificate,
+    `Joins, `Proof, `Psi094.Diagnostic,
+    `Psi094.Direct, `Psi094.EM.Bracket, `Psi094.EM.Combine,
+    `Psi094.EM.Context, `Psi094.EM.Head, `Psi094.EM.Point,
+    `Psi094.Interp.Accurate, `Psi094.Interp.Bracket, `Psi094.Interp.Cache,
+    `Psi094.Interp.Coeff, `Psi094.Interp.Kernel, `Psi094.Interp.Point,
+    `Psi094.Interp.Rounding, `Psi094.Interp.Signal, `Psi094.Interp.Slope,
+    `Psi094.Midpoint.Abel, `Psi094.Midpoint.Lip, `Psi094.Midpoint.Segment,
+    `Psi094.Midpoint.Transfer, `Psi094.Q40, `Psi094.Quarter,
+    `Psi094.RS, `Psi094.Shard, `Psi094.Stage2.Trunc,
+    `Psi094.Stage2.Wide, `Psi094.Stage2.WideGlue, `Psi094.Tail.Base,
+    `Psi094.Tail.Count, `Psi094.Tail.Counts, `windows
+  ]
+
+lean_lib StageThreeSources where
+  srcDir := "../StageThree"
+  roots := #[
+    `FromSlices, `Grids, `Main,
+    `Opt.MidRange1e8.SieveChunk00, `Opt.MidRange1e8.SieveChunk01, `Opt.MidRange1e8.SieveChunk02,
+    `Opt.MidRange1e8.SieveChunk03, `Opt.MidRange1e8.SieveChunk04, `Opt.MidRange1e8.SieveChunk05,
+    `Opt.MidRange1e8.SieveChunk06, `Opt.MidRange1e8.SieveChunk07, `Opt.MidRange1e8.SieveChunk08,
+    `Opt.MidRange1e8.SieveChunk09, `Opt.MidRange1e8.SieveChunk10, `Opt.MidRange1e8.SieveChunk11,
+    `Opt.MidRange1e8.SieveChunk12, `Opt.MidRange1e8.SieveChunk13, `Opt.MidRange1e8.SieveChunk14,
+    `Opt.MidRange1e8.SieveChunk15, `Opt.MidRange1e8.SieveChunk16, `Opt.MidRange1e8.SieveChunk17,
+    `Opt.MidRange1e8.SieveChunk18, `Opt.MidRange1e8.SieveChunk19, `Opt.MidRange1e8.SieveChunk20,
+    `Opt.MidRange1e8.SieveChunk21, `Opt.MidRange1e8.SieveChunk22, `Opt.MidRange1e8.SieveChunk23,
+    `Opt.MidRange1e8.SieveEndToEnd, `Opt.MidRange1e8.SieveInit, `Opt.MidRange1e8.SieveKernel,
+    `Opt.MidRange1e8.SieveSound, `Opt.MidRange1e8.SieveSoundBase, `Opt.Stage3MidRangeEndToEnd,
+    `Opt.Stage3MidRangeKernel, `Psi094.Arc, `Psi094.Bezier,
+    `Psi094.Billion, `Psi094.Continuous, `Psi094.Corridor,
+    `Psi094.EM.Complete16384, `Psi094.EM.Complete4096, `Psi094.EM.Complete8192,
+    `Psi094.EM.Double, `Psi094.EM.E1146, `Psi094.EM.E1210,
+    `Psi094.EM.E1300, `Psi094.EM.E1390, `Psi094.EM.E1480,
+    `Psi094.EM.E1570, `Psi094.EM.E1660, `Psi094.EM.E1750,
+    `Psi094.EM.E1840, `Psi094.EM.E1930, `Psi094.EM.E2000,
+    `Psi094.EM.E2092, `Psi094.EM.E2184, `Psi094.EM.E2276,
+    `Psi094.EM.E2368, `Psi094.EM.E2460, `Psi094.EM.E2552,
+    `Psi094.EM.E2644, `Psi094.EM.E2736, `Psi094.EM.E2828,
+    `Psi094.EM.E2920, `Psi094.EM.E3012, `Psi094.EM.E3104,
+    `Psi094.EM.E3196, `Psi094.EM.E3288, `Psi094.EM.E3380,
+    `Psi094.EM.E3472, `Psi094.EM.E3564, `Psi094.EM.E3656,
+    `Psi094.EM.E3748, `Psi094.EM.E3840, `Psi094.EM.E3932,
+    `Psi094.EM.E4024, `Psi094.EM.E4096, `Psi094.EM.EndToEnd,
+    `Psi094.EM.F4096, `Psi094.EM.F4188, `Psi094.EM.F4280,
+    `Psi094.EM.F4372, `Psi094.EM.F4464, `Psi094.EM.F4556,
+    `Psi094.EM.F4648, `Psi094.EM.F4740, `Psi094.EM.F4832,
+    `Psi094.EM.F4924, `Psi094.EM.F5016, `Psi094.EM.F5108,
+    `Psi094.EM.F5200, `Psi094.EM.F5292, `Psi094.EM.F5384,
+    `Psi094.EM.F5476, `Psi094.EM.F5568, `Psi094.EM.F5660,
+    `Psi094.EM.F5752, `Psi094.EM.F5844, `Psi094.EM.F5936,
+    `Psi094.EM.F6028, `Psi094.EM.F6120, `Psi094.EM.F6212,
+    `Psi094.EM.F6304, `Psi094.EM.F6396, `Psi094.EM.F6488,
+    `Psi094.EM.F6580, `Psi094.EM.F6672, `Psi094.EM.F6764,
+    `Psi094.EM.F6856, `Psi094.EM.F6948, `Psi094.EM.F7040,
+    `Psi094.EM.F7132, `Psi094.EM.F7224, `Psi094.EM.F7316,
+    `Psi094.EM.F7408, `Psi094.EM.F7500, `Psi094.EM.F7592,
+    `Psi094.EM.F7684, `Psi094.EM.F7776, `Psi094.EM.F7868,
+    `Psi094.EM.F7960, `Psi094.EM.F8052, `Psi094.EM.F8144,
+    `Psi094.EM.F8192, `Psi094.EM.G10032, `Psi094.EM.G10124,
+    `Psi094.EM.G10216, `Psi094.EM.G10308, `Psi094.EM.G10400,
+    `Psi094.EM.G10492, `Psi094.EM.G10584, `Psi094.EM.G10676,
+    `Psi094.EM.G10768, `Psi094.EM.G10860, `Psi094.EM.G10952,
+    `Psi094.EM.G11044, `Psi094.EM.G11136, `Psi094.EM.G11228,
+    `Psi094.EM.G11320, `Psi094.EM.G11412, `Psi094.EM.G11504,
+    `Psi094.EM.G11596, `Psi094.EM.G11688, `Psi094.EM.G11780,
+    `Psi094.EM.G11872, `Psi094.EM.G11964, `Psi094.EM.G12056,
+    `Psi094.EM.G12148, `Psi094.EM.G12240, `Psi094.EM.G12332,
+    `Psi094.EM.G12424, `Psi094.EM.G12516, `Psi094.EM.G12608,
+    `Psi094.EM.G12700, `Psi094.EM.G12792, `Psi094.EM.G12884,
+    `Psi094.EM.G12976, `Psi094.EM.G13068, `Psi094.EM.G13160,
+    `Psi094.EM.G13252, `Psi094.EM.G13344, `Psi094.EM.G13436,
+    `Psi094.EM.G13528, `Psi094.EM.G13620, `Psi094.EM.G13712,
+    `Psi094.EM.G13804, `Psi094.EM.G13896, `Psi094.EM.G13988,
+    `Psi094.EM.G14080, `Psi094.EM.G14172, `Psi094.EM.G14264,
+    `Psi094.EM.G14356, `Psi094.EM.G14448, `Psi094.EM.G14540,
+    `Psi094.EM.G14632, `Psi094.EM.G14724, `Psi094.EM.G14816,
+    `Psi094.EM.G14908, `Psi094.EM.G15000, `Psi094.EM.G15092,
+    `Psi094.EM.G15184, `Psi094.EM.G15276, `Psi094.EM.G15368,
+    `Psi094.EM.G15460, `Psi094.EM.G15552, `Psi094.EM.G15644,
+    `Psi094.EM.G15736, `Psi094.EM.G15828, `Psi094.EM.G15920,
+    `Psi094.EM.G16012, `Psi094.EM.G16104, `Psi094.EM.G16196,
+    `Psi094.EM.G16290, `Psi094.EM.G16384, `Psi094.EM.G8192,
+    `Psi094.EM.G8284, `Psi094.EM.G8376, `Psi094.EM.G8468,
+    `Psi094.EM.G8560, `Psi094.EM.G8652, `Psi094.EM.G8744,
+    `Psi094.EM.G8836, `Psi094.EM.G8928, `Psi094.EM.G9020,
+    `Psi094.EM.G9112, `Psi094.EM.G9204, `Psi094.EM.G9296,
+    `Psi094.EM.G9388, `Psi094.EM.G9480, `Psi094.EM.G9572,
+    `Psi094.EM.G9664, `Psi094.EM.G9756, `Psi094.EM.G9848,
+    `Psi094.EM.G9940, `Psi094.EM.Limit, `Psi094.EM.Limit16384,
+    `Psi094.EM.Limit8192, `Psi094.EM.Quad, `Psi094.EM.Seal,
+    `Psi094.EM.Upper, `Psi094.EM.Upper16384, `Psi094.EM.Upper8192,
+    `Psi094.EM.UpperLimit, `Psi094.Final, `Psi094.High,
+    `Psi094.Interp.Sharp, `Psi094.Midpoint.Cells, `Psi094.Midpoint.EndToEnd,
+    `Psi094.Midpoint.Envelope, `Psi094.Midpoint.Mass, `Psi094.Midpoint.Pilot,
+    `Psi094.Midpoint.Sweep, `Psi094.Midpoint.Total, `Psi094.Omit,
+    `Psi094.Orbit, `Psi094.Pop, `Psi094.Profile,
+    `Psi094.Range32, `Psi094.Range34, `Psi094.Rotate,
+    `Psi094.Stage2.H375N, `Psi094.Stage2.H375Q, `Psi094.Stage2.Narrow,
+    `Psi094.Stream, `Psi094.Tail.Block, `Psi094.Tail.Budget,
+    `Psi094.Tail.EndToEnd, `Psi094.Tail.Grouped, `Psi094.Tail.Line,
+    `Psi094.Tail.Partial, `Psi094.Tail.Reduced, `Psi094.Tail.RightClosed,
+    `Psi094.Tail.Sharp, `Psi094.Tail.Terms, `Psi094.Tail.Top350,
+    `Psi094.Tail.Top375, `Psi094.Weight, `StageThree
+  ]
+
+@[default_target]
+lean_lib Certified where
+  roots := #[`Certified]

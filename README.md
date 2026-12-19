@@ -17,24 +17,20 @@ $$
 
 从零点定位精度看，预计 Q80 证书可以通过 Lean 编译和重放。[最终定理](Verify/Certified.lean)没有待填的证明参数，全量编译和重放尚未完成。
 
-### 全量用时与产物外推
+### 整体验证预算
 
-| 阶段与规模 | 全量用时及 `.olean` 外推 |
+**按当前实现，完整编译和重放远超单机可行范围。** 下表是一套容量规划假设，尚无经过全量验证的最低配置。
+
+| 项目 | 整体估算 |
 |---|---|
-| 阶段一 · 25,000 个整数检查任务 | 串行约 **106 小时**，产物约 **63 MB**。 |
-| 阶段二 · 9,400 片，约 $3.38\times10^{16}$ 个扫描格 | 扫描约 $1.08\times10^{10}$ 核年，证书约 **1.23 PB**，平均每片 131 GB。 |
-| 阶段三 · 5,696,367,950,688 格，约 $1.14\times10^{23}$ 次格点与零点区间配对 | 求值约 $7.7\times10^{14}$ 核年，证明结构约 **17 GB**，另需阶段二证书。 |
-
-**计算量主要集中在阶段三，存储需求主要集中在阶段二。** 即使每次配对仅需 1 纳秒，阶段三仍需约 362 万核年。按每个零点存两个 16 字节端点计算，仅原始坐标就约占 3.50 TB。
-
-核年指一个 CPU 核心连续运行一年。表中用时按小样例线性外推，未计完整重放。阶段二只估算扫描，未计二分和备用求值。阶段二、三的用时不含内核验算。Lean 源码约 333 MB。产物大小按十进制单位粗估，未计公共模块、临时文件和重放空间。
-
-样例在 Linux x86-64、16 个虚拟 CPU、16 GiB 内存的服务器上运行，单任务上限 12 GiB。抽测建议预留 40 GiB 可用磁盘，每次运行一个重型 Lean 进程。全量峰值内存和最低配置尚未测得。
+| 参考配置 | Linux x86-64、Lean 4.34.1。按一台 16 核计算节点（Xeon Platinum 8269CY 同级）、256 GiB 内存、2.5 PB 可用共享存储估算。 |
+| 预计用时 | 按独立任务并行编译、最终串行重放估算，约 **$3.7\times10^{16}$ 年**，总计算量约 $4.7\times10^{16}$ 核年。 |
+| 预计产物 | Lean 源码约 333 MB，全部 `.olean` 约 **1.23 PB**。存储预算按产物的约两倍预留，包含依赖、临时文件和重放空间。 |
 
 <details>
-<summary>外推依据</summary>
+<summary>估算依据与限制</summary>
 
-整数检查按首、中、末段各 10 个任务等权估算。零点扫描采用 4 个高度的平均求值时间，每点 10.14 秒。网格采用 32 个合成区间、4 格的求值速度，再按各段格数与零点前缀长度的乘积求和。产物大小按扣除空模块开销后的证书增量和证明树规模估算。
+按 12 个并行计算进程、每个预留 16 GiB，另留 64 GiB 规划内存。用小规模合成网格的编译和模块重放耗时扣除空数据对照的固定开销，再按约 $1.14\times10^{23}$ 次格点与零点区间配对外推。并行编译时间按最长任务估算，重放时间按全部工作量估算。实际的全库导入内存峰值、磁盘读写和跨模块开销尚未测得。以上数字只表示数量级。
 
 </details>
 
@@ -83,24 +79,20 @@ where $p$ ranges over primes and $k$ over positive integers.
 
 On localization precision alone, we expect Q80 certificates to pass Lean compilation and replay. The [final theorem](Verify/Certified.lean) has no outstanding proof parameters. Full compilation and replay are pending.
 
-### Projected compute and storage
+### Overall verification budget
 
-| Stage and workload | Projected compute and `.olean` storage |
+**The full build and replay are far beyond practical single-machine limits with the current implementation.** The figures below describe a planning scenario. Minimum hardware requirements have yet to be established by a full run.
+
+| Item | Overall estimate |
 |---|---|
-| Stage One · 25,000 integer-check tasks | About **106 serial hours** and **63 MB**. |
-| Stage Two · 9,400 slices, about $3.38\times10^{16}$ scan cells | About $1.08\times10^{10}$ core-years for the scan and **1.23 PB** of certificates, averaging 131 GB per slice. |
-| Stage Three · 5,696,367,950,688 cells, about $1.14\times10^{23}$ cell–bracket pairs | About $7.7\times10^{14}$ core-years for evaluation and **17 GB** of proof structure, plus Stage Two certificates. |
-
-**Stage Three dominates computation. Stage Two dominates storage.** Even at 1 nanosecond per pair, Stage Three would take about 3.62 million core-years. Storing only two 16-byte endpoints per zero would take about 3.50 TB.
-
-One core-year means one CPU core running continuously for a year. The figures extrapolate linearly from small samples and exclude full replay. Times for Stages Two and Three exclude kernel checking. The Stage Two estimate covers scanning only, excluding bisection and fallback evaluation. Lean sources total about 333 MB. Storage estimates use decimal units and exclude shared modules, temporary files and replay space.
-
-Samples ran on Linux x86-64 with 16 vCPUs, 16 GiB RAM and a 12 GiB limit per job. For sample runs, allow 40 GiB of free disk and run one heavy Lean process at a time. Full-run peak memory and minimum hardware requirements are unknown.
+| Reference system | Linux x86-64 and Lean 4.34.1 on one 16-core compute node comparable to a Xeon Platinum 8269CY, with 256 GiB of RAM and 2.5 PB of usable shared storage. |
+| Elapsed time | About **$3.7\times10^{16}$ years** assuming parallel compilation of independent jobs and serial final replay, with total work of about $4.7\times10^{16}$ core-years. |
+| Artifacts | About 333 MB of Lean source and **1.23 PB** of `.olean` files. The storage budget is roughly twice that size to allow for dependencies, temporary files and replay. |
 
 <details>
-<summary>Basis for the projections</summary>
+<summary>Assumptions and limits</summary>
 
-The integer estimate weights 10 tasks each from the start, middle and end equally. The zero scan averaged 10.14 seconds per sign evaluation across 4 heights. The grid estimate uses 32 synthetic brackets and 4 cells, scaled by the sum of cell count times prefix length over all bands. Storage estimates use the incremental certificate size after subtracting empty-module overhead and the size of the proof tree.
+The RAM budget allows 16 GiB for each of 12 concurrent workers and 64 GiB of headroom. The estimate scales compilation and module replay of small synthetic grids to about $1.14\times10^{23}$ cell–bracket pairs after subtracting the cost of an empty input. The longest job determines parallel build time. Replay covers the full workload. Peak memory for importing the full library, disk I/O and cross-module overhead remain unmeasured. These are order-of-magnitude estimates.
 
 </details>
 

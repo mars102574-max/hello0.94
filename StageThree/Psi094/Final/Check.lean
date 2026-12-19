@@ -27,7 +27,7 @@ theorem node_sound {H : ℕ} {xs : List ZeroBox} {q : Block} {t : ℚ}
   exact ⟨hp,hm⟩
 
 def burnOK (H : ℕ) (t c : ℚ) : Bool :=
-  decide (0 ≤ t/2 ∧ t/2 < 2^64 ∧ (exponential (t/2)).2 * (piQ/H) ≤ c)
+  decide (0 ≤ t/2 ∧ t/2 < 2^96 ∧ (exponential (t/2)).2 * (piQ/H) ≤ c)
 
 theorem burn_sound {H : ℕ} {t c : ℚ} (h : burnOK H t c = true) : burn H t ≤ c := by
   unfold burnOK at h
@@ -50,18 +50,18 @@ structure Piece where
   box : Block
 
 def Piece.check (v : Piece) (H : ℕ) (xs : List ZeroBox) (B a h : ℚ) : Bool :=
-  decide (v.box.accepts B) &&
+  decide (v.box.accepts H h B) &&
   burnOK H (a+v.count*h) v.box.cost &&
   (List.range (v.count+31)).all (fun j => atNode H xs v.box (siteQ a h j))
 
 theorem Piece.sound {H : ℕ} {xs : List ZeroBox} {B a h : ℚ} {v : Piece}
     (hH : 0 < H) (hh : 0 ≤ h) (ok : v.check H xs B a h = true) :
-    Grid H xs B a h v.count := by
+    MeshGrid H xs B a h v.count := by
   simp only [Piece.check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
     List.mem_range] at ok
   have hc := burn_sound ok.1.2
   rw [Rat.cast_add,Rat.cast_mul,Rat.cast_natCast] at hc
-  apply Block.sound ok.1.1 hH (by exact_mod_cast hh) hc
+  apply Block.sound ok.1.1 hH hh hc
   · intro j hj
     have s := (node_sound (ok.2 j hj)).1
     rw [site_cast] at s

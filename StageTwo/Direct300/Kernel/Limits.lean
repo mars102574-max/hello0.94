@@ -36,7 +36,7 @@ structure Pack (a b : ℕ) where
   rows : Psi094.Shard.Data
   count : ℕ
   width : ℕ
-  sheet : Sheet a b count width rows
+  sheet : Fine.Sheet a b count width rows
 
 variable {a b c d n : ℕ}
 
@@ -49,12 +49,12 @@ def pack (a b : ℕ) (ps : List Bracket) (ok : validRows a b ps = true) : Pack a
 theorem Pack.lower (p : Pack a b) (ok : before a b n p.rows = true) :
     n ≤ ZetaWindow.count 0 (b:ℝ) := by
   simp only [before,Bool.and_eq_true] at ok
-  exact DirectCertificate.lower p.sheet ok.1 ok.2
+  exact Fine.lower p.sheet ok.1 ok.2
 
 theorem Pack.upper (p : Pack a b) (ok : after a b n p.rows = true) :
     ZetaWindow.count 0 (a:ℝ) ≤ n := by
   simp only [after,Bool.and_eq_true] at ok
-  exact DirectCertificate.upper p.sheet ok.1 ok.2
+  exact Fine.upper p.sheet ok.1 ok.2
 
 theorem certify {s : Slice} {ok : s.Valid}
     (p : Pack s.lower s.upper) (l : Pack a s.lower) (r : Pack s.upper d)

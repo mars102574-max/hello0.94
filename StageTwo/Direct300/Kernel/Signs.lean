@@ -1,19 +1,19 @@
 import Native.RiemannSiegel
 import Zeta.RiemannSiegel.FirstOrder
 import Direct300.Schedule
-import Batch9400.Bridge
+import Direct300.Fine
 
 namespace Direct300.Kernel
 open Native Enclosure
 set_option autoImplicit false
 set_option maxHeartbeats 1800000
 
-abbrev unit : ℕ := 2^20
+abbrev unit : ℕ := Direct300.unitD
 
 -- Native.dyadic W = 2^(floor(log₂ (2 W)) + 1).
 def W : ℕ := 2^(bits-2)
-def tab300 := termTable 64 W
-theorem grid_precision : tab300.Q = 2^300 := by decide +kernel
+def tab512 := termTable 64 W
+theorem grid_precision : tab512.Q = 2^512 := by decide +kernel
 
 def strict (e b : Encl) : Bool :=
   decide ((b.cn:ℚ)/b.cd + (b.rn:ℚ)/b.rd + (e.rn:ℚ)/e.rd < (e.cn:ℚ)/e.cd)
@@ -43,11 +43,11 @@ theorem strict_sound {z a r : ℝ} {e b : Encl}
 
 def rs (x : ℕ) : Option Bool :=
   if x < 128*unit then none else
-    (approx₁ tab300 x unit W).bind fun e =>
+    (approx₁ tab512 x unit W).bind fun e =>
     (errBound₁ x unit W).bind fun r =>
     if strict e r then some e.neg else none
 
-theorem rs_sound {x : ℕ} {b : Bool} (ok : rs x = some b) : Batch9400.signed (x,b) := by
+theorem rs_sound {x : ℕ} {b : Bool} (ok : rs x = some b) : Fine.signed (x,b) := by
   unfold rs at ok
   split at ok
   · cases ok

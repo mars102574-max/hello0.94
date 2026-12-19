@@ -17,7 +17,7 @@ def Ball.Covers (b : Ball) (x : ℝ) : Prop := |(b.center:ℝ) - x| ≤ b.radius
 def Ball.add (a b : Ball) : Ball := ⟨a.center + b.center, a.radius + b.radius⟩
 def Ball.mul (a : Ball) (p : ℚ) : Ball := ⟨p*a.center, |p| * a.radius⟩
 
-def D : ℕ := 2^96
+def D : ℕ := 2^192
 def down (x : ℚ) : ℚ := (⌊x*D⌋:ℤ) / (D:ℚ)
 def up (x : ℚ) : ℚ := (⌈x*D⌉:ℤ) / (D:ℚ)
 def Ball.rounded (a : Ball) : Ball := ⟨down a.center, up a.radius + 1/D⟩

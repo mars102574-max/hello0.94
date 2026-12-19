@@ -11,8 +11,10 @@ structure Slice where
   expected : Nat
   deriving DecidableEq
 
-def bits : Nat := 300
-def unitD : Nat := 2^102
+def bits : Nat := 512
+abbrev coordinateBits : Nat := 80
+abbrev unitD : Nat := 2^coordinateBits
+abbrev samplesPerUnit : Nat := 2^20
 def spanH : Nat := 16
 def Slice.pages (s : Slice) : Nat := (s.upper - s.lower + spanH - 1) / spanH
 

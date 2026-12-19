@@ -63,7 +63,7 @@ theorem Results.p19 (h : Results v) : Checked 16384 32200000000 17905 1094519426
 theorem Results.certificate (h : Results v) : Certified full v.p19 :=
   ((((((h.b11.join h.b12).join h.b13).join h.b15).join h.b16).join h.b17).join h.b18).join h.b19
 
-theorem Results.complete (h : Results v) : Sealed 16384 32200000000 109451924791 v.p19 :=
+theorem Results.complete (h : Results v) : Fine.Sealed 16384 32200000000 109451924791 v.p19 :=
   h.certificate.complete
 
 end Direct300

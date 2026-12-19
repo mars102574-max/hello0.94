@@ -31,6 +31,6 @@ theorem Initial.of_segments {p q r s : List ZeroBox}
   · exact hv.upper z h
 
 def table (xs : List ZeroBox) (rows : Psi094.Shard.Data) :=
-  xs ++ rows.map (wideBoxOfRat EM.unit20)
+  xs ++ rows.map (wideBoxOfRat Direct300.Fine.den)
 
 end Psi094.Final

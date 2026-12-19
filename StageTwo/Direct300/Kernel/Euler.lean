@@ -10,10 +10,10 @@ set_option autoImplicit false
 set_option maxHeartbeats 1600000
 
 def cap (x : ℕ) := x / unit + 99
-def stop (x : ℕ) := cap x / 3 + 2
+def stop (x : ℕ) := cap x + 1
 
 theorem cap_ok (x : ℕ) : x + (2*48+2)*unit ≤ cap x * unit := by
-  unfold cap unit
+  unfold cap unit Direct300.unitD Direct300.coordinateBits
   omega
 
 def zetaBox (x : ℕ) : Option Rect :=
@@ -25,7 +25,7 @@ def zetaBox (x : ℕ) : Option Rect :=
 
 theorem zetaBox_ok {x : ℕ} {p : Rect} (hx : 0 < x) (ok : zetaBox x = some p) :
     Holds p (zetaApproximant (argZ x) 48 (stop x)) := by
-  have hn : 1 < stop x := by unfold stop; omega
+  have hn : 1 < stop x := by unfold stop cap; exact Nat.succ_lt_succ (by positivity)
   have ht : Holds (EMTail.projected x unit (stop x) 48 W)
       (EMTail.analytic (argZ x) (stop x) 48) :=
     EMTail.checked x unit (stop x) 48 W _ _ hx (by decide) (by decide +kernel) rfl
@@ -36,8 +36,8 @@ theorem zetaBox_ok {x : ℕ} {p : Rect} (hx : 0 < x) (ok : zetaBox x = some p) :
     (times_ok (powerTerm_ok (by omega) ha) ht htt) h
 
 def project (x : ℕ) (z : Rect) : Option Encl :=
-  (theta x unit W tab300.logPi).bind fun ph =>
-  (cosSinE tab300 ph).bind fun cs =>
+  (theta x unit W tab512.logPi).bind fun ph =>
+  (cosSinE tab512 ph).bind fun cs =>
   (cs.1.mulR z.1 grid).bind fun c =>
   (cs.2.mulR z.2 grid).bind fun s =>
   c.subR s grid
@@ -58,7 +58,7 @@ def em (x : ℕ) : Option Bool :=
   (project x z).bind fun v =>
   if marginOK x unit 48 (stop x) (cap x) z.1 z.2 v then some v.neg else none
 
-theorem em_sound {x : ℕ} {b : Bool} (ok : em x = some b) : Batch9400.signed (x,b) := by
+theorem em_sound {x : ℕ} {b : Bool} (ok : em x = some b) : Fine.signed (x,b) := by
   unfold em at ok
   split at ok
   · cases ok
@@ -71,7 +71,7 @@ theorem em_sound {x : ℕ} {b : Bool} (ok : em x = some b) : Batch9400.signed (x
     cases k
     have he := zetaBox_ok hx hz
     have hs := sign_of_grid x unit 48 (stop x) (cap x) z.1 z.2 v hx (by decide)
-      (by unfold stop; omega) (cap_ok x) he.1 he.2 (project_ok he hv) hm
+      (Nat.succ_le_succ (Nat.zero_le _)) (cap_ok x) he.1 he.2 (project_ok he hv) hm
     dsimp only at hs
     rw [sfrac_false_div] at hs
     exact hs

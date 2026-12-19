@@ -40,14 +40,14 @@ private theorem power_bounds {z : ℚ} (hl : 0 ≤ z) (hu : z < 1) (n : ℕ) :
       (a.trans (pow_le_pow_left₀ hn h₁ 2)),
       (pow_le_pow_left₀ (Real.exp_pos _).le h₂ 2).trans b⟩
 
-def exponential (x : ℚ) := power (x / 2^64) 64
+def exponential (x : ℚ) := power (x / 2^96) 96
 
-theorem exp_bounds {x : ℚ} (hl : 0 ≤ x) (hu : x < 2^64) :
+theorem exp_bounds {x : ℚ} (hl : 0 ≤ x) (hu : x < 2^96) :
     ((exponential x).1:ℝ) ≤ Real.exp x ∧ Real.exp x ≤ ((exponential x).2:ℝ) := by
-  have hz : x / 2^64 < 1 := (div_lt_one (by norm_num)).mpr hu
-  have h := (power_bounds (by positivity) hz 64).2
+  have hz : x / 2^96 < 1 := (div_lt_one (by norm_num)).mpr hu
+  have h := (power_bounds (by positivity) hz 96).2
   rw [Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat,
-    mul_div_cancel₀ _ (by norm_num : (2:ℝ)^64 ≠ 0)] at h
+    mul_div_cancel₀ _ (by norm_num : (2:ℝ)^96 ≠ 0)] at h
   exact h
 
 end Psi094.Final.Eval

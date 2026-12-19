@@ -8,12 +8,12 @@ structure Lattice where
   start : ℕ
   cells : ℕ
 
-def step : ℚ := 1/2^35
+def step : ℚ := 1/2^38
 def Lattice.origin (q : Lattice) : ℚ := q.start * step
 def Lattice.stop (q : Lattice) : ℚ := q.origin + q.cells * step
 
 def Lattice.check (q : Lattice) (l u : ℕ) : Bool :=
-  decide (0 < l ∧ 0 < u ∧ 0 < q.cells ∧ q.origin < 2^64 ∧ q.stop < 2^64 ∧
+  decide (0 < l ∧ 0 < u ∧ 0 < q.cells ∧ q.origin < 2^96 ∧ q.stop < 2^96 ∧
     (exponential q.origin).2 ≤ l ∧ (u:ℚ) ≤ (exponential q.stop).1)
 
 theorem Lattice.sound {l u : ℕ} {q : Lattice} (ok : q.check l u = true) :

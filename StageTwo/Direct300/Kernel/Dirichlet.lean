@@ -8,7 +8,7 @@ set_option autoImplicit false
 set_option maxHeartbeats 1600000
 
 abbrev grid := dyadic W
-theorem good : tab300.Valid := termTable_valid 64 W
+theorem good : tab512.Valid := termTable_valid 64 W
 
 abbrev Rect := Encl × Encl
 def Holds (p : Rect) (z : ℂ) := p.1.Encloses z.re ∧ p.2.Encloses z.im
@@ -43,10 +43,10 @@ theorem times_ok {a b c : Rect} {x y : ℂ} (ha : Holds a x) (hb : Holds b y)
 noncomputable def argZ (x : ℕ) : ℂ := 1/2 + Complex.I * (sfrac false x unit:ℝ)
 
 def powerTerm (x n : ℕ) : Option Rect :=
-  tab300.H.bind fun h =>
-  (lgAt tab300 n W).bind fun l =>
-  (isqAt tab300 n).bind fun v =>
-  (Fx.cosSinT grid h tab300.trig (Fx.mul grid (Fx.ofRat false x unit grid) l)).map
+  tab512.H.bind fun h =>
+  (lgAt tab512 n W).bind fun l =>
+  (isqAt tab512 n).bind fun v =>
+  (Fx.cosSinT grid h tab512.trig (Fx.mul grid (Fx.ofRat false x unit grid) l)).map
     fun cs => (Fx.toEncl grid (Fx.mul grid v cs.1), Fx.toEncl grid (Fx.mul grid v cs.2.neg))
 
 theorem powerTerm_ok {x n : ℕ} {p : Rect} (hn : 0 < n) (ok : powerTerm x n = some p) :

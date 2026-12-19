@@ -1,8 +1,8 @@
 import Opt.Stage3BandlimitedWeighted
 import Psi094.Weight.Freeze
 
-/-! Upper bounds on the error of the Q20 boxes in the proof.
-The much finer candidate search interval does not enter this estimate. -/
+/-! Upper bounds on the error of the Q80 boxes in the proof.
+All charges use the proved interval endpoints. -/
 namespace Psi094.Final
 open Buthe Buthe.Opt.Stage3ExplicitFormula Buthe.Opt.Stage3BandlimitedWeighted
 set_option autoImplicit false
@@ -13,7 +13,7 @@ def slope (H : ℕ) (b : ZeroBox) : ℚ :=
     44 * (2 / b.lower + 2 / (H:ℚ)) + (4 / b.lower^2 + 200 / (H:ℚ)^2)
   else 10 * 44 + 70
 
-def tickScale : ℕ := 2^96
+def tickScale : ℕ := 2^192
 
 /-- Round each charge upwards before summing. Only integers cross a slice boundary. -/
 def ticks (H : ℕ) (b : ZeroBox) : ℕ :=

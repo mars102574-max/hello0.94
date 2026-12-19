@@ -375,7 +375,7 @@ theorem results : Results rows where
   b18 := part18.certificate
   b19 := part19.certificate
 
-theorem complete : Psi094.Shard.Sealed 16384 32200000000 109451924791 rows.p19 :=
+theorem complete : Direct300.Fine.Sealed 16384 32200000000 109451924791 rows.p19 :=
   results.complete
 
 #print axioms complete

@@ -26,11 +26,11 @@ theorem Source.append (H : ℕ) (xs ys : List ZeroBox) :
 
 def foldPages (H : ℕ) {rs : Psi094.Shard.Data} (tree : Direct300.Pages rs) : Source :=
   match tree with
-  | .leaf xs => .flat H (xs.map (wideBoxOfRat EM.unit20))
+  | .leaf xs => .flat H (xs.map (wideBoxOfRat Direct300.Fine.den))
   | .join l r => (foldPages H l).join (foldPages H r)
 
 theorem foldPages_eq (H : ℕ) {rs : Psi094.Shard.Data} (tree : Direct300.Pages rs) :
-    foldPages H tree = Source.flat H (rs.map (wideBoxOfRat EM.unit20)) := by
+    foldPages H tree = Source.flat H (rs.map (wideBoxOfRat Direct300.Fine.den)) := by
   induction tree with
   | leaf => rfl
   | join _ _ ih₁ ih₂ =>
@@ -48,16 +48,8 @@ def Source.room (z : Source) (w : Band) : ℚ :=
   47/50 - Omit.Offset.price w.s w.t w.H (coefficient w.H) 0 0 -
     ((z.charge:ℚ) / tickScale + 2*w.n*((30/(w.H:ℚ)+7/1000000000)/w.H))
 
-def Source.radius (z : Source) (p a c : ℚ) : ℚ :=
-  (List.range 32).foldl (fun r j =>
-    let b := z.atTime p (siteQ a step j)
-    max r (|b.center - c| + b.radius)) 0
-
 def Source.propose (z : Source) (H : ℕ) (a : ℚ) : Piece :=
-  let c := (z.atTime piQ a).center
-  let d := (z.atTime (-piQ) a).center
-  let cost := (exponential ((a+step)/2)).2 * (piQ/H)
-  ⟨1, ⟨cost,c,z.radius piQ a c,d,z.radius (-piQ) a d⟩⟩
+  proposal z.atTime H a
 
 def Source.node (z : Source) (q : Block) (t : ℚ) : Bool :=
   z.permitted t &&
@@ -67,7 +59,7 @@ def Source.node (z : Source) (q : Block) (t : ℚ) : Bool :=
 def Source.cell (z : Source) (w : Band) (q : Lattice) (i : ℕ) : Bool :=
   let a := q.origin + i * step
   let v := z.propose w.H a
-  decide (v.box.accepts (z.room w)) &&
+  decide (v.box.accepts w.H step (z.room w)) &&
   burnOK w.H (a+v.count*step) v.box.cost &&
   (List.range (v.count+31)).all (fun j => z.node v.box (siteQ a step j))
 

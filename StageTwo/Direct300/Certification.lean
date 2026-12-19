@@ -1,5 +1,5 @@
 import Direct300.Schedule
-import DirectCertificate.Guard
+import Direct300.Fine
 
 namespace Direct300
 open Psi094.Shard Buthe.StageTwo
@@ -11,11 +11,11 @@ variable {a b c l m r : ℕ} {xs ys : Psi094.Shard.Data}
 /-- A row count and the two Turing bounds suffice to seal a right-closed interval. -/
 structure Checked (a b l r : ℕ) (xs : Psi094.Shard.Data) : Prop where
   monotone : l ≤ r
-  body : ∃ w, Sheet a b (r-l) w xs
+  body : ∃ w, Fine.Sheet a b (r-l) w xs
   lower : l ≤ ZetaWindow.count 0 (a:ℝ)
   upper : ZetaWindow.count 0 (b:ℝ) ≤ r
 
-theorem Checked.complete (h : Checked a b l r xs) : Sealed a b (r-l) xs := by
+theorem Checked.complete (h : Checked a b l r xs) : Fine.Sealed a b (r-l) xs := by
   obtain ⟨_, s⟩ := h.body
   exact s.seal h.lower h.upper (Nat.add_sub_of_le h.monotone).symm.le
 
@@ -32,7 +32,7 @@ theorem Checked.append (x : Checked a b l m xs) (y : Checked b c m r ys) :
 /-- Each leaf needs a proof of the actual brackets and both endpoint inequalities. -/
 inductive Certified : {a b l r : ℕ} → Schedule a b l r → Psi094.Shard.Data → Prop where
   | leaf {s : Slice} {ok : s.Valid} {w : ℕ} {xs : Psi094.Shard.Data}
-      (receipt : Sheet s.lower s.upper s.expected w xs)
+      (receipt : Fine.Sheet s.lower s.upper s.expected w xs)
       (lower : s.prefixLo ≤ ZetaWindow.count 0 (s.lower:ℝ))
       (upper : ZetaWindow.count 0 (s.upper:ℝ) ≤ s.prefixHi) :
       Certified (.leaf s ok) xs
@@ -50,6 +50,6 @@ theorem Certified.checked {p : Schedule a b l r} (h : Certified p xs) :
   | join _ _ ih₁ ih₂ => exact ih₁.append ih₂
 
 theorem Certified.complete {p : Schedule a b l r} (h : Certified p xs) :
-    Sealed a b (r-l) xs := h.checked.complete
+    Fine.Sealed a b (r-l) xs := h.checked.complete
 
 end Direct300

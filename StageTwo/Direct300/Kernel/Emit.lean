@@ -8,7 +8,7 @@ namespace Direct300.Kernel
 
 structure Row where
   pair : ℕ × ℕ
-  root : Psi094.EM.HasRoot pair
+  root : Fine.HasRoot pair
 
 def checkedRow (p : Bracket) (ok : p.check = true) : Row :=
   ⟨p.row, Bracket.sound ok⟩
@@ -63,14 +63,12 @@ def emitJoin (name l r : Name) : CommandElabM Unit := do
   elabCommand (← `(def $tree : Direct300.Pages (Direct300.Kernel.Pack.rows $id) :=
     Direct300.Pages.join $ls $rs))
 
-/-- Compile a standalone interval at a specified sampling density.
-The declaration contains the rows and a proof of every sign change. -/
-elab "direct300_window " id:ident a:num b:num rate:num fine:num : command => do
+/-- A standalone interval uses the same fixed Q80 search as a full slice. -/
+elab "direct300_window " id:ident a:num b:num : command => do
   let x := a.getNat
   let y := b.getNat
-  let d := rate.getNat
-  unless x < y && d > 0 && unit % d == 0 do throwError "invalid window or density"
-  let ps := scan x y d (fine.getNat != 0)
+  unless x < y do throwError "invalid window"
+  let some ps := scan x y | throwError "undecided Q80 sign or bracket"
   emitPack id.getId x y ps
 
 end Direct300.Kernel

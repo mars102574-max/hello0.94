@@ -6,18 +6,33 @@ open Buthe Psi094.Continuous
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
 
-def radius (H : ℕ) (xs : List ZeroBox) (p a c : ℚ) : ℚ :=
-  (List.range 32).foldl (fun r j =>
-    let b := sample H p (siteQ a step j) xs
-    max r (|b.center - c| + b.radius)) 0
+def hull (lo hi : ℚ) : Ball := ⟨(lo+hi)/2, (hi-lo)/2⟩
 
-/-- A deterministic proposal using the central node. Piece.check validates
-every node, including the fifteen extra positions on either side. -/
-def propose (H : ℕ) (xs : List ZeroBox) (a : ℚ) : Piece :=
-  let c := (sample H piQ a xs).center
-  let d := (sample H (-piQ) a xs).center
+/-- This is the smallest possible radius for an interval covering both endpoints. -/
+theorem hull_minimal {lo hi c r : ℚ} (hl : c-r ≤ lo) (hu : hi ≤ c+r) :
+    (hull lo hi).radius ≤ r := by
+  unfold hull
+  dsimp
+  linarith
+
+def enclose (f : ℕ → Ball) : Ball :=
+  let first := f 0
+  let bounds := (List.range 31).foldl (fun z j =>
+    let b := f (j+1)
+    (min z.1 (b.center-b.radius), max z.2 (b.center+b.radius)))
+    (first.center-first.radius, first.center+first.radius)
+  hull bounds.1 bounds.2
+
+/-- Take the hull of all 32 sample intervals independently on each side.
+The existing checker still requires every point to fit. -/
+def proposal (read : ℚ → ℚ → Ball) (H : ℕ) (a : ℚ) : Piece :=
+  let c := enclose (fun j => read piQ (siteQ a step j))
+  let d := enclose (fun j => read (-piQ) (siteQ a step j))
   let cost := (exponential ((a+step)/2)).2 * (piQ/H)
-  ⟨1, ⟨cost, c, radius H xs piQ a c, d, radius H xs (-piQ) a d⟩⟩
+  ⟨1, ⟨cost, c.center, c.radius, d.center, d.radius⟩⟩
+
+def propose (H : ℕ) (xs : List ZeroBox) (a : ℚ) : Piece :=
+  proposal (fun p t => sample H p t xs) H a
 
 def cell (q : Lattice) (H : ℕ) (xs : List ZeroBox) (B : ℚ) (i : ℕ) : Bool :=
   let a := q.origin + i * step

@@ -26,7 +26,7 @@ theorem Initial.extend (h : Initial xs) (c : Direct300.Checked 16384 H 17905 n r
     intro b hb
     obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hb
     have g := (Omit.geometry ((inside_check _ _ _).symm.trans sheet.separated)).2 p hp
-    have hd : (0:ℚ) < EM.unit20 := by norm_num [EM.unit20]
+    have hd : (0:ℚ) < Direct300.Fine.den := by norm_num [Direct300.Fine.den]
     exact (lt_div_iff₀ hd).mpr (by exact_mod_cast g.1)
   · rw [Tail.positive_count, hsealed.extend sheet.order h.count, Nat.add_sub_of_le c.monotone]
 

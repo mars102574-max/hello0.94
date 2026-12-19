@@ -135,7 +135,7 @@ private def scanAt (lo start n spacing : ℕ) : Option (List Bracket) :=
   let atX := fun j => lo*unit + if start+j == 0 then 1 else (start+j)*spacing
   if n = 0 then (readHit (atX 0)).map (fun _ => [])
   else
-    let base := lo*unit
+    let base := lo*unit + start*spacing
     let span := n*spacing
     scanTiles (tile base (base+span)) atX (n.log2+2) 0 n
 

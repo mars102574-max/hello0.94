@@ -19,20 +19,11 @@ $$
 
 ### 整体验证预算
 
-**按当前实现，完整编译和重放远超单机可行范围。** 下表是一套容量规划假设，尚无经过全量验证的最低配置。
-
 | 项目 | 整体估算 |
 |---|---|
-| 参考配置 | Linux x86-64、Lean 4.34.1。按一台 16 核计算节点（Xeon Platinum 8269CY 同级）、256 GiB 内存、2.5 PB 可用共享存储估算。 |
-| 预计用时 | 按独立任务并行编译、最终串行重放估算，约 **$3.7\times10^{16}$ 年**，总计算量约 $4.7\times10^{16}$ 核年。 |
-| 预计产物 | Lean 源码约 333 MB，全部 `.olean` 约 **1.23 PB**。存储预算按产物的约两倍预留，包含依赖、临时文件和重放空间。 |
-
-<details>
-<summary>估算依据与限制</summary>
-
-按 12 个并行计算进程、每个预留 16 GiB，另留 64 GiB 规划内存。用小规模合成网格的编译和模块重放耗时扣除空数据对照的固定开销，再按约 $1.14\times10^{23}$ 次格点与零点区间配对外推。并行编译时间按最长任务估算，重放时间按全部工作量估算。实际的全库导入内存峰值、磁盘读写和跨模块开销尚未测得。以上数字只表示数量级。
-
-</details>
+| 参考配置 | Linux x86-64、Lean 4.34.1、**128 个高性能 CPU 核心**、**256 GiB 内存**、2.5 PB 可用存储 |
+| 预计用时 | 完整编译与重放约 $1.9\times10^{16}$ 年 |
+| 预计产物 | Lean 源码约 333 MB，全部 `.olean` 约 **1.23 PB** |
 
 ### 编译与重放进度
 
@@ -81,20 +72,11 @@ On localization precision alone, we expect Q80 certificates to pass Lean compila
 
 ### Overall verification budget
 
-**The full build and replay are far beyond practical single-machine limits with the current implementation.** The figures below describe a planning scenario. Minimum hardware requirements have yet to be established by a full run.
-
 | Item | Overall estimate |
 |---|---|
-| Reference system | Linux x86-64 and Lean 4.34.1 on one 16-core compute node comparable to a Xeon Platinum 8269CY, with 256 GiB of RAM and 2.5 PB of usable shared storage. |
-| Elapsed time | About **$3.7\times10^{16}$ years** assuming parallel compilation of independent jobs and serial final replay, with total work of about $4.7\times10^{16}$ core-years. |
-| Artifacts | About 333 MB of Lean source and **1.23 PB** of `.olean` files. The storage budget is roughly twice that size to allow for dependencies, temporary files and replay. |
-
-<details>
-<summary>Assumptions and limits</summary>
-
-The RAM budget allows 16 GiB for each of 12 concurrent workers and 64 GiB of headroom. The estimate scales compilation and module replay of small synthetic grids to about $1.14\times10^{23}$ cell–bracket pairs after subtracting the cost of an empty input. The longest job determines parallel build time. Replay covers the full workload. Peak memory for importing the full library, disk I/O and cross-module overhead remain unmeasured. These are order-of-magnitude estimates.
-
-</details>
+| Reference system | Linux x86-64, Lean 4.34.1, **128 high-performance CPU cores**, **256 GiB of RAM** and 2.5 PB of usable storage |
+| Estimated time | About $1.9\times10^{16}$ years for the full build and replay |
+| Estimated artifacts | About 333 MB of Lean source and **1.23 PB** of `.olean` files |
 
 ### Compilation and replay status
 

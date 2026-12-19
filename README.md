@@ -27,7 +27,7 @@ $$
 
 ### 编译与重放进度
 
-- **已编译并重放**　[阶段一](StageOne/Buthe/StageOne/LowBound.lean)的部分基础模块及首段样例、[完整证明的低段](StageThree/Psi094/Range34/Closed42.lean) $(11,10^{10}]$、[高度 16,384 以内的零点前缀](StageThree/Psi094/EM/Complete16384.lean)、[Q80 误差上界](StageThree/Psi094/Final/Q80Bound.lean)、[区间判号](StageTwo/Direct300/Kernel/LocalSiegel.lean)和[相邻端点联合验证](StageTwo/Direct300/Kernel/LocalEuler.lean)的样例、12 段的逐点求和缩小样例、[批量求值证明](StageThree/Psi094/Final/FourierCheck.lean)及 FFT 小样例。
+- **已编译并重放**　[阶段一](StageOne/Buthe/StageOne/LowBound.lean)的部分基础模块及首段样例、[完整证明的低段](StageThree/Psi094/Range34/Closed42.lean) $(11,10^{10}]$、[高度 16,384 以内的零点前缀](StageThree/Psi094/EM/Complete16384.lean)、[Q80 误差上界](StageThree/Psi094/Final/Q80Bound.lean)、[区间判号](StageTwo/Direct300/Kernel/LocalSiegel.lean)和[相邻端点联合验证](StageTwo/Direct300/Kernel/LocalEuler.lean)的样例、[高阶修正的误差证明](StageTwo/Direct300/Kernel/Quadrature.lean)与单节点样例、12 段的逐点求和缩小样例、[批量求值证明](StageThree/Psi094/Final/FourierCheck.lean)及 FFT 小样例。
 - **尚未完成全量编译和重放**　统一版本下的[阶段一全部任务](StageOne/StageOneIntegerRoot.lean)、[阶段二的 9,400 片](StageTwo/windows/)及[总装](StageTwo/Direct300/Verified.lean)、[阶段三的全部网格](StageThree/Grids/All.lean)和[最终定理](StageThree/Main.lean)。
 
 ### 证明思路
@@ -36,7 +36,9 @@ $$
 
 阶段二保留 $2^{-20}$ 的扫描网格，每个局部区间复用[狄利克雷和的泰勒系数](StageTwo/Direct300/Kernel/Moments.lean)。[扫描程序](StageTwo/Direct300/Kernel/Find.lean)只在能证明整段网格同号时跳过逐点判定。若截断项数变化或误差界不足，就继续细分到原网格上相邻的两点。发现变号后，Lean 二分到 Q80。内核联合检查相邻端点，必要时逐点复核。
 
-12 段共用[同一套批量求值程序](StageThree/Psi094/Final/FourierBatch.lean)。每个检查块的 $n$ 格共用 $n+31$ 个节点。Lean 按节点数选择变换长度，用 [32 点频率插值](StageThree/Psi094/Final/Frequency.lean)分配不等距零点的贡献。两个方向分别使用原公式的权重，先合并各页带符号的复数系数，再用[基 2 FFT](StageThree/Psi094/Final/Radix.lean)求值。Lean 跟踪插值、相位及舍入误差。若批量结果未能通过区间检查，该块会改用[直接求和](StageThree/Psi094/Final/SweepGrid.lean)。
+当黎曼–西格尔主和项数达到 8,192 且高度不超过 40,000,000,000 时，[高阶判号](StageTwo/Direct300/Kernel/HighSiegel.lean)用鞍点展开逼近围道修正。Lean 在 $[-6,6]$ 上分 1,536 段，每段用 [64 点求积](StageTwo/Direct300/Kernel/Rule.lean)。围道项的解析截断和求积误差合计至多 $10^{-38}$。定点运算和相位误差另行计入。若符号仍不确定，就回退到欧拉–麦克劳林公式。
+
+12 段共用[同一套批量求值程序](StageThree/Psi094/Final/FourierBatch.lean)。每个检查块的 $n$ 格共用 $n+31$ 个节点。Lean 按节点数选择变换长度，用 [32 点频率插值](StageThree/Psi094/Final/Frequency.lean)分配不等距零点的贡献。两个方向分别使用原公式的权重，先合并各页带符号的复数系数，再用[基 2 FFT](StageThree/Psi094/Final/Radix.lean)求值。[蝶形运算](StageThree/Psi094/Final/FixedDisk.lean)使用 Q192 整数定点数。相邻 4 块可[共用初始频谱](StageThree/Psi094/Final/OrbitBatch.lean)，每组最多递推 3 次，并计入旋转与舍入误差。只有未通过批量检查的格子才会改用[直接求和](StageThree/Psi094/Final/SweepGrid.lean)。
 
 ### 使用的成果
 
@@ -96,7 +98,7 @@ On localization precision alone, we expect Q80 certificates to pass Lean compila
 
 ### Compilation and replay status
 
-- **Compiled and replayed** — Selected [Stage One](StageOne/Buthe/StageOne/LowBound.lean) modules and an early batch sample, [the low range of the full proof](StageThree/Psi094/Range34/Closed42.lean) $(11,10^{10}]$, the [zero prefix through height 16,384](StageThree/Psi094/EM/Complete16384.lean), the [Q80 error bound](StageThree/Psi094/Final/Q80Bound.lean), examples of [interval sign checks](StageTwo/Direct300/Kernel/LocalSiegel.lean) and [joint endpoint verification](StageTwo/Direct300/Kernel/LocalEuler.lean), reduced direct sums in all 12 bands, the [batch evaluation proof](StageThree/Psi094/Final/FourierCheck.lean) and small FFT examples.
+- **Compiled and replayed** — Selected [Stage One](StageOne/Buthe/StageOne/LowBound.lean) modules and an early batch sample, [the low range of the full proof](StageThree/Psi094/Range34/Closed42.lean) $(11,10^{10}]$, the [zero prefix through height 16,384](StageThree/Psi094/EM/Complete16384.lean), the [Q80 error bound](StageThree/Psi094/Final/Q80Bound.lean), examples of [interval sign checks](StageTwo/Direct300/Kernel/LocalSiegel.lean) and [joint endpoint verification](StageTwo/Direct300/Kernel/LocalEuler.lean), the [higher-order correction error proof](StageTwo/Direct300/Kernel/Quadrature.lean) and a single-node example, reduced direct sums in all 12 bands, the [batch evaluation proof](StageThree/Psi094/Final/FourierCheck.lean) and small FFT examples.
 - **Full compilation and replay pending** — [All Stage One tasks](StageOne/StageOneIntegerRoot.lean) under the unified toolchain, [all 9,400 Stage Two slices](StageTwo/windows/) and their [assembly](StageTwo/Direct300/Verified.lean), the [full Stage Three grid](StageThree/Grids/All.lean) and the [final theorem](StageThree/Main.lean).
 
 ### Proof strategy
@@ -105,7 +107,9 @@ Stage One independently covers $(11,10^7]$ with integer endpoint checks. The ful
 
 Stage Two retains the $2^{-20}$ scan grid and reuses [Taylor coefficients of the Dirichlet sum](StageTwo/Direct300/Kernel/Moments.lean) within each local interval. The [scanner](StageTwo/Direct300/Kernel/Find.lean) skips individual evaluations only when it can certify a common sign throughout a grid segment. A change in cutoff or an inconclusive bound triggers subdivision down to adjacent grid points as needed. Lean bisects sign changes to Q80. The kernel checks the endpoints jointly and falls back to separate checks when needed.
 
-All 12 bands use [one batch evaluator](StageThree/Psi094/Final/FourierBatch.lean). A block of $n$ cells shares $n+31$ nodes. Lean selects the transform length from the node count and uses [32-point frequency interpolation](StageThree/Psi094/Final/Frequency.lean) for irregularly spaced zeros. For each direction it applies the original weights, adds the signed complex coefficients across pages and evaluates the sum with a [radix-2 FFT](StageThree/Psi094/Final/Radix.lean). Lean tracks interpolation, phase and rounding errors. If the batch result fails the interval check, the block falls back to [direct summation](StageThree/Psi094/Final/SweepGrid.lean).
+For a Riemann–Siegel main sum with at least 8,192 terms at heights up to 40,000,000,000, the [higher-order sign check](StageTwo/Direct300/Kernel/HighSiegel.lean) uses a saddle-point expansion for the contour correction. Lean divides $[-6,6]$ into 1,536 panels and applies a [64-point quadrature rule](StageTwo/Direct300/Kernel/Rule.lean) on each. Analytic truncation and quadrature contribute at most $10^{-38}$ to the contour error. The checker also accounts for fixed-point rounding and phase errors. Inconclusive signs fall back to Euler–Maclaurin summation.
+
+All 12 bands use [one batch evaluator](StageThree/Psi094/Final/FourierBatch.lean). A block of $n$ cells shares $n+31$ nodes. Lean selects the transform length from the node count and uses [32-point frequency interpolation](StageThree/Psi094/Final/Frequency.lean) for irregularly spaced zeros. For each direction it applies the original weights, adds the signed complex coefficients across pages and evaluates the sum with a [radix-2 FFT](StageThree/Psi094/Final/Radix.lean). The [FFT butterflies](StageThree/Psi094/Final/FixedDisk.lean) use Q192 fixed-point integers. Groups of 4 adjacent blocks can [reuse the initial spectrum](StageThree/Psi094/Final/OrbitBatch.lean) with at most 3 phase updates per group. Lean accounts for rotation and rounding errors. Only cells that fail the batch check fall back to [direct summation](StageThree/Psi094/Final/SweepGrid.lean).
 
 ### Results and software used
 

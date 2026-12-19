@@ -1,4 +1,4 @@
-import Direct300.Kernel.LocalEuler
+import Direct300.Kernel.HighSiegel
 
 namespace Direct300.Kernel
 open Psi094.Shard
@@ -32,13 +32,16 @@ def Bracket.valid (p : Bracket) : Bool :=
 
 def Bracket.signs (p : Bracket) : Bool :=
   (p.left.euler && p.right.euler &&
-    Moments.paired p.left.x p.right.x p.left.neg p.right.neg) ||
+    (High.paired p.left.x p.right.x p.left.neg p.right.neg ||
+      Moments.paired p.left.x p.right.x p.left.neg p.right.neg)) ||
     (p.left.check && p.right.check)
 
 theorem Bracket.signs_ok {p : Bracket} (ok : p.signs = true) :
     Fine.signed (p.left.x,p.left.neg) ∧ Fine.signed (p.right.x,p.right.neg) := by
   rcases Bool.or_eq_true_iff.mp ok with shared|direct
-  · exact Moments.paired_ok (Bool.and_eq_true_iff.mp shared).2
+  · rcases Bool.or_eq_true_iff.mp (Bool.and_eq_true_iff.mp shared).2 with high|regular
+    · exact High.paired_ok high
+    · exact Moments.paired_ok regular
   · have h := Bool.and_eq_true_iff.mp direct
     exact ⟨Hit.sound h.1,Hit.sound h.2⟩
 

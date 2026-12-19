@@ -1,4 +1,4 @@
-import Psi094.Final.FourierDisk
+import Psi094.Final.FixedDisk
 
 namespace Psi094.Final.Eval.Fourier
 open Buthe.StageTwo.Opt.OSBridge
@@ -66,7 +66,7 @@ theorem rotation_ok {d m : ℕ} (hm : m < size d) : (rotation d m).Covers (root 
 
 inductive Tree
   | empty
-  | leaf (a : Disk)
+  | leaf (a : FixedDisk)
   | fork (even odd : Tree)
 
 namespace Tree
@@ -79,14 +79,14 @@ def merge : Tree → Tree → Tree
   | _, _ => .leaf ⟨0,0,0,false⟩
 
 def basis (a : Disk) : ℕ → ℕ → Tree
-  | 0, _ => .leaf a
+  | 0, _ => .leaf (FixedDisk.encode a)
   | d+1, k =>
     let t := basis a d (k/2)
     if k%2 = 0 then .fork t .empty else .fork .empty t
 
 inductive Tracks (m : ℕ) : ℕ → Tree → ℂ → Prop
   | empty (d : ℕ) : Tracks m d .empty 0
-  | leaf {a : Disk} {z : ℂ} (ha : a.Covers z) : Tracks m 0 (.leaf a) z
+  | leaf {a : FixedDisk} {z : ℂ} (ha : a.Covers z) : Tracks m 0 (.leaf a) z
   | fork {d : ℕ} {a b : Tree} {u v : ℂ}
       (ha : Tracks m d a u) (hb : Tracks m d b v) :
       Tracks m (d+1) (.fork a b) (u+v*root (d+1) m)
@@ -114,7 +114,7 @@ theorem basis_ok {z : ℂ} {x : Disk} (h : x.Covers z) (d m k : ℕ) :
   | zero =>
     have e : root 0 m = 1 := by simpa [root,angle,size] using period m
     rw [e,one_pow,mul_one]
-    exact .leaf h
+    exact .leaf (FixedDisk.encode_ok h)
   | succ d ih =>
     have even : root d m ^ (k/2) = root (d+1) m ^ (2*(k/2)) := by
       rw [← root_sq,← sq,← pow_mul]
@@ -129,6 +129,19 @@ theorem basis_ok {z : ℂ} {x : Disk} (h : x.Covers z) (d m k : ℕ) :
       rw [zero_add,even,mul_assoc,← pow_succ,show 2*(k/2)+1 = k by omega] at ht
       exact ht
 
+def advance (w : FixedDisk) : Tree → Tree
+  | .empty => .empty
+  | .leaf a => .leaf (a.spin w)
+  | .fork l r => .fork (advance w l) (advance w r)
+
+theorem Tracks.advance {w : FixedDisk} {z : ℂ} (ha : Tracks m d a u)
+    (hw : w.Covers z) (hz : ‖z‖ = 1) : Tracks m d (Tree.advance w a) (u*z) := by
+  induction ha with
+  | empty => rw [zero_mul];exact .empty _
+  | leaf h => exact .leaf (h.spin hw hz)
+  | fork _ _ l r =>
+    rw [add_mul,mul_right_comm _ (root _ _) z]
+    exact .fork l r
 
 inductive Memo (α : Type) : ℕ → Type
   | constant (x : Thunk α) {d : ℕ} : Memo α d
@@ -162,9 +175,9 @@ theorem memo_eq {α : Type} (f : ℕ → α) {i d : ℕ} (h : i < size d) :
     · rw [ih _ h'];exact congrArg f (by omega)
     · rw [ih _ h'];exact congrArg f (by omega)
 
-abbrev Frame (d : ℕ) := Memo Disk d
+abbrev Frame (d : ℕ) := Memo FixedDisk d
 
-def transform : (d : ℕ) → Tree → (ℕ → Disk) → Frame d
+def transform : (d : ℕ) → Tree → (ℕ → FixedDisk) → Frame d
   | 0, .leaf a, _ => .constant (Thunk.mk fun _ => a)
   | d+1, .fork a b, w =>
     let r := fun i => w (2*i)
@@ -173,17 +186,19 @@ def transform : (d : ℕ) → Tree → (ℕ → Disk) → Frame d
     memo (d+1) fun i =>
       let j := i % size d
       (l.get j).add ((u.get j).spin (w i))
-  | _, .empty, _ => .constant (Thunk.mk fun _ => zero)
+  | _, .empty, _ => .constant (Thunk.mk fun _ => FixedDisk.nil)
   | _, _, _ => .constant (Thunk.mk fun _ => ⟨0,0,0,false⟩)
 
-def lookup {d : ℕ} (v : Frame d) (m : ℕ) : Disk := v.get (m % size d)
+def pixel {d : ℕ} (v : Frame d) (m : ℕ) : FixedDisk := v.get (m % size d)
 
-theorem Tracks.read (ha : Tracks m d a u) {w : ℕ → Disk}
+def lookup {d : ℕ} (v : Frame d) (m : ℕ) : Disk := (pixel v m).decode
+
+theorem Tracks.read (ha : Tracks m d a u) {w : ℕ → FixedDisk}
     (hw : ∀ i < size d, (w i).Covers (root d i)) :
-    (lookup (transform d a w) m).Covers u := by
+    (pixel (transform d a w) m).Covers u := by
   induction ha generalizing w with
   | empty d =>
-    cases d <;> exact Disk.zero_ok
+    cases d <;> exact FixedDisk.nil_ok
   | leaf h => exact h
   | @fork d a b u v l r ih ik =>
     have stepOK : ∀ i < size d, (w (2*i)).Covers (root d i) := by
@@ -196,25 +211,23 @@ theorem Tracks.read (ha : Tracks m d a u) {w : ℕ → Disk}
     rw [root_mod] at hm
     have eq : m % size (d+1) % size d = m % size d :=
       Nat.mod_mod_of_dvd _ (by unfold size; rw [pow_succ];exact dvd_mul_right _ _)
-    simp only [lookup,transform,memo_eq _ (Nat.mod_lt m (size_pos (d+1))),eq]
+    simp only [pixel,transform,memo_eq _ (Nat.mod_lt m (size_pos (d+1))),eq]
     exact (ih stepOK).add ((ik stepOK).spin hm (root_norm _ _))
 
-def powers : (d : ℕ) → Disk → Frame d
-  | 0, _ => .constant (Thunk.mk fun _ => ⟨1,0,0,true⟩)
+def powers : (d : ℕ) → FixedDisk → Frame d
+  | 0, _ => .constant (Thunk.mk fun _ => FixedDisk.one)
   | d+1, w =>
     let a := powers d (w.spin w)
     memo (d+1) fun i => if i%2 = 0 then a.get (i/2) else (a.get (i/2)).spin w
 
-theorem powers_ok {x : ℂ} {w : Disk} (h : w.Covers x) (hx : ‖x‖ = 1) (d i : ℕ)
+theorem powers_ok {x : ℂ} {w : FixedDisk} (h : w.Covers x) (hx : ‖x‖ = 1) (d i : ℕ)
     (hi : i < size d) : ((powers d w).get i).Covers (x^i) := by
   induction d generalizing x w i with
   | zero =>
     have : i = 0 := Nat.eq_zero_of_le_zero (by simpa [size] using hi)
     subst i
     rw [pow_zero]
-    change (Disk.mk 1 0 0 true).Covers 1
-    simp only [Disk.Covers,Disk.val]
-    rw [Rat.cast_one,Rat.cast_zero,show (⟨1,0⟩:ℂ) = 1 from rfl,sub_self,norm_zero]
+    exact FixedDisk.one_ok
   | succ d ih =>
     have h' := ih (h.spin h hx) (by rw [norm_mul,hx,one_mul]) (i/2)
       (by rw [show size (d+1) = size d*2 from pow_succ _ _] at hi;omega)
@@ -237,20 +250,21 @@ theorem root_pow (d m : ℕ) : root d m = root d 1 ^ m := by
   ring
 
 def roots (d : ℕ) : Frame d :=
-  powers d (rotation d (1 % size d))
+  powers d (FixedDisk.encode (rotation d (1 % size d)))
 
 def fft (d : ℕ) (a : Tree) : Frame d :=
   let w := roots d
-  transform d a (lookup w)
+  transform d a (pixel w)
 
 theorem Tracks.fft (ha : Tracks m d a u) : (lookup (Tree.fft d a) m).Covers u := by
+  unfold lookup
   apply ha.read
   intro i hi
   have h := rotation_ok (Nat.mod_lt 1 (size_pos d))
   rw [root_mod] at h
-  simp only [lookup,roots,Nat.mod_eq_of_lt hi]
+  simp only [pixel,roots,Nat.mod_eq_of_lt hi]
   rw [root_pow]
-  exact powers_ok h (root_norm _ _) _ _ hi
+  exact powers_ok (FixedDisk.encode_ok h) (root_norm _ _) _ _ hi
 
 end Tree
 end Psi094.Final.Eval.Fourier

@@ -1,4 +1,4 @@
-import Psi094.Final.Spectrum
+import Psi094.Final.OrbitBatch
 import Psi094.Final.SweepGrid
 
 namespace Psi094.Final.Eval.Fourier
@@ -54,10 +54,12 @@ theorem Pair.Matches.read {s : Pair} {H d m : ℕ} {a : ℚ} {xs : List ZeroBox}
 structure Program where
   direct : Job
   prepare : ℕ → ℚ → Pair
+  four : ℕ → ℚ → ℚ → Bundle
 
 def program (w : Band) (q : Lattice) (pre : List ZeroBox)
     {rs : Psi094.Shard.Data} (tree : Direct300.Pages rs) : Program :=
-  ⟨job w q pre tree, fun d a => (collect w.H d a pre).add (chunks w.H d a tree)⟩
+  ⟨job w q pre tree, fun d a => (collect w.H d a pre).add (chunks w.H d a tree),
+    fun d a h => (Bundle.collect w.H d a h pre).add (Bundle.chunks w.H d a h tree)⟩
 
 def Program.base (v : Program) (l : ℕ) : ℚ :=
   siteQ (v.direct.lattice.origin + l * step) step 0
@@ -72,6 +74,29 @@ theorem program_read (w : Band) (q : Lattice) (pre : List ZeroBox)
   have h : m < size (level count) := lt_of_lt_of_le (by omega) (padded count)
   intro v
   exact ((collect_ok h w.H (v.base l) pre).add (chunks_ok h w.H (v.base l) tree)).read
+
+def Program.group (v : Program) (l width : ℕ) : Bundle :=
+  v.four (level (width+31)) (v.base l) (elapsed width)
+
+def Bundle.output (s : Bundle) (width j : ℕ) :=
+  (s.get j).execute (level (width+31))
+
+theorem group_read (w : Band) (q : Lattice) (pre : List ZeroBox)
+    {rs : Psi094.Shard.Data} (tree : Direct300.Pages rs) (l width j m : ℕ)
+    (hj : j < 4) (hm : m < width+31) :
+    let v := program w q pre tree
+    Encloses (((v.group l width).output width j).read m) w.H (table pre rs)
+      (v.base (l+j*width) + elapsed m) := by
+  have h : m < size (level (width+31)) :=
+    lt_of_lt_of_le (by omega) (padded (width+31))
+  intro v
+  have he : v.base (l+j*width) = v.base l + j*elapsed width := by
+    unfold Program.base siteQ elapsed
+    push_cast
+    ring
+  rw [he]
+  exact (((Bundle.collect_ok h w.H (v.base l) (elapsed width) pre).add
+    (Bundle.chunks_ok h w.H (v.base l) (elapsed width) tree)) j hj).read
 
 theorem factor_limit {count m : ℕ} (hm : m < count) :
     factor (level count) m < 1/10^20 := by

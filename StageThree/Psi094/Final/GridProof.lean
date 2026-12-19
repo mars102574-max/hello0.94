@@ -15,7 +15,12 @@ private def emit (batch : Bool) (root : Name) (task : Ident) (width : Nat) :
     let id := mkIdent dst
     let lo := Syntax.mkNumLit (toString l)
     let hi := Syntax.mkNumLit (toString u)
-    if u ≤ l+width then
+    let stride := (u-l+3)/4
+    if batch && width < u-l && stride ≤ width && l+3*stride < u then
+      let size := Syntax.mkNumLit (toString stride)
+      elabCommand (← `(theorem $id : Psi094.Final.Eval.Fourier.Program.Span $task $lo $hi :=
+        Psi094.Final.Eval.Fourier.Program.checked_four (w:=$size) (by decide +kernel)))
+    else if u ≤ l+width then
       if batch then
         elabCommand (← `(theorem $id : Psi094.Final.Eval.Fourier.Program.Span $task $lo $hi :=
           Psi094.Final.Eval.Fourier.Program.checked (by decide +kernel)))

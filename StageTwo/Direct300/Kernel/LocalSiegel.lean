@@ -1,6 +1,7 @@
 import Direct300.Kernel.LocalEuler
 import Direct300.Kernel.PhaseSpan
 import Opt.FastRS
+import Psi094.RS.AtLarge
 
 namespace Direct300.Kernel.Moments
 open Native Enclosure BSN
@@ -52,13 +53,17 @@ private theorem parts_ok {p : Moments} {x : ℕ} {a : ApproxParts} {box ph : Enc
   rw [show sfrac false 2 1 = (2:ℝ) by norm_num [sfrac]] at eS₂
   exact eS₂
 
+def errorBox (n l : ℕ) : Option Encl :=
+  (errBound₁ l unit W).bind fun b =>
+    if 100 ≤ n then (Encl.const false 84 625).mulR b grid else some b
+
 def siegelSpan (p : Moments) (l r : ℕ) : Option Bool :=
   if 128*unit ≤ l && p.covers l && p.covers r &&
       Native.cutoff l unit == some p.lengthN && Native.cutoff r unit == some p.lengthN then
     (thetaSpan l r).bind fun ph =>
     (parts p (encloseSpan (heightQ l) (heightQ r)) ph).bind fun a =>
     (approx₁Of a grid).bind fun e =>
-    (errBound₁ l unit W).bind fun b =>
+    (errorBox p.lengthN l).bind fun b =>
     if strict e b then some e.neg else none
   else none
 
@@ -70,6 +75,38 @@ private theorem decreasing {l x : ℝ} (hl : 0 < l) (hx : l ≤ x) :
     (Real.rpow_le_rpow_of_nonpos hq ht (by norm_num)) (by norm_num))
     (mul_le_mul_of_nonneg_left
     (Real.rpow_le_rpow_of_nonpos hq ht (by norm_num)) (by norm_num))
+
+theorem errorBox_ok {l x n : ℕ} {b : Encl} (hl : 0 < height l) (hx : height l ≤ height x)
+    (ht : 16 ≤ height x / (2*Real.pi))
+    (cut : ⌊Real.sqrt (height x / (2*Real.pi))⌋₊ = n) (hb : errorBox n l = some b) :
+    ∃ R, b.Encloses R ∧ |hardyZRemainderRS (height x)| ≤ R := by
+  obtain ⟨e,he,ok⟩ := Option.bind_eq_some_iff.mp hb
+  have h := errBound₁_encloses he
+  have mono := decreasing hl hx
+  split at ok
+  · rename_i hn
+    let T := height x / (2*Real.pi)
+    have hs : (100:ℝ) ≤ Real.sqrt T := by
+      exact (show (100:ℝ) ≤ n by exact_mod_cast hn).trans
+        (cut ▸ Nat.floor_le (Real.sqrt_nonneg _))
+    have hT : 10000 ≤ T := by
+      have h₂ := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 100) hs 2
+      rw [Real.sq_sqrt (show 0 ≤ T from by unfold T;linarith)] at h₂
+      norm_num at h₂
+      exact h₂
+    have v := Encl.mulR_encloses (Encl.const_encloses false 84 625) h ok
+    rw [sfrac_false_div] at v
+    refine ⟨_,v,?_⟩
+    have h₁ := Zeta.RiemannSiegel.Narrow.sharper hT
+    have pos := Real.rpow_nonneg (show 0 ≤ T by linarith) (-(15/4):ℝ)
+    change _ ≤ (↑(84:ℕ) / ↑(625:ℕ) : ℝ) * hardyZErrorBoundRS (height l)
+    push_cast
+    refine h₁.trans (le_trans ?_ (mul_le_mul_of_nonneg_left mono (by norm_num : (0:ℝ) ≤ 84/625)))
+    unfold hardyZErrorBoundRS
+    unfold T at pos
+    linarith
+  · cases ok
+    exact ⟨_,h,(abs_hardyZRemainderRS_le ht).trans mono⟩
 
 theorem siegelSpan_ok {p : Moments} {l r : ℕ} {neg : Bool} (hp : p.Valid)
     (ok : p.siegelSpan l r = some neg) {x : ℕ} (hl : l ≤ x) (hr : x ≤ r) :
@@ -99,10 +136,9 @@ theorem siegelSpan_ok {p : Moments} {l r : ℕ} {neg : Bool} (hp : p.Valid)
         encloseSpan_ok (by rw [height_cast];exact h₁) (by rw [height_cast];exact h₂)
       have ht : 16 ≤ height x / (2*Real.pi) :=
         (le_div_iff₀ (by positivity)).mpr (by linarith [Real.pi_lt_four,height_large hlo])
-      have bound := (abs_hardyZRemainderRS_le ht).trans
-        (decreasing (by linarith [height_large hlo]) h₁)
+      obtain ⟨_,hb',bound⟩ := errorBox_ok (by linarith [height_large hlo]) h₁ ht cut hb
       have hs := strict_sound (approx₁Of_encloses hpos cut
-        (parts_ok hp hx box (thetaSpan_ok hlo hl hr hph) ha) he) (errBound₁_encloses hb) bound hc
+        (parts_ok hp hx box (thetaSpan_ok hlo hl hr hph) ha) he) hb' bound hc
       rw [height,sfrac_false_div] at hs
       exact hs
     · cases k

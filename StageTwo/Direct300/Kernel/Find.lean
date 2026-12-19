@@ -1,5 +1,4 @@
 import Direct300.Kernel.Witness
-import Direct300.Kernel.LocalSiegel
 
 namespace Direct300.Kernel
 set_option autoImplicit false
@@ -42,17 +41,19 @@ def tile (a b : ℕ) : Tile :=
   let c := (a+b)/2
   let r := b-c
   let lo := Native.cutoff a unit
-  let rsModel := fun n => model c r n 40
+  let rsModel := fun n => model c r n (if 8192 ≤ n then 64 else 40)
   ⟨lo,Thunk.mk (fun _ => lo.bind rsModel),
     Thunk.mk (fun _ => (Native.cutoff b unit).bind rsModel),
     Thunk.mk (fun _ => model c r (cap b) 80)⟩
 
 namespace Tile
 
+def modelAt (t : Tile) (x : ℕ) :=
+  if Native.cutoff x unit == t.lowerN then t.low.get else t.high.get
+
 def uniform (t : Tile) (a b : ℕ) : Option Bool :=
   if a < 128*unit then none else
-    let p := if Native.cutoff a unit == t.lowerN then t.low.get else t.high.get
-    p.bind fun m => m.series.siegelSpan a b
+    (t.modelAt a).bind fun m => m.series.siegelSpan a b
 
 theorem uniform_ok {t : Tile} {a b : ℕ} {neg : Bool}
     (ok : t.uniform a b = some neg) {x : ℕ} (lo : a ≤ x) (hi : x ≤ b) :
@@ -63,8 +64,23 @@ theorem uniform_ok {t : Tile} {a b : ℕ} {neg : Bool}
   · obtain ⟨m,h,sign⟩ := Option.bind_eq_some_iff.mp ok
     exact Moments.siegelSpan_ok m.good sign lo hi
 
+def sharp (t : Tile) (x : ℕ) : Option Bool := do
+  let n ← Native.cutoff x unit
+  if n < 8192 then failure
+  let m ← t.modelAt x
+  High.sign m.series x
+
+theorem sharp_ok {t : Tile} {x : ℕ} {b : Bool} (h : t.sharp x = some b) :
+    Fine.signed (x,b) := by
+  simp only [sharp,bind,Option.bind_eq_some_iff] at h
+  obtain ⟨_,_,h⟩ := h
+  split at h
+  · contradiction
+  · obtain ⟨m,_,hs⟩ := Option.bind_eq_some_iff.mp h
+    exact High.sign_ok m.good hs
+
 def refineAt (t : Tile) (x : ℕ) : Option Hit :=
-  match t.precise.get.bind (fun m => m.series.euler x) with
+  match t.sharp x <|> t.precise.get.bind (fun m => m.series.euler x) with
   | some neg => some ⟨x,neg,true⟩
   | none => readHit x
 

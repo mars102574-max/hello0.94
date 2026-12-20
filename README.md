@@ -42,17 +42,15 @@ $$
 
 12 段共用[同一套批量求值程序](StageThree/Psi094/Final/FourierBatch.lean)。每个检查块的 $n$ 格共用 $n+31$ 个节点。Lean 按节点数选择变换长度，用 [32 点频率插值](StageThree/Psi094/Final/Frequency.lean)分配不等距零点的贡献。两个方向分别使用原公式的权重，先合并各页带符号的复数系数，再用[基 2 FFT](StageThree/Psi094/Final/Radix.lean)求值。[蝶形运算](StageThree/Psi094/Final/FixedDisk.lean)使用 Q192 整数定点数。相邻 4 块可[共用初始频谱](StageThree/Psi094/Final/OrbitBatch.lean)，每组最多递推 3 次，并计入旋转与舍入误差。只有未通过批量检查的格子才会改用[直接求和](StageThree/Psi094/Final/SweepGrid.lean)。
 
-### 使用的成果
-
-- [Büthe 的论文](https://doi.org/10.1090/mcom/3264)给出目标界。[Chirre 与 Helfgott 的方法](https://arxiv.org/abs/2512.15709)及 Graham–Vaaler 带限逼近用于构造[显式公式的上下界](Shared/Opt/Stage3BandlimitedMain.lean)。
-- [OAI 的 `riemannHypothesis` 定理](Shared/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean)经 [OAIRHBridge](Shared/Opt/OAIRHBridge.lean) 接入高段论证，完整重放包含这项依赖。上游为 [openai/math](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI)，采用 [Apache 2.0 许可](Shared/LICENSE.OAI)。
-- [zeta](https://github.com/smmercuri/zeta)提供 Hardy $Z$、余项和区间算法。[PrimeNumberTheoremAnd](https://github.com/smmercuri/PrimeNumberTheoremAnd) 与 [LeanArchitect](https://github.com/hanwenzhu/LeanArchitect) 提供解析引理和宏。版本与授权见 [Shared/NOTICE](Shared/NOTICE) 和[依赖清单](Verify/lake-manifest.json)。
-
 ### 致谢
 
-感谢 OpenAI 和 [openai/math](https://github.com/openai/math) 的贡献者开源黎曼猜想的 Lean 形式化代码。本项目的高段论证使用了其中的 [`riemannHypothesis` 定理](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean)。
+感谢以下研究者和开源项目的贡献者分享论文、代码与实测资料。
 
-感谢 [COH2357/goldbach-094-cert](https://github.com/COH2357/goldbach-094-cert) 的维护者和贡献者整理并公开 Büthe 0.94 界的研究资料。你们对数值证书方案的分析和 Lean 内核实测记录，为本项目评估验证成本提供了参考。
+- **Jan Büthe** 在[论文](https://doi.org/10.1090/mcom/3264)中给出了本项目要形式化的 0.94 界。
+- **[Chirre 与 Helfgott](https://arxiv.org/abs/2512.15709)** 的方法和 **Graham 与 Vaaler** 的带限逼近为构造[显式公式的上下界](Shared/Opt/Stage3BandlimitedMain.lean)提供了理论基础。
+- **OpenAI** 和 [openai/math](https://github.com/openai/math) 的贡献者开源了黎曼猜想的 Lean 形式化代码。高段论证通过 [OAIRHBridge](Shared/Opt/OAIRHBridge.lean) 引用 [`riemannHypothesis` 定理](Shared/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean)，完整重放包含这项依赖。参见[上游源码](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean)、[固定版本](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI)和 [Apache 2.0 许可](Shared/LICENSE.OAI)。
+- **[zeta](https://github.com/smmercuri/zeta)** 提供 Hardy $Z$ 函数、余项界和区间算法。**[PrimeNumberTheoremAnd](https://github.com/smmercuri/PrimeNumberTheoremAnd)** 提供解析引理，**[LeanArchitect](https://github.com/hanwenzhu/LeanArchitect)** 提供 Lean 宏。版本与授权见 [Shared/NOTICE](Shared/NOTICE) 和[依赖清单](Verify/lake-manifest.json)。
+- **[COH2357/goldbach-094-cert](https://github.com/COH2357/goldbach-094-cert)** 的维护者和贡献者整理并公开了 Büthe 0.94 界的研究资料。他们对数值证书方案的分析和 Lean 内核实测记录为本项目评估验证成本提供了参考。
 
 ### Lean 依赖与最小信任基
 
@@ -119,17 +117,15 @@ For a Riemann–Siegel main sum with at least 8,192 terms at heights up to 40,00
 
 All 12 bands use [one batch evaluator](StageThree/Psi094/Final/FourierBatch.lean). A block of $n$ cells shares $n+31$ nodes. Lean selects the transform length from the node count and uses [32-point frequency interpolation](StageThree/Psi094/Final/Frequency.lean) for irregularly spaced zeros. For each direction it applies the original weights, adds the signed complex coefficients across pages and evaluates the sum with a [radix-2 FFT](StageThree/Psi094/Final/Radix.lean). The [FFT butterflies](StageThree/Psi094/Final/FixedDisk.lean) use Q192 fixed-point integers. Groups of 4 adjacent blocks can [reuse the initial spectrum](StageThree/Psi094/Final/OrbitBatch.lean) with at most 3 phase updates per group. Lean accounts for rotation and rounding errors. Only cells that fail the batch check fall back to [direct summation](StageThree/Psi094/Final/SweepGrid.lean).
 
-### Results and software used
-
-- [Büthe’s paper](https://doi.org/10.1090/mcom/3264) gives the target bound. The [explicit formula bounds](Shared/Opt/Stage3BandlimitedMain.lean) use the approach of [Chirre and Helfgott](https://arxiv.org/abs/2512.15709) and the bandlimited approximants of Graham and Vaaler.
-- The high-range argument uses the [OAI declaration `riemannHypothesis`](Shared/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean) through [OAIRHBridge](Shared/Opt/OAIRHBridge.lean). Full replay includes this dependency from [openai/math](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI), licensed under [Apache 2.0](Shared/LICENSE.OAI).
-- [zeta](https://github.com/smmercuri/zeta) supplies Hardy’s $Z$, remainder bounds and interval arithmetic. [PrimeNumberTheoremAnd](https://github.com/smmercuri/PrimeNumberTheoremAnd) and [LeanArchitect](https://github.com/hanwenzhu/LeanArchitect) supply analytic lemmas and macros. See [Shared/NOTICE](Shared/NOTICE) and the [dependency lockfile](Verify/lake-manifest.json) for versions and attribution.
-
 ### Acknowledgments
 
-We thank OpenAI and the contributors to [openai/math](https://github.com/openai/math) for sharing their Lean formalization of the Riemann hypothesis. Our high-range argument uses their [`riemannHypothesis` theorem](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean).
+We thank the following researchers and open-source contributors for sharing their research, code and benchmarks.
 
-We thank the maintainers and contributors of [COH2357/goldbach-094-cert](https://github.com/COH2357/goldbach-094-cert) for sharing their research on Büthe’s 0.94 bound. Their analysis of numerical certificates and Lean kernel benchmarks helped us assess the cost of verification.
+- **Jan Büthe** proved the 0.94 bound we aim to formalize. See [the original paper](https://doi.org/10.1090/mcom/3264).
+- **[Chirre and Helfgott](https://arxiv.org/abs/2512.15709)** developed the method we use with the bandlimited approximations of **Graham and Vaaler** to derive [upper and lower bounds for the explicit formula](Shared/Opt/Stage3BandlimitedMain.lean).
+- **OpenAI** and the contributors to [openai/math](https://github.com/openai/math) shared their Lean formalization of the Riemann hypothesis. Our high-range argument uses the [`riemannHypothesis` theorem](Shared/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean) through [OAIRHBridge](Shared/Opt/OAIRHBridge.lean). Full replay includes this dependency. See the [upstream source](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean), [pinned revision](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI) and [Apache 2.0 license](Shared/LICENSE.OAI).
+- **[zeta](https://github.com/smmercuri/zeta)** supplies Hardy’s $Z$ function, remainder bounds and interval arithmetic. **[PrimeNumberTheoremAnd](https://github.com/smmercuri/PrimeNumberTheoremAnd)** supplies analytic lemmas, and **[LeanArchitect](https://github.com/hanwenzhu/LeanArchitect)** provides Lean macros. See [Shared/NOTICE](Shared/NOTICE) and the [dependency lockfile](Verify/lake-manifest.json) for versions and attribution.
+- The maintainers and contributors of **[COH2357/goldbach-094-cert](https://github.com/COH2357/goldbach-094-cert)** shared their research on Büthe’s 0.94 bound. Their analysis of numerical certificates and Lean kernel benchmarks helped us estimate verification costs.
 
 ### Lean dependencies and minimal trust base
 

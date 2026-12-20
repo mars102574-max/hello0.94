@@ -22,7 +22,7 @@ $$
 | 项目 | 整体估算 |
 |---|---|
 | 参考配置 | **512 个物理 CPU 核心**、**8 TiB 内存**、**4 PB 可用存储** |
-| 预计用时 | 按 512 核理想并行粗略外推，全量编译与重放约需 **7 亿年** |
+| 预计用时 | 按小样本粗估，全量编译与重放约需 $1.16\times10^{14}$ 核时，按 512 核理想并行折合约 **2,600 万年** |
 | 预计产物 | Lean 源码约 333 MB，旧版全部 `.olean` 的外推值约为 **1.23 PB**。新版总量尚未实测 |
 
 ### 编译与重放进度
@@ -100,7 +100,7 @@ On localization precision alone, we expect Q80 certificates to pass Lean compila
 | Item | Overall estimate |
 |---|---|
 | Reference system | **512 physical CPU cores**, **8 TiB of RAM** and **4 PB of usable storage** |
-| Estimated time | Roughly **700 million years** for a full build and replay, assuming ideal parallelism across 512 cores |
+| Estimated time | Small-sample extrapolation of $1.16\times10^{14}$ core-hours for a full build and replay, or about **26 million years** with ideal parallelism across 512 cores |
 | Estimated artifacts | About 333 MB of Lean source. The previous projection for all `.olean` files was **1.23 PB**. The current total is unmeasured |
 
 ### Compilation and replay status

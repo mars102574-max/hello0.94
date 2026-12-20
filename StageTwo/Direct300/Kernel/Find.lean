@@ -31,14 +31,18 @@ def model (c r n k : ℕ) : Option Model :=
   | none => none
   | some p => some ⟨p,(Moments.build_ok h).1⟩
 
-/-- Choose a power-of-two packet degree from the Taylor budget of the tile.
-The degree grows with the reach instead of rebuilding a fixed degree-64 packet
-for every subdivision interval. -/
-def degreeFor (r n : ℕ) : ℕ :=
+/-- Choose the smallest available packet degree whose certified Taylor charge
+is at most one-thousandth. The degree depends on both the tile reach and the
+number of Dirichlet terms. -/
+def degreeCandidates : List ℕ :=
+  [1,2,4,8,16,24,32,40,48,56,64,72,80,96,112,128,160,192,256,384,512]
+
+def degreeChoice (r n : ℕ) : Option ℕ :=
   let u := Moments.limit r n
-  if u < 1 then 1 else if u < 2 then 2 else if u < 4 then 4 else
-  if u < 8 then 8 else if u < 16 then 16 else if u < 32 then 32 else
-  if u < 64 then 64 else if u < 128 then 128 else if u < 256 then 256 else 512
+  degreeCandidates.find? fun (k : ℕ) =>
+    decide (u < (k+1:ℚ) ∧ Moments.charge n k u ≤ grid/1000)
+
+def degreeFor (r n : ℕ) : ℕ := (degreeChoice r n).getD 512
 
 structure Tile where
   lowerN : Option ℕ
@@ -122,26 +126,26 @@ def sweep (t : Tile) (atX : ℕ → ℕ) : ℕ → ℕ → ℕ → Option (List 
 
 end Tile
 
-private def scanTiles (t : Tile) (atX : ℕ → ℕ) :
-    ℕ → ℕ → ℕ → Option (List Bracket)
+private def scanTiles (atX : ℕ → ℕ) : ℕ → ℕ → ℕ → Option (List Bracket)
   | 0, _, _ => none
   | k+1, i, j => do
     let a := atX i
     let b := atX j
-    if b ≤ a + unit/2 || i+1 == j then
-      return ← t.sweep atX (k+1) i j
+    let stable := Native.cutoff a unit == Native.cutoff b unit
+    let budgeted := match Native.cutoff a unit with
+      | none => false
+      | some n => (degreeChoice ((b-a+1)/2) n).isSome
+    if b ≤ a + unit/2 || i+1 == j || (stable && budgeted) then
+      return ← (tile a b).sweep atX (k+1) i j
     let m := (i+j)/2
-    let l ← scanTiles t atX k i m
-    let r ← scanTiles t atX k m j
+    let l ← scanTiles atX k i m
+    let r ← scanTiles atX k m j
     return l ++ r
 
 private def scanAt (lo start n spacing : ℕ) : Option (List Bracket) :=
   let atX := fun j => lo*unit + if start+j == 0 then 1 else (start+j)*spacing
   if n = 0 then (readHit (atX 0)).map (fun _ => [])
-  else
-    let base := lo*unit + start*spacing
-    let span := n*spacing
-    scanTiles (tile base (base+span)) atX (n.log2+2) 0 n
+  else scanTiles atX (n.log2+2) 0 n
 
 def scanCells (lo start n : ℕ) : Option (List Bracket) :=
   scanAt lo start n pitch

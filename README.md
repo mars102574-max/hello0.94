@@ -50,6 +50,8 @@ $$
 
 ### 致谢
 
+感谢 OpenAI 和 [openai/math](https://github.com/openai/math) 的贡献者开源黎曼猜想的 Lean 形式化代码。本项目的高段论证使用了其中的 [`riemannHypothesis` 定理](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean)。
+
 感谢 [COH2357/goldbach-094-cert](https://github.com/COH2357/goldbach-094-cert) 的维护者和贡献者整理并公开 Büthe 0.94 界的研究资料。你们对数值证书方案的分析和 Lean 内核实测记录，为本项目评估验证成本提供了参考。
 
 ### Lean 依赖与最小信任基
@@ -124,6 +126,8 @@ All 12 bands use [one batch evaluator](StageThree/Psi094/Final/FourierBatch.lean
 - [zeta](https://github.com/smmercuri/zeta) supplies Hardy’s $Z$, remainder bounds and interval arithmetic. [PrimeNumberTheoremAnd](https://github.com/smmercuri/PrimeNumberTheoremAnd) and [LeanArchitect](https://github.com/hanwenzhu/LeanArchitect) supply analytic lemmas and macros. See [Shared/NOTICE](Shared/NOTICE) and the [dependency lockfile](Verify/lake-manifest.json) for versions and attribution.
 
 ### Acknowledgments
+
+We thank OpenAI and the contributors to [openai/math](https://github.com/openai/math) for sharing their Lean formalization of the Riemann hypothesis. Our high-range argument uses their [`riemannHypothesis` theorem](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean).
 
 We thank the maintainers and contributors of [COH2357/goldbach-094-cert](https://github.com/COH2357/goldbach-094-cert) for sharing their research on Büthe’s 0.94 bound. Their analysis of numerical certificates and Lean kernel benchmarks helped us assess the cost of verification.
 

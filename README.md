@@ -21,7 +21,7 @@ $$
 
 | 项目 | 整体估算 |
 |---|---|
-| 参考配置 | **128 个高性能 CPU 核心**、**256 GiB 内存**、2.5 PB 可用存储 |
+| 参考配置（未全量实测） | **512 个物理 CPU 核心**、**4–16 TiB 内存**、**3–5 PB 可用存储** |
 | 预计用时 | 逐点求和的全量编译与重放约为 $10^{15}$ 年量级。新版分段扫描与 FFT 尚无可靠的全量用时估计 |
 | 预计产物 | Lean 源码约 333 MB，全部 `.olean` 约 **1.23 PB** |
 
@@ -97,7 +97,7 @@ On localization precision alone, we expect Q80 certificates to pass Lean compila
 
 | Item | Overall estimate |
 |---|---|
-| Reference system | **128 high-performance CPU cores**, **256 GiB of RAM** and 2.5 PB of usable storage |
+| Reference system (full run untested) | **512 physical CPU cores**, **4–16 TiB of RAM** and **3–5 PB of usable storage** |
 | Estimated time | The direct sum baseline is on the order of $10^{15}$ years for a full build and replay. A reliable estimate for the full interval scan and FFT is pending |
 | Estimated artifacts | About 333 MB of Lean source and **1.23 PB** of `.olean` files |
 

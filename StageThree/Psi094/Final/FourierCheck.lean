@@ -57,21 +57,21 @@ def check (p : Program) (l u : ℕ) : Bool :=
   let read := p.cached l u
   p.checkUsing l u read.get
 
-def lane (s : Bundle) (width j : ℕ) :=
-  let v := s.output width j
+def lane (s : Bundle) (width j : ℕ) (hj : j < 4) :=
+  let v := s.output width j hj
   cache (width+31) v.read
 
 def checkFour (p : Program) (l u width : ℕ) : Bool :=
   let s := p.group l width
   l+3*width < u && u ≤ l+4*width &&
-    (List.range 4).all fun j =>
-      p.checkUsing (l+j*width) (min u (l+(j+1)*width)) (lane s width j).get
+    (List.finRange 4).all fun j =>
+      p.checkUsing (l+j.val*width) (min u (l+(j.val+1)*width)) (lane s width j.val j.isLt).get
 
 inductive SourceAt (p : Program) (i : ℕ) : ℕ → (ℕ → Reading) → Prop
   | single {a b : ℕ} (lo : a ≤ i) (hi : i < b) :
       SourceAt p i a (p.cached a b).get
   | group {l w j : ℕ} (hj : j < 4) (lo : l+j*w ≤ i) (hi : i < l+(j+1)*w) :
-      SourceAt p i (l+j*w) (lane (p.group l w) w j).get
+      SourceAt p i (l+j*w) (lane (p.group l w) w j hj).get
 
 def Span (p : Program) (l u : ℕ) : Prop :=
   ∀ i, l ≤ i → i < u → p.direct.test i = true ∨
@@ -112,7 +112,8 @@ theorem checked_four {w : ℕ} (h : p.checkFour a b w = true) : p.Span a b := by
     · exact ⟨2,by decide,by omega,by omega⟩
     exact ⟨3,by decide,by omega,by omega⟩
   obtain ⟨j,hj,hl,hu⟩ := laneNo
-  have result := List.all_eq_true.mp hf j (List.mem_range.mpr hj)
+  have result := List.all_eq_true.mp hf ⟨j,hj⟩ (List.mem_finRange _)
+  change p.checkUsing (a+j*w) (min b (a+(j+1)*w)) (lane (p.group a w) w j hj).get = true at result
   have ok := List.all_eq_true.mp (Bool.and_eq_true_iff.mp result).2 (i-(a+j*w))
     (List.mem_range.mpr (by omega))
   rcases Bool.or_eq_true_iff.mp ok with batch|direct

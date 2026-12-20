@@ -44,7 +44,8 @@ namespace Bundle
 
 def empty : Bundle := ⟨.empty,.empty,.empty,.empty⟩
 
-def get (s : Bundle) : ℕ → Pair
+def get (s : Bundle) (j : ℕ) (_ : j < 4) : Pair :=
+  match j with
   | 0 => s.first
   | 1 => s.second
   | 2 => s.third
@@ -69,13 +70,13 @@ def chunks (H d : ℕ) (a h : ℚ) {rs : Psi094.Shard.Data} (tree : Direct300.Pa
   | .join l r => (chunks H d a h l).add (chunks H d a h r)
 
 def Matches (s : Bundle) (H d m : ℕ) (a h : ℚ) (xs : List ZeroBox) : Prop :=
-  ∀ j : ℕ, j < 4 → (s.get j).Matches H d m (a+j*h) xs
+  ∀ (j : ℕ) (hj : j < 4), (s.get j hj).Matches H d m (a+j*h) xs
 
 theorem Matches.add {s r : Bundle} {H d m : ℕ} {a h : ℚ} {xs ys : List ZeroBox}
     (hs : s.Matches H d m a h xs) (hr : r.Matches H d m a h ys) :
     (s.add r).Matches H d m a h (xs++ys) := by
   intro j hj
-  have e : (s.add r).get j = (s.get j).add (r.get j) := by interval_cases j <;> rfl
+  have e : (s.add r).get j hj = (s.get j hj).add (r.get j hj) := by interval_cases j <;> rfl
   rw [e]
   exact (hs j hj).add (hr j hj)
 

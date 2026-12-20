@@ -78,14 +78,17 @@ theorem program_read (w : Band) (q : Lattice) (pre : List ZeroBox)
 def Program.group (v : Program) (l width : ℕ) : Bundle :=
   v.four (level (width+31)) (v.base l) (elapsed width)
 
-def Bundle.output (s : Bundle) (width j : ℕ) :=
-  (s.get j).execute (level (width+31))
+def Bundle.output (s : Bundle) (width j : ℕ) (hj : j < 4) :=
+  (s.get j hj).execute (level (width+31))
+
+def Bundle.output? (s : Bundle) (width j : ℕ) :=
+  if hj : j < 4 then some (s.output width j hj) else none
 
 theorem group_read (w : Band) (q : Lattice) (pre : List ZeroBox)
     {rs : Psi094.Shard.Data} (tree : Direct300.Pages rs) (l width j m : ℕ)
     (hj : j < 4) (hm : m < width+31) :
     let v := program w q pre tree
-    Encloses (((v.group l width).output width j).read m) w.H (table pre rs)
+    Encloses (((v.group l width).output width j hj).read m) w.H (table pre rs)
       (v.base (l+j*width) + elapsed m) := by
   have h : m < size (level (width+31)) :=
     lt_of_lt_of_le (by omega) (padded (width+31))

@@ -38,6 +38,31 @@ theorem accumulate_ok {f : ℕ → Option Box} {g : ℕ → ℂ}
 
 def sum (f : ℕ → Option Box) (n : ℕ) := accumulate f (n.log2+2) 0 n
 
+def parallel (f : ℕ → Option Box) : ℕ → ℕ → ℕ → ℕ → Option Box
+  | 0, k, l, u => accumulate f k l u
+  | _+1, 0, _, _ => none
+  | d+1, k+1, l, u =>
+    if u ≤ l+64 then accumulate f (k+1) l u else
+      let m := (l+u)/2
+      let right := Task.spawn fun _ => parallel f d k m u
+      Moments.joinTask right (fun _ => parallel f d k l m) fun a b =>
+        a.bind fun v => b.map v.add
+
+theorem parallel_eq (f : ℕ → Option Box) (d k l u : ℕ) :
+    parallel f d k l u = accumulate f k l u := by
+  induction d generalizing k l u with
+  | zero => rfl
+  | succ d ih =>
+    cases k with
+    | zero => rfl
+    | succ k =>
+      rw [parallel]
+      split
+      · rfl
+      · rename_i hu
+        rw [accumulate,ite_eq_right (by omega : u ≠ l+1)]
+        simp only [Moments.joinTask,Task.spawn,ih]
+
 theorem sum_ok {f : ℕ → Option Box} {g : ℕ → ℂ}
     (hf : ∀ i z, f i = some z → z.Fits (g i)) {n : ℕ} (hn : 0 < n)
     {z : Box} (h : sum f n = some z) : z.Fits (∑ i ∈ Finset.range n, g i) := by
@@ -61,10 +86,12 @@ theorem panel_ok {a : Params} {t : ℝ} {ν : ℕ} (ha : a.Correct t ν)
   simpa only [Rule.panel,div_eq_inv_mul,Nat.cast_ofNat,mul_one] using h₁
 
 def correction (a : Params) : Option Box :=
-  (sum a.panel 1536).map fun g => a.prefactor.mul (((Box.integer 1).add Box.imag).mul g)
+  (parallel a.panel 4 ((1536:ℕ).log2+2) 0 1536).map fun g =>
+    a.prefactor.mul (((Box.integer 1).add Box.imag).mul g)
 
 theorem correction_ok {a : Params} {t : ℝ} {ν : ℕ} (ha : a.Correct t ν)
     {b : Box} (h : a.correction = some b) : b.Fits (Rule.contourSum t ν) := by
+  rw [correction,parallel_eq] at h
   obtain ⟨v,hv,rfl⟩ := Option.map_eq_some_iff.mp h
   exact ha.prefactor.mul ((Box.one_ok.add Box.imag_ok).mul
     (sum_ok (panel_ok ha) (by decide) hv))

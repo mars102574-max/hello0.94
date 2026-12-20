@@ -1,5 +1,5 @@
 import Direct300.Kernel.Dirichlet
-import Buthe.StageTwo.BandPacket
+import Direct300.Kernel.Centered
 
 namespace Direct300.Kernel
 open Native Enclosure Buthe.StageTwo
@@ -17,16 +17,42 @@ structure Moments where
 
 namespace Moments
 
+@[noinline] def joinTask {α : Type} (right : Task α) (left : Unit → α)
+    (combine : α → α → α) : α := combine (left ()) right.get
+
 def limit (reach lengthN : ℕ) : ℚ :=
   (reach:ℚ) / unit * ((lengthN.log2+1:ℕ) * (7/10:ℚ))
 
 def charge (n k : ℕ) (u : ℚ) : ℕ :=
   ⌈n * (u^k/k.factorial * ((k+1:ℚ)/(k+1-u))) * grid⌉₊
 
+def packet (c k : ℕ) : ℕ → ℕ → ℕ → Option (List SharedBand.Rect)
+  | 0, i, n => SharedBand.packet c unit W k 1 i n
+  | d+1, i, n =>
+    if n ≤ 256 then SharedBand.packet c unit W k 1 i n else
+    let mid := n/2
+    let right := Task.spawn fun _ => packet c k d (i+mid) (n-mid)
+    joinTask right (fun _ => packet c k d i mid) fun l r => do
+      let a ← l
+      let b ← r
+      return List.zipWith (fun x y => (x.1.add y.1,x.2.add y.2)) a b
+
+theorem packet_eq (c k d i n : ℕ) : packet c k d i n = SharedBand.packet c unit W k 1 i n := by
+  induction d generalizing i n with
+  | zero => rfl
+  | succ d ih =>
+    rw [packet]
+    split
+    · rfl
+    · rename_i hn
+      rw [SharedBand.packet, dite_eq_right (by omega : ¬ n ≤ 32)]
+      simp only [joinTask,Task.spawn,ih]
+      rfl
+
 def build (c r n k : ℕ) : Option Moments :=
   let u := limit r n
   if u < k+1 then
-    (SharedBand.packet c unit W k 1 1 n).map fun cs =>
+    (packet c k 4 1 n).map fun cs =>
       ⟨c,r,n,k,cs,charge n k u⟩
   else none
 
@@ -43,6 +69,7 @@ theorem build_ok (ok : build c r n k = some p) :
   split at ok
   · rename_i hl
     obtain ⟨cs,hcs,rfl⟩ := Option.map_eq_some_iff.mp ok
+    rw [packet_eq] at hcs
     exact ⟨⟨hl,SharedBand.packet_sound (by decide) (by decide) hcs,rfl⟩,rfl⟩
   · cases ok
 
@@ -50,7 +77,7 @@ def covers (p : Moments) (x : ℕ) :=
   decide (x ≤ p.anchorX+p.reach ∧ p.anchorX ≤ x+p.reach)
 
 def atOffset (p : Moments) (off : Fx) : Rect :=
-  let v := SharedBand.evaluate grid off 0 (Fx.ofInt grid 1) p.entries
+  let v := Centered.evaluate off p.entries
   (Fx.toEncl grid (v.1.addRad p.error), Fx.toEncl grid (v.2.addRad p.error))
 
 def evaluate (p : Moments) (x : ℕ) : Rect :=
@@ -90,9 +117,7 @@ theorem atOffset_ok (hp : p.Valid) (hx : p.covers x = true) {off : Fx}
     simpa [SharedBand.partialCoefficient,DirichletInterpolation.moment,
       t₀,S,add_comm 1 p.lengthN] using h
   change off.Encloses grid δ at ho
-  have poly := SharedBand.evaluate_sound grid_pos ho p.entries 0 (Fx.ofInt grid 1)
-    (by simpa using Fx.ofInt_encloses grid_pos (1:ℤ))
-    (DirichletInterpolation.moment t₀ S) hc
+  have poly := Centered.evaluate_ok ho p.entries (DirichletInterpolation.moment t₀ S) hc
   simp only [sz,Nat.zero_add] at poly
   have width (i : ℕ) (hi : i ∈ S) : |δ| * Real.log i ≤ (U:ℝ) := by
     have hi1 : (1:ℝ) ≤ i := by exact_mod_cast (Finset.mem_Ico.mp hi).1

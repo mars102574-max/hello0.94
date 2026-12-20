@@ -8,10 +8,33 @@ open Native Enclosure BSN
 set_option autoImplicit false
 set_option maxHeartbeats 2400000
 
+private def perturbation (ph : Encl) : Encl := ⟨false,0,1,ph.rn,ph.rd⟩
+
+def phaseTrig (ph : Encl) : Option (Encl × Encl) := do
+  let cs ← cosSinE tab512 (Encl.const ph.neg ph.cn ph.cd)
+  let c ← cs.1.addR (perturbation ph) grid
+  let s ← cs.2.addR (perturbation ph) grid
+  return (c,s)
+
+theorem phaseTrig_ok {ph c s : Encl} {x : ℝ} (hp : ph.Encloses x)
+    (h : phaseTrig ph = some (c,s)) :
+    c.Encloses (Real.cos x) ∧ s.Encloses (Real.sin x) := by
+  simp only [phaseTrig,bind,pure,Option.bind_eq_some_iff,Option.some.injEq,Prod.mk.injEq] at h
+  obtain ⟨⟨u,v⟩,huv,_,hc,_,hs,rfl,rfl⟩ := h
+  let m := sfrac ph.neg ph.cn ph.cd
+  have shift {z : ℝ} (hz : |z| ≤ |x-m|) : (perturbation ph).Encloses z := by
+    change |z - sfrac false 0 1| ≤ (ph.rn:ℝ) / ph.rd
+    rw [sfrac_false_div,Nat.cast_zero,zero_div,sub_zero]
+    exact hz.trans hp
+  obtain ⟨cu,sv⟩ := cosSinE_encloses good (Encl.const_encloses _ _ _) huv
+  have C := Encl.addR_encloses cu (shift (Real.abs_cos_sub_cos_le x m)) hc
+  have S := Encl.addR_encloses sv (shift (Real.abs_sin_sub_sin_le x m)) hs
+  simpa only [m,add_sub_cancel] using And.intro C S
+
 private def parts (p : Moments) (box ph : Encl) : Option ApproxParts := do
   let X ← Fx.ofEncl grid box
   let z := p.atOffset (X.sub (Fx.ofRat false p.anchorX unit grid))
-  let cs ← cosSinE tab512 ph
+  let cs ← phaseTrig ph
   let c ← cs.1.mulR z.1 grid
   let s ← cs.2.mulR z.2 grid
   let S ← c.subR s grid
@@ -45,7 +68,7 @@ private theorem parts_ok {p : Moments} {x : ℕ} {a : ApproxParts} {box ph : Enc
   refine ⟨?_,esqT,esgnq,eP,corrLeaves_encloses good eP hL⟩
   have hz := p.atOffset_ok hp hc (Fx.sub_encloses (Fx.ofEncl_encloses grid_pos hb hX)
     (Fx.ofRat_encloses grid_pos (by decide : 0 < unit) false (a:=p.anchorX)))
-  obtain ⟨ac,as'⟩ := cosSinE_encloses good hph hcs
+  obtain ⟨ac,as'⟩ := phaseTrig_ok hph hcs
   have eS := Encl.subR_encloses (Encl.mulR_encloses ac hz.1 hc₁)
     (Encl.mulR_encloses as' hz.2 hs) hS
   have eS₂ := Encl.mulR_encloses (Encl.const_encloses false 2 1) eS hS₂

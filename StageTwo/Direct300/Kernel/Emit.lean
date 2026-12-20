@@ -50,13 +50,16 @@ private def emitLeaf (name : Name) : CommandElabM Unit := do
   let tree := pageId name
   elabCommand (← `(def $tree := Direct300.Pages.leaf (Direct300.Kernel.Pack.rows $id)))
 
-def emitPack (name : Name) (a b : Nat) (ps : List Bracket) : CommandElabM Unit := do
-  let id := mkIdent name
+def packTerm (a b : Nat) (ps : List Bracket) : CommandElabM (TSyntax `term) := do
   let lo := natLit a
   let hi := natLit b
   let vs ← ps.toArray.mapM rowTerm
-  elabCommand (← `(def $id : Direct300.Kernel.Pack $lo $hi :=
-    Direct300.Kernel.collect $lo $hi [$vs,*] (by decide +kernel)))
+  `(Direct300.Kernel.collect $lo $hi [$vs,*] (by decide +kernel))
+
+def emitPack (name : Name) (a b : Nat) (ps : List Bracket) : CommandElabM Unit := do
+  let id := mkIdent name
+  let term ← packTerm a b ps
+  elabCommand (← `(def $id := $term))
   emitLeaf name
 
 def emitReplacement (name : Name) (a b : Nat) (src : Ident) : CommandElabM Unit := do

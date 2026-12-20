@@ -22,8 +22,8 @@ $$
 | 项目 | 整体估算 |
 |---|---|
 | 参考配置（未全量实测） | **512 个物理 CPU 核心**、**4–16 TiB 内存**、**3–5 PB 可用存储** |
-| 预计用时 | 逐点求和的全量编译与重放约为 $10^{15}$ 年量级。新版分段扫描与 FFT 尚无可靠的全量用时估计 |
-| 预计产物 | Lean 源码约 333 MB，全部 `.olean` 约 **1.23 PB** |
+| 预计用时 | 当前分段扫描与 FFT 版本尚无可靠的全量编译和重放耗时估计 |
+| 预计产物 | Lean 源码约 333 MB，旧版全部 `.olean` 的外推值约为 **1.23 PB**。新版总量尚未实测 |
 
 ### 编译与重放进度
 
@@ -67,6 +67,8 @@ cd Verify
 lake build Certified && lake env leanchecker --fresh Certified
 ```
 
+阶段二[组装页面](StageTwo/Direct300/Kernel/Compile.lean)时将小于 64 页的子树直接写入上级表达式，保留每页的零点数据和检查。默认逐个验证零点。可在切片命令前加 `set_option direct300.packPages true`，将每个正文页的 Q80 端点偏移和标记[编码为一个整数](StageTwo/Direct300/Kernel/Packed.lean)，由内核解码并整页验证。整页验证可能提高单次内存峰值。
+
 阶段二默认按固定步长 $2^{-20}$ 扫描。如需单独补证，可在原切片中替换 `direct300_slice` 这一行。例如，[S0001](StageTwo/windows/S0001-S0100/S0001.lean) 的第 0 页可用以下两行将扫描步长减半。其余页保持原步长。
 
 ```lean
@@ -98,8 +100,8 @@ On localization precision alone, we expect Q80 certificates to pass Lean compila
 | Item | Overall estimate |
 |---|---|
 | Reference system (full run untested) | **512 physical CPU cores**, **4–16 TiB of RAM** and **3–5 PB of usable storage** |
-| Estimated time | The direct sum baseline is on the order of $10^{15}$ years for a full build and replay. A reliable estimate for the full interval scan and FFT is pending |
-| Estimated artifacts | About 333 MB of Lean source and **1.23 PB** of `.olean` files |
+| Estimated time | No reliable full build and replay estimate is available yet for the current interval scanner and FFT |
+| Estimated artifacts | About 333 MB of Lean source. The previous projection for all `.olean` files was **1.23 PB**. The current total is unmeasured |
 
 ### Compilation and replay status
 
@@ -142,6 +144,8 @@ Every stage uses **Lean 4.34.1**. With Git and Elan installed, run `lake build` 
 cd Verify
 lake build Certified && lake env leanchecker --fresh Certified
 ```
+
+During [Stage Two assembly](StageTwo/Direct300/Kernel/Compile.lean), subtrees of fewer than 64 pages are inlined into the parent expression. Each page retains its data and checks. The default mode verifies one zero at a time. Setting `set_option direct300.packPages true` before a slice command [encodes each body page](StageTwo/Direct300/Kernel/Packed.lean) as one integer containing Q80 offsets and flags. The kernel decodes and checks the entire page at once, which can increase peak memory.
 
 Stage Two uses a fixed scan step of $2^{-20}$ by default. To rescan page 0 of [S0001](StageTwo/windows/S0001-S0100/S0001.lean) at half the step, replace its `direct300_slice` line with the two lines below. All other pages keep the original step.
 

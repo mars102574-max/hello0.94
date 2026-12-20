@@ -48,6 +48,10 @@ $$
 - [OAI 的 `riemannHypothesis` 定理](Shared/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean)经 [OAIRHBridge](Shared/Opt/OAIRHBridge.lean) 接入高段论证，完整重放包含这项依赖。上游为 [openai/math](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI)，采用 [Apache 2.0 许可](Shared/LICENSE.OAI)。
 - [zeta](https://github.com/smmercuri/zeta)提供 Hardy $Z$、余项和区间算法。[PrimeNumberTheoremAnd](https://github.com/smmercuri/PrimeNumberTheoremAnd) 与 [LeanArchitect](https://github.com/hanwenzhu/LeanArchitect) 提供解析引理和宏。版本与授权见 [Shared/NOTICE](Shared/NOTICE) 和[依赖清单](Verify/lake-manifest.json)。
 
+### 致谢
+
+感谢 [COH2357/goldbach-094-cert](https://github.com/COH2357/goldbach-094-cert) 的维护者和贡献者整理并公开 Büthe 0.94 界的研究资料。你们对数值证书方案的分析和 Lean 内核实测记录，为本项目评估验证成本提供了参考。
+
 ### Lean 依赖与最小信任基
 
 - **Mathlib**　阶段一不依赖 Mathlib。完整验证使用 [`d13f23b723b8`](https://github.com/leanprover-community/mathlib4/commit/d13f23b723b8a846827a245b89c10fc7d3f11612)。
@@ -118,6 +122,10 @@ All 12 bands use [one batch evaluator](StageThree/Psi094/Final/FourierBatch.lean
 - [Büthe’s paper](https://doi.org/10.1090/mcom/3264) gives the target bound. The [explicit formula bounds](Shared/Opt/Stage3BandlimitedMain.lean) use the approach of [Chirre and Helfgott](https://arxiv.org/abs/2512.15709) and the bandlimited approximants of Graham and Vaaler.
 - The high-range argument uses the [OAI declaration `riemannHypothesis`](Shared/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean) through [OAIRHBridge](Shared/Opt/OAIRHBridge.lean). Full replay includes this dependency from [openai/math](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI), licensed under [Apache 2.0](Shared/LICENSE.OAI).
 - [zeta](https://github.com/smmercuri/zeta) supplies Hardy’s $Z$, remainder bounds and interval arithmetic. [PrimeNumberTheoremAnd](https://github.com/smmercuri/PrimeNumberTheoremAnd) and [LeanArchitect](https://github.com/hanwenzhu/LeanArchitect) supply analytic lemmas and macros. See [Shared/NOTICE](Shared/NOTICE) and the [dependency lockfile](Verify/lake-manifest.json) for versions and attribution.
+
+### Acknowledgments
+
+We thank the maintainers and contributors of [COH2357/goldbach-094-cert](https://github.com/COH2357/goldbach-094-cert) for sharing their research on Büthe’s 0.94 bound. Their analysis of numerical certificates and Lean kernel benchmarks helped us assess the cost of verification.
 
 ### Lean dependencies and minimal trust base
 

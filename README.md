@@ -71,8 +71,6 @@ direct300_repair 16384 5766770 17905 11683488 [page 0 => fix0]
 
 也可在方括号内用 `left 起点 => 证书名` 或 `right 终点 => 证书名` 替换图灵计数的保护区。[补证入口](StageTwo/Direct300/Kernel/Compile.lean)保留 Q80 宽度、整片零点数和两侧图灵界检查。
 
-[项目网站](https://hello094.site/)
-
 ---
 
 ## English
@@ -143,5 +141,3 @@ direct300_repair 16384 5766770 17905 11683488 [page 0 => fix0]
 ```
 
 The bracketed list can also use `left start => proofName` or `right end => proofName` to replace a Turing buffer. [The replacement command](StageTwo/Direct300/Kernel/Compile.lean) still checks Q80 widths, the slice count and both Turing bounds.
-
-[Project website](https://hello094.site/)

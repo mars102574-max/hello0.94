@@ -51,6 +51,7 @@ $$
 - **OpenAI** 和 [openai/math](https://github.com/openai/math) 的贡献者开源了黎曼猜想的 Lean 形式化代码。高段论证通过 [OAIRHBridge](Shared/Opt/OAIRHBridge.lean) 引用 [`riemannHypothesis` 定理](Shared/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean)，完整重放包含这项依赖。参见[上游源码](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean)、[固定版本](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI)和 [Apache 2.0 许可](Shared/LICENSE.OAI)。
 - **[zeta](https://github.com/smmercuri/zeta)** 提供 Hardy $Z$ 函数、余项界和区间算法。**[PrimeNumberTheoremAnd](https://github.com/smmercuri/PrimeNumberTheoremAnd)** 提供解析引理，**[LeanArchitect](https://github.com/hanwenzhu/LeanArchitect)** 提供 Lean 宏。版本与授权见 [Shared/NOTICE](Shared/NOTICE) 和[依赖清单](Verify/lake-manifest.json)。
 - **[COH2357/goldbach-094-cert](https://github.com/COH2357/goldbach-094-cert)** 的维护者和贡献者整理并公开了 Büthe 0.94 界的研究资料。他们对数值证书方案的分析和 Lean 内核实测记录为本项目评估验证成本提供了参考。
+- **[CGandGameEngineLearner/goldbach-proofs](https://github.com/CGandGameEngineLearner/goldbach-proofs)** 的维护者和贡献者建设了数学猜想协作平台，公开了研究路线、引理清单、Lean 证明源码和核验流程。项目快照收录于 [Zenodo](https://doi.org/10.5281/zenodo.25247742)。
 
 ### Lean 依赖与最小信任基
 
@@ -126,6 +127,7 @@ We thank the following researchers and open-source contributors for sharing thei
 - **OpenAI** and the contributors to [openai/math](https://github.com/openai/math) shared their Lean formalization of the Riemann hypothesis. Our high-range argument uses the [`riemannHypothesis` theorem](Shared/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean) through [OAIRHBridge](Shared/Opt/OAIRHBridge.lean). Full replay includes this dependency. See the [upstream source](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean), [pinned revision](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI) and [Apache 2.0 license](Shared/LICENSE.OAI).
 - **[zeta](https://github.com/smmercuri/zeta)** supplies Hardy’s $Z$ function, remainder bounds and interval arithmetic. **[PrimeNumberTheoremAnd](https://github.com/smmercuri/PrimeNumberTheoremAnd)** supplies analytic lemmas, and **[LeanArchitect](https://github.com/hanwenzhu/LeanArchitect)** provides Lean macros. See [Shared/NOTICE](Shared/NOTICE) and the [dependency lockfile](Verify/lake-manifest.json) for versions and attribution.
 - The maintainers and contributors of **[COH2357/goldbach-094-cert](https://github.com/COH2357/goldbach-094-cert)** shared their research on Büthe’s 0.94 bound. Their analysis of numerical certificates and Lean kernel benchmarks helped us estimate verification costs.
+- The maintainers and contributors of **[CGandGameEngineLearner/goldbach-proofs](https://github.com/CGandGameEngineLearner/goldbach-proofs)** built the Open Conjecture Platform and shared its research roadmap, catalogue of lemmas, Lean proofs and verification workflow. Project snapshots are archived on [Zenodo](https://doi.org/10.5281/zenodo.25247742).
 
 ### Lean dependencies and minimal trust base
 
